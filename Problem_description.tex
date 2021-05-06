@@ -1,0 +1,47 @@
+\documentclass[UKenglish, a4paper]{article}
+\usepackage{amsmath}\usepackage{graphicx}\usepackage{commath}\usepackage[cm]{fullpage}\usepackage{authblk}\usepackage[utf8]{inputenc}\usepackage{subcaption}\usepackage{float}\usepackage{amssymb}\usepackage{booktabs}\usepackage[UKenglish]{babel}\usepackage[backend=biber,style=authoryear,bibstyle=authoryear,citestyle=authoryear-comp,natbib=true,maxcitenames=3,uniquelist=false,uniquename=false]{biblatex}
+\addbibresource{library.bib}
+\begin{document}
+	\title{Bad model behaviour - and a possible solution?}
+	\date{}
+	\maketitle
+	\section{Alessandro's Model}
+	In the model I'm working on, I am following for the most part Alessandro's model (with the small difference being that I allow elastic porosity changes). In this model, we have (ignoring shearing) the plastic volumetric strain rate $\dot{\varepsilon}_{v}^{p}$ and plastic porosity rate $\dot{\phi}^{p}$, and their energetic conjugates, the mean stress $p$ and the porosity energy $E_{\phi}$.\\\\
+	Notably, in order to accommodate either compaction or dilation, $\dot{\phi}^{p}$ can be either positive (increasing porosity, thus dilation) or negative (decreasing porosity, thus compaction). The plastic volumetric strain rate has the opposite sign (positive sign is compaction, negative sign is dilation).\\\\
+	Because it's a geotechnical model, the mean stress $p$ is always compactive and positive. Ultimately, it is also possible to conclude using the model that the porosity energy is given by
+	\begin{equation}
+	E_{\phi}=-\frac{p}{1-\phi}.
+	\end{equation}
+	That is to say, the porosity energy is always negative in Alessandro's model.
+	\section{Ebrahim's Model}
+	Following our discussion, we decided that the non-linear elastic potential developed with Ebrahim is simpler and better than the one in Alessandro's paper. For the sake of simplicity I will ignore the shear component and that I have the tensorial version, and write it as:
+	\begin{equation}
+	\Psi=(1-\phi)^{3}(1-\theta_{\gamma}B)\frac{\bar{K}}{6}{\varepsilon_{v}^{e}}^{3}.
+	\end{equation}
+	Now, porosity is part of the energy potential, which it wasn't in Alessandro's model. Let's follow the standard thermodynamic procedures to get the stress-like variables:
+	\begin{align}
+	p&=\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}=(1-\phi)^{3}(1-\theta_{\gamma}B)\frac{\bar{K}}{2}{\varepsilon_{v}^{e}}^{2},\\
+	E_{B}&=-\frac{\partial\Psi}{\partial B}=(1-\phi)^{3}\theta_{\gamma}\frac{\bar{K}}{6}{\varepsilon_{v}^{e}}^{3},\\
+	E_{\phi}&=-\frac{\partial\Psi}{\partial\phi}=(1-\phi)^{2}(1-\theta_{\gamma}B)\frac{\bar{K}}{2}{\varepsilon_{v}^{e}}^{3}.
+	\end{align}
+	Now, the important distinction to note here is that for allowable values, $p$ is positive (like in Alessandro's model), $E_{B}$ is positive (like always in Breakage Mechanics), but this time $E_{\phi}$ is positive (different to Alessandro's model).
+	\section{Synthesis}
+	The basic structure of my non-linear model is elasticity from Ebrahim and plasticity from Alessandro. That meant that I defined my stress-like variables (and appropriate derivatives) and plugged them directly into the plastic flow rules etc. The subsequent model was displaying all sorts of bad behaviours (e.g. $\lambda$ always negative, stress points going arbitrarily outside the yield surface).\\\\
+	In tracking the problem, it seems to come down to $E_{\phi}$ being always negative in Alessandro's model, and always positive when we use Ebrahim's elasticity. In Alessandro's model, we have the dissipation pseudo-potential (still ignoring shear contribution) as
+	\begin{equation}
+	\tilde{\Phi}=\sqrt{{\Phi_{B}}^{2} + {\Phi_{\phi}}^{2}},
+	\end{equation}
+	where the part of the dissipation due to plastic porosity rate is given by some function:
+	\begin{equation}
+	\Phi_{\phi}=f(B,\phi,\varepsilon_{v}^{e}),
+	\end{equation}
+	which gives rise to a flow rule
+	\begin{equation}
+	\dot{\phi}^{p}=g(B, \phi, \varepsilon_{v}^{e}).
+	\end{equation}
+	My question is, in my synthesised model, can I just change the dissipation function to
+	\begin{equation}
+	\Phi_{\phi}=-f(B,\phi,\varepsilon_{v}^{e}),
+	\end{equation}
+	in order to obtain the desired model behaviour? Or, because we are using a fundamentally different elastic potential to the one in Alessandro's model, do we need to also restructure the flow rules? This is a \textit{conceptual} question, at a practical level switching the sign in the dissipation function makes the model work well again (at least in pure volumetric compaction).
+\end{document}

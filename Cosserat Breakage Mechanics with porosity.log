@@ -1,0 +1,904 @@
+This is pdfTeX, Version 3.14159265-2.6-1.40.19 (TeX Live 2018) (preloaded format=pdflatex 2018.8.9)  27 JUL 2020 16:24
+entering extended mode
+ restricted \write18 enabled.
+ %&-line parsing enabled.
+**"Cosserat Breakage Mechanics with porosity.tex"
+(./Cosserat Breakage Mechanics with porosity.tex
+LaTeX2e <2018-04-01> patch level 5
+(/usr/local/texlive/2018/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2014/09/29 v1.4h Standard LaTeX document class
+(/usr/local/texlive/2018/texmf-dist/tex/latex/base/size10.clo
+File: size10.clo 2014/09/29 v1.4h Standard LaTeX file (size option)
+)
+\c@part=\count80
+\c@section=\count81
+\c@subsection=\count82
+\c@subsubsection=\count83
+\c@paragraph=\count84
+\c@subparagraph=\count85
+\c@figure=\count86
+\c@table=\count87
+\abovecaptionskip=\skip41
+\belowcaptionskip=\skip42
+\bibindent=\dimen102
+)
+(/usr/local/texlive/2018/texmf-dist/tex/latex/amsmath/amsmath.sty
+Package: amsmath 2017/09/02 v2.17a AMS math features
+\@mathmargin=\skip43
+
+For additional information on amsmath, use the `?' option.
+(/usr/local/texlive/2018/texmf-dist/tex/latex/amsmath/amstext.sty
+Package: amstext 2000/06/29 v2.01 AMS text
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/amsmath/amsgen.sty
+File: amsgen.sty 1999/11/30 v2.0 generic functions
+\@emptytoks=\toks14
+\ex@=\dimen103
+))
+(/usr/local/texlive/2018/texmf-dist/tex/latex/amsmath/amsbsy.sty
+Package: amsbsy 1999/11/29 v1.2d Bold Symbols
+\pmbraise@=\dimen104
+)
+(/usr/local/texlive/2018/texmf-dist/tex/latex/amsmath/amsopn.sty
+Package: amsopn 2016/03/08 v2.02 operator names
+)
+\inf@bad=\count88
+LaTeX Info: Redefining \frac on input line 213.
+\uproot@=\count89
+\leftroot@=\count90
+LaTeX Info: Redefining \overline on input line 375.
+\classnum@=\count91
+\DOTSCASE@=\count92
+LaTeX Info: Redefining \ldots on input line 472.
+LaTeX Info: Redefining \dots on input line 475.
+LaTeX Info: Redefining \cdots on input line 596.
+\Mathstrutbox@=\box26
+\strutbox@=\box27
+\big@size=\dimen105
+LaTeX Font Info:    Redeclaring font encoding OML on input line 712.
+LaTeX Font Info:    Redeclaring font encoding OMS on input line 713.
+\macc@depth=\count93
+\c@MaxMatrixCols=\count94
+\dotsspace@=\muskip10
+\c@parentequation=\count95
+\dspbrk@lvl=\count96
+\tag@help=\toks15
+\row@=\count97
+\column@=\count98
+\maxfields@=\count99
+\andhelp@=\toks16
+\eqnshift@=\dimen106
+\alignsep@=\dimen107
+\tagshift@=\dimen108
+\tagwidth@=\dimen109
+\totwidth@=\dimen110
+\lineht@=\dimen111
+\@envbody=\toks17
+\multlinegap=\skip44
+\multlinetaggap=\skip45
+\mathdisplay@stack=\toks18
+LaTeX Info: Redefining \[ on input line 2817.
+LaTeX Info: Redefining \] on input line 2818.
+)
+(/usr/local/texlive/2018/texmf-dist/tex/latex/graphics/graphicx.sty
+Package: graphicx 2017/06/01 v1.1a Enhanced LaTeX Graphics (DPC,SPQR)
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/graphics/keyval.sty
+Package: keyval 2014/10/28 v1.15 key=value parser (DPC)
+\KV@toks@=\toks19
+)
+(/usr/local/texlive/2018/texmf-dist/tex/latex/graphics/graphics.sty
+Package: graphics 2017/06/25 v1.2c Standard LaTeX Graphics (DPC,SPQR)
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/graphics/trig.sty
+Package: trig 2016/01/03 v1.10 sin cos tan (DPC)
+)
+(/usr/local/texlive/2018/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
+File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
+)
+Package graphics Info: Driver file: pdftex.def on input line 99.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/graphics-def/pdftex.def
+File: pdftex.def 2018/01/08 v1.0l Graphics/color driver for pdftex
+))
+\Gin@req@height=\dimen112
+\Gin@req@width=\dimen113
+)
+(/usr/local/texlive/2018/texmf-dist/tex/latex/commath/commath.sty
+(/usr/local/texlive/2018/texmf-dist/tex/latex/base/ifthen.sty
+Package: ifthen 2014/09/29 v1.1c Standard LaTeX ifthen package (DPC)
+))
+(/usr/local/texlive/2018/texmf-dist/tex/latex/preprint/fullpage.sty
+Package: fullpage 1999/02/23 1.1 (PWD)
+\FP@margin=\skip46
+)
+(/usr/local/texlive/2018/texmf-dist/tex/latex/preprint/authblk.sty
+Package: authblk 2001/02/27 1.3 (PWD)
+\affilsep=\skip47
+\@affilsep=\skip48
+\c@Maxaffil=\count100
+\c@authors=\count101
+\c@affil=\count102
+)
+(/usr/local/texlive/2018/texmf-dist/tex/latex/base/inputenc.sty
+Package: inputenc 2018/04/06 v1.3b Input encoding file
+\inpenc@prehook=\toks20
+\inpenc@posthook=\toks21
+)
+(/usr/local/texlive/2018/texmf-dist/tex/latex/caption/subcaption.sty
+Package: subcaption 2018/05/01 v1.1-162 Sub-captions (AR)
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/caption/caption.sty
+Package: caption 2018/05/01 v3.3-147 Customizing captions (AR)
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/caption/caption3.sty
+Package: caption3 2018/05/27 v1.8a caption3 kernel (AR)
+Package caption3 Info: TeX engine: e-TeX on input line 64.
+\captionmargin=\dimen114
+\captionmargin@=\dimen115
+\captionwidth=\dimen116
+\caption@tempdima=\dimen117
+\caption@indent=\dimen118
+\caption@parindent=\dimen119
+\caption@hangindent=\dimen120
+)
+\c@ContinuedFloat=\count103
+)
+\c@subfigure=\count104
+\c@subtable=\count105
+)
+(/usr/local/texlive/2018/texmf-dist/tex/latex/float/float.sty
+Package: float 2001/11/08 v1.3d Float enhancements (AL)
+\c@float@type=\count106
+\float@exts=\toks22
+\float@box=\box28
+\@float@everytoks=\toks23
+\@floatcapt=\box29
+)
+(/usr/local/texlive/2018/texmf-dist/tex/latex/amsfonts/amssymb.sty
+Package: amssymb 2013/01/14 v3.01 AMS font symbols
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/amsfonts/amsfonts.sty
+Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
+\symAMSa=\mathgroup4
+\symAMSb=\mathgroup5
+LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
+(Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
+))
+(/usr/local/texlive/2018/texmf-dist/tex/latex/booktabs/booktabs.sty
+Package: booktabs 2016/04/27 v1.618033 publication quality tables
+\heavyrulewidth=\dimen121
+\lightrulewidth=\dimen122
+\cmidrulewidth=\dimen123
+\belowrulesep=\dimen124
+\belowbottomsep=\dimen125
+\aboverulesep=\dimen126
+\abovetopsep=\dimen127
+\cmidrulesep=\dimen128
+\cmidrulekern=\dimen129
+\defaultaddspace=\dimen130
+\@cmidla=\count107
+\@cmidlb=\count108
+\@aboverulesep=\dimen131
+\@belowrulesep=\dimen132
+\@thisruleclass=\count109
+\@lastruleclass=\count110
+\@thisrulewidth=\dimen133
+)
+(/usr/local/texlive/2018/texmf-dist/tex/generic/babel/babel.sty
+Package: babel 2018/06/05 3.22 The Babel package
+
+(/usr/local/texlive/2018/texmf-dist/tex/generic/babel/switch.def
+File: switch.def 2018/06/05 3.22 Babel switching mechanism
+)
+(/usr/local/texlive/2018/texmf-dist/tex/generic/babel-english/UKenglish.ldf
+Language: UKenglish 2017/06/06 v3.3r English support from the babel system
+
+(/usr/local/texlive/2018/texmf-dist/tex/generic/babel-english/english.ldf
+Language: english 2017/06/06 v3.3r English support from the babel system
+
+(/usr/local/texlive/2018/texmf-dist/tex/generic/babel/babel.def
+File: babel.def 2018/06/05 3.22 Babel common definitions
+\babel@savecnt=\count111
+\U@D=\dimen134
+
+(/usr/local/texlive/2018/texmf-dist/tex/generic/babel/txtbabel.def)
+\bbl@dirlevel=\count112
+)
+\l@canadian = a dialect from \language\l@american 
+\l@australian = a dialect from \language\l@british 
+\l@newzealand = a dialect from \language\l@british 
+)))
+(/usr/local/texlive/2018/texmf-dist/tex/latex/biblatex/biblatex.sty
+Package: biblatex 2018/03/04 v3.11 programmable bibliographies (PK/MW)
+
+(/usr/local/texlive/2018/texmf-dist/tex/generic/oberdiek/pdftexcmds.sty
+Package: pdftexcmds 2018/01/30 v0.27 Utility functions of pdfTeX for LuaTeX (HO
+)
+
+(/usr/local/texlive/2018/texmf-dist/tex/generic/oberdiek/infwarerr.sty
+Package: infwarerr 2016/05/16 v1.4 Providing info/warning/error messages (HO)
+)
+(/usr/local/texlive/2018/texmf-dist/tex/generic/oberdiek/ifluatex.sty
+Package: ifluatex 2016/05/16 v1.4 Provides the ifluatex switch (HO)
+Package ifluatex Info: LuaTeX not detected.
+)
+(/usr/local/texlive/2018/texmf-dist/tex/generic/oberdiek/ltxcmds.sty
+Package: ltxcmds 2016/05/16 v1.23 LaTeX kernel commands for general use (HO)
+)
+(/usr/local/texlive/2018/texmf-dist/tex/generic/oberdiek/ifpdf.sty
+Package: ifpdf 2017/03/15 v3.2 Provides the ifpdf switch
+)
+Package pdftexcmds Info: LuaTeX not detected.
+Package pdftexcmds Info: \pdf@primitive is available.
+Package pdftexcmds Info: \pdf@ifprimitive is available.
+Package pdftexcmds Info: \pdfdraftmode found.
+)
+(/usr/local/texlive/2018/texmf-dist/tex/latex/etoolbox/etoolbox.sty
+Package: etoolbox 2018/02/11 v2.5e e-TeX tools for LaTeX (JAW)
+\etb@tempcnta=\count113
+)
+(/usr/local/texlive/2018/texmf-dist/tex/latex/oberdiek/kvoptions.sty
+Package: kvoptions 2016/05/16 v3.12 Key value format for package options (HO)
+
+(/usr/local/texlive/2018/texmf-dist/tex/generic/oberdiek/kvsetkeys.sty
+Package: kvsetkeys 2016/05/16 v1.17 Key value parser (HO)
+
+(/usr/local/texlive/2018/texmf-dist/tex/generic/oberdiek/etexcmds.sty
+Package: etexcmds 2016/05/16 v1.6 Avoid name clashes with e-TeX commands (HO)
+Package etexcmds Info: Could not find \expanded.
+(etexcmds)             That can mean that you are not using pdfTeX 1.50 or
+(etexcmds)             that some package has redefined \expanded.
+(etexcmds)             In the latter case, load this package earlier.
+)))
+(/usr/local/texlive/2018/texmf-dist/tex/latex/logreq/logreq.sty
+Package: logreq 2010/08/04 v1.0 xml request logger
+\lrq@indent=\count114
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/logreq/logreq.def
+File: logreq.def 2010/08/04 v1.0 logreq spec v1.0
+))
+(/usr/local/texlive/2018/texmf-dist/tex/latex/url/url.sty
+\Urlmuskip=\muskip11
+Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
+)
+(/usr/local/texlive/2018/texmf-dist/tex/generic/xstring/xstring.sty
+(/usr/local/texlive/2018/texmf-dist/tex/generic/xstring/xstring.tex
+\@xs@message=\write3
+\integerpart=\count115
+\decimalpart=\count116
+)
+Package: xstring 2013/10/13  v1.7c  String manipulations (C Tellechea)
+)
+\c@tabx@nest=\count117
+\c@listtotal=\count118
+\c@listcount=\count119
+\c@liststart=\count120
+\c@liststop=\count121
+\c@citecount=\count122
+\c@citetotal=\count123
+\c@multicitecount=\count124
+\c@multicitetotal=\count125
+\c@instcount=\count126
+\c@maxnames=\count127
+\c@minnames=\count128
+\c@maxitems=\count129
+\c@minitems=\count130
+\c@citecounter=\count131
+\c@savedcitecounter=\count132
+\c@uniquelist=\count133
+\c@uniquename=\count134
+\c@refsection=\count135
+\c@refsegment=\count136
+\c@maxextratitle=\count137
+\c@maxextratitleyear=\count138
+\c@maxextradate=\count139
+\c@maxextraalpha=\count140
+\c@abbrvpenalty=\count141
+\c@highnamepenalty=\count142
+\c@lownamepenalty=\count143
+\c@maxparens=\count144
+\c@parenlevel=\count145
+\blx@tempcnta=\count146
+\blx@tempcntb=\count147
+\blx@tempcntc=\count148
+\blx@maxsection=\count149
+\blx@maxsegment@0=\count150
+\blx@notetype=\count151
+\blx@parenlevel@text=\count152
+\blx@parenlevel@foot=\count153
+\blx@sectionciteorder@0=\count154
+\labelnumberwidth=\skip49
+\labelalphawidth=\skip50
+\biblabelsep=\skip51
+\bibitemsep=\skip52
+\bibnamesep=\skip53
+\bibinitsep=\skip54
+\bibparsep=\skip55
+\bibhang=\skip56
+\blx@bcfin=\read1
+\blx@bcfout=\write4
+\c@mincomprange=\count155
+\c@maxcomprange=\count156
+\c@mincompwidth=\count157
+Package biblatex Info: Trying to load biblatex default data model...
+Package biblatex Info: ... file 'blx-dm.def' found.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/biblatex/blx-dm.def
+File: blx-dm.def 2018/03/04 v3.11 biblatex localization (PK/MW)
+)
+Package biblatex Info: Trying to load biblatex style data model...
+Package biblatex Info: ... file 'authoryear.dbx' not found.
+Package biblatex Info: Trying to load biblatex custom data model...
+Package biblatex Info: ... file 'biblatex-dm.cfg' not found.
+\c@afterword=\count158
+\c@savedafterword=\count159
+\c@annotator=\count160
+\c@savedannotator=\count161
+\c@author=\count162
+\c@savedauthor=\count163
+\c@bookauthor=\count164
+\c@savedbookauthor=\count165
+\c@commentator=\count166
+\c@savedcommentator=\count167
+\c@editor=\count168
+\c@savededitor=\count169
+\c@editora=\count170
+\c@savededitora=\count171
+\c@editorb=\count172
+\c@savededitorb=\count173
+\c@editorc=\count174
+\c@savededitorc=\count175
+\c@foreword=\count176
+\c@savedforeword=\count177
+\c@holder=\count178
+\c@savedholder=\count179
+\c@introduction=\count180
+\c@savedintroduction=\count181
+\c@namea=\count182
+\c@savednamea=\count183
+\c@nameb=\count184
+\c@savednameb=\count185
+\c@namec=\count186
+\c@savednamec=\count187
+\c@translator=\count188
+\c@savedtranslator=\count189
+\c@shortauthor=\count190
+\c@savedshortauthor=\count191
+\c@shorteditor=\count192
+\c@savedshorteditor=\count193
+\c@labelname=\count194
+\c@savedlabelname=\count195
+\c@institution=\count196
+\c@savedinstitution=\count197
+\c@lista=\count198
+\c@savedlista=\count199
+\c@listb=\count266
+\c@savedlistb=\count267
+\c@listc=\count268
+\c@savedlistc=\count269
+\c@listd=\count270
+\c@savedlistd=\count271
+\c@liste=\count272
+\c@savedliste=\count273
+\c@listf=\count274
+\c@savedlistf=\count275
+\c@location=\count276
+\c@savedlocation=\count277
+\c@organization=\count278
+\c@savedorganization=\count279
+\c@origlocation=\count280
+\c@savedoriglocation=\count281
+\c@origpublisher=\count282
+\c@savedorigpublisher=\count283
+\c@publisher=\count284
+\c@savedpublisher=\count285
+\c@language=\count286
+\c@savedlanguage=\count287
+\c@origlanguage=\count288
+\c@savedoriglanguage=\count289
+\c@pageref=\count290
+\c@savedpageref=\count291
+\shorthandwidth=\skip57
+\shortjournalwidth=\skip58
+\shortserieswidth=\skip59
+\shorttitlewidth=\skip60
+\shortauthorwidth=\skip61
+\shorteditorwidth=\skip62
+\locallabelnumberwidth=\skip63
+\locallabelalphawidth=\skip64
+\localshorthandwidth=\skip65
+\localshortjournalwidth=\skip66
+\localshortserieswidth=\skip67
+\localshorttitlewidth=\skip68
+\localshortauthorwidth=\skip69
+\localshorteditorwidth=\skip70
+Package biblatex Info: Trying to load compatibility code...
+Package biblatex Info: ... file 'blx-compat.def' found.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/biblatex/blx-compat.def
+File: blx-compat.def 2018/03/04 v3.11 biblatex compatibility (PK/MW)
+)
+Package biblatex Info: Trying to load generic definitions...
+Package biblatex Info: ... file 'biblatex.def' found.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/biblatex/biblatex.def
+File: biblatex.def 2018/03/04 v3.11 biblatex compatibility (PK/MW)
+\c@textcitecount=\count292
+\c@textcitetotal=\count293
+\c@textcitemaxnames=\count294
+\c@biburlnumpenalty=\count295
+\c@biburlucpenalty=\count296
+\c@biburllcpenalty=\count297
+\c@smartand=\count298
+)
+Package biblatex Info: Trying to load natbib compatibility...
+Package biblatex Info: ... file 'blx-natbib.def' found.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/biblatex/blx-natbib.def
+File: blx-natbib.def 2018/03/04 v3.11 biblatex compatibility (PK/MW)
+)
+Package biblatex Info: Trying to load bibliography style 'authoryear'...
+Package biblatex Info: ... file 'authoryear.bbx' found.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/biblatex/bbx/authoryear.bbx
+File: authoryear.bbx 2018/03/04 v3.11 biblatex bibliography style (PK/MW)
+Package biblatex Info: Trying to load bibliography style 'standard'...
+Package biblatex Info: ... file 'standard.bbx' found.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/biblatex/bbx/standard.bbx
+File: standard.bbx 2018/03/04 v3.11 biblatex bibliography style (PK/MW)
+\c@bbx:relatedcount=\count299
+\c@bbx:relatedtotal=\count300
+))
+Package biblatex Info: Trying to load citation style 'authoryear-comp'...
+Package biblatex Info: ... file 'authoryear-comp.cbx' found.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/biblatex/cbx/authoryear-comp.cbx
+File: authoryear-comp.cbx 2018/03/04 v3.11 biblatex citation style (PK/MW)
+Package biblatex Info: Redefining '\cite'.
+Package biblatex Info: Redefining '\parencite'.
+Package biblatex Info: Redefining '\footcite'.
+Package biblatex Info: Redefining '\footcitetext'.
+Package biblatex Info: Redefining '\smartcite'.
+Package biblatex Info: Redefining '\textcite'.
+Package biblatex Info: Redefining '\textcites'.
+Package biblatex Info: Redefining '\cites'.
+Package biblatex Info: Redefining '\parencites'.
+Package biblatex Info: Redefining '\footcites'.
+Package biblatex Info: Redefining '\footcitetexts'.
+Package biblatex Info: Redefining '\smartcites'.
+)
+Package biblatex Info: Trying to load configuration file...
+Package biblatex Info: ... file 'biblatex.cfg' found.
+(/usr/local/texlive/2018/texmf-dist/tex/latex/biblatex/biblatex.cfg
+File: biblatex.cfg 
+))
+Package biblatex Info: Trying to load language 'UKenglish'...
+Package biblatex Info: ... file 'UKenglish.lbx' found.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/biblatex/lbx/UKenglish.lbx
+File: UKenglish.lbx 2018/03/04 v3.11 biblatex localization (PK/MW)
+Package biblatex Info: Trying to load language 'british'...
+Package biblatex Info: ... file 'british.lbx' found.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/biblatex/lbx/british.lbx
+File: british.lbx 2018/03/04 v3.11 biblatex localization (PK/MW)
+)
+Package biblatex Info: Trying to load language 'british'...
+Package biblatex Info: ... file 'british.lbx' found.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/biblatex/lbx/british.lbx
+File: british.lbx 2018/03/04 v3.11 biblatex localization (PK/MW)
+Package biblatex Info: Trying to load language 'english'...
+Package biblatex Info: ... file 'english.lbx' found.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/biblatex/lbx/english.lbx
+File: english.lbx 2018/03/04 v3.11 biblatex localization (PK/MW)
+)))
+
+Package biblatex Warning: 'babel/polyglossia' detected but 'csquotes' missing.
+(biblatex)                Loading 'csquotes' recommended.
+
+\@quotelevel=\count301
+\@quotereset=\count302
+(./Cosserat Breakage Mechanics with porosity.aux)
+\openout1 = `"Cosserat Breakage Mechanics with porosity.aux"'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 5.
+LaTeX Font Info:    ... okay on input line 5.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 5.
+LaTeX Font Info:    ... okay on input line 5.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 5.
+LaTeX Font Info:    ... okay on input line 5.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 5.
+LaTeX Font Info:    ... okay on input line 5.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 5.
+LaTeX Font Info:    ... okay on input line 5.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 5.
+LaTeX Font Info:    ... okay on input line 5.
+
+(/usr/local/texlive/2018/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+\scratchcounter=\count303
+\scratchdimen=\dimen135
+\scratchbox=\box30
+\nofMPsegments=\count304
+\nofMParguments=\count305
+\everyMPshowfont=\toks24
+\MPscratchCnt=\count306
+\MPscratchDim=\dimen136
+\MPnumerator=\count307
+\makeMPintoPDFobject=\count308
+\everyMPtoPDFconversion=\toks25
+) (/usr/local/texlive/2018/texmf-dist/tex/latex/oberdiek/epstopdf-base.sty
+Package: epstopdf-base 2016/05/15 v2.6 Base part for package epstopdf
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/oberdiek/grfext.sty
+Package: grfext 2016/05/16 v1.2 Manage graphics extensions (HO)
+
+(/usr/local/texlive/2018/texmf-dist/tex/generic/oberdiek/kvdefinekeys.sty
+Package: kvdefinekeys 2016/05/16 v1.4 Define keys (HO)
+))
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
+38.
+Package grfext Info: Graphics extension search list:
+(grfext)             [.pdf,.png,.jpg,.mps,.jpeg,.jbig2,.jb2,.PDF,.PNG,.JPG,.JPE
+G,.JBIG2,.JB2,.eps]
+(grfext)             \AppendGraphicsExtensions on input line 456.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
+e
+))
+Package caption Info: Begin \AtBeginDocument code.
+Package caption Info: float package is loaded.
+Package caption Info: End \AtBeginDocument code.
+Package biblatex Info: Input encoding 'utf8' detected.
+Package biblatex Info: Automatic encoding selection.
+(biblatex)             Assuming data encoding 'utf8'.
+\openout4 = `"Cosserat Breakage Mechanics with porosity.bcf"'.
+
+Package biblatex Info: Trying to load bibliographic data...
+Package biblatex Info: ... file '"Cosserat Breakage Mechanics with porosity".bb
+l' found.
+
+(./Cosserat Breakage Mechanics with porosity.bbl)
+Package biblatex Info: Reference section=0 on input line 5.
+Package biblatex Info: Reference segment=0 on input line 5.
+LaTeX Font Info:    Try loading font information for U+msa on input line 15.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Try loading font information for U+msb on input line 15.
+
+(/usr/local/texlive/2018/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+Underfull \hbox (badness 10000) in paragraph at lines 30--33
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 36--39
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 45--47
+
+ []
+
+[1
+
+{/usr/local/texlive/2018/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
+Underfull \hbox (badness 10000) in paragraph at lines 50--54
+
+ []
+
+<Images/Concept/breakage_definition_version_4.pdf, id=13, 256.15732pt x 160.098
+33pt>
+File: Images/Concept/breakage_definition_version_4.pdf Graphic file (type pdf)
+<use Images/Concept/breakage_definition_version_4.pdf>
+Package pdftex.def Info: Images/Concept/breakage_definition_version_4.pdf  used
+ on input line 80.
+(pdftex.def)             Requested size: 256.15668pt x 160.09792pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 84--86
+
+ []
+
+[2 <./Images/Concept/breakage_definition_version_4.pdf>]
+Underfull \hbox (badness 10000) in paragraph at lines 88--91
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 126--128
+
+ []
+
+[3]
+Underfull \hbox (badness 10000) in paragraph at lines 140--143
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 157--160
+
+ []
+
+[4]
+Underfull \hbox (badness 10000) in paragraph at lines 165--168
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 174--177
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 185--188
+
+ []
+
+[5]
+LaTeX Font Info:    Try loading font information for OMS+cmr on input line 213.
+
+ (/usr/local/texlive/2018/texmf-dist/tex/latex/base/omscmr.fd
+File: omscmr.fd 2014/09/29 v2.5h Standard LaTeX font definitions
+)
+LaTeX Font Info:    Font shape `OMS/cmr/m/n' in size <10> not available
+(Font)              Font shape `OMS/cmsy/m/n' tried instead on input line 213.
+<Images/Concept/non_linear_scaling.pdf, id=56, 602.25pt x 451.6875pt>
+File: Images/Concept/non_linear_scaling.pdf Graphic file (type pdf)
+<use Images/Concept/non_linear_scaling.pdf>
+Package pdftex.def Info: Images/Concept/non_linear_scaling.pdf  used on input l
+ine 216.
+(pdftex.def)             Requested size: 301.12425pt x 225.84319pt.
+ [6 <./Images/Concept/non_linear_scaling.pdf>]
+Underfull \hbox (badness 10000) in paragraph at lines 230--232
+
+ []
+
+[7]
+Underfull \hbox (badness 10000) in paragraph at lines 287--308
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 316--319
+
+ []
+
+[8]
+Underfull \hbox (badness 10000) in paragraph at lines 336--340
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 336--340
+
+ []
+
+<Images/Constant_volume/Calibrated/Linear/calibrated_linear_yield_surfaces_vers
+ion_1.pdf, id=70, 803.0pt x 602.25pt>
+File: Images/Constant_volume/Calibrated/Linear/calibrated_linear_yield_surfaces
+_version_1.pdf Graphic file (type pdf)
+<use Images/Constant_volume/Calibrated/Linear/calibrated_linear_yield_surfaces_
+version_1.pdf>
+Package pdftex.def Info: Images/Constant_volume/Calibrated/Linear/calibrated_li
+near_yield_surfaces_version_1.pdf  used on input line 346.
+(pdftex.def)             Requested size: 481.80373pt x 361.35278pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 342--349
+
+ []
+
+[9]
+<Images/Constant_volume/Calibrated/Nonlinear/calibrated_nonlinear_yield_surface
+s_version_1.pdf, id=74, 803.0pt x 602.25pt>
+File: Images/Constant_volume/Calibrated/Nonlinear/calibrated_nonlinear_yield_su
+rfaces_version_1.pdf Graphic file (type pdf)
+<use Images/Constant_volume/Calibrated/Nonlinear/calibrated_nonlinear_yield_sur
+faces_version_1.pdf>
+Package pdftex.def Info: Images/Constant_volume/Calibrated/Nonlinear/calibrated
+_nonlinear_yield_surfaces_version_1.pdf  used on input line 353.
+(pdftex.def)             Requested size: 481.80373pt x 361.35278pt.
+ [10 <./Images/Constant_volume/Calibrated/Linear/calibrated_linear_yield_surfac
+es_version_1.pdf>]
+<Images/Constant_volume/Calibrated/Linear/calibrated_linear_constant_volume_int
+egration_version_1.pdf, id=79, 853.1875pt x 1003.75pt>
+File: Images/Constant_volume/Calibrated/Linear/calibrated_linear_constant_volum
+e_integration_version_1.pdf Graphic file (type pdf)
+<use Images/Constant_volume/Calibrated/Linear/calibrated_linear_constant_volume
+_integration_version_1.pdf>
+Package pdftex.def Info: Images/Constant_volume/Calibrated/Linear/calibrated_li
+near_constant_volume_integration_version_1.pdf  used on input line 360.
+(pdftex.def)             Requested size: 511.91646pt x 602.25465pt.
+ [11 <./Images/Constant_volume/Calibrated/Nonlinear/calibrated_nonlinear_yield_
+surfaces_version_1.pdf>]
+<Images/Constant_volume/chi_sensitivity/Linear/chi_sensitivity_linear_constant_
+volume_integration_version_1.pdf, id=84, 853.1875pt x 1003.75pt>
+File: Images/Constant_volume/chi_sensitivity/Linear/chi_sensitivity_linear_cons
+tant_volume_integration_version_1.pdf Graphic file (type pdf)
+<use Images/Constant_volume/chi_sensitivity/Linear/chi_sensitivity_linear_const
+ant_volume_integration_version_1.pdf>
+Package pdftex.def Info: Images/Constant_volume/chi_sensitivity/Linear/chi_sens
+itivity_linear_constant_volume_integration_version_1.pdf  used on input line 36
+7.
+(pdftex.def)             Requested size: 511.91646pt x 602.25465pt.
+ [12 <./Images/Constant_volume/Calibrated/Linear/calibrated_linear_constant_vol
+ume_integration_version_1.pdf>]
+[13]
+<Images/Constant_volume/zeta_sensitivity/Linear/zeta_sensitivity_linear_constan
+t_volume_integration_version_1.pdf, id=93, 853.1875pt x 1003.75pt>
+File: Images/Constant_volume/zeta_sensitivity/Linear/zeta_sensitivity_linear_co
+nstant_volume_integration_version_1.pdf Graphic file (type pdf)
+<use Images/Constant_volume/zeta_sensitivity/Linear/zeta_sensitivity_linear_con
+stant_volume_integration_version_1.pdf>
+Package pdftex.def Info: Images/Constant_volume/zeta_sensitivity/Linear/zeta_se
+nsitivity_linear_constant_volume_integration_version_1.pdf  used on input line 
+375.
+(pdftex.def)             Requested size: 511.91646pt x 602.25465pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 371--378
+
+ []
+
+[14 <./Images/Constant_volume/chi_sensitivity/Linear/chi_sensitivity_linear_con
+stant_volume_integration_version_1.pdf>] [15] [16 <./Images/Constant_volume/zet
+a_sensitivity/Linear/zeta_sensitivity_linear_constant_volume_integration_versio
+n_1.pdf>]
+<Images/Constant_confining_stress/Calibrated/Linear/calibrated_linear_constant_
+stress_integration_version_1.pdf, id=105, 853.1875pt x 1003.75pt>
+File: Images/Constant_confining_stress/Calibrated/Linear/calibrated_linear_cons
+tant_stress_integration_version_1.pdf Graphic file (type pdf)
+<use Images/Constant_confining_stress/Calibrated/Linear/calibrated_linear_const
+ant_stress_integration_version_1.pdf>
+Package pdftex.def Info: Images/Constant_confining_stress/Calibrated/Linear/cal
+ibrated_linear_constant_stress_integration_version_1.pdf  used on input line 38
+5.
+(pdftex.def)             Requested size: 511.91646pt x 602.25465pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 381--388
+
+ []
+
+[17]
+<Images/Constant_confining_stress/chi_sensitivity/Linear/chi_sensitivity_linear
+_constant_stress_integration_version_1.pdf, id=110, 853.1875pt x 1003.75pt>
+File: Images/Constant_confining_stress/chi_sensitivity/Linear/chi_sensitivity_l
+inear_constant_stress_integration_version_1.pdf Graphic file (type pdf)
+<use Images/Constant_confining_stress/chi_sensitivity/Linear/chi_sensitivity_li
+near_constant_stress_integration_version_1.pdf>
+Package pdftex.def Info: Images/Constant_confining_stress/chi_sensitivity/Linea
+r/chi_sensitivity_linear_constant_stress_integration_version_1.pdf  used on inp
+ut line 393.
+(pdftex.def)             Requested size: 511.91646pt x 602.25465pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 389--396
+
+ []
+
+[18 <./Images/Constant_confining_stress/Calibrated/Linear/calibrated_linear_con
+stant_stress_integration_version_1.pdf>] [19]
+<Images/Constant_confining_stress/zeta_sensitivity/Linear/zeta_sensitivity_line
+ar_constant_stress_integration_version_1.pdf, id=119, 853.1875pt x 1003.75pt>
+File: Images/Constant_confining_stress/zeta_sensitivity/Linear/zeta_sensitivity
+_linear_constant_stress_integration_version_1.pdf Graphic file (type pdf)
+<use Images/Constant_confining_stress/zeta_sensitivity/Linear/zeta_sensitivity_
+linear_constant_stress_integration_version_1.pdf>
+Package pdftex.def Info: Images/Constant_confining_stress/zeta_sensitivity/Line
+ar/zeta_sensitivity_linear_constant_stress_integration_version_1.pdf  used on i
+nput line 401.
+(pdftex.def)             Requested size: 511.91646pt x 602.25465pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 397--404
+
+ []
+
+[20 <./Images/Constant_confining_stress/chi_sensitivity/Linear/chi_sensitivity_
+linear_constant_stress_integration_version_1.pdf>] [21] [22 <./Images/Constant_
+confining_stress/zeta_sensitivity/Linear/zeta_sensitivity_linear_constant_stres
+s_integration_version_1.pdf>]
+<Images/Drained_triaxial/Calibrated/Linear/calibrated_linear_drained_triaxial_i
+ntegration_version_1.pdf, id=131, 853.1875pt x 1003.75pt>
+File: Images/Drained_triaxial/Calibrated/Linear/calibrated_linear_drained_triax
+ial_integration_version_1.pdf Graphic file (type pdf)
+<use Images/Drained_triaxial/Calibrated/Linear/calibrated_linear_drained_triaxi
+al_integration_version_1.pdf>
+Package pdftex.def Info: Images/Drained_triaxial/Calibrated/Linear/calibrated_l
+inear_drained_triaxial_integration_version_1.pdf  used on input line 410.
+(pdftex.def)             Requested size: 511.91646pt x 602.25465pt.
+ [23]
+<Images/Drained_triaxial/chi_sensitivity/Linear/chi_sensitivity_linear_drained_
+triaxial_integration_version_1.pdf, id=135, 853.1875pt x 1003.75pt>
+File: Images/Drained_triaxial/chi_sensitivity/Linear/chi_sensitivity_linear_dra
+ined_triaxial_integration_version_1.pdf Graphic file (type pdf)
+<use Images/Drained_triaxial/chi_sensitivity/Linear/chi_sensitivity_linear_drai
+ned_triaxial_integration_version_1.pdf>
+Package pdftex.def Info: Images/Drained_triaxial/chi_sensitivity/Linear/chi_sen
+sitivity_linear_drained_triaxial_integration_version_1.pdf  used on input line 
+418.
+(pdftex.def)             Requested size: 511.91646pt x 602.25465pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 414--421
+
+ []
+
+[24 <./Images/Drained_triaxial/Calibrated/Linear/calibrated_linear_drained_tria
+xial_integration_version_1.pdf>] [25]
+<Images/Drained_triaxial/zeta_sensitivity/Linear/zeta_sensitivity_linear_draine
+d_triaxial_integration_version_1.pdf, id=144, 853.1875pt x 1003.75pt>
+File: Images/Drained_triaxial/zeta_sensitivity/Linear/zeta_sensitivity_linear_d
+rained_triaxial_integration_version_1.pdf Graphic file (type pdf)
+<use Images/Drained_triaxial/zeta_sensitivity/Linear/zeta_sensitivity_linear_dr
+ained_triaxial_integration_version_1.pdf>
+Package pdftex.def Info: Images/Drained_triaxial/zeta_sensitivity/Linear/zeta_s
+ensitivity_linear_drained_triaxial_integration_version_1.pdf  used on input lin
+e 426.
+(pdftex.def)             Requested size: 511.91646pt x 602.25465pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 422--429
+
+ []
+
+[26 <./Images/Drained_triaxial/chi_sensitivity/Linear/chi_sensitivity_linear_dr
+ained_triaxial_integration_version_1.pdf>] [27] [28 <./Images/Drained_triaxial/
+zeta_sensitivity/Linear/zeta_sensitivity_linear_drained_triaxial_integration_ve
+rsion_1.pdf>] [29] [30]
+Underfull \hbox (badness 10000) in paragraph at lines 448--451
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 490--493
+
+ []
+
+[31] [32] (./Cosserat Breakage Mechanics with porosity.aux)
+Package logreq Info: Writing requests to '"Cosserat Breakage Mechanics with por
+osity".run.xml'.
+\openout1 = `"Cosserat Breakage Mechanics with porosity.run.xml"'.
+
+ ) 
+Here is how much of TeX's memory you used:
+ 11397 strings out of 492642
+ 201425 string characters out of 6129370
+ 645154 words of memory out of 5000000
+ 15102 multiletter control sequences out of 15000+600000
+ 12670 words of font info for 49 fonts, out of 8000000 for 9000
+ 1141 hyphenation exceptions out of 8191
+ 61i,17n,74p,3747b,2196s stack positions out of 5000i,500n,10000p,200000b,80000s
+</usr/local/texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
+></usr/local/texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb>
+</usr/local/texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb>
+</usr/local/texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><
+/usr/local/texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></
+usr/local/texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></us
+r/local/texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/
+local/texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/lo
+cal/texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/loca
+l/texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/
+texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/local/te
+xlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmr17.pfb></usr/local/texl
+ive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb></usr/local/texlive
+/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/local/texlive/20
+18/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/local/texlive/2018/
+texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2018/tex
+mf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2018/texm
+f-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive/2018/texmf-
+dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2018/texmf-d
+ist/fonts/type1/public/amsfonts/cm/cmti8.pfb></usr/local/texlive/2018/texmf-dis
+t/fonts/type1/public/amsfonts/cm/cmtt10.pfb>
+Output written on "Cosserat Breakage Mechanics with porosity.pdf" (32 pages, 15
+44516 bytes).
+PDF statistics:
+ 236 PDF objects out of 1000 (max. 8388607)
+ 165 compressed objects within 2 object streams
+ 0 named destinations out of 1000 (max. 500000)
+ 66 words of extra memory for PDF output out of 10000 (max. 10000000)
+

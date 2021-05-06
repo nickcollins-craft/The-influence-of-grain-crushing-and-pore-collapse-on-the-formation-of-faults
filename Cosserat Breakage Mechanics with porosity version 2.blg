@@ -1,0 +1,28 @@
+[0] Config.pm:302> INFO - This is Biber 2.9
+[0] Config.pm:305> INFO - Logfile is 'Cosserat Breakage Mechanics with porosity version 2.blg'
+[15] biber:313> INFO - === Thu Apr 29, 2021, 15:02:34
+[27] Biber.pm:371> INFO - Reading 'Cosserat Breakage Mechanics with porosity version 2.bcf'
+[64] Biber.pm:857> INFO - Found 16 citekeys in bib section 0
+[73] Biber.pm:3981> INFO - Processing section 0
+[79] Biber.pm:4154> INFO - Looking for bibtex format file 'library.bib' for section 0
+[143] bibtex.pm:1468> INFO - LaTeX decoding ...
+[882] bibtex.pm:1294> INFO - Found BibTeX data source 'library.bib'
+[888] Utils.pm:169> WARN - Duplicate entry key: 'Ando2017' in file 'library.bib', skipping ...
+[894] Utils.pm:169> WARN - Duplicate entry key: 'Tengattini2015' in file 'library.bib', skipping ...
+[903] Utils.pm:169> WARN - Duplicate entry key: 'Chambon2003' in file 'library.bib', skipping ...
+[904] Utils.pm:169> WARN - Duplicate entry key: 'Poulet2014' in file 'library.bib', skipping ...
+[905] Utils.pm:169> WARN - Duplicate entry key: 'Wu2020' in file 'library.bib', skipping ...
+[916] Utils.pm:169> WARN - Duplicate entry key: 'Triantafyllidis1986' in file 'library.bib', skipping ...
+[920] Utils.pm:169> WARN - Duplicate entry key: 'Charlotte2006' in file 'library.bib', skipping ...
+[953] Utils.pm:169> WARN - month field 'aug' in entry 'Collins-Craft2020' is not an integer - this will probably not sort properly.
+[982] Utils.pm:169> WARN - month field 'jun' in entry 'Alaei2021' is not an integer - this will probably not sort properly.
+[984] Utils.pm:169> WARN - month field 'nov' in entry 'Germain1973' is not an integer - this will probably not sort properly.
+[996] Utils.pm:169> WARN - month field 'jul' in entry 'Goddard1990' is not an integer - this will probably not sort properly.
+[997] Utils.pm:169> WARN - BibTeX subsystem: /tmp/DdK21xB0Mz/library.bib_27112.utf8, line 6, warning: 172 characters of junk seen at toplevel
+[1010] UCollate.pm:68> INFO - Overriding locale 'en-UK' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[1010] UCollate.pm:68> INFO - Overriding locale 'en-UK' defaults 'variable = shifted' with 'variable = non-ignorable'
+[1010] Biber.pm:3809> INFO - Sorting list 'nyt/global//global/global' of type 'entry' with template 'nyt' and locale 'en-UK'
+[1010] Biber.pm:3815> INFO - No sort tailoring available for locale 'en-UK'
+[1024] bbl.pm:617> INFO - Writing 'Cosserat Breakage Mechanics with porosity version 2.bbl' with encoding 'UTF-8'
+[1029] bbl.pm:720> INFO - Output to Cosserat Breakage Mechanics with porosity version 2.bbl
+[1030] Biber.pm:110> INFO - WARNINGS: 12
