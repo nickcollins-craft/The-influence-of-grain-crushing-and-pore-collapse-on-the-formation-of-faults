@@ -37,14 +37,14 @@ stressdot = [0. 0. 0; 0 0 0; 0 0 0]
 coupledot = [0. 0. 0; 0 0 0; 0 0 0]
 
 # Initial conditions
-#=γ_e = [elastic_strain_initial/4 0 0; 0 elastic_strain_initial/6 0; 0 0 elastic_strain_initial/6]
+γ_e = [elastic_strain_initial/4 0 0; 0 elastic_strain_initial/6 0; 0 0 elastic_strain_initial/6]
 κ_e = [0. 0. 0.; 0. 0. 0.; 0. 0. 0.]
 B = B_nought
-φ = φ_nought=#
-B = 2.0330491876059324e-28
+φ = φ_nought
+#=B = 2.0330491876059324e-28
 φ = 0.49999999999946015
 γ_e = [0.03833281650159251 0.024000000000000014 0.0; 0.024000000000000014 0.02555521099483611 0.0; 0.0 0.0 0.02555521099483611]
-κ_e = [0.0 0.0 0.0; 0.0 0.0 0.0; 0.0 0.0 0.0]
+κ_e = [0.0 0.0 0.0; 0.0 0.0 0.0; 0.0 0.0 0.0]=#
 
 # Generalised strain vector
 ε_dot = vcat(reshape(γtotdot, (ndim^2)), reshape(κtotdot, (ndim^2)))

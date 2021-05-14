@@ -179,9 +179,7 @@ function τ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float6
             τval[i, j] = (1 - θ_γ*B)*Celastic()[i, j, k, l]*γ_e[k, l]
         end
     else
-        @tensor begin
-            τval[i, j] = ((1 - φ)^3)*(ε_v_e(γ_e)*(1 - θ_γ*B)*Celastic()[i, j, k, l]*γ_e[k, l] + (1 - θ_γ*B)*C_dash()[k, l]*γ_e[i, j]*γ_e[k, l] + (dmax^2)*(1 - θ_κ*B)*D_dash()[k, l]*κ_e[i, j]*κ_e[k, l])
-        end
+        τval = s_dev(B, φ, γ_e, κ_e) + p(B, φ, γ_e, κ_e)*Matrix(1.0I, ndim, ndim)
     end
     return τval
 end
@@ -210,9 +208,9 @@ function EB(φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Floa
         end
     else
         @tensor begin
-            eb1 = Celastic()[i, j, k, l]*γ_e[i, j]*γ_e[k, l]
+            eb1 = Celastic()[i, j, k, l]*e_dev(γ_e)[i, j]*e_dev(γ_e)[k, l]
             eb2 = Delastic()[i, j, k, l]*κ_e[i, j]*κ_e[k, l]
-            eb = ((1 - φ)^3)*ε_v_e(γ_e)*θ_γ*eb1 + ((1 - φ)^3)*ε_v_e(γ_e)*θ_κ*(dmax^2)*eb2
+            eb = ((1 - φ)^3)*ε_v_e(γ_e)*(θ_γ*((K_bar/6)*(ε_v_e(γ_e)^2) + eb1) + θ_κ*(dmax^2)*eb2)
         end
     end
     return eb
@@ -220,8 +218,19 @@ end
 
 
 # Isotropic presure
-@tensor function p(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
-        p = (1/ndim)*τ(B, φ, γ_e, κ_e)[k, k]
+function p(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
+    if linear
+        @tensor begin
+            p = (1/ndim)*τ(B, φ, γ_e, κ_e)[k, k]
+        end
+    else
+        @tensor begin
+            t_1 = Celastic()[i, j, k, l]*e_dev(γ_e)[i, j]*e_dev(γ_e)[k, l]
+            t_2 = Delastic()[i, j, k, l]κ_e[i, j]*κ_e[k, l]
+            p = ((1 - φ)^3)*((K_bar/2)*(1 - θ_γ*B)*(1 + (1 - χ(B, φ))*ε_v_e(γ_e))*(ε_v_e(γ_e)^2)
+                + (1 + (3*(1 - χ(B, φ))*ε_v_e(γ_e)))*((1 - θ_γ*B)*t_1 + (dmax^2)*(1 - θ_κ*B)*t_2))
+        end
+    end
     return p
 end
 
@@ -235,8 +244,12 @@ end
 
 # Deviator stress
 function s_dev(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
-    pmat = p(B, φ, γ_e, κ_e)*Matrix(1.0I, ndim, ndim)
-    s_dev = τ(B, φ, γ_e, κ_e) - pmat
+    if linear
+        pmat = p(B, φ, γ_e, κ_e)*Matrix(1.0I, ndim, ndim)
+        s_dev = τ(B, φ, γ_e, κ_e) - pmat
+    else
+        s_dev = ((1 - φ)^3)*ε_v_e(γ_e)*(1 - θ_γ*B)*Celastic()[i, j, k, l]*e_dev(γ_e)[k, l]
+    end
     return s_dev
 end
 
@@ -258,11 +271,17 @@ end
 
 
 # Porosity energy
-@tensor function Eφ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
-    #Eφ_val = -1.0*p(B, γ_e, κ_e)/(1 - φ)
-    E1 = Celastic()[i, j, k, l]*γ_e[i, j]*γ_e[k, l]
-    E2 = Delastic()[i, j, k, l]*κ_e[i, j]*κ_e[k, l]
-    Eφ_val = 3*((1 - φ)^2)*ε_v_e(γ_e)*(1 - θ_γ*B)*E1 + 3*((1 - φ)^2)*ε_v_e(γ_e)*(dmax^2)*(1 - θ_κ*B)*E2
+function Eφ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
+    if linear
+        Eφ_val = -1.0*p(B, γ_e, κ_e)/(1 - φ)
+    else
+        @tensor begin
+            t_1 = Celastic()[i, j, k, l]*e_dev(γ_e)[i, j]*e_dev(γ_e)[k, l]
+            t_2 = Delastic()[i, j, k, l]*κ_e[i, j]*κ_e[k, l]
+            Eφ_val = ((1 - φ)^2)*((K_bar/2)*(1 - θ_γ*B)*(χ(B, φ)*ε_v_e(γ_e) - 1)*(ε_v_e(γ_e)^2)
+                    + (3*χ(B, φ)*ε_v_e(γ_e) - 1)*((1 - θ_γ*B)*t_1 + (dmax^2)*(1 - θ_κ*B)*t_2))
+        end
+    end
     return Eφ_val
 end
 
@@ -332,6 +351,15 @@ function dyΦdτ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{F
 end
 
 
+# Also include e_ij^p on its own
+function dyΦds(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+    sbit = s_dev(B, φ, γ_e, κ_e)
+    sbit_T = transpose(sbit)
+    deviatorpart = 2*(h1*sbit + h2*sbit_T)/((M*p(B, φ, γ_e, κ_e))^2)
+    return deviatorpart
+end
+
+
 # And κ_ij^p
 @tensor function dyΦdμ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
     dyΦdμ = zeros(Float64, (ndim, ndim))
@@ -348,6 +376,18 @@ function dydτ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Flo
     tracepart = ((-2*(q(B, φ, γ_e, κ_e)^2))/(3*(M^2)*(p(B, φ, γ_e, κ_e)^3)))*Matrix(1.0I, ndim, ndim)
     dydτ = tracepart + deviatorpart
     return dydτ
+end
+
+
+function dydq(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+    qpart = 2*q(B, φ, γ_e, κ_e)/((M*p(B, φ, γ_e, κ_e))^2)
+    return qpart
+end
+
+
+function dydp(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+    ppart = ((-2*(q(B, φ, γ_e, κ_e)^2))/(3*(M^2)*(p(B, φ, γ_e, κ_e)^3)))
+    return ppart
 end
 
 
@@ -446,6 +486,101 @@ function dτdφ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Fl
 end
 
 
+function dqds(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+    dqds = (1/q(B, φ, γ_e, κ_e))*(h1*s_dev(B, φ, γ_e, κ_e) + h2*np.transpose(s_dev(B, φ, γ_e, κ_e)))
+    return dqds
+end
+
+
+function dqdμ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+    dqdμ = (1/q(B, φ, γ_e, κ_e))*(h3*m_dev(B, φ, γ_e, κ_e) + h4*np.transpose(m_dev(B, φ, γ_e, κ_e)))
+    return dqdμ
+end
+
+
+function dqdB(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+    dqdμ = (1/(2*q(B, φ, γ_e, κ_e)))*(θ_κ/((dmax^2)*(1 - θ_κ*B)^2))*(h3*m_dev(B, φ, γ_e, κ_e) + h4*np.transpose(m_dev(B, φ, γ_e, κ_e)))
+    return dqdμ
+end
+
+
+@tensor function dsdφ(B::Float64, φ::Float64, γ_e::Array{Float64, 2})::Array{Float64, 2}
+    dsdφ = zeros(Float64, (ndim, ndim))
+    dsdφ[i, j] = -3*((1 - φ)^2)*ε_v_e(γ_e)*(1 - θ_γ*B)*Celastic()[i, j, k, l]*e_dev(γ_e)[k, l]
+    return dsdφ
+end
+
+
+@tensor function dsdB(φ::Float64, γ_e::Array{Float64, 2})::Array{Float64, 2}
+    t_1 = zeros(Float64, (ndim, ndim))
+    t_1[i, j] = Celastic()[i, j, k, l]*e_dev(γ_e)[k, l]
+    dsdB = -θ_γ*((1 - φ)^3)*t_1
+    return dsdB
+end
+
+
+@tensor function dsdε(B::Float64, φ::Float64, γ_e::Array{Float64, 2})::Array{Float64, 2}
+    t_1 = zeros(Float64, (ndim, ndim))
+    t_1[i, j] = Celastic()[i, j, k, l]*e_dev(γ_e)[k, l]
+    dsdε[i, j] = ((1 - φ)^3)*(1 - θ_γ*B)*t_1
+    return dsdε
+end
+
+
+function dsde(B::Float64, φ::Float64, γ_e::Array{Float64, 2})::Array{Float64, 4}
+    dsde = ((1 - φ)^3)*ε_v_e(γ_e)*(1 - θ_γ*B)*Celastic()
+    return dsde
+end
+
+
+@tensor function dpdφ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
+    t_1 = Celastic()[i, j, k, l]*e_dev(γ_e)[i, j]*e_dev(γ_e)[k, l]
+    t_2 = Delastic()[i, j, k, l]*κ_e[i, j]*κ_e[k, l]
+    dpdφ = -3*((1 - φ)^2)*((K_bar/2)*(1 - θ_γ*B)*(1 + (1 - χ(B, φ))*ε_v_e(γ_e))*(ε_v_e(γ_e)^2)
+            + (1 + 3*(1 - χ(B, φ))*ε_v_e(γ_e))*((1 - θ_γ*B)*t_1 + (dmax^2)*(1 - θ_κ*B)*t_2))
+    return dpdφ
+end
+
+
+@tensor function dpdχ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
+    t_1 = Celastic()[i, j, k, l]*e_dev(γ_e)[i, j]*e_dev(γ_e)[k, l]
+    t_2 = Delastic()[i, j, k, l]*κ_e[i, j]*κ_e[k, l]
+    dpdχ = ((1 - φ)^3)*(-(K_bar/2)*(1 - θ_γ*B)*(ε_v_e(γ_e)^3) - ε_v_e(γ_e)*((1 - θ_γ*B)*t_1 + (dmax^2)*(1 - θ_κ*B)*t_2))
+    return dpdχ
+end
+
+
+@tensor function dpdB(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
+    t_1 = Celastic()[i, j, k, l]*e_dev(γ_e)[i, j]*e_dev(γ_e)[k, l]
+    t_2 = Delastic()[i, j, k, l]*κ_e[i, j]*κ_e[k, l]
+    dpdB = ((1 - φ)^3)*(-θ_γ*(K_bar/2)*(1 + (1 - χ(B, φ))*ε_v_e(γ_e))*(ε_v_e(γ_e)^2) + (1 + 3*(1 - χ(B, φ))*ε_v_e(γ_e))*(-θ_γ*t_1 - θ_κ*(dmax^2)*t_2))
+    return dpdB
+end
+
+
+@tensor function dpdε(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
+    t_1 = Celastic()[i, j, k, l]*e_dev(γ_e)[i, j]*e_dev(γ_e)[k, l]
+    t_2 = Delastic()[i, j, k, l]*κ_e[i, j]*κ_e[k, l]
+    dpdε = ((1 - φ)^3)*((K_bar/2)*(1 - θ_γ*B)*(2 + 3*(1 - χ(B, φ))*ε_v_e(γ_e))*ε_v_e(γ_e)
+            + 3*(1 - χ(B, φ))*((1 - θ_γ*B)*t_1 + (dmax^2)*(1 - θ_κ*B)*t_2))
+    return dpdε
+end
+
+
+@tensor function dpde(B::Float64, φ::Float64, γ_e::Array{Float64, 2})::Array{Float64, 2}
+    dpde = zeros(Float64, (ndim, ndim))
+    dpde[k, l] = 2*((1 - φ)^3)*(1 + 3*(1 - χ(B, φ))*ε_v_e(γ_e))*(1 - θ_γ*B)*Celastic()[i, j, k, l]*e_dev(γ_e)[i, j]
+    return dpde
+end
+
+
+@tensor function dpdκ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+    dpdκ = zeros(Float64, (ndim, ndim))
+    dpdκ[k, l] = 2*((1 - φ)^3)*(1 + 3*(1 - χ(B, φ))*ε_v_e(γ_e))*(dmax^2)*(1 - θ_κ*B)*Delastic()[i, j, k, l]*κ_e[i, j]
+    return dpdκ
+end
+
+
 function dμdγ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 4}
     dμdγ = zeros(Float64, (ndim, ndim, ndim, ndim))
     if linear
@@ -456,6 +591,13 @@ function dμdγ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Fl
         end
         return dμdγ
     end
+end
+
+
+@tensor function dμdε(B::Float64, φ::Float64, κ_e::Array{Float64, 2})::Array{Float64, 2}
+    dμdε = zeros(Float64, (ndim, ndim))
+    dμdε[i, j] = ((1 - φ)^3)*(dmax^2)(1 - θ_κ*B)*Delastic()[i, j, k, l]*κ[k, l]
+    return dμdε
 end
 
 
@@ -497,23 +639,26 @@ function dμdφ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Fl
 end
 
 
-function dEBdγ(φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+@tensor function dEBdγ(φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
     dEBdγ = zeros(Float64, (ndim, ndim))
     # Already includes x2 factor, for elastic tensor derivative as well
-    if linear
-        @tensor begin
-            dEBdγ[i, j] = θ_γ*Celastic()[i, j, k, l]*γ_e[k, l]
-        end
-    else
-        @tensor begin
-            # Include x2 factor
-            dEBdγ[k, l] = 2*((1 - φ)^3)*θ_γ*C_dash()[i, j]*γ_e[i, j]*γ_e[k, l]
-            dEBdγ[k, l] = dEBdγ[k, l] + 2*((1 - φ)^3)*θ_γ*ε_v_e(γ_e)*Celastic()[i, j, k, l]*γ_e[i, j]
-            # No x2 factor for the curvature part because it just differentiates with ε_v_e
-            dEBdγ[k, l] = dEBdγ[k, l] + ((1 - φ)^3)*θ_κ*(dmax^2)*D_dash()[i, j]*κ_e[i, j]*κ_e[k, l]
-        end
-    end
+    dEBdγ[i, j] = θ_γ*Celastic()[i, j, k, l]*γ_e[k, l]
     return dEBdγ
+end
+
+
+@tensor function dEBdε(φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+    t_1 = Celastic()[i, j, k, l]*e_dev(γ_e)[i, j]*e_dev(γ_e)[k, l]
+    t_2 = Delastic()[i, j, k, l]*κ_e[i, j]*κ_e[k, l]
+    dEBdε = ((1 - φ)^3)*(θ_γ*((K_bar/2)*ε_v_e(γ_e)^2 + t_1) + θ_κ*(dmax^2)*t_2)
+    return dEBdε
+end
+
+
+@tensor function dEBde(φ::Float64, γ_e::Array{Float64, 2})::Array{Float64, 2}
+    dEBdε = zeros(Float64, (ndim, ndim))
+    dEBdε[k, l] = 2*((1 - φ)^3)*θ_γ*ε_v_e(γ_e)*Celastic()[i, j, k, l]*e_dev(γ_e)[i, j]
+    return dEBdε
 end
 
 
@@ -533,10 +678,20 @@ function dEBdκ(φ::Float64, γ_e::Array{Float64}, κ_e::Array{Float64, 2})::Arr
 end
 
 
-@tensor function dEBdφ(φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
-    d1 = Celastic()[i, j, k, l]*γ_e[i, j]*γ_e[k, l]
-    d2 = Delastic()[i, j, k, l]*κ_e[i, j]*κ_e[k, l]
-    dEBdφ = -3*((1 - φ)^2)*ε_v_e(γ_e)*(θ_γ*d1 + θ_κ*(dmax^2)*d2)
+function dEBdφ(φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
+    if linear
+        @tensor begin
+            d1 = Celastic()[i, j, k, l]*γ_e[i, j]*γ_e[k, l]
+            d2 = Delastic()[i, j, k, l]*κ_e[i, j]*κ_e[k, l]
+            dEBdφ = -3*((1 - φ)^2)*ε_v_e(γ_e)*(θ_γ*d1 + θ_κ*(dmax^2)*d2)
+        end
+    else
+        @tensor begin
+            t_1 = Celastic()[i, j, k, l]*e_dev(γ_e)[i, j]*e_dev(γ_e)[k, l]
+            t_2 = Delastic()[i, j, k, l]*κ_e[i, j]*κ_e[k, l]
+            dEBdφ = -3*((1 - φ)^2)*ε_v_e(γ_e)*(θ_γ*((K/6)*ε_v_e(γ_e)^2 + t_1) + θ_κ*(dmax^2)*t_2)
+        end
+    end
     return dEBdφ
 end
 
@@ -556,9 +711,9 @@ function dχdB(B::Float64, φ::Float64)::Float64
         B_use = B
     end
     top = φmax(B_use) - φ
-    top_dev = -1.0*α_u*u_index*(1 - B_use)^(u_index - 1)
+    top_dev = -α_u*u_index*exp(-u_index*B_use)*((1 - B_use)^(u_index - 1) + (1 - B_use)^u_index)
     bottom = φmax(B_use) - φmin(B_use)
-    bottom_dev = -1.0*α_u*u_index*(1 - B_use)^(u_index - 1) + α_l*l_index*(1 - B_use)^(l_index - 1)
+    bottom_dev = -α_u*u_index*exp(-u_index*B_use)*((1 - B_use)^(u_index - 1) + (1 - B_use)^u_index) + α_l*l_index*exp(-l_index*B_use)*((1 - B_use)^(l_index - 1) + (1 - B_use)^l_index)
     dχdB = (top_dev*bottom - top*bottom_dev)/(bottom^2)
     return dχdB
 end
@@ -567,6 +722,74 @@ end
 function dφedotdγedot(φ::Float64)::Array{Float64, 2}
     dφedotdγedot = -((2*ν_g)^(1/φ))*(1 - φ)*Matrix(1.0I, ndim, ndim)
     return dφedotdγedot
+end
+
+
+# Write the helper functions "A_x" for the plastic multiplier when we decompose into volumetric and deviatoric
+function A_1(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
+    part_1 = dydEB(B, φ, γ_e, κ_e)*(dEBdφ(φ, γ_e, κ_e)*dφedotdγedot(φ) + dEBdε(φ, γ_e, κ_e))
+    part_2 = dydχ(B, φ, γ_e, κ_e)*dχdφ(B, φ)*dφedotdγedot(φ)
+    part_3 = dydq(B, φ, γ_e, κ_e)*(dqds(B, φ, γ_e, κ_e)*(dsdφ(B, φ, γ_e, κ_e)*dφedotdγedot(φ) + dsdε(B, φ, γ_e, κ_e)) + dqdμ(B, φ, γ_e, κ_e)*(dμdφ(B, φ, γ_e, κ_e)*dφedotdγedot(φ) + dμdε(B, φ, κ_e)))
+    part_4 = dydp(B, φ, γ_e, κ_e)*(dφedotdγedot(φ)*(dpdφ(B, φ, γ_e, κ_e) + dpdχ(B, φ, γ_e, κ_e)*dχdφ(B, φ)) + dpdε(B, φ, γ_e, κ_e))
+    A_1 = part_1 + part_2 + part_3 + part_4
+    return A_1
+end
+
+
+@tensor function A_2(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+    A_2 = zeros(Float64, (ndim, ndim))
+    A_2[k, l] = dydEB(B, φ, γ_e, κ_e)*dEBde(φ, γ_e)[k, l] + dydq(B, φ, γ_e, κ_e)*dqds(B, φ, γ_e, κ_e)[i, j]*dsde(B, φ, γ_e)[i, j, k, l] + dydp(B, φ, γ_e, κ_e)*dpde(B, φ, γ_e)[k, l]
+    return A_2
+end
+
+
+@tensor function A_3(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+    A_3 = zeros(Float64, (ndim, ndim))
+    A_3[k, l] = dydEB(B, φ, γ_e, κ_e)*dEBdκ(φ, γ_e, κ_e)[k, l] + dydq(B, φ, γ_e, κ_e)*dqdμ(B, φ, γ_e, κ_e)[i, j]*dμdκ(B, φ, γ_e)[i, j, k, l] + dydp(B, φ, γ_e, κ_e)*dpdκ(B, φ, γ_e, κ_e)[k, l]
+    return A_3
+end
+
+
+@tensor function A_4(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
+    t_1 = dEBde(φ, γ_e, κ_e)[k, l]*dyΦds(B, φ, γ_e, κ_e)[k, l]
+    t_2 = dEBdκ(φ, γ_e, κ_e)[k, l]*dyΦdμ(B, φ, γ_e, κ_e)[k, l]
+    A_4 = dydEB(B, φ, γ_e, κ_e)*(-dEBdφ(φ, γ_e, κ_e)*((1/(1 - φ))*dφedotdγedot(φ)*dyΦdEφ(B, φ, γ_e, κ_e) + dyΦdEφ(B, φ, γ_e, κ_e)) - (1/(1 - φ))*dEBdε(φ, γ_e, κ_e)*dyΦdEφ(B, φ, γ_e, κ_e)
+        + t_1 + t_2)
+    return A_4
+end
+
+
+@tensor function A_5(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
+    t_1 = zeros(Float64, (ndim, ndim))
+    t_2 = zeros(Float64, (ndim, ndim))
+    t_1 = dsde(B, φ, γ_e, κ_e)[i, j, k, l]*dyΦds(B, φ, γ_e, κ_e)[k, l]
+    t_2 = dμdκ(B, φ, γ_e)[i, j, k, l]*dyΦdμ(B, φ, γ_e, κ_e)[k, l]
+    A_5 = dydq(B, φ, γ_e, κ_e)*(dqds(B, φ, γ_e, κ_e)[i, j]*(-dsdφ(B, φ, γ_e, κ_e)[i, j]*((1/(1 - φ))*dφedotdγedot(φ)*dyΦdEφ(B, φ, γ_e, κ_e) + dyΦdEφ(B, φ, γ_e, κ_e))
+        - (1/(1 - φ))*dsdε(B, φ, γ_e, κ_e)[i, j]*dyΦdEφ(B, φ, γ_e, κ_e) - dsdB(φ, γ_e, κ_e)[i, j]*dyΦdEB(B, φ, γ_e, κ_e) + t_1[i, j])
+        + dqdμ(B, φ, γ_e, κ_e)[i, j]*(-dμdφ(B, φ, γ_e, κ_e)[i, j]*((1/(1 - φ))*dφedotdγedot(φ)*dyΦdEφ(B, φ, γ_e, κ_e) + dyΦdEφ(B, φ, γ_e, κ_e))
+        - (1/(1 - φ))*dμdε(B, φ, κ_e)[i, j]*dyΦdEφ(B, φ, γ_e, κ_e) - dμdB(φ, γ_e, κ_e)[i, j]*dyΦdEB(B, φ, γ_e, κ_e) + t_2[i, j])
+        - dqdB(B, φ, γ_e, κ_e)*dyΦdEB(B, φ, γ_e, κ_e))
+    return A_5
+end
+
+
+@tensor function A_6(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
+    A_6 = dydp(B, φ, γ_e, κ_e)*(-dpdφ(B, φ, γ_e, κ_e)*((1/(1 - φ))*dφedotdγedot(φ)*dyΦdEφ(B, φ, γ_e, κ_e) + dyΦdEφ(B, φ, γ_e, κ_e)) - (1/(1 - φ))*dpdε(B, φ, γ_e, κ_e)[i, j]*dyΦdEφ(B, φ, γ_e, κ_e)
+        - dpdB(φ, γ_e, κ_e)[i, j]*dyΦdEB(B, φ, γ_e, κ_e) - dpdχ(B, φ, γ_e, κ_e)*(dχdB(B, φ)*dyΦdEB(B, φ, γ_e, κ_e) + dχdφ*((1/(1 - φ))*dφedotdγedot(φ)*dyΦdEφ(B, φ, γ_e, κ_e) + dyΦdEφ(B, φ, γ_e, κ_e)))
+        + dpde(B, φ, γ_e, κ_e)[k, l]*dyΦds(B, φ, γ_e, κ_e)[k, l] + dpdκ(B, φ, γ_e)[k, l]*dyΦdμ(B, φ, γ_e, κ_e)[k, l])
+    return A_6
+end
+
+
+function A_7(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
+    A_7 = dydB(B, φ, γ_e, κ_e)*dyΦdEB(B, φ, γ_e, κ_e)
+    return A_7
+end
+
+
+function A_8(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
+    A_8 = dydχ(B, φ, γ_e, κ_e)*(dχdB(B, φ)*dyΦdEB(B, φ, γ_e, κ_e) + dχdφ*((1/(1 - φ))*dφedotdγedot(φ)*dyΦdEφ(B, φ, γ_e, κ_e) + dyΦdEφ(B, φ, γ_e, κ_e)))
+    return A_8
 end
 
 
@@ -600,7 +823,7 @@ function γpart(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Fl
     if linear
         γpart = γstresspart(B, γ_e, κ_e) + γenergypart(B, φ, γ_e, κ_e) + γporositypart(B, φ, γ_e, κ_e)
     else
-        γpart = γstresspart(B, φ, γ_e, κ_e) + γcouplepart(B, φ, γ_e, κ_e) + γenergypart(B, φ, γ_e, κ_e) + γporositypart(B, φ, γ_e, κ_e)
+        γpart = (1/ndim)*A_1*Matrix(1.0I, (ndim, ndim)) + A_2  # I think this is the case, may need some fiddling with Kroneckers etc
     end
     return γpart
 end
@@ -630,7 +853,7 @@ function κpart(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Fl
     if linear
         κpart = κcouplepart(B, γ_e, κ_e) + κenergypart(B, φ, γ_e, κ_e)
     else
-        κpart = κstresspart(B, φ, γ_e, κ_e) + κcouplepart(B, φ, γ_e, κ_e) + κenergypart(B, φ, γ_e, κ_e)
+        κpart = A_3
     end
     return κpart
 end
@@ -723,7 +946,10 @@ end
 
 
 function λdenom(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
-    λdenom = stresspart(B, φ, γ_e, κ_e) + couplepart(B, φ, γ_e, κ_e) + energypart(B, φ, γ_e, κ_e) + porositypart(B, φ, γ_e, κ_e) - breakagepart(B, φ, γ_e, κ_e)
+    if linear
+        λdenom = stresspart(B, φ, γ_e, κ_e) + couplepart(B, φ, γ_e, κ_e) + energypart(B, φ, γ_e, κ_e) + porositypart(B, φ, γ_e, κ_e) - breakagepart(B, φ, γ_e, κ_e)
+    else
+        λdenom = A_4(B, φ, γ_e, κ_e) + A_5(B, φ, γ_e, κ_e) + A_6(B, φ, γ_e, κ_e) - A_7(B, φ, γ_e, κ_e) - A_8(B, φ, γ_e, κ_e)
     return λdenom
 end
 

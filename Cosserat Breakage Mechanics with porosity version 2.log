@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.18 (TeX Live 2017/Debian) (preloaded format=pdflatex 2021.4.6)  1 MAY 2021 18:04
+This is pdfTeX, Version 3.14159265-2.6-1.40.18 (TeX Live 2017/Debian) (preloaded format=pdflatex 2021.4.6)  14 MAY 2021 17:17
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -983,30 +983,25 @@ Underfull \hbox (badness 10000) in paragraph at lines 374--396
 
  []
 
-[10] [11]
-Overfull \hbox (11.84207pt too wide) detected at line 636
+[10] [11] [12] [13] [14]
+Overfull \hbox (39.89183pt too wide) detected at line 695
 []
  []
 
-[12] [13]
-Overfull \hbox (822.04495pt too wide) detected at line 692
-[]
- []
-
-[14] [15] [16] (./Cosserat Breakage Mechanics with porosity version 2.aux)
+[15] [16] [17] (./Cosserat Breakage Mechanics with porosity version 2.aux)
 Package logreq Info: Writing requests to '"Cosserat Breakage Mechanics with por
 osity version 2".run.xml'.
 \openout1 = `"Cosserat Breakage Mechanics with porosity version 2.run.xml"'.
 
  ) 
 Here is how much of TeX's memory you used:
- 11384 strings out of 492982
- 190801 string characters out of 6134897
- 663183 words of memory out of 5000000
- 14788 multiletter control sequences out of 15000+600000
+ 11404 strings out of 492982
+ 191432 string characters out of 6134897
+ 658183 words of memory out of 5000000
+ 14808 multiletter control sequences out of 15000+600000
  11503 words of font info for 45 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 62i,13n,74p,2599b,2206s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 62i,13n,74p,3757b,2206s stack positions out of 5000i,500n,10000p,200000b,80000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/shar
 e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texl
@@ -1026,11 +1021,11 @@ xmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist
 /type1/public/amsfonts/cm/cmsy5.pfb></usr/share/texlive/texmf-dist/fonts/type1/
 public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/
 amsfonts/symbols/msbm10.pfb>
-Output written on "Cosserat Breakage Mechanics with porosity version 2.pdf" (16
- pages, 381370 bytes).
+Output written on "Cosserat Breakage Mechanics with porosity version 2.pdf" (17
+ pages, 383733 bytes).
 PDF statistics:
- 157 PDF objects out of 1000 (max. 8388607)
- 115 compressed objects within 2 object streams
+ 160 PDF objects out of 1000 (max. 8388607)
+ 117 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  6 words of extra memory for PDF output out of 10000 (max. 10000000)
 

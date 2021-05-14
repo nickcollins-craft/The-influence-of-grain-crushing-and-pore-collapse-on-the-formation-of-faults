@@ -15,7 +15,7 @@ const u_index = 0.3
 const l_index = 0.3
 
 # Set whether to use linear or non-linear model
-const linear = true
+const linear = false
 
 # Set the material values
 const K = 13833.0

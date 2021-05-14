@@ -454,6 +454,51 @@
       \verb :scratch/ncollins/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/Kendall - 1978 - The impossibility of comminuting small particles by compression.pdf:pdf
       \endverb
     \endentry
+    \entry{Mogensen2018}{article}{}
+      \name{author}{2}{}{%
+        {{hash=1130c285f2b91c5fbcf2ccdc153698b1}{%
+           family={Mogensen},
+           familyi={M\bibinitperiod},
+           given={Patrick\bibnamedelima K.},
+           giveni={P\bibinitperiod\bibinitdelim K\bibinitperiod}}}%
+        {{hash=3abc5360f0fdc43d18ab4476e8278d3d}{%
+           family={Riseth},
+           familyi={R\bibinitperiod},
+           given={Asbjørn\bibnamedelima N.},
+           giveni={A\bibinitperiod\bibinitdelim N\bibinitperiod}}}%
+      }
+      \strng{namehash}{af1b93cc175f1ba442d707b6ec900d7b}
+      \strng{fullhash}{af1b93cc175f1ba442d707b6ec900d7b}
+      \strng{bibnamehash}{af1b93cc175f1ba442d707b6ec900d7b}
+      \strng{authorbibnamehash}{af1b93cc175f1ba442d707b6ec900d7b}
+      \strng{authornamehash}{af1b93cc175f1ba442d707b6ec900d7b}
+      \strng{authorfullhash}{af1b93cc175f1ba442d707b6ec900d7b}
+      \field{sortinit}{M}
+      \field{sortinithash}{cfd219b90152c06204fab207bc6c7cab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{Optim provides a range of optimization capabilities written in the Julia programming language (Bezanson et al. 2017). Our aim is to enable researchers, users, and other Julia packages to solve optimization problems without writing such algorithms themselves. The package supports optimization on manifolds, functions of complex numbers, and input types such as arbitrary precision vectors and matrices. We have implemented routines for derivative free, first-order, and second-order optimization methods. The user can provide derivatives themselves, or request that they are calculated using automatic differentiation or finite difference methods. The main focus of the package has currently been on unconstrained optimization, however, box-constrained optimization is supported, and a more comprehensive support for constraints is underway. Similar to Optim, the C library NLopt (Johnson 2008) contains a collection of nonlinear optimization routines. In Python, scipy.optimize supports many of the same algorithms as Optim does, and Pymanopt (Townsend, Niklas, and Weichwald 2016) is a toolbox for manifold optimization. Within the Julia community, the packages BlackBoxOptim.jl and Optimize.jl provide optimization capabilities focusing on derivative-free and large-scale smooth problems respectively. The packages Convex.jl and JuMP.jl (Dunning, Huchette, and Lubin 2017) define modelling languages for which users can formulate optimization problems. In contrast to the previously mentioned optimization codes, Convex and JuMP work as abstraction layers between the user and solvers from a other packages. Optimization routines As of version 0.14, the following optimization routines are available. • Second-order methods – Newton – Newton with trust region – Hessian-vector with trust region • First-order methods – BFGS – L-BFGS (with linear preconditioning) – Conjugate gradient (with linear preconditioning) – Gradient descent (with linear preconditioning) • Acceleration methods – Nonlinear GMRES – Objective acceleration • Derivative-free methods – Nelder–Mead – Simulated annealing – Particle swarm • Interval bound univariate methods Mogensen et al., (2018). Optim: A mathematical optimization package for Julia. Journal of Open Source Software, 3(24), 615. https://doi.org/10.21105/joss.00615 1 – Brent's method – Golden-section search The derivative based methods use line searches to assist convergence. Multiple line search algorithms are available, including interpolating backtracking and methods that aim to satisfy the Wolfe conditions. The optimization routines in this package have been used in both industrial and academic contexts. For example, parts of the internal work in the company Ternary Intelligence Inc. (Paramonov 2017) rely on the package. Notably, an upcoming book on optimization (Kochenderfer and Wheeler Forthcoming, 2018) uses Optim for its examples. Optim has been used for a wide range of applications in academic research, including optimal con-trol (Riseth, Dewynne, and Farmer 2017; Riseth 2017a), parameter estimation (Riseth and Taylor-King 2017; Rackauckas and Nie 2017; and Dony, He, and Stumpf 2018), quan-tum physics (Damle, Levitt, and Lin 2018), crystalline modelling (Chen and Ortner 2017; Braun, Buze, and Ortner 2017), and the large-scale astronomical cataloguing project Ce-leste (Regier et al. 2015; Regier et al. 2016). A new acceleration scheme for optimization (Riseth 2017b), and a preconditioning scheme for geometry optimisation (Packwood et al. 2016) have also been tested within the Optim framework.}
+      \field{eprinttype}{arXiv}
+      \field{issn}{2475-9066}
+      \field{journaltitle}{Journal of Open Source Software}
+      \field{number}{24}
+      \field{title}{{Optim: A mathematical optimization package for Julia}}
+      \field{volume}{3}
+      \field{year}{2018}
+      \field{pages}{615}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.21105/joss.00615
+      \endverb
+      \verb{eprint}
+      \verb arXiv:1710.07708
+      \endverb
+      \verb{file}
+      \verb :scratch/ncollins/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/Mogensen, Riseth - 2018 - Optim A mathematical optimization package for Julia.pdf:pdf
+      \endverb
+    \endentry
     \entry{Muhlhaus1987}{article}{}
       \name{author}{2}{}{%
         {{hash=7a6b0c1a688a6ac78335c1721534132a}{%
@@ -489,6 +534,45 @@
       \verb{file}
       \verb :scratch/ncollins/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/M{\"{u}}hlhaus, Vardoulakis - 1987 - The thickness of shear bands in granular materials.pdf:pdf
       \endverb
+    \endentry
+    \entry{Rackauckas2017}{article}{}
+      \name{author}{2}{}{%
+        {{hash=c454e867cc51042dbb2c4a284006599f}{%
+           family={Rackauckas},
+           familyi={R\bibinitperiod},
+           given={Christopher},
+           giveni={C\bibinitperiod}}}%
+        {{hash=5f45b8ea167da2d5685f5d8f36094dea}{%
+           family={Nie},
+           familyi={N\bibinitperiod},
+           given={Qing},
+           giveni={Q\bibinitperiod}}}%
+      }
+      \strng{namehash}{72532c9bb73703d2c2ce1424659b680f}
+      \strng{fullhash}{72532c9bb73703d2c2ce1424659b680f}
+      \strng{bibnamehash}{72532c9bb73703d2c2ce1424659b680f}
+      \strng{authorbibnamehash}{72532c9bb73703d2c2ce1424659b680f}
+      \strng{authornamehash}{72532c9bb73703d2c2ce1424659b680f}
+      \strng{authorfullhash}{72532c9bb73703d2c2ce1424659b680f}
+      \field{sortinit}{R}
+      \field{sortinithash}{da6b42bd3ab22fee61abed031ee405f7}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{DifferentialEquations.jl is a package for solving differential equations in Julia. It covers discrete equations (function maps, discrete stochastic (Gillespie/Markov) simulations), ordinary differential equations, stochastic differential equations, algebraic differential equations, delay differential equations, hybrid differential equations, jump diffusions, and (stochastic) partial differential equations. Through extensive use of multiple dispatch, metaprogramming, plot recipes, foreign function interfaces (FFI), and call-overloading, DifferentialEquations.jl offers a unified user interface to solve and analyze various forms of differential equations while not sacrificing features or performance. Many modern features are integrated into the solvers, such as allowing arbitrary user-defined number systems for high-precision and arithmetic with physical units, built-in multithreading and parallelism, and symbolic calculation of Jacobians. Integrated into the package is an algorithm testing and benchmarking suite to both ensure accuracy and serve as an easy way for researchers to develop and distribute their own methods. Together, these features build a highly extendable suite which is feature-rich and highly performant.}
+      \field{issn}{2049-9647}
+      \field{journaltitle}{Journal of Open Research Software}
+      \field{title}{{DifferentialEquations.jl – A Performant and Feature-Rich Ecosystem for Solving Differential Equations in Julia}}
+      \field{volume}{5}
+      \field{year}{2017}
+      \verb{doi}
+      \verb 10.5334/jors.151
+      \endverb
+      \verb{file}
+      \verb :scratch/ncollins/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/Rackauckas, Nie - 2017 - DifferentialEquations.jl – A Performant and Feature-Rich Ecosystem for Solving Differential Equations in Juli.pdf:pdf
+      \endverb
+      \keyw{and dms1161621,and nsf grants dms1562176,equations,funding statement,high-precision,julia,metaprogramming,multiple dispatch,multithreading,ordinary differential equations,p50gm76516 and r01gm107264,partial differential,stochastic differential equations,supported by nih grants,the,this material is based,this work was partially,upon work supported by}
     \endentry
     \entry{Rattez2018a}{article}{}
       \name{author}{5}{}{%
