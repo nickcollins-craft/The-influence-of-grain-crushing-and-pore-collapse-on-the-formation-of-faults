@@ -12,7 +12,7 @@ p_crit_zero = p_crit(0.0, φ_nought)
 possibility of non-zero breakage. EQUATIONS ONLY VALID FOR INITIAL STRAIN IN 11
 DIRECTION ONLY =#
 if linear
-    elastic_strain_initial = p_frac*p_crit_zero/(K*(1-θ_γ*B_nought))
+    elastic_strain_initial = p_frac*p_crit_zero/(K*(1 - θ_γ*B_nought))
 else
     # Just trying by using the elastic value first
     elastic_strain_initial = p_frac*γ11crit(B_nought, φ_nought)#((p_frac*p_crit_zero*sqrt(ε_v_e_ref))/((1 - θ_γ*B_nought)*K))^(2/3)
