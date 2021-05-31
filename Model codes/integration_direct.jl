@@ -22,7 +22,7 @@ end
 stress_control = falses(ndim, ndim)
 couple_control = falses(ndim, ndim)
 # INSERT STRESS CONTROLS HERE IF NECESSARY
-#stress_control[1, 1] = true
+stress_control[1, 1] = true
 #stress_control[2, 2] = true
 #stress_control[3, 3] = true
 #=couple_control[INDEX] = 1=#
@@ -37,7 +37,7 @@ stressdot = [0. 0. 0; 0 0 0; 0 0 0]
 coupledot = [0. 0. 0; 0 0 0; 0 0 0]
 
 # Initial conditions
-γ_e = [elastic_strain_initial/6 0 0; 0 elastic_strain_initial/6 0; 0 0 elastic_strain_initial/6]
+γ_e = [elastic_strain_initial/4 0 0; 0 elastic_strain_initial/4 0; 0 0 elastic_strain_initial/4]
 κ_e = [0. 0. 0.; 0. 0. 0.; 0. 0. 0.]
 B = B_nought
 φ = φ_nought
@@ -70,6 +70,10 @@ function integration_run(B, φ, γ_e, κ_e, ε_dot, σ_dot)
     κ_e_vals[:, :, 1] = κ_e
     γdot_vals[:, :, 1] = reshape(ε_dot[1:9], (3, 3))
     κdot_vals[:, :, 1] = reshape(ε_dot[10:18], (3, 3))
+    println("B = ", B)
+    println("φ = ", φ)
+    println("γ_e = ", γ_e)
+    println("κ_e = ", κ_e)
     # Make a loop to integrate through time with flexible time sub-stepping
     t = 1.0
     dt = dt_max
@@ -104,7 +108,6 @@ function integration_run(B, φ, γ_e, κ_e, ε_dot, σ_dot)
         incremental_stiffness = [[reshape(Eep(B, φ, γ_e, κ_e), (ndim^2, ndim^2)) reshape(Fep(B, φ, γ_e, κ_e), (ndim^2, ndim^2))]; [reshape(Kep(B, φ, γ_e, κ_e), (ndim^2, ndim^2)) reshape(Mep(B, φ, γ_e, κ_e), (ndim^2, ndim^2))]]
         #incremental_stiffness = [[reshape(Eep_updated(B, φ, γ_e, κ_e, δ_A), (ndim^2, ndim^2)) reshape(Fep_updated(B, φ, γ_e, κ_e), (ndim^2, ndim^2))]; [reshape(Kep_updated(B, φ, γ_e, κ_e, δ_A), (ndim^2, ndim^2)) reshape(Mep_updated(B, φ, γ_e, κ_e), (ndim^2, ndim^2))]]
 
-        println("Eep(B, φ, γ_e, κ_e) = ", Eep(B, φ, γ_e, κ_e))
         #= Get the stiffness relationship between the stress rates and the strain rates
         starting with unknown stress to known strain=#
         Euk = incremental_stiffness[.!control, .!control]
@@ -115,8 +118,13 @@ function integration_run(B, φ, γ_e, κ_e, ε_dot, σ_dot)
         # The known stress to unknown strain
         Eku = incremental_stiffness[control, control]
 
-        # Calculate the unknown strain rates
+        # Calculate the unknown strain rates, modifying our guess if we failed
+        # the previous step
+        #if dt_success_counter == 0 && t > 1.0
+        #    ε_u_guess = ε_u_guess/2
+        #else
         ε_u_guess = inv(Eku)*(σ_dot[control] - Ekk*ε_dot[.!control])
+        #end
         println("ε_u_guess = ", ε_u_guess)
 
         #= Now, we implement a check on the first value of the increment, so
@@ -215,7 +223,7 @@ function integration_run(B, φ, γ_e, κ_e, ε_dot, σ_dot)
                     nlsolution = nlsolve(ε_u_extended -> stress_rate_yield_residual!(residual, B, φ, γ_e, κ_e, ε_u_extended, ε_dot[.!control], σ_dot, control, dt), ε_u_guess, iterations = 100)
                 else=#
                 residual = zeros(Float64, size(ε_u_guess))
-                nlsolution = nlsolve(ε_u -> stress_rate_residual!(residual, B, φ, γ_e, κ_e, ε_u, ε_dot[.!control], σ_dot, control, dt), ε_u_guess, iterations = 100, method = :newton)
+                nlsolution = nlsolve(ε_u -> stress_rate_residual!(residual, B, φ, γ_e, κ_e, ε_u, ε_dot[.!control], σ_dot, control, dt), ε_u_guess, method = :newton, ftol=1e-10)
                     #nlsolution = nlsolve(ε_u -> stress_rate_residual_updated!(residual, B, φ, γ_e, κ_e, δ_A, ε_u, ε_dot[.!control], σ_dot, control, dt), ε_u_guess, iterations = 100, method = :newton)
                 #end
                 # Extract the zero vector

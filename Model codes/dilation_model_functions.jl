@@ -753,7 +753,13 @@ function A_1(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float
     m_ij_collection = dμdφ(B, φ, γ_e, κ_e)*dφedotdεvedot(B, φ) + dμdε(B, φ, κ_e)
     # We add an if condition for when q = 0, so that we don't NaN
     if q(B, φ, γ_e, κ_e) == 0
-        part_3 = (2/((M*p(B, φ, γ_e, κ_e))^2))*(h1*s_dev(B, φ, γ_e, κ_e) + h2*transpose(s_dev(B, φ, γ_e, κ_e)) + (1/((dmax^2)*(1 - θ_κ*B)))*(h3*m_dev(B, φ, γ_e, κ_e) + h4*transpose(m_dev(B, φ, γ_e, κ_e))))
+        part_3a = (2/((M*p(B, φ, γ_e, κ_e))^2))*(h1*s_dev(B, φ, γ_e, κ_e) + h2*transpose(s_dev(B, φ, γ_e, κ_e)))
+        part_3b = (2/((M*p(B, φ, γ_e, κ_e))^2))*((1/((dmax^2)*(1 - θ_κ*B)))*(h3*m_dev(B, φ, γ_e, κ_e) + h4*transpose(m_dev(B, φ, γ_e, κ_e))))
+        @tensor begin
+            first_contraction = part_3a[i, j]*s_ij_collection[i, j]
+            second_contraction = part_3b[i, j]*m_ij_collection[i, j]
+        end
+        part_3 = first_contraction + second_contraction
     else
         @tensor begin
             first_contraction = dqds(B, φ, γ_e, κ_e)[i, j]*s_ij_collection[i, j]
@@ -801,11 +807,24 @@ function A_5(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float
                     - (1/(1 - φ))*dsdε(B, φ, γ_e)*dyΦdEφ(B, φ, γ_e, κ_e) - dsdB(φ, γ_e)*dyΦdEB(B, φ, γ_e, κ_e) + t_1
     m_ij_collection = -1.0*dμdφ(B, φ, γ_e, κ_e)*((1/(1 - φ))*dφedotdεvedot(B, φ)*dyΦdEφ(B, φ, γ_e, κ_e) + dyΦdEφ(B, φ, γ_e, κ_e))
                     - (1/(1 - φ))*dμdε(B, φ, κ_e)*dyΦdEφ(B, φ, γ_e, κ_e) - dμdB(φ, γ_e, κ_e)*dyΦdEB(B, φ, γ_e, κ_e) + t_2
+    # These lines are dydq*dqds and dydq*dqdμ, written out so we don't NaN at q == 0
+    part_1a = (2/((M*p(B, φ, γ_e, κ_e))^2))*(h1*s_dev(B, φ, γ_e, κ_e) + h2*transpose(s_dev(B, φ, γ_e, κ_e)))
+    part_1b = (2/((M*p(B, φ, γ_e, κ_e))^2))*((1/((dmax^2)*(1 - θ_κ*B)))*(h3*m_dev(B, φ, γ_e, κ_e) + h4*transpose(m_dev(B, φ, γ_e, κ_e))))
     @tensor begin
-        first_contraction = dqds(B, φ, γ_e, κ_e)[i, j]*s_ij_collection[i, j]
-        second_contraction = dqdμ(B, φ, γ_e, κ_e)[i, j]*m_ij_collection[i, j]
+        first_contraction = part_1a[i, j]*s_ij_collection[i, j]
+        second_contraction = part_1b[i, j]*m_ij_collection[i, j]
     end
-    A_5 = dydq(B, φ, γ_e, κ_e)*(first_contraction + second_contraction - dqdB(B, φ, γ_e, κ_e)*dyΦdEB(B, φ, γ_e, κ_e))
+    part_1 = first_contraction + second_contraction
+    # Now writing out dydq*dqdB, again to avoid the NaNs
+    @tensor begin
+        third_contraction = m_dev(B, φ, γ_e, κ_e)[i, j]*m_dev(B, φ, γ_e, κ_e)[i, j]
+        fourth_contraction = m_dev(B, φ, γ_e, κ_e)[i, j]*m_dev(B, φ, γ_e, κ_e)[j, i]
+    end
+    part_2 = (1/((M*p(B, φ, γ_e, κ_e))^2))*(θ_κ/((dmax^2)*(1 - θ_κ*B)^2))*(h3*third_contraction + h4*fourth_contraction)
+    # First contraction and second contraction already contain dydq multiplies,
+    # so we ignore the brackets in A_5 as written and just apply it to the last
+    # (breakage-related) term
+    A_5 = first_contraction + second_contraction - part_2*dyΦdEB(B, φ, γ_e, κ_e)
     return A_5
 end
 
@@ -1311,15 +1330,20 @@ function stress_rate_residual!(residual, B::Float64, φ::Float64, γ_e::Array{Fl
     ε_dot[.!control] = ε_k
     γdot = reshape(ε_dot[1:9], (ndim, ndim))
     κdot = reshape(ε_dot[10:18], (ndim, ndim))
+    # Project forward
     state_inc = RK4(B, φ, γ_e, κ_e, γdot, κdot, dt)
     B_guess = B + state_inc[1]
     φ_guess = φ + state_inc[2]
     γ_e_guess = γ_e + state_inc[3]
     κ_e_guess = κ_e + state_inc[4]
-    σ_guess = vcat(reshape(τ(B_guess, φ_guess, γ_e_guess, κ_e_guess), (9)), reshape(μ(B_guess, φ_guess, γ_e_guess, κ_e_guess), (9)))
-    σ_current = vcat(reshape(τ(B, φ, γ_e, κ_e), (9)), reshape(μ(B, φ, γ_e, κ_e), (9)))
-    linearised_stress_rates = (σ_guess[control] - σ_current[control])/dt
-    residual = linearised_stress_rates - σ_k
+    # Calculate the incremental stiffness matrix given the forward projection
+    incremental_stiffness = [[reshape(Eep(B_guess, φ_guess, γ_e_guess, κ_e_guess), (ndim^2, ndim^2)) reshape(Fep(B_guess, φ_guess, γ_e_guess, κ_e_guess), (ndim^2, ndim^2))]; [reshape(Kep(B_guess, φ_guess, γ_e_guess, κ_e_guess), (ndim^2, ndim^2)) reshape(Mep(B_guess, φ_guess, γ_e_guess, κ_e_guess), (ndim^2, ndim^2))]]
+    # Calculate the incremental stress rate given the incremental strain rate
+    σ_dot_guess = incremental_stiffness*ε_dot
+    # σ_guess = vcat(reshape(τ(B_guess, φ_guess, γ_e_guess, κ_e_guess), (9)), reshape(μ(B_guess, φ_guess, γ_e_guess, κ_e_guess), (9)))
+    # σ_current = vcat(reshape(τ(B, φ, γ_e, κ_e), (9)), reshape(μ(B, φ, γ_e, κ_e), (9)))
+    # linearised_stress_rates = (σ_guess[control] - σ_current[control])/dt
+    residual = σ_dot_guess[control] - σ_k
     #residual = Ekk_func(B_guess, φ_guess, γ_e_guess, κ_e_guess, control)*ε_k + Eku_func(B_guess, φ_guess, γ_e_guess, κ_e_guess, control)*ε_u - linearised_stress_rates
     #residual = Ekk_func(B, φ, γ_e, κ_e, control)*ε_k + Eku_func(B, φ, γ_e, κ_e, control)*ε_u - linearised_stress_rates
     #residual = ε_u - Eku_inv_func(B_guess, φ_guess, γ_e_guess, κ_e_guess, control)*(σ_k - Ekk_func(B_guess, φ_guess, γ_e_guess, κ_e_guess, control)*ε_k)

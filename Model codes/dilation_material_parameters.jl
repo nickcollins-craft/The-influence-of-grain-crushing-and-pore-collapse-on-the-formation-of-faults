@@ -21,7 +21,7 @@ const linear = false
 const K = 13833.0
 const G = 7588.0
 const K_bar = 121596.0#300000.0
-const G_bar = 100000.0#150000.0#187500.0#21250.0
+const G_bar = 1000000.0#150000.0#187500.0#21250.0
 const h1 = 6/5.
 const h2 = 3/10.
 const h3 = 6/5.
@@ -50,14 +50,14 @@ const B_nought = 0.0
 const φ_nought = (α_l + α_u)/2
 
 # Strain targets
-const γ_target = 0.05
-const n_timesteps = 200
+const γ_target = 0.1
+const n_timesteps = 400
 const strain_rate = γ_target/n_timesteps
 const h = 1
 const integration_timesteps = 400000
 
 # Numerical integration parameters (only dtmax and σ_res_tol useful for this model)
-const dt_max = 0.05
+const dt_max = 0.5
 const σ_res_tol = 0.5
 const rate_independent = true
 const rate_norm_tol = 1e-6
