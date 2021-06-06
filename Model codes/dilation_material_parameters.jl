@@ -58,7 +58,7 @@ const integration_timesteps = 400000
 
 # Numerical integration parameters (only dtmax and σ_res_tol useful for this model)
 const dt_max = 0.5
-const σ_res_tol = 0.5
+const σ_res_tol = 0.05
 const rate_independent = true
 const rate_norm_tol = 1e-6
 

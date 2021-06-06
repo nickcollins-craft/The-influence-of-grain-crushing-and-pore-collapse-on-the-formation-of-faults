@@ -4,6 +4,7 @@ arbitrary boundary conditions i.e. with stress, strain or mixed controls=#
 using FileIO
 using DifferentialEquations
 using NLsolve
+using TensorOperations
 include("dilation_material_parameters.jl")
 include("dilation_model_functions.jl")
 
@@ -48,12 +49,6 @@ B = B_nought
 
 # Create the vector listing the points where we need to save the results
 save_times = [i for i in 0:n_timesteps]
-
-
-# Write a function for the residual that we can do a non-linear solve on
-function residual_state_vector!(residual, new_state, current_state, rate, dt)
-    residual = current_state + backwardsEuler(new_state, rate, dt) - new_state
-end
 
 
 # Get the initial values of the generalised stress and strain rates
@@ -111,7 +106,8 @@ function integration_run(B, φ, γ_e, κ_e, ε_dot, σ_dot)
         # The known stress to unknown strain
         Eku = incremental_stiffness[control, control]
 
-        # Calculate the unknown strain rates
+        # Calculate the unknown strain rates, assuming we have a more or less
+        # linear behaviour
         ε_u_guess = inv(Eku)*(σ_dot[control] - Ekk*ε_dot[.!control])
 
         #= Now implement the non-linear solve to try and get behaviour that respects
@@ -186,17 +182,17 @@ function integration_run(B, φ, γ_e, κ_e, ε_dot, σ_dot)
                         dt_success_counter = 0
                         trial = false
                         break
-                    elseif i != j && γ_e_trial[i, j] < 0.0
-                        println("Sign switch fail: trial failed at dt = ", dt)
-                        println("γ_e_trial = ", γ_e_trial[i, j])
-                        println("B_current = ", B)
-                        println("φ_current = ", φ)
-                        println("γ_e_current = ", γ_e)
-                        dt_fail = append!(dt_fail, dt)
-                        dt = dt/2
-                        dt_success_counter = 0
-                        trial = false
-                        break
+                    #elseif i != j && γ_e_trial[i, j] < 0.0
+                    #    println("Sign switch fail: trial failed at dt = ", dt)
+                    #    println("γ_e_trial = ", γ_e_trial[i, j])
+                    #    println("B_current = ", B)
+                    #    println("φ_current = ", φ)
+                    #    println("γ_e_current = ", γ_e)
+                    #    dt_fail = append!(dt_fail, dt)
+                    #    dt = dt/2
+                    #    dt_success_counter = 0
+                    #    trial = false
+                    #    break
                     end
                 end
             end
@@ -204,20 +200,50 @@ function integration_run(B, φ, γ_e, κ_e, ε_dot, σ_dot)
 
         # Now implement the non-linear solve for the implicit step, assuming a good dt
         if trial
+            # Create the residual vector for the *state* variables
             state_residual = zeros(Float64, (20))
-            nlresult = nlsolve(new_state -> residual_state_vector!(state_residual, new_state, current_state, ε_dot, dt), trial_state_vec, iterations = 50, method = :newton)
+            # Construct a vector that contains the *state* variables, and the *rate*
+            # variables for the dofs under stress control
+            new_state_and_controlled_rate_vector = vcat(trial_state_vec, ε_u)
+            #println("n_s_a_c_r_v.shape = ", size(new_state_and_controlled_rate_vector))
+            # Perform a non-linear solve to minimise the residual *only on the
+            # state variables, but by allowing the unknown strain rates to also
+            # be varied by the solver. Hence, the size of the residual vector
+            # and the input vector are not the same
+            nlresult = nlsolve(new_state_and_controlled_rate_vector -> residual_state_vector!(state_residual, new_state_and_controlled_rate_vector, current_state, ε_dot, control, dt), new_state_and_controlled_rate_vector, iterations = 50, method = :trust_region)
             new_state = nlresult.zero
+            new_rate = new_state[21:end]
+            ε_dot[control] = new_rate
+            B_new = new_state[1]
+            φ_new = new_state[2]
+            γ_e_new = reshape(new_state[3:11], (ndim, ndim))
+            κ_e_new = reshape(new_state[12:20], (ndim, ndim))
+            # Calculate the new incremental stiffness matrix
+            new_incremental_stiffness = [[reshape(Eep(B_new, φ_new, γ_e_new, κ_e_new), (ndim^2, ndim^2)) reshape(Fep(B_new, φ_new, γ_e_new, κ_e_new), (ndim^2, ndim^2))]; [reshape(Kep(B_new, φ_new, γ_e_new, κ_e_new), (ndim^2, ndim^2)) reshape(Mep(B_new, φ_new, γ_e_new, κ_e_new), (ndim^2, ndim^2))]]
+            σ_dot_new = new_incremental_stiffness*ε_dot
+            τ_dot = zeros(Float64, (ndim, ndim))
+            γ_dot_new = reshape(ε_dot[1:9], (ndim, ndim))
+            @tensor begin
+                τ_dot[i, j] = Eep(B_new, φ_new, γ_e_new, κ_e_new)[i, j, k, l]*γ_dot_new[k, l]
+            end
+            println("σ_dot_new = ", σ_dot_new)
+            println("τ_dot_new = ", τ_dot)
+            println("τ_current = ", τ(B, φ, γ_e, κ_e)[1, 1])
+            println("τ_new = ", τ(B_new, φ_new, γ_e_new, κ_e_new)[1, 1])
 
             #= Run a new check to make sure the implicit solver respected any
             stress rate conditions, and fail the step if not =#
-            provisional_stress = τ(new_state[1], new_state[2], reshape(new_state[3:11], (ndim, ndim)), reshape(new_state[12:20], (ndim, ndim)))
-            provisional_couple = μ(new_state[1], new_state[2], reshape(new_state[3:11], (ndim, ndim)), reshape(new_state[12:20], (ndim, ndim)))
-            provisional_σ = vcat(reshape(provisional_stress, (9)), reshape(provisional_couple, (9)))
-            current_σ = vcat(reshape(τ(B, φ, γ_e, κ_e), (9)), reshape(μ(B, φ, γ_e, κ_e), (9)))
-            provisional_residual_stress_rate = ((provisional_σ[control] - current_σ[control])/dt) - σ_dot[control]
-            for i in 1:size(provisional_residual_stress_rate)[1]
-                if abs(provisional_residual_stress_rate[i]) > σ_res_tol
+            #provisional_stress = τ(new_state[1], new_state[2], reshape(new_state[3:11], (ndim, ndim)), reshape(new_state[12:20], (ndim, ndim)))
+            #provisional_couple = μ(new_state[1], new_state[2], reshape(new_state[3:11], (ndim, ndim)), reshape(new_state[12:20], (ndim, ndim)))
+            #provisional_σ = vcat(reshape(provisional_stress, (9)), reshape(provisional_couple, (9)))
+            #current_σ = vcat(reshape(τ(B, φ, γ_e, κ_e), (9)), reshape(μ(B, φ, γ_e, κ_e), (9)))
+            #provisional_residual_stress_rate = ((provisional_σ[control] - current_σ[control])/dt) - σ_dot[control]
+            σ_control_residual = (σ_dot_new[control] - σ_dot[control])*dt
+            println("σ_residual = ", σ_control_residual)
+            for i in 1:size(σ_control_residual)[1]
+                if abs(σ_control_residual[i]) > σ_res_tol
                     println("Residual fail: trial failed at dt = ", dt)
+                    println("provisional_residual_stress_rate = ", σ_control_residual)
                     println("γ_e_trial = ", γ_e_trial[i, j])
                     println("B_current = ", B)
                     println("φ_current = ", φ)
@@ -238,10 +264,10 @@ function integration_run(B, φ, γ_e, κ_e, ε_dot, σ_dot)
                 γ_e_old = γ_e
                 κ_e_old = κ_e
                 t_old = t
-                B = new_state[1]#B_trial#
-                φ = new_state[2]#φ_trial#
-                γ_e = reshape(new_state[3:11], (ndim, ndim))#γ_e_trial#
-                κ_e = reshape(new_state[12:20], (ndim, ndim))#κ_e_trial#
+                B = B_new
+                φ = φ_new
+                γ_e = γ_e_new
+                κ_e = κ_e_new
                 t = t + dt
                 dt_success_counter = dt_success_counter + 1
 
@@ -260,16 +286,16 @@ function integration_run(B, φ, γ_e, κ_e, ε_dot, σ_dot)
                     end
                 end
                 println("Completed up to t = ", t)
-                println("B = ", B)
-                println("φ = ", φ)
-                println("γ_e = ", γ_e)
-                println("κ_e = ", κ_e)
+                #println("B = ", B)
+                #println("φ = ", φ)
+                #println("γ_e = ", γ_e)
+                #println("κ_e = ", κ_e)
                 stresses = τ(B, φ, γ_e, κ_e)
                 yield = ymix(B, φ, γ_e, κ_e)
                 F_val = F(B, φ, γ_e, κ_e)
                 println("τ = ", stresses)
-                println("y = ", yield)
-                println("F = ", F_val)
+                #println("y = ", yield)
+                #println("F = ", F_val)
             end
         end
     end

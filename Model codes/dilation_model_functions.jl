@@ -1511,41 +1511,43 @@ end
 
 
 # Write an implicit version that returns the state variables as a vector
-function RK4implicit(current_state_vector, rate, control, dt)
+function RK4implicit(state_and_controlled_rate_vector, rate_vector, control, dt)
     # Get the state
-    B = current_state_vector[1]
-    φ = current_state_vector[2]
-    γ_e = reshape(current_state_vector[3:11], (ndim, ndim))
-    κ_e = reshape(current_state_vector[12:20], (ndim, ndim))
-
-    # Get the rates (treated numericall as state variables for our purpose)
-    ε_dot = rate[1:18]
-    σ_dot = rate[19:36]
+    B = state_and_controlled_rate_vector[1]
+    φ = state_and_controlled_rate_vector[2]
+    γ_e = reshape(state_and_controlled_rate_vector[3:11], (ndim, ndim))
+    κ_e = reshape(state_and_controlled_rate_vector[12:20], (ndim, ndim))
+    # Get the rates
+    ε_dot = rate_vector
+    #σ_dot = rate_vector[19:36]
+    # Replace the generalised strain rates for the stress-controlled entry with
+    # the values from the "state_and_rate" vector
+    ε_dot[control] = state_and_controlled_rate_vector[21:length(state_and_controlled_rate_vector)]
 
     # Calculate the incremental stiffness as a matrix
-    incremental_stiffness = [[reshape(Eep(B, φ, γ_e, κ_e), (ndim^2, ndim^2)) reshape(Fep(B, φ, γ_e, κ_e), (ndim^2, ndim^2))]; [reshape(Kep(B, φ, γ_e, κ_e), (ndim^2, ndim^2)) reshape(Mep(B, φ, γ_e, κ_e), (ndim^2, ndim^2))]]
+    #incremental_stiffness = [[reshape(Eep(B, φ, γ_e, κ_e), (ndim^2, ndim^2)) reshape(Fep(B, φ, γ_e, κ_e), (ndim^2, ndim^2))]; [reshape(Kep(B, φ, γ_e, κ_e), (ndim^2, ndim^2)) reshape(Mep(B, φ, γ_e, κ_e), (ndim^2, ndim^2))]]
 
     #= Get the stiffness relationship between the stress rates and the strain rates
     starting with unknown stress to known strain=#
-    Euk = incremental_stiffness[.!control, .!control]
+    #Euk = incremental_stiffness[.!control, .!control]
     # The unkown stress to unknown strain
-    Euu = incremental_stiffness[.!control, control]
+    #Euu = incremental_stiffness[.!control, control]
     # The known stress to known strain
-    Ekk = incremental_stiffness[control, .!control]
+    #Ekk = incremental_stiffness[control, .!control]
     # The known stress to unknown strain
-    Eku = incremental_stiffness[control, control]
+    #Eku = incremental_stiffness[control, control]
 
     # Calculate the unknown strain rates
-    ε_u = inv(Eku)*(σ_dot[control] - Ekk*ε_dot[.!control])
+    #ε_u = inv(Eku)*(σ_dot[control] - Ekk*ε_dot[.!control])
 
     # Replace unknown strain rate with calculated result
-    j = 1
-    for i = 1:size(ε_dot)[1]
-        if control[i] == 1
-            ε_dot[i] = ε_u[j]
-            j = j + 1
-        end
-    end
+    #j = 1
+    #for i = 1:size(ε_dot)[1]
+    #    if control[i] == 1
+    #        ε_dot[i] = ε_u[j]
+    #        j = j + 1
+    #    end
+    #end
     γtotdot = reshape(ε_dot[1:ndim^2], (ndim, ndim))
     κtotdot = reshape(ε_dot[(ndim^2 + 1):(2*ndim^2)], (ndim, ndim))
 
@@ -1595,6 +1597,21 @@ function backwardsEuler(current_state_vector, rate, dt)
     κ_e_inc = dt*κedot(B, φ, γ_e, κ_e, γ_dot, κ_dot)
     state_return_vector = vcat(B_inc, φ_inc, reshape(γ_e_inc, (9)), reshape(κ_e_inc, (9)))
     return state_return_vector
+end
+
+
+# Write a function for the residual that we can do a non-linear solve on
+function residual_state_vector!(state_residual, new_state_and_controlled_rate_vector, current_state, rate, control, dt)
+    # We only care about the residual on the state variables (i.e. we don't care
+    # about the residual between different guesses for the strain rates)
+    new_state = new_state_and_controlled_rate_vector[1:20]
+    #wooby = RK4implicit(new_state_and_controlled_rate_vector, rate, control, dt)
+    #resi = new_state - current_state - RK4implicit(new_state_and_controlled_rate_vector, rate, control, dt)
+    #println("state_residual = ", resi)
+    #println("new_state = ", new_state)
+    #println("current_state = ", current_state)
+    #println("RK_4_inc = ", wooby)
+    state_residual = current_state + RK4implicit(new_state_and_controlled_rate_vector, rate, control, dt) - new_state
 end
 
 
