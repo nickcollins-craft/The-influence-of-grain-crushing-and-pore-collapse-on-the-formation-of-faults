@@ -4,7 +4,7 @@ arbitrary boundary conditions i.e. with stress, strain or mixed controls=#
 using FileIO
 using DifferentialEquations
 include("dilation_material_parameters.jl")
-include("dilation_model_functions.jl")
+include("debug_model_functions.jl")
 
 p_crit_zero = p_crit(0.0, φ_nought)
 
@@ -22,7 +22,7 @@ end
 stress_control = falses(ndim, ndim)
 couple_control = falses(ndim, ndim)
 # INSERT STRESS CONTROLS HERE IF NECESSARY
-stress_control[1, 1] = true
+#stress_control[1, 1] = true
 #stress_control[2, 2] = true
 #stress_control[3, 3] = true
 #=couple_control[INDEX] = 1=#
@@ -30,7 +30,7 @@ stress_control[1, 1] = true
 # Weld together into general control vector
 control = [reshape(stress_control, ndim^2); reshape(couple_control, ndim^2)]
 # (False) loading rates (we will recalculate ones subject to stress control)
-γtotdot = [0. strain_rate 0.; strain_rate 0. 0.; 0. 0. 0.]
+γtotdot = [strain_rate 0. 0.; 0. strain_rate 0.; 0. 0. strain_rate]
 κtotdot = [0. 0. 0.; 0. 0. 0.; 0. 0. 0.]
 # Stress and couple *rates*
 stressdot = [0. 0. 0.; 0. 0. 0.; 0. 0. 0.]
@@ -130,9 +130,9 @@ plastic_strains = total_strains - γ_e_vals
 plastic_curvatures = total_curvatures - κ_e_vals
 
 # Now save them
-#=save(integration_save_filename, Dict("Bres"=>Bvals, "φres"=>φvals, "γeres"=>γ_e_vals,
+save(integration_save_filename, Dict("Bres"=>Bvals, "φres"=>φvals, "γeres"=>γ_e_vals,
 "κeres"=>κ_e_vals, "γdotres"=>γdot_vals, "κdotres"=>κdot_vals, "τdotes"=>τdot_vals,
 "μdotres"=>μdot_vals, "τres"=>stresses, "μres"=>couples, "pres"=>ps, "qres"=>qs,
 "yres"=>ymix_vals, "Eepres"=>Eep_res, "Fepres"=>Fep_res, "Kepres"=>Kep_res,
 "Mepres"=>Mep_res, "γtotres"=>total_strains, "κtotres"=>total_curvatures,
-"Fres"=>F_res, "χres"=>χ_res, "KGres"=>KG_res, "γpres"=>plastic_strains, "κpres"=>plastic_curvatures))=#
+"Fres"=>F_res, "χres"=>χ_res, "γpres"=>plastic_strains, "κpres"=>plastic_curvatures))

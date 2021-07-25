@@ -276,7 +276,7 @@ end
 # Porosity energy
 function Eφ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Float64
     if linear
-        Eφ_val = -1.0*p(B, γ_e, κ_e)/(1 - φ)
+        Eφ_val = -1.0*p(B, φ, γ_e, κ_e)/(1 - φ)
     else
         @tensor begin
             t_1 = Celastic()[i, j, k, l]*e_dev(γ_e)[i, j]*e_dev(γ_e)[k, l]
@@ -879,7 +879,7 @@ end
 
 function γpart(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
     if linear
-        γpart = γstresspart(B, γ_e, κ_e) + γenergypart(B, φ, γ_e, κ_e) + γporositypart(B, φ, γ_e, κ_e)
+        γpart = γstresspart(B, φ, γ_e, κ_e) + γenergypart(B, φ, γ_e, κ_e) + γporositypart(B, φ, γ_e, κ_e)
     else
         dummy = Matrix(1.0I, ndim, ndim)
         @tensor begin
@@ -914,7 +914,7 @@ end
 
 function κpart(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
     if linear
-        κpart = κcouplepart(B, γ_e, κ_e) + κenergypart(B, φ, γ_e, κ_e)
+        κpart = κcouplepart(B, φ, γ_e, κ_e) + κenergypart(B, φ, γ_e, κ_e)
     else
         κpart = A_3(B, φ, γ_e, κ_e)
     end
@@ -922,16 +922,18 @@ function κpart(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Fl
 end
 
 
-@tensor function AIJ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+function AIJ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
     AIJ = zeros(Float64, (ndim, ndim))
-    AIJ1 = zeros(Float64, (ndim, ndim))
-    AIJ2 = zeros(Float64, (ndim, ndim))
-    AIJ3 = zeros(Float64, (ndim, ndim))
-    contraction_tensor1 = dφedotdγedot(B, φ)[k, l]*dyΦdτ(B, φ, γ_e, κ_e)[k, l]
-    AIJ1[i, j] = dτdγ(B, φ, γ_e, κ_e)[i, j, k, l]*dyΦdτ(B, φ, γ_e, κ_e)[k, l]
-    AIJ2[i, j] = dτdκ(B, φ, γ_e, κ_e)[i, j, k, l]*dyΦdμ(B, φ, γ_e, κ_e)[k, l]
-    AIJ3[i, j] = dτdφ(B, φ, γ_e, κ_e)[i, j]*(contraction_tensor1 - dyΦdEφ(B, φ, γ_e, κ_e))
-    AIJ = AIJ1 + AIJ2 + AIJ3
+    part_1 = zeros(Float64, (ndim, ndim))
+    part_2 = zeros(Float64, (ndim, ndim))
+    part_3 = zeros(Float64, (ndim, ndim))
+    @tensor begin
+        contraction_tensor1 = dφedotdγedot(B, φ)[k, l]*dyΦdτ(B, φ, γ_e, κ_e)[k, l]
+        part_1[i, j] = dτdγ(B, φ, γ_e, κ_e)[i, j, k, l]*dyΦdτ(B, φ, γ_e, κ_e)[k, l]
+        part_2[i, j] = dτdκ(B, φ, γ_e, κ_e)[i, j, k, l]*dyΦdμ(B, φ, γ_e, κ_e)[k, l]
+        part_3[i, j] = dτdφ(B, φ, γ_e, κ_e)[i, j]*(contraction_tensor1 - dyΦdEφ(B, φ, γ_e, κ_e))
+    end
+    AIJ = part_1 + part_2 + part_3
     return AIJ
 end
 
@@ -948,15 +950,17 @@ end
 end
 
 
-@tensor function CIJ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+function CIJ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
     CIJ = zeros(Float64, (ndim, ndim))
     CIJ1 = zeros(Float64, (ndim, ndim))
     CIJ2 = zeros(Float64, (ndim, ndim))
     CIJ3 = zeros(Float64, (ndim, ndim))
-    contraction_tensor2 = dφedotdγedot(B, φ)[k, l]*dyΦdτ(B, φ, γ_e, κ_e)[k, l]
-    CIJ1[i, j] = dμdγ(B, φ, γ_e, κ_e)[i, j, k, l]*dyΦdτ(B, φ, γ_e, κ_e)[k, l]
-    CIJ2[i, j] = dμdκ(B, φ, γ_e)[i, j, k, l]*dyΦdμ(B, φ, γ_e, κ_e)[k, l]
-    CIJ3[i, j] = dμdφ(B, φ, γ_e, κ_e)[i, j]*(contraction_tensor2 - dyΦdEφ(B, φ, γ_e, κ_e))
+    @tensor begin
+        contraction_tensor2 = dφedotdγedot(B, φ)[k, l]*dyΦdτ(B, φ, γ_e, κ_e)[k, l]
+        CIJ1[i, j] = dμdγ(B, φ, γ_e, κ_e)[i, j, k, l]*dyΦdτ(B, φ, γ_e, κ_e)[k, l]
+        CIJ2[i, j] = dμdκ(B, φ, γ_e)[i, j, k, l]*dyΦdμ(B, φ, γ_e, κ_e)[k, l]
+        CIJ3[i, j] = dμdφ(B, φ, γ_e, κ_e)[i, j]*(contraction_tensor2 - dyΦdEφ(B, φ, γ_e, κ_e))
+    end
     CIJ = CIJ1 + CIJ2 +CIJ3
     return CIJ
 end
@@ -1426,10 +1430,10 @@ function evolution_laws_control!(du, u, control, t)
 
     #= Now implement the non-linear solve to try and get behaviour that respects
     the stress rate loading conditions =#
-    residual = zeros(Float64, size(ε_u_guess))
-    nlsolution = nlsolve(ε_u_sol -> stress_rate_residual!(residual, B, φ, γ_e, κ_e, ε_u_sol, ε_dot[.!control], σ_dot, control), ε_u_guess, iterations = 30)
+    #residual = zeros(Float64, size(ε_u_guess))
+    #nlsolution = nlsolve(ε_u_sol -> stress_rate_residual!(residual, B, φ, γ_e, κ_e, ε_u_sol, ε_dot[.!control], σ_dot, control), ε_u_guess, iterations = 30)
     # Extract the zero vector
-    ε_u = nlsolution.zero
+    ε_u = ε_u_guess # nlsolution.zero
 
     # Replace unknown strain rate with calculated result
     j = 1
