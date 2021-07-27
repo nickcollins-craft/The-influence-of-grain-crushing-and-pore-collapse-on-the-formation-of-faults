@@ -172,12 +172,21 @@ end
 
 
 # τ function
+τval = zeros(Float64, (ndim, ndim))
 function τ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
-    τval = zeros(Float64, (ndim, ndim))
     if linear
-        @tensor begin
-            τval[i, j] = (1 - θ_γ*B)*Celastic()[i, j, k, l]*γ_e[k, l]
+        for l in 1:ndim
+            for k in 1:ndim
+                for j in 1:ndim
+                    for i in 1:ndim
+                        τval[i, j] = (1 - θ_γ*B)*Celastic()[i, j, k, l]*γ_e[k, l]
+                    end
+                end
+            end
         end
+        #@tensor begin
+        #    τval[i, j] = (1 - θ_γ*B)*Celastic()[i, j, k, l]*γ_e[k, l]
+        #end
     else
         τval = s_dev(B, φ, γ_e, κ_e) + p(B, φ, γ_e, κ_e)*Matrix(1.0I, ndim, ndim)
     end
@@ -185,8 +194,8 @@ function τ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float6
 end
 
 
+μval = zeros(Float64, (ndim, ndim))
 function μ(B::Float64, φ::Float64, γ_e::Array{Float64}, κ_e::Array{Float64, 2})::Array{Float64, 2}
-    μval = zeros(Float64, (ndim, ndim))
     if linear
         @tensor begin
             μval[i, j] = (1 - θ_κ*B)*(dmax^2)*Delastic()[i, j, k, l]*κ_e[k, l]
@@ -363,10 +372,11 @@ end
 
 
 # And κ_ij^p
-@tensor function dyΦdμ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
-    dyΦdμ = zeros(Float64, (ndim, ndim))
-    dyΦdμ[i, j] = (2*(h3*m_dev(B, φ, γ_e, κ_e)[i, j]+h4*m_dev(B, φ, γ_e, κ_e)[j, i]))/((ell(B)*M*p(B, φ, γ_e, κ_e))^2)
-    return dyΦdμ
+function dyΦdμ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+    mbit = m_dev(B, φ, γ_e, κ_e)
+    mbit_T = transpose(sbit)
+    dyΦ_dμ[i, j] = (2*(h3*mbit + h4*mbit_T))/((ell(B)*M*p(B, φ, γ_e, κ_e))^2)
+    return dyΦ_dμ
 end
 
 
@@ -383,10 +393,10 @@ function dφedotdγedot(B::Float64, φ::Float64)::Array{Float64, 2}
 end
 
 
+dτ_dγ = zeros(Float64, (ndim, ndim, ndim, ndim))
 function dτdγ(B::Float64, φ::Float64, γ_e::Array{Float64, 2},  κ_e::Array{Float64, 2})::Array{Float64, 4}
-    dτdγ = zeros(Float64, (ndim, ndim, ndim, ndim))
     if linear
-        dτdγ = (1 - θ_γ*B)*Celastic()
+        dτ_dγ = (1 - θ_γ*B)*Celastic()
     else
         dpdedeγ = zeros(Float64, (ndim, ndim))
         dsdedeγ = zeros(Float64, (ndim, ndim, ndim, ndim))
@@ -409,67 +419,67 @@ function dτdγ(B::Float64, φ::Float64, γ_e::Array{Float64, 2},  κ_e::Array{F
             dedγ[i, j, k, l] = dummy2[i, k, j, l] - (1/ndim)*dummy2[i, j, k, l]
             dpdedeγ[k, l] = dpde(B, φ, γ_e)[i, j]*dedγ[i, j, k, l]
             dsdedeγ[i, j, k, l] = dsde(B, φ, γ_e)[i, j, m, n]*dedγ[m, n, k, l]
-            dτdγ[i, j, k, l] = dsdε(B, φ, γ_e)[i, j]*dummy[k, l] + dsdedeγ[i, j, k, l] + dpdεdεdγ[k, l]*dummy[i, j] + dpdedeγ[k, l]*dummy[i, j]
+            dτ_dγ[i, j, k, l] = dsdε(B, φ, γ_e)[i, j]*dummy[k, l] + dsdedeγ[i, j, k, l] + dpdεdεdγ[k, l]*dummy[i, j] + dpdedeγ[k, l]*dummy[i, j]
         end
     end
-    return dτdγ
+    return dτ_dγ
 end
 
 
+dτ_dκ = zeros(Float64, (ndim, ndim, ndim, ndim))
 function dτdκ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 4}
-    dτdκ = zeros(Float64, (ndim, ndim, ndim, ndim))
     if linear
-        return dτdκ
+        return dτ_dκ
     else
         @tensor begin
             # Include x2 factor (I THINK THAT THIS IS NECESSARY! FURTHER THOUGH REQUIRED THOUGH!)
-            dτdκ[i, j, k, l] = 2*dpdκ(B, φ, γ_e, κ_e)[k, l]*Matrix(1.0I, ndim, ndim)[i, j]
+            dτ_dκ[i, j, k, l] = 2*dpdκ(B, φ, γ_e, κ_e)[k, l]*Matrix(1.0I, ndim, ndim)[i, j]
         end
-        return dτdκ
+        return dτ_dκ
     end
 end
 
 
+dτ_dB = zeros(Float64, (ndim, ndim))
 function dτdB(φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
-    dτdB = zeros(Float64, (ndim, ndim))
     if linear
         @tensor begin
-            dτdB[i, j] = -θ_γ*Celastic()[i, j, k, l]*γ_e[k, l]
+            dτ_dB[i, j] = -θ_γ*Celastic()[i, j, k, l]*γ_e[k, l]
         end
     else
-        dτdB = dsdB(φ, γ_e) + dpdB(B, φ, γ_e, κ_e)*Matrix(1.0I, ndim, ndim)
+        dτ_dB = dsdB(φ, γ_e) + dpdB(B, φ, γ_e, κ_e)*Matrix(1.0I, ndim, ndim)
     end
-    return dτdB
+    return dτ_dB
 end
 
 
+dτ_dφ = zeros(Float64, (ndim, ndim))
 function dτdφ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
-    dτdφ = zeros(Float64, (ndim, ndim))
     if linear
-        return dτdφ
+        return dτ_dφ
     else
-        dτdφ = dsdφ(B, φ, γ_e) + dpdφ(B, φ, γ_e, κ_e)*Matrix(1.0I, ndim, ndim)
-        return dτdφ
+        dτ_dφ = dsdφ(B, φ, γ_e) + dpdφ(B, φ, γ_e, κ_e)*Matrix(1.0I, ndim, ndim)
+        return dτ_dφ
     end
 end
 
+dμ_dγ = zeros(Float64, (ndim, ndim, ndim, ndim))
 function dμdγ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 4}
-    dμdγ = zeros(Float64, (ndim, ndim, ndim, ndim))
     if linear
-        return dμdγ
+        return dμ_dγ
     else
         @tensor begin
-            dμdγ[i, j, k, l] = ((1 - φ)^3)*(dmax^2)*(1 - θ_κ*B)*Delastic()[i, j, m, n]*κ_e[m, n]*Matrix(1.0I, ndim, ndim)[k, l]
+            dμ_dγ[i, j, k, l] = ((1 - φ)^3)*(dmax^2)*(1 - θ_κ*B)*Delastic()[i, j, m, n]*κ_e[m, n]*Matrix(1.0I, ndim, ndim)[k, l]
         end
-        return dμdγ
+        return dμ_dγ
     end
 end
 
 
+dμ_dε = zeros(Float64, (ndim, ndim))
 @tensor function dμdε(B::Float64, φ::Float64, κ_e::Array{Float64, 2})::Array{Float64, 2}
-    dμdε = zeros(Float64, (ndim, ndim))
-    dμdε[i, j] = ((1 - φ)^3)*(dmax^2)*(1 - θ_κ*B)*Delastic()[i, j, k, l]*κ_e[k, l]
-    return dμdε
+    dμ_dε[i, j] = ((1 - φ)^3)*(dmax^2)*(1 - θ_κ*B)*Delastic()[i, j, k, l]*κ_e[k, l]
+    return dμ_dε
 end
 
 
@@ -483,30 +493,30 @@ function dμdκ(B::Float64, φ::Float64, γ_e::Array{Float64})::Array{Float64, 4
 end
 
 
+dμ_dB = zeros(Float64, (ndim, ndim))
 function dμdB(φ::Float64, γ_e::Array{Float64}, κ_e::Array{Float64, 2})::Array{Float64, 2}
-    dμdB = zeros(Float64, (ndim, ndim))
     if linear
         @tensor begin
-            dμdB[i, j] = -θ_κ*(dmax^2)*Delastic()[i, j, k, l]*κ_e[k, l]
+            dμ_dB[i, j] = -θ_κ*(dmax^2)*Delastic()[i, j, k, l]*κ_e[k, l]
         end
     else
         @tensor begin
-            dμdB[i, j] = -((1 - φ)^3)*ε_v_e(γ_e)*θ_κ*(dmax^2)*Delastic()[i, j, k, l]*κ_e[k, l]
+            dμ_dB[i, j] = -((1 - φ)^3)*ε_v_e(γ_e)*θ_κ*(dmax^2)*Delastic()[i, j, k, l]*κ_e[k, l]
         end
     end
-    return dμdB
+    return dμ_dB
 end
 
 
+dμ_dφ = zeros(Float64, (ndim, ndim))
 function dμdφ(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
-    dμdφ = zeros(Float64, (ndim, ndim))
     if linear
-        return dμdφ
+        return dμ_dφ
     else
         @tensor begin
-            dμdφ[i, j] = -3*((1 - φ)^2)*ε_v_e(γ_e)*(dmax^2)*(1 - θ_κ*B)*Delastic()[i, j, k, l]*κ_e[k, l]
+            dμ_dφ[i, j] = -3*((1 - φ)^2)*ε_v_e(γ_e)*(dmax^2)*(1 - θ_κ*B)*Delastic()[i, j, k, l]*κ_e[k, l]
         end
-        return dμdφ
+        return dμ_dφ
     end
 end
 
@@ -524,40 +534,40 @@ end
 
 
 # Finally we function the plastic multiplier λ
-@tensor function λfunc(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Float64
+@tensor function λfunc(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Float64
     λfunc = λγ(B, φ, γ_e, κ_e)[i, j]*γtotdot[i, j] + λκ(B, φ, γ_e, κ_e)[i, j]*κtotdot[i, j]
     return λfunc
 end
 
 
 # We can now write the flow rules explicitly
-function Bdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Float64
+function Bdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Float64
     bdot = mac(λfunc(B, φ, γ_e, κ_e, γtotdot, κtotdot))*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdEB(B, φ, γ_e, κ_e)
     return bdot
 end
 
 
-function φpdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Float64
+function φpdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Float64
     φpdot = mac(λfunc(B, φ, γ_e, κ_e, γtotdot, κtotdot))*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdEφ(B, φ, γ_e, κ_e)
     return φpdot
 end
 
 
-function γpdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Array{Float64, 2}
+function γpdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Array{Float64, 2}
     γpdot = mac(λfunc(B, φ, γ_e, κ_e, γtotdot, κtotdot))*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdτ(B, φ, γ_e, κ_e)
     return γpdot
 end
 
 
-function κpdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Array{Float64, 2}
+function κpdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Array{Float64, 2}
     κpdot = mac(λfunc(B, φ, γ_e, κ_e, γtotdot, κtotdot))*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdμ(B, φ, γ_e, κ_e)
     return κpdot
 end
 
 
+E_ep = zeros(Float64, (ndim, ndim, ndim, ndim))
 # Now we write the incremental tensors in h²plasticity form
 function Eep(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 4}
-    Eep = zeros(Float64, (ndim, ndim, ndim, ndim))
     @tensor begin
         first_contraction_a = ((1 + ymix(B, φ, γ_e, κ_e))^ξ)*λγ(B, φ, γ_e, κ_e)[k, l]*dyΦdτ(B, φ, γ_e, κ_e)[k, l]
         first_contraction = 1 - first_contraction_a
@@ -567,15 +577,15 @@ function Eep(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float
     end
     fourth_contraction = dφedotdγedot(B, φ)*third_contraction + ((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdEφ(B, φ, γ_e, κ_e)*λγ(B, φ, γ_e, κ_e)
     @tensor begin
-        Eep[i, j, k, l] = dτdγ(B, φ, γ_e, κ_e)[i, j, k, l]*first_contraction - dτdκ(B, φ, γ_e, κ_e)[i, j, k, l]*second_contraction
-        Eep[i, j, k, l] = Eep[i, j, k, l] + ((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdEB(B, φ, γ_e, κ_e)*dτdB(φ, γ_e, κ_e)[i, j]*λγ(B, φ, γ_e, κ_e)[k, l] + dτdφ(B, φ, γ_e, κ_e)[i, j]*fourth_contraction[k, l]
+        E_ep[i, j, k, l] = dτdγ(B, φ, γ_e, κ_e)[i, j, k, l]*first_contraction - dτdκ(B, φ, γ_e, κ_e)[i, j, k, l]*second_contraction
+        E_ep[i, j, k, l] = E_ep[i, j, k, l] + ((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdEB(B, φ, γ_e, κ_e)*dτdB(φ, γ_e, κ_e)[i, j]*λγ(B, φ, γ_e, κ_e)[k, l] + dτdφ(B, φ, γ_e, κ_e)[i, j]*fourth_contraction[k, l]
     end
-    return Eep
+    return E_ep
 end
 
 
+F_ep = zeros(Float64, (ndim, ndim, ndim, ndim))
 function Fep(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 4}
-    Fep = zeros(Float64, (ndim, ndim, ndim, ndim))
     @tensor begin
         first_contraction_a = ((1 + ymix(B, φ, γ_e, κ_e))^ξ)*λκ(B, φ, γ_e, κ_e)[k, l]*dyΦdμ(B, φ, γ_e, κ_e)[k, l]
         first_contraction = 1 - first_contraction_a
@@ -584,15 +594,15 @@ function Fep(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float
     end
     fourth_contraction = -dφedotdγedot(B, φ)*third_contraction + ((1 + ymix(B, φ, γ_e, κ_e))^ξ)*λκ(B, φ, γ_e, κ_e)*dyΦdEφ(B, φ, γ_e, κ_e)
     @tensor begin
-        Fep[i, j, k, l] = dτdκ(B, φ, γ_e, κ_e)[i, j, k, l]*first_contraction - dτdγ(B, φ, γ_e, κ_e)[i, j, k, l]*second_contraction
-        Fep[i, j, k, l] = Fep[i, j, k, l] + dτdB(φ, γ_e, κ_e)[i, j]*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*λκ(B, φ, γ_e, κ_e)[k, l]*dyΦdEB(B, φ, γ_e, κ_e) + dτdφ(B, φ, γ_e, κ_e)[i, j]*fourth_contraction[k, l]
+        F_ep[i, j, k, l] = dτdκ(B, φ, γ_e, κ_e)[i, j, k, l]*first_contraction - dτdγ(B, φ, γ_e, κ_e)[i, j, k, l]*second_contraction
+        F_ep[i, j, k, l] = F_ep[i, j, k, l] + dτdB(φ, γ_e, κ_e)[i, j]*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*λκ(B, φ, γ_e, κ_e)[k, l]*dyΦdEB(B, φ, γ_e, κ_e) + dτdφ(B, φ, γ_e, κ_e)[i, j]*fourth_contraction[k, l]
     end
-    return Fep
+    return F_ep
 end
 
 
+K_ep = zeros(Float64, (ndim, ndim, ndim, ndim))
 function Kep(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 4}
-    Kep = zeros(Float64, (ndim, ndim, ndim, ndim))
     @tensor begin
         first_contraction_a = ((1 + ymix(B, φ, γ_e, κ_e))^ξ)*λγ(B, φ, γ_e, κ_e)[k, l]*dyΦdτ(B, φ, γ_e, κ_e)[k, l]
         first_contraction = 1 - first_contraction_a
@@ -602,15 +612,15 @@ function Kep(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float
     end
     fourth_contraction = dφedotdγedot(B, φ)*third_contraction + ((1 + ymix(B, φ, γ_e, κ_e))^ξ)*λγ(B, φ, γ_e, κ_e)*dyΦdEφ(B, φ, γ_e, κ_e)
     @tensor begin
-        Kep[i, j, k, l] = dμdγ(B, φ, γ_e, κ_e)[i, j, k, l]*first_contraction - dμdκ(B, φ, γ_e)[i, j, k, l]*second_contraction
-        Kep[i, j, k, l] = Kep[i, j, k, l] + dμdB(φ, γ_e, κ_e)[i, j]*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*λγ(B, φ, γ_e, κ_e)[k, l]*dyΦdEB(B, φ, γ_e, κ_e) + dμdφ(B, φ, γ_e, κ_e)[i, j]*fourth_contraction[k, l]
+        K_ep[i, j, k, l] = dμdγ(B, φ, γ_e, κ_e)[i, j, k, l]*first_contraction - dμdκ(B, φ, γ_e)[i, j, k, l]*second_contraction
+        K_ep[i, j, k, l] = K_ep[i, j, k, l] + dμdB(φ, γ_e, κ_e)[i, j]*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*λγ(B, φ, γ_e, κ_e)[k, l]*dyΦdEB(B, φ, γ_e, κ_e) + dμdφ(B, φ, γ_e, κ_e)[i, j]*fourth_contraction[k, l]
     end
     return Kep
 end
 
 
+M_ep = zeros(Float64, (ndim, ndim, ndim, ndim))
 function Mep(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 4}
-    Mep = zeros(Float64, (ndim, ndim, ndim, ndim))
     @tensor begin
         first_contraction_a = ((1 + ymix(B, φ, γ_e, κ_e))^ξ)*λκ(B, φ, γ_e, κ_e)[k, l]*dyΦdμ(B, φ, γ_e, κ_e)[k, l]
         first_contraction = 1 - first_contraction_a
@@ -619,34 +629,34 @@ function Mep(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float
     end
     fourth_contraction = -dφedotdγedot(B, φ)*third_contraction + ((1 + ymix(B, φ, γ_e, κ_e))^ξ)*λκ(B, φ, γ_e, κ_e)*dyΦdEφ(B, φ, γ_e, κ_e)
     @tensor begin
-        Mep[i, j, k, l] = dμdκ(B, φ, γ_e)[i, j, k, l]*first_contraction - dμdγ(B, φ, γ_e, κ_e)[i, j, k, l]*second_contraction
-        Mep[i, j, k, l] = Mep[i, j, k, l] + dμdB(φ, γ_e, κ_e)[i, j]*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*λκ(B, φ, γ_e, κ_e)[k, l]*dyΦdEB(B, φ, γ_e, κ_e) + dμdφ(B, φ, γ_e, κ_e)[i, j]*fourth_contraction[k, l]
+        M_ep[i, j, k, l] = dμdκ(B, φ, γ_e)[i, j, k, l]*first_contraction - dμdγ(B, φ, γ_e, κ_e)[i, j, k, l]*second_contraction
+        M_ep[i, j, k, l] = M_ep[i, j, k, l] + dμdB(φ, γ_e, κ_e)[i, j]*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*λκ(B, φ, γ_e, κ_e)[k, l]*dyΦdEB(B, φ, γ_e, κ_e) + dμdφ(B, φ, γ_e, κ_e)[i, j]*fourth_contraction[k, l]
     end
-    return Mep
+    return M_ep
 end
 
 
 # It is convenient to write the evolution laws for the state variables other than B
-function γedot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Array{Float64, 2}
+function γedot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Array{Float64, 2}
     γedot = γtotdot - γpdot(B, φ, γ_e, κ_e, γtotdot, κtotdot)
     return γedot
 end
 
 
-function κedot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Array{Float64, 2}
+function κedot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Array{Float64, 2}
     κedot = κtotdot - κpdot(B, φ, γ_e, κ_e, γtotdot, κtotdot)
     return κedot
 end
 
 
-@tensor function φedot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Float64
+@tensor function φedot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Float64
     ε_v_e_dot = γedot(B, φ, γ_e, κ_e, γtotdot, κtotdot)[k, k]
     φ_e_dot = -(1 - χ(B, φ))*(1 - φ)*ε_v_e_dot
     return φ_e_dot
 end
 
 
-function φdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Float64
+function φdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Float64
     if linear
         φdot_tot = φpdot(B, φ, γ_e, κ_e, γtotdot, κtotdot)
     else
@@ -662,6 +672,12 @@ function I_rotational(B::Float64, φ::Float64)::Float64
 end
 
 
+function incremental_stiffness_function(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2})::Array{Float64, 2}
+    incremental_stiffness = [[reshape(Eep(B, φ, γ_e, κ_e), (ndim^2, ndim^2)) reshape(Fep(B, φ, γ_e, κ_e), (ndim^2, ndim^2))]; [reshape(Kep(B, φ, γ_e, κ_e), (ndim^2, ndim^2)) reshape(Mep(B, φ, γ_e, κ_e), (ndim^2, ndim^2))]]
+    return incremental_stiffness
+end
+
+
 # Write a function that includes the control parameters
 function evolution_laws_control!(du, u, control, t)
     # Get the state variables
@@ -674,8 +690,7 @@ function evolution_laws_control!(du, u, control, t)
     @views ε_dot = u[21:38]
     @views σ_dot = u[39:56]
 
-    # Calculate the incremental stiffness as a matrix
-    incremental_stiffness = [[reshape(Eep(B, φ, γ_e, κ_e), (ndim^2, ndim^2)) reshape(Fep(B, φ, γ_e, κ_e), (ndim^2, ndim^2))]; [reshape(Kep(B, φ, γ_e, κ_e), (ndim^2, ndim^2)) reshape(Mep(B, φ, γ_e, κ_e), (ndim^2, ndim^2))]]
+    incremental_stiffness = incremental_stiffness_function(B, φ, γ_e, κ_e)
 
     #= Get the stiffness relationship between the stress rates and the strain rates
     starting with unknown stress to known strain=#

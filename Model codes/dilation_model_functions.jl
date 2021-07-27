@@ -1035,32 +1035,32 @@ end
 
 
 # Finally we function the plastic multiplier λ
-@tensor function λfunc(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Float64
+@tensor function λfunc(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Float64
     λfunc = λγ(B, φ, γ_e, κ_e)[i, j]*γtotdot[i, j] + λκ(B, φ, γ_e, κ_e)[i, j]*κtotdot[i, j]
     return λfunc
 end
 
 
 # We can now write the flow rules explicitly
-function Bdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Float64
+function Bdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Float64
     bdot = mac(λfunc(B, φ, γ_e, κ_e, γtotdot, κtotdot))*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdEB(B, φ, γ_e, κ_e)
     return bdot
 end
 
 
-function φpdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Float64
+function φpdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Float64
     φpdot = mac(λfunc(B, φ, γ_e, κ_e, γtotdot, κtotdot))*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdEφ(B, φ, γ_e, κ_e)
     return φpdot
 end
 
 
-function γpdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Array{Float64, 2}
+function γpdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Array{Float64, 2}
     γpdot = mac(λfunc(B, φ, γ_e, κ_e, γtotdot, κtotdot))*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdτ(B, φ, γ_e, κ_e)
     return γpdot
 end
 
 
-function κpdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Array{Float64, 2}
+function κpdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Array{Float64, 2}
     κpdot = mac(λfunc(B, φ, γ_e, κ_e, γtotdot, κtotdot))*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdμ(B, φ, γ_e, κ_e)
     return κpdot
 end
@@ -1138,26 +1138,26 @@ end
 
 
 # It is convenient to write the evolution laws for the state variables other than B
-function γedot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Array{Float64, 2}
+function γedot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Array{Float64, 2}
     γedot = γtotdot - γpdot(B, φ, γ_e, κ_e, γtotdot, κtotdot)
     return γedot
 end
 
 
-function κedot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Array{Float64, 2}
+function κedot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Array{Float64, 2}
     κedot = κtotdot - κpdot(B, φ, γ_e, κ_e, γtotdot, κtotdot)
     return κedot
 end
 
 
-@tensor function φedot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Float64
+@tensor function φedot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Float64
     ε_v_e_dot = γedot(B, φ, γ_e, κ_e, γtotdot, κtotdot)[k, k]
     φ_e_dot = -(1 - χ(B, φ))*(1 - φ)*ε_v_e_dot
     return φ_e_dot
 end
 
 
-function φdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64})::Float64
+function φdot(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2})::Float64
     if linear
         φdot_tot = φpdot(B, φ, γ_e, κ_e, γtotdot, κtotdot)
     else
@@ -1183,7 +1183,7 @@ function λγ_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Ar
 end
 
 
-@tensor function λfunc_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64}, δ_A::Float64)::Float64
+@tensor function λfunc_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2}, δ_A::Float64)::Float64
     λfunc = λγ_updated(B, φ, γ_e, κ_e, δ_A)[i, j]*γtotdot[i, j] + λκ(B, φ, γ_e, κ_e)[i, j]*κtotdot[i, j]
     λfunc = λfunc + δ_A/λdenom(B, φ, γ_e, κ_e)
     return λfunc
@@ -1191,25 +1191,25 @@ end
 
 
 # We can now write the flow rules explicitly
-function Bdot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64}, δ_A::Float64)::Float64
+function Bdot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2}, δ_A::Float64)::Float64
     bdot = mac(λfunc_updated(B, φ, γ_e, κ_e, γtotdot, κtotdot, δ_A))*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdEB(B, φ, γ_e, κ_e)
     return bdot
 end
 
 
-function φpdot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64}, δ_A::Float64)::Float64
+function φpdot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2}, δ_A::Float64)::Float64
     φpdot = mac(λfunc_updated(B, φ, γ_e, κ_e, γtotdot, κtotdot, δ_A))*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdEφ(B, φ, γ_e, κ_e)
     return φpdot
 end
 
 
-function γpdot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64}, δ_A::Float64)::Array{Float64, 2}
+function γpdot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2}, δ_A::Float64)::Array{Float64, 2}
     γpdot = mac(λfunc_updated(B, φ, γ_e, κ_e, γtotdot, κtotdot, δ_A))*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdτ(B, φ, γ_e, κ_e)
     return γpdot
 end
 
 
-function κpdot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64}, δ_A::Float64)::Array{Float64, 2}
+function κpdot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2}, δ_A::Float64)::Array{Float64, 2}
     κpdot = mac(λfunc_updated(B, φ, γ_e, κ_e, γtotdot, κtotdot, δ_A))*((1 + ymix(B, φ, γ_e, κ_e))^ξ)*dyΦdμ(B, φ, γ_e, κ_e)
     return κpdot
 end
@@ -1271,26 +1271,26 @@ end
 
 
 # It is convenient to write the evolution laws for the state variables other than B
-function γedot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64}, δ_A::Float64)::Array{Float64, 2}
+function γedot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2}, δ_A::Float64)::Array{Float64, 2}
     γedot = γtotdot - γpdot_updated(B, φ, γ_e, κ_e, γtotdot, κtotdot, δ_A)
     return γedot
 end
 
 
-function κedot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64}, δ_A::Float64)::Array{Float64, 2}
+function κedot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2}, δ_A::Float64)::Array{Float64, 2}
     κedot = κtotdot - κpdot_updated(B, φ, γ_e, κ_e, γtotdot, κtotdot, δ_A)
     return κedot
 end
 
 
-@tensor function φedot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64}, δ_A::Float64)::Float64
+@tensor function φedot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2}, δ_A::Float64)::Float64
     ε_v_e_dot = γedot_updated(B, φ, γ_e, κ_e, γtotdot, κtotdot, δ_A)[k, k]
     φ_e_dot = -(1- χ(B, φ))*(1 - φ)*ε_v_e_dot
     return φ_e_dot
 end
 
 
-function φdot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64}, δ_A::Float64)::Float64
+function φdot_updated(B::Float64, φ::Float64, γ_e::Array{Float64, 2}, κ_e::Array{Float64, 2}, γtotdot::Array{Float64, 2}, κtotdot::Array{Float64, 2}, δ_A::Float64)::Float64
     if linear
         φdot_tot = φpdot_updated(B, φ, γ_e, κ_e, γtotdot, κtotdot, δ_A)
     else

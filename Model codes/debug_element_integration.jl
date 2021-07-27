@@ -52,6 +52,9 @@ generalised_stress_rate = vcat(reshape(stressdot, (ndim^2)), reshape(coupledot, 
 # Create the vector listing the points where we need to save the results
 save_times = [i for i in 0:n_timesteps]
 
+# Create the incremental_stiffness tensor
+incremental_stiffness = incremental_stiffness_function(B, φ, γ_e, κ_e)
+
 # Tell the algorithm how long to integrate for
 time_span = (convert(Float64, 0), convert(Float64, n_timesteps))
 #= Make the initial vector of state variables (interpreting strain and stress
