@@ -179,27 +179,40 @@
 	&=\left(p\delta_{ij}+s_{ij}\right)\left(-\frac{1}{c\text{dim}(1-\phi)}\dot{\phi}^{e}\delta_{ij} + \dot{e}_{ij}^{e}-\frac{1}{\text{dim}(1-\phi)}\dot{\phi}^{p}\delta_{ij} + \dot{e}_{ij}^{p}\right)+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}),\nonumber\\
 	&=-p\left(\frac{1}{c(1-\phi)}\dot{\phi}^{e} +\frac{1}{1-\phi}\dot{\phi}^{p}\right)+ s_{ij}(\dot{e}_{ij}^{e}+ \dot{e}_{ij}^{p})+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}).\label{Work_rate_general}
 	\end{align}
-	Now, the rate of the Helmholtz free energy is given by
+	Now, the rate of the Helmholtz free energy\footnote{This has been causing me quite a lot of difficulty. I think in order to include the porosity properly (i.e. rigourously), it's strictly required to work in the hydrodynamic framework, and consider mass conservation etc. That's the only way I can make sense of \citet{Alaei2021}, where $p=\frac{\partial\Psi}{\varepsilon_{v}^{e}}$, and no elastic porosity component enters into the expression, with density dependence dealt with via chemical potential and mass conservation.} is given by
+%	\begin{equation}
+%	\dot{\Psi}=\frac{\partial\Psi}{\partial e_{ij}^{e}}\dot{e}_{ij}^{e}+\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}+\left(\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}+\frac{\partial\Psi}{\partial \phi}\right)\dot{\phi}^{e}+\frac{\partial\Psi}{\partial \phi}\dot{\phi}^{p}+\frac{\partial\Psi}{\partial B}\dot{B}.\label{Psi_rate_general}
+%	\end{equation}
 	\begin{equation}
-	\dot{\Psi}=\frac{\partial\Psi}{\partial e_{ij}^{e}}\dot{e}_{ij}^{e}+\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}+\left(\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}+\frac{\partial\Psi}{\partial \phi}\right)\dot{\phi}^{e}+\frac{\partial\Psi}{\partial \phi}\dot{\phi}^{p}+\frac{\partial\Psi}{\partial B}\dot{B}.\label{Psi_rate_general}
+	\dot{\Psi}=\frac{\partial\Psi}{\partial e_{ij}^{e}}\dot{e}_{ij}^{e}+\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}+\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\dot{\phi}^{e}+\frac{\partial\Psi}{\partial B}\dot{B},\label{Psi_rate_general}
 	\end{equation}
+	where for our purposes, the porosity is treated as a ``passive variable'' that we do not differentiate the energy with respect to, as a rigourous treatment requires working in the more general hydrodynamic framework (see \citet{Alaei2021} for details)\footnote{See previous footnote too!}. 
 	Now, substituting \eqref{Work_rate_general} and \eqref{Psi_rate_general} into \eqref{thermodynamic_statement}, we have
-	\begin{align}
+%	\begin{align}
+%	\Phi&=W-\dot{\Psi},\nonumber\\
+%	&=-p\left(\frac{1}{c(1-\phi)}\dot{\phi}^{e} +\frac{1}{1-\phi}\dot{\phi}^{p}\right)+s_{ij}(\dot{e}_{ij}^{e}+ \dot{e}_{ij}^{p})+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p})\nonumber\\
+%	 &-\frac{\partial\Psi}{\partial e_{ij}^{e}}\dot{e}_{ij}^{e}-\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\left(\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}+\frac{\partial\Psi}{\partial \phi}\right)\dot{\phi}^{e}-\frac{\partial\Psi}{\partial \phi}\dot{\phi}^{p}-\frac{\partial\Psi}{\partial B}\dot{B},\nonumber\\
+%	&=\left(s_{ij}-\frac{\partial\Psi}{\partial e_{ij}^{e}}\right)\dot{e}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}+\left(\frac{-p}{c(1-\phi)}-\frac{\partial\Psi}{\partial\phi}-\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\right)\dot{\phi}^{e}\nonumber\\
+%	&+s_{ij}\dot{e}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}+\left(\frac{-p}{1-\phi}-\frac{\partial\Psi}{\partial\phi}\right)\dot{\phi}^{p}-\frac{\partial\Psi}{\partial B}\dot{B}. \label{Phi_rate_general}
+%	\end{align}
+\begin{align}
 	\Phi&=W-\dot{\Psi},\nonumber\\
 	&=-p\left(\frac{1}{c(1-\phi)}\dot{\phi}^{e} +\frac{1}{1-\phi}\dot{\phi}^{p}\right)+s_{ij}(\dot{e}_{ij}^{e}+ \dot{e}_{ij}^{p})+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p})\nonumber\\
-	 &-\frac{\partial\Psi}{\partial e_{ij}^{e}}\dot{e}_{ij}^{e}-\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\left(\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}+\frac{\partial\Psi}{\partial \phi}\right)\dot{\phi}^{e}-\frac{\partial\Psi}{\partial \phi}\dot{\phi}^{p}-\frac{\partial\Psi}{\partial B}\dot{B},\nonumber\\
-	&=\left(s_{ij}-\frac{\partial\Psi}{\partial e_{ij}^{e}}\right)\dot{e}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}+\left(\frac{-p}{c(1-\phi)}-\frac{\partial\Psi}{\partial\phi}-\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\right)\dot{\phi}^{e}\nonumber\\
-	&+s_{ij}\dot{e}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}+\left(\frac{-p}{1-\phi}-\frac{\partial\Psi}{\partial\phi}\right)\dot{\phi}^{p}-\frac{\partial\Psi}{\partial B}\dot{B}. \label{Phi_rate_general}
+	 &-\frac{\partial\Psi}{\partial e_{ij}^{e}}\dot{e}_{ij}^{e}-\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\dot{\phi}^{e}-\frac{\partial\Psi}{\partial B}\dot{B},\nonumber\\
+	&=\left(s_{ij}-\frac{\partial\Psi}{\partial e_{ij}^{e}}\right)\dot{e}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}+\left(\frac{-p}{c(1-\phi)}-\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\right)\dot{\phi}^{e}\nonumber\\
+	&+s_{ij}\dot{e}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}+\frac{-p}{1-\phi}\dot{\phi}^{p}-\frac{\partial\Psi}{\partial B}\dot{B}. \label{Phi_rate_general}
 	\end{align}
 	Now, examining the dissipation terms above, we cannot have any dissipation attributable to the elastic rates, meaning that we arrive at the necessary conclusions
 	\begin{align}
 	s_{ij}&=\frac{\partial\Psi}{\partial e_{ij}^{e}},\label{deviatoric_stress_relation}\\
 	\mu_{ij}&=\frac{\partial\Psi}{\partial \kappa_{ij}^{e}},\label{couple_stress_relation}\\
-	p&=-c(1-\phi)\left(\frac{\partial\Psi}{\partial\phi}+\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\right).\label{mean_stress_relation}
+	%p&=-c(1-\phi)\left(\frac{\partial\Psi}{\partial\phi}+\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\right).\label{mean_stress_relation}
+	p&=-c(1-\phi)\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}=\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}.\label{mean_stress_relation}
 	\end{align}
 	When considering the dissipation due to the plastic porosity rate and the breakage rate, we may define the porosity and breakage energies that are the terms acting on the plastic porosity and breakage rates respectively:
 	\begin{align}
-	E_{\phi}&=-\frac{p}{1-\phi}-\frac{\partial\Psi}{\partial\phi},\label{E_phi_relation}\\
+	%E_{\phi}&=-\frac{p}{1-\phi}-\frac{\partial\Psi}{\partial\phi},\label{E_phi_relation}\\
+	E_{\phi}&=-\frac{p}{1-\phi},\label{E_phi_relation}\\
 	E_{B}&=-\frac{\partial\Psi}{\partial B}.\label{E_B_relation}
 	\end{align}
 	\subsection{Dissipation}\label{Dissipation}
@@ -280,7 +293,7 @@
 	\end{equation}
 	\subsubsection{Non-linear poro-elasticity}\label{Non-linear_elasticity}
 	Alternatively, we may specify a non-linear elastic Cosserat energy potential. Non-linearity (specifically, pressure dependence) of the elastic behaviour is experimentally observed \citep{Clayton2011, Yang2018} and theoretically justified \citep{Goddard1990} by virtue of the Hertzian or conical contacts between grains.\\\\
-	We propose a non-linear Helmholtz free energy potential that also includes a contribution from the porosity, based on that from \citet{Alaei2021}, modified appropriately for Cosserat Breakage Mechanics:
+	We propose a non-linear Helmholtz free energy potential that also includes a contribution from the porosity, based on that from \citet{Alaei2021}\footnote{Maybe it's better to get rid of the porosity component in $\Psi$, if it can only be treated by hydrodynamics}, modified appropriately for Cosserat Breakage Mechanics\footnote{We can probably also decouple the elastic curvatures and the volumetric strains (or not): as it is, $\kappa^{e}$ contributes towards the mean stress $p$, which is a bit odd, but it is also attractive to have rotational stiffnesses that increase with pressure, which accords with my intuition that it should be harder to rotate the tighter the medium is squeezed}:
 	\begin{equation}
 	\Psi = (1-\phi)^{3}\varepsilon_{v}^{e}\left[(1-\theta_{\gamma}B)\left(\frac{\bar{K}}{6}{\varepsilon_{v}^{e}}^{2}+C_{ijkl}^{el}e_{ij}^{e}e_{kl}^{e}\right)+{d_{Max}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right], \label{Psi_non_linear}
 	\end{equation}
@@ -290,17 +303,43 @@
 	D_{ijkl}^{el}&=-\frac{\bar{G}}{\text{dim}}\delta_{ij}\delta_{kl}+\frac{3\bar{G}}{2}\left(g_{3}^{*}\delta_{il}\delta_{jk}+g_{4}^{*}\delta_{ik}\delta_{jl}\right)\label{non_linear_D}.
 	\end{align}
 	$\bar{K}$ and $\bar{G}$ are the non-linear stiffnesses, noting that they have the typical dimensions of stresses.\\\\
+	Let's look at the convexity of the potential (we will do this in invariants so my life is easier). Starting with the energy:
+	\begin{equation}
+	\Psi=\frac{K}{6}{\varepsilon_{v}^{e}}^{3}+\frac{3G}{2}\varepsilon_{v}^{e}{\gamma_{s}^{e}}^{2},
+	\end{equation}
+	ignoring $\phi$ for the time being to make my life easier (although it is obviously non-convex in $\phi$). Then, the Hessian matrix is given by
+	\begin{equation}
+	H_{\Psi}=\begin{bmatrix}
+	\frac{\partial^{2}\Psi}{\partial{\varepsilon_{v}^{e}}^{2}} & \frac{\partial^{2}\Psi}{\partial\varepsilon_{v}^{e}\partial\gamma_{s}^{e}} \\
+	\frac{\partial^{2}\Psi}{\partial\varepsilon_{v}^{e}\partial\gamma_{s}^{e}} & \frac{\partial^{2}\Psi}{\partial{\gamma_{s}^{e}}^{2}}
+	\end{bmatrix}=\begin{bmatrix}
+	K\varepsilon_{v}^{e} & 3G\gamma_{s}^{e}\\
+	3G\gamma_{s}^{e} & 3G\varepsilon_{v}^{e}
+	\end{bmatrix}.
+	\end{equation}
+	For convexity, we require this matrix to be positive semi-definite, which is ensured if the matrix is symmetric (which it is) and has non-negative eigenvalues. This will ultimately be assured if
+	\begin{equation}
+	K{\varepsilon_{v}^{e}}^{2}\geq 3G{\gamma_{s}^{e}}^{2}.
+	\end{equation}
+	As the elastic strains are dynamically evolving quantities, with particular values depending on the load path, guaranteeing this condition is not trivial. In practical terms, $\bar{K}>>\bar{G}$ must be chosen.\\\\
 	Now, the stress-like variables are given by differentiation:
+%	\begin{align}
+%	s_{ij}&=\frac{\partial\Psi}{\partial e_{ij}^{e}}=(1-\phi)^{3}\varepsilon_{v}^{e}(1-\theta_{\gamma}B)C_{ijkl}^{el}e_{kl}^{e}, \label{nonlinear_stress}\\
+%	\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}=(1-\phi)^{3}\varepsilon_{v}^{e}{d_{Max}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{kl}^{e}, \label{nonlinear_couple}\\
+%	E_{B}&=-\frac{\partial\Psi}{\partial B}=(1-\phi)^{3}\varepsilon_{v}^{e}\left(\theta_{\gamma}\left(\frac{\bar{K}}{6}{\varepsilon_{v}^{e}}^{2} + C_{ijkl}^{el}e_{ij}^{e}e_{kl}^{e}\right)+\theta_{\kappa}{d_{Max}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right), \label{nonlinear_EB}\\
+%	p&=-c(1-\phi)\left(\frac{\partial\Psi}{\partial\phi}+\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\right)=(1-\phi)^{3}\left(\frac{\bar{K}}{2}(1-\theta_{\gamma}B)(1+(1-\chi)\varepsilon_{v}^{e}){\varepsilon_{v}^{e}}^{2}\right.\nonumber\\
+%	&\left.+(1+3(1-\chi)\varepsilon_{v}^{e})\left[(1-\theta_{\gamma}B)C_{ijkl}^{el}e_{ij}^{e}e_{kl}^{e}+{d_{Max}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right]\right),\label{non_linear_p}\\
+%	E_{\phi}&=-\frac{p}{1-\phi}-\frac{\partial\Psi}{\partial\phi}=(1-\phi)^{2}\left(\frac{\bar{K}}{2}(1-\theta_{\gamma}B)(\chi\varepsilon_{v}^{e}-1){\varepsilon_{v}^{e}}^{2}\right.\nonumber\\
+%	&\left.+(3\chi\varepsilon_{v}^{e}-1)\left[(1-\theta_{\gamma}B)C_{ijkl}^{el}e_{ij}^{e}e_{kl}^{e}+{d_{Max}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right]\right). \label{nonlinear_Ephi}
+%	\end{align}
 	\begin{align}
-	s_{ij}&=\frac{\partial\Psi}{\partial e_{ij}^{e}}=(1-\phi)^{3}\varepsilon_{v}^{e}(1-\theta_{\gamma}B)C_{ijkl}^{el}e_{kl}^{e}, \label{nonlinear_stress}\\
-	\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}=(1-\phi)^{3}\varepsilon_{v}^{e}{d_{Max}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{kl}^{e}, \label{nonlinear_couple}\\
-	E_{B}&=-\frac{\partial\Psi}{\partial B}=(1-\phi)^{3}\varepsilon_{v}^{e}\left(\theta_{\gamma}\left(\frac{\bar{K}}{6}{\varepsilon_{v}^{e}}^{2} + C_{ijkl}^{el}e_{ij}^{e}e_{kl}^{e}\right)+\theta_{\kappa}{d_{Max}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right), \label{nonlinear_EB}\\
-	p&=-c(1-\phi)\left(\frac{\partial\Psi}{\partial\phi}+\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\right)=(1-\phi)^{3}\left(\frac{\bar{K}}{2}(1-\theta_{\gamma}B)(1+(1-\chi)\varepsilon_{v}^{e}){\varepsilon_{v}^{e}}^{2}\right.\nonumber\\
-	&\left.+(1+3(1-\chi)\varepsilon_{v}^{e})\left[(1-\theta_{\gamma}B)C_{ijkl}^{el}e_{ij}^{e}e_{kl}^{e}+{d_{Max}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right]\right),\label{non_linear_p}\\
-	E_{\phi}&=-\frac{p}{1-\phi}-\frac{\partial\Psi}{\partial\phi}=(1-\phi)^{2}\left(\frac{\bar{K}}{2}(1-\theta_{\gamma}B)(\chi\varepsilon_{v}^{e}-1){\varepsilon_{v}^{e}}^{2}\right.\nonumber\\
-	&\left.+(3\chi\varepsilon_{v}^{e}-1)\left[(1-\theta_{\gamma}B)C_{ijkl}^{el}e_{ij}^{e}e_{kl}^{e}+{d_{Max}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right]\right). \label{nonlinear_Ephi}
+		s_{ij}&=\frac{\partial\Psi}{\partial e_{ij}^{e}}=(1-\phi)^{3}\varepsilon_{v}^{e}(1-\theta_{\gamma}B)C_{ijkl}^{el}e_{kl}^{e}, \label{nonlinear_stress}\\
+		\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}=(1-\phi)^{3}\varepsilon_{v}^{e}{d_{Max}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{kl}^{e}, \label{nonlinear_couple}\\
+		E_{B}&=-\frac{\partial\Psi}{\partial B}=(1-\phi)^{3}\varepsilon_{v}^{e}\left(\theta_{\gamma}\left(\frac{\bar{K}}{6}{\varepsilon_{v}^{e}}^{2} + C_{ijkl}^{el}e_{ij}^{e}e_{kl}^{e}\right)+\theta_{\kappa}{d_{Max}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right), \label{nonlinear_EB}\\
+		p&=\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}=(1-\phi)^{3}\left[(1-\theta_{\gamma}B)\left(\frac{\bar{K}}{2}{\varepsilon_{v}^{e}}^{2}+C_{ijkl}^{el}e_{ij}^{e}e_{kl}^{e}\right)+{d_{Max}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right],\label{non_linear_p}\\
+		E_{\phi}&=-\frac{p}{1-\phi}=-(1-\phi)^{2}\left[(1-\theta_{\gamma}B)\left(\frac{\bar{K}}{2}{\varepsilon_{v}^{e}}^{2}+C_{ijkl}^{el}e_{ij}^{e}e_{kl}^{e}\right)+{d_{Max}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right]. \label{nonlinear_Ephi}
 	\end{align}
-	We note that in this case, the porosity energy can have the same sign as $p$, given sufficiently large values of $\chi$ and $\varepsilon_{v}^{e}$, unlike in the linear elastic case. However, the values of $\varepsilon_{v}^{e}$ required are such that the small-strain assumption is no longer tenable, and the model would not be valid in such a situation.
+%	We note that in this case, the porosity energy can have the same sign as $p$, given sufficiently large values of $\chi$ and $\varepsilon_{v}^{e}$, unlike in the linear elastic case. However, the values of $\varepsilon_{v}^{e}$ required are such that the small-strain assumption is no longer tenable, and the model would not be valid in such a situation.
 	\subsubsection{Cosserat stiffness relationships}
 	The additional Cosserat moduli are calibrated as outlined in \citet{Collins-Craft2020}, giving the relationships
 	\begin{align}

@@ -15,13 +15,15 @@ const u_index = 0.3
 const l_index = 0.3
 
 # Set whether to use linear or non-linear model
-const linear = true
+const linear = false
+# Set a different non-linear model
+const alt = true
 
 # Set the material values
 const K = 13833.0
 const G = 7588.0
-const K_bar = 121596.0#300000.0
-const G_bar = 1000000.0#150000.0#187500.0#21250.0
+const K_bar = 13833.0#121596.0#300000.0
+const G_bar = 7588.0#150000.0#187500.0#21250.0
 const h1 = 6/5.
 const h2 = 3/10.
 const h3 = 6/5.
@@ -30,36 +32,37 @@ const g1 = 8.0/9
 const g2 = -2.0/9
 const g3 = 8.0/9
 const g4 = -2.0/9
+const Gc_bar = 3*G_bar/(2*(h1 - h2))
 const Gc = 3*G/(2*(h1 - h2))
-const L = 0.000000001
+const L = 0.1
 const H = 3*G/(2*(h3 + h4))
 const Hc = 3*G/(2*(h3 - h4))
 const θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 const θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
 const θ_I = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (dmin/dmax)^(3 - α)))
-const Ec = 4.65 #20.0
+const Ec = 4.65
 const M = 1.7
-const ζ = 0.0
-const ξ = 100.0
+const ζ = 1.0
+const ξ = 1.0
 const ρ = 2.5*(10^(-3))
 
 # Set the initial values that we care about
-const p_frac = 0.3
+const p_frac = 0.8
 const B_nought = 0.0
 const φ_nought = (α_l + α_u)/2
 
 # Strain targets
-const γ_target = 0.1
-const n_timesteps = 200
-const strain_rate = γ_target/n_timesteps
+const γ_target = 0.02
+const t_max = 400
+const n_timesteps = t_max
+const strain_rate = γ_target/t_max
 const h = 1
-const integration_timesteps = 400000
 
 # DEBUGGING MATERIAL PARAMETER, PERYZNA VISCOSITY
-η = 7E-5
+const η = 7E-3
 
 # Numerical integration parameters (only dtmax and σ_res_tol useful for this model)
-const dt_max = 0.5
+const dt_max = t_max/100
 const σ_res_tol = 0.05
 const rate_independent = true
 const rate_norm_tol = 1e-6
