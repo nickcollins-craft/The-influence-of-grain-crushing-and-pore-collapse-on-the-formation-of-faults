@@ -41,7 +41,7 @@ C_matrix = np.reshape(Celastic_linear_part, (ndim**2, ndim**2))
 
 σ = np.zeros((ndim^2, 1))
 stress_control = np.zeros((ndim, ndim), dtype=bool)
-#stress_control[0, 0] = true
+#stress_control[0, 0] = True
 stress_control[1, 1] = True
 stress_control[2, 2] = True
 # Re-arrange to vector
@@ -53,7 +53,7 @@ stress_control_vector = np.reshape(stress_control, (ndim**2))
 σ_dot = np.array([0., 0., 0., 0., 0., 0., 0., 0., 0.])
 # Time and time-step
 tmax = 0.5
-h_step = 0.0001
+h_step = 0.001
 n_timesteps_simple = math.ceil(tmax/h_step)
 ε = np.array([0.05, 0., 0., 0., 0.05, 0., 0., 0., 0.05])
 σ = ε_v_e(ε)*np.matmul(C_matrix, ε)
@@ -71,6 +71,23 @@ def implicit_step_function(ε_new_u, args):
     ε_dot[stress_control_vector] = 1/(ε_v_e(ε_new))*np.matmul(Eku_inv, (σ_dot[stress_control_vector] - ε_v_e(ε_new)*np.matmul(Ekk, ε_dot[np.invert(stress_control_vector)])))
     σ_dot_h_calc = ε_v_e(ε_new)*np.matmul(C_matrix, ε_dot)*h_step
     residual_full = σ_dot_h_calc - σ_dot*h_step #ε_new - ε_current - h_step*ε_dot
+    residual = residual_full[stress_control_vector]
+    return residual
+
+
+def implicit_midpoint_function(ε_new_u, args):
+    ε_new = args[0]
+    ε_current = args[1]
+    ε_dot = args[2]
+    σ_dot = args[3]
+    stress_control_vector = args[4]
+    ε_new[stress_control_vector] = ε_new_u
+    Eku_inv = np.linalg.inv(np.reshape(C_matrix[np.outer(stress_control_vector, np.transpose(stress_control_vector))], (sum(stress_control_vector), sum(stress_control_vector))))
+    Ekk = np.reshape(C_matrix[np.outer(stress_control_vector, np.transpose(np.invert(stress_control_vector)))], (sum(stress_control_vector), sum(np.invert(stress_control_vector))))
+    ε_eff = 0.5*(ε_new + ε_current)
+    ε_dot[stress_control_vector] = 1/(ε_v_e(ε_eff))*np.matmul(Eku_inv, (σ_dot[stress_control_vector] - ε_v_e(ε_eff)*np.matmul(Ekk, ε_dot[np.invert(stress_control_vector)])))
+    σ_dot_h_calc = ε_v_e(ε_eff)*np.matmul(C_matrix, ε_dot)*h_step
+    residual_full = σ_dot_h_calc - σ_dot*h_step
     residual = residual_full[stress_control_vector]
     return residual
 
@@ -102,11 +119,15 @@ def loading_protocol(σ, ε, ε_dot, σ_dot, stress_control_vector):
             residual = np.ones((sum(stress_control_vector)))
             ε_guess = ε_new[stress_control_vector]  # rand(Float64, (sum(stress_control_vector)))#
             args_vec = [ε_new, ε, ε_dot, σ_dot, stress_control_vector]
-            solution = opt.root(implicit_step_function, ε_guess, args=args_vec, method="df-sane")
+            solution = opt.root(implicit_midpoint_function, ε_guess, args=args_vec, method="df-sane", options={'ftol': 1e-10})
             ε_nl = solution.x
             #print(nlsolution)
             ε_dot[stress_control_vector] = (ε_nl - ε[stress_control_vector])/h_step
+            #ε[stress_control_vector] = ε_nl
+            #ε_dot_old = ε_dot[stress_control_vector]
+            #ε_dot[stress_control_vector] = (2/h_step)*(ε_nl - ε[stress_control_vector] - (h_step/2)*ε_dot[stress_control_vector])
             ε[stress_control_vector] = ε_nl
+            #ε[stress_control_vector] = ε[stress_control_vectorcd] + (h_step/2)*(ε_dot_old + ε_dot[stress_control_vector])
             ε[np.invert(stress_control_vector)] = ε_new[np.invert(stress_control_vector)]
         else:
             ε = ε_new
