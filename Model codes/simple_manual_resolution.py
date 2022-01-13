@@ -53,7 +53,7 @@ stress_control_vector = np.reshape(stress_control, (ndim**2))
 σ_dot = np.array([0., 0., 0., 0., 0., 0., 0., 0., 0.])
 # Time and time-step
 tmax = 0.5
-h_step = 0.001
+h_step = 0.01
 n_timesteps_simple = math.ceil(tmax/h_step)
 ε = np.array([0.05, 0., 0., 0., 0.05, 0., 0., 0., 0.05])
 σ = ε_v_e(ε)*np.matmul(C_matrix, ε)
@@ -92,6 +92,39 @@ def implicit_midpoint_function(ε_new_u, args):
     return residual
 
 
+def scalar_residual_function(ε_new_u, args):
+    ε_new = args[0]
+    ε_current = args[1]
+    ε_dot = args[2]
+    σ_dot = args[3]
+    stress_control_vector = args[4]
+    ε_new[stress_control_vector] = ε_new_u
+    Eku_inv = np.linalg.inv(np.reshape(C_matrix[np.outer(stress_control_vector, np.transpose(stress_control_vector))], (sum(stress_control_vector), sum(stress_control_vector))))
+    Ekk = np.reshape(C_matrix[np.outer(stress_control_vector, np.transpose(np.invert(stress_control_vector)))], (sum(stress_control_vector), sum(np.invert(stress_control_vector))))
+    ε_dot[stress_control_vector] = 1/(ε_v_e(ε_new))*np.matmul(Eku_inv, (σ_dot[stress_control_vector] - ε_v_e(ε_new)*np.matmul(Ekk, ε_dot[np.invert(stress_control_vector)])))
+    σ_dot_h_calc = ε_v_e(ε_new)*np.matmul(C_matrix, ε_dot)*h_step
+    residual_full = σ_dot_h_calc - σ_dot*h_step
+    residual_stresses = residual_full[stress_control_vector]
+    residual = 1e5*np.sqrt(np.matmul(residual_stresses, np.transpose(residual_stresses)))
+    return residual
+
+
+def strain_only_function(ε_new_u, args):
+    ε_new = args[0]
+    ε_current = args[1]
+    ε_dot = args[2]
+    σ_dot = args[3]
+    stress_control_vector = args[4]
+    ε_new[stress_control_vector] = ε_new_u
+    Eku_inv = np.linalg.inv(np.reshape(C_matrix[np.outer(stress_control_vector, np.transpose(stress_control_vector))], (sum(stress_control_vector), sum(stress_control_vector))))
+    Ekk = np.reshape(C_matrix[np.outer(stress_control_vector, np.transpose(np.invert(stress_control_vector)))], (sum(stress_control_vector), sum(np.invert(stress_control_vector))))
+    ε_dot[stress_control_vector] = 1/(ε_v_e(ε_new))*np.matmul(Eku_inv, (σ_dot[stress_control_vector] - ε_v_e(ε_new)*np.matmul(Ekk, ε_dot[np.invert(stress_control_vector)])))
+    residual_full = ε_new - ε_current - h_step*ε_dot
+    residual_strains = residual_full[stress_control_vector]
+    residual = np.sqrt(np.matmul(residual_strains, np.transpose(residual_strains)))
+    return residual
+
+
 def loading_protocol(σ, ε, ε_dot, σ_dot, stress_control_vector):
     σ_vals = np.zeros((ndim**2, n_timesteps_simple + 1))
     ε_vals = np.zeros((ndim**2, n_timesteps_simple + 1))
@@ -102,14 +135,13 @@ def loading_protocol(σ, ε, ε_dot, σ_dot, stress_control_vector):
     for time_step in range(n_timesteps_simple + 1):
         # Get the stiffness submatrices
         Ekk = ε_v_e(ε)*np.reshape(C_matrix[Ekk_mask], (sum(stress_control_vector), sum(np.invert(stress_control_vector))))
-        #Ekk = ε_v_e(ε)*C_matrix[stress_control_vector, np.invert(stress_control_vector)]
         Eku = ε_v_e(ε)*np.reshape(C_matrix[Eku_mask], (sum(stress_control_vector), sum(stress_control_vector)))
 
         # Calculate the unknown strain rates (forward)
-        ε_dot_u = np.matmul(np.linalg.inv(Eku), (σ_dot[stress_control_vector] - np.matmul(Ekk, ε_dot[np.invert(stress_control_vector)])))
+        #ε_dot_u = np.matmul(np.linalg.inv(Eku), (σ_dot[stress_control_vector] - np.matmul(Ekk, ε_dot[np.invert(stress_control_vector)])))
 
         # Replace them
-        ε_dot[stress_control_vector] = ε_dot_u
+        #ε_dot[stress_control_vector] = ε_dot_u
 
         # Update the strains guess (forward)
         ε_new = ε + h_step*ε_dot
@@ -117,10 +149,16 @@ def loading_protocol(σ, ε, ε_dot, σ_dot, stress_control_vector):
         # Declare the residuals
         if sum(stress_control_vector) >= 1:
             residual = np.ones((sum(stress_control_vector)))
-            ε_guess = ε_new[stress_control_vector]  # rand(Float64, (sum(stress_control_vector)))#
+            ε_guess = ε_new[stress_control_vector]
             args_vec = [ε_new, ε, ε_dot, σ_dot, stress_control_vector]
-            solution = opt.root(implicit_midpoint_function, ε_guess, args=args_vec, method="df-sane", options={'ftol': 1e-10})
+            #solution = opt.root(strain_only_function, ε_guess, args=args_vec, method='df-sane', options={'ftol': 1e-10, 'M': 10000, 'maxfev': 1000, 'disp': True})
+            solution = opt.minimize(strain_only_function, ε_guess, args=args_vec, method='Nelder-Mead', tol=1e-16, options={'xatol': 0.0000001, 'fatol': 0.0000001})
             ε_nl = solution.x
+            successful = solution.success
+            message = solution.message
+            print("success = ", successful)
+            print(message)
+            print("resdidual = ", scalar_residual_function(ε_guess, args_vec))
             #print(nlsolution)
             ε_dot[stress_control_vector] = (ε_nl - ε[stress_control_vector])/h_step
             #ε[stress_control_vector] = ε_nl
@@ -134,7 +172,7 @@ def loading_protocol(σ, ε, ε_dot, σ_dot, stress_control_vector):
         σ = ε_v_e(ε)*np.matmul(C_matrix, ε)
         σ_dot = ε_v_e(ε)*np.matmul(C_matrix, ε_dot)
 
-        print("σ[1, 1] = ", σ[4])
+        print("σ[2, 2] = ", σ[4])
 
         # Save them
         σ_vals[:, time_step] = σ
