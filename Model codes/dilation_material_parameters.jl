@@ -22,7 +22,7 @@ const alt = true
 # Set the material values
 const K = 13833.0
 const G = 7588.0
-const K_bar = 13833.0#121596.0#300000.0
+const K_bar = 138330.0#121596.0#300000.0
 const G_bar = 7588.0#150000.0#187500.0#21250.0
 const h1 = 6/5.
 const h2 = 3/10.
@@ -40,7 +40,7 @@ const Hc = 3*G/(2*(h3 - h4))
 const θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 const θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
 const θ_I = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (dmin/dmax)^(3 - α)))
-const Ec = 4.65
+const Ec = 7.5#4.65
 const M = 1.7
 const ζ = 1.0
 const ξ = 1.0
@@ -59,7 +59,7 @@ const strain_rate = γ_target/t_max
 const h = 1
 
 # DEBUGGING MATERIAL PARAMETER, PERYZNA VISCOSITY
-const η = 7E-3
+const η = 7E-6
 
 # Numerical integration parameters (only dtmax and σ_res_tol useful for this model)
 const dt_max = t_max/100

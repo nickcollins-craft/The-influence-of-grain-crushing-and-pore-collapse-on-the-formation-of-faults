@@ -251,7 +251,7 @@
 	\end{align}
 	where $\lambda$ is the non-negative plastic multiplier. The expressions for \eqref{phi_p_dot} and \eqref{e_p_dot} can be readily combined to give an expression for the full plastic strain rate tensor:
 	\begin{equation}
-	\dot{\gamma}_{ij}^{p}=\lambda\left[-\frac{1}{1-\phi}\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\frac{E_{B}}{E_{\phi}}\sin^{2}(\omega)\delta_{ij}\frac{2}{(Mp)^{2}}(h_{1}^{*}s_{ij}+h_{2}^{*}s_{ji})\right]. \label{gamma_p_dot}
+	\dot{\gamma}_{ij}^{p}=\lambda\left[-\frac{1}{1-\phi}\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\frac{E_{B}}{E_{\phi}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}(h_{1}^{*}s_{ij}+h_{2}^{*}s_{ji})\right]. \label{gamma_p_dot}
 	\end{equation}
 	The substitution of the dissipation functions \eqref{B_dissipation}, \eqref{phi_dissipation}, \eqref{shear_dissipation} and the modifying functions \eqref{r_B}, \eqref{r_phi} and \eqref{r_s} into the yield surface in dissipative stress space \eqref{generalised_yield_surface} gives the yield surface in mixed stress-energy-porosity-breakage space:
 	\begin{equation}
@@ -264,9 +264,9 @@
 	This function describes the qualitative behaviour of the system. When $F<0$, the system dilates without grain breakage. When $F>0$, both breakage and porosity reduction are activated. When $F=0$, the system is in the critical state.\\\\
 	The specification of this function allows us to describe the function for the coupling angle, and its dependency on the porosity and breakage levels in the system:
 	\begin{equation}
-	\omega = \frac{\pi}{2}(1-\chi H(F)), \label{omega}
+	\omega = \frac{\pi}{2}(1-\chi\mathcal{H}(F)), \label{omega}
 	\end{equation}
-	where $H$ is the Heaviside step function.
+	where $\mathcal{H}$ is the Heaviside step function, and where we use the definition $\mathcal{H}(0)=1$.
 	\subsection{Elasticity}\label{Elasticity}
 	We specify the energy storage of the system by reference to the Helmholtz free energy potential for the Cosserat continuum, given by
 	\begin{equation}
