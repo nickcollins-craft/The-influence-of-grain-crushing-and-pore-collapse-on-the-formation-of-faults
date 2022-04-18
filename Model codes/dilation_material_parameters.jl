@@ -59,7 +59,7 @@ const strain_rate = γ_target/t_max
 const h = 1
 
 # DEBUGGING MATERIAL PARAMETER, PERYZNA VISCOSITY
-const η = 7E-6
+const η = 7E-4
 
 # Numerical integration parameters (only dtmax and σ_res_tol useful for this model)
 const dt_max = t_max/100
