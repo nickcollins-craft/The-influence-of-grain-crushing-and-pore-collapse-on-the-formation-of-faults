@@ -291,8 +291,8 @@ end
 
 stress_control = falses(ndim, ndim)
 #stress_control[1, 1] = true
-#stress_control[2, 2] = true
-#stress_control[3, 3] = true
+stress_control[2, 2] = true
+stress_control[3, 3] = true
 # Re-arrange to vector
 stress_control_vector = reshape(stress_control, (ndim^2))
 
@@ -304,8 +304,8 @@ stress_control_vector = reshape(stress_control, (ndim^2))
 ε_e_dot = ε_t_dot
 ε_p_dot_val = zeros(Float64, (ndim^2))
 # Time and time-step
-tmax = 25.0
-h_step = 0.001 #0.05
+tmax = 500.0
+h_step = 1.0 #0.05
 n_timesteps_simple = Int(ceil(tmax/h_step))
 ε_e = transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])
 B = 0.0
@@ -352,7 +352,8 @@ end
 
 
 function reduced_stress_rate_function(ε_new_u, args)
-    # Small reduction in complexity for sake of predictor-corrector method
+    # Small reduction in complexity for sake of predictor-corrector method, we
+    # assume a fully-elastic step
     ε_new = args[1]
     ε_current = args[2]
     σ_dot = args[3]
@@ -372,7 +373,7 @@ end
 
 function elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
     # Allocate all strain elastically
-    ε_e_new = ε_e + ε_t_dot
+    ε_e_new = ε_e + h_step*ε_t_dot
     # Check if stress-controlled entries
     if sum(stress_control_vector) >= 1
         # Specify the variable to be modified (dofs subject to stress control)
@@ -404,23 +405,13 @@ function residual_predictor_corrector(guess_state, args_vec)
     resi_vec = -guess_state[1:11] + trial_state - (guess_state[12]*h_step)*flow_rates(guess_state)
     resi_vec = append!(resi_vec, y(guess_state[1], guess_state[2], guess_state[3:11]))
     if sum(stress_control_vector) > 0
-        ε_e_guess_full = guess_state[3:11]
-        ε_e_guess = ε_e_guess_full[stress_control_vector]
-        ε_e_current = current_state[3:11]
-        B_guess = guess_state[1]
-        # Assemble the vector of arguments that the stress rate function requries, using our guess value of B
-        args_sub_vec = [ε_e_guess_full, ε_e_current, σ_dot, stress_control_vector, B_guess]
-        # Solve the function such that the ε_e of the dofs under stress rate control respect that stress rate
-        solution = opt.minimize(reduced_stress_rate_function, ε_e_guess, args=args_sub_vec, method="Nelder-Mead")
-        # Take the solution and update the guess state
-        ε_e_nl = solution["x"]
-        ε_e_guess_full[stress_control_vector] = ε_e_nl
-        guess_state[3:11] = ε_e_guess_full
         # Calculate the stress residual of the guess state
         σ_residual_full = ((σ(guess_state[1], guess_state[3:11]) - σ(current_state[1], current_state[3:11]))/h_step) - σ_dot
         σ_residual_controlled = σ_residual_full[stress_control_vector]
-        # Append the yield surface to the residual vector, so that we can enforce the y = 0 condition, then append the stress residual
-        resi_vec = append!(resi_vec, σ_residual_controlled)
+        # Append falses to the front and back of the stress control vector, so that we can access the right entries of the guess vector
+        resi_control_vector = append!([false, false], append!(stress_control_vector, [false]))
+        # Replace the stress controlled entries of the residual vector with the stress residuals
+        resi_vec[resi_control_vector] = σ_residual_controlled
     end
     return resi_vec
 end
@@ -430,7 +421,66 @@ function plastic_corrector(trial_state, guess_state, current_state, ε_t_dot, σ
     # Assemble the args vector
     args_vec = [trial_state, current_state, σ_dot, stress_control_vector]
     # Create a root-finding problem
-    solution = opt.root(residual_predictor_corrector, guess_state, args=args_vec, method="hybr")
+    solution = opt.root(residual_predictor_corrector, guess_state, args=args_vec, method="lm")
+    corrected_state = solution["x"]
+    return corrected_state
+end
+
+
+function scalar_residual_predictor_corrector(guess_state, args_vec)
+    # Get the components of the arguments out
+    trial_state = args_vec[1]
+    current_state = args_vec[2]
+    σ_dot = args_vec[3]
+    stress_control_vector = args_vec[4]
+    # Update residual vector, of state variables, noting that we include in the
+    # guess state λ, which we multiply by the time-step to get the increment
+    resi_vec = -guess_state[1:11] + trial_state - (guess_state[12]*h_step)*flow_rates(guess_state)
+    resi_vec = append!(resi_vec, y(guess_state[1], guess_state[2], guess_state[3:11]))
+    if sum(stress_control_vector) > 0
+        # Calculate the stress residual of the guess state
+        σ_residual_full = ((σ(guess_state[1], guess_state[3:11]) - σ(current_state[1], current_state[3:11]))/h_step) - σ_dot
+        σ_residual_controlled = σ_residual_full[stress_control_vector]
+        # Append falses to the front and back of the stress control vector, so that we can access the right entries of the guess vector
+        resi_control_vector = append!([false, false], append!(stress_control_vector, [false]))
+        # Replace the stress controlled entries of the residual vector with the stress residuals
+        resi_vec[resi_control_vector] = σ_residual_controlled
+    end
+    # Calculate the scalar sum of the residual vector
+    residual_squared = 0
+    for i in 1:length(resi_vec)
+        residual_squared = residual_squared + resi_vec[i]^2
+    end
+    residual = sqrt(residual_squared)
+    return residual
+end
+
+
+function scalar_plastic_corrector(trial_state, guess_state, current_state, ε_t_dot, σ_dot, stress_control_vector, B_dot_val)
+    # Assemble the args vector
+    args_vec = [trial_state, current_state, σ_dot, stress_control_vector]
+    B = current_state[1]
+    ε_e = current_state[3:11]
+    # Create the bounds on the guess vector. We include B_dot_val in the lower B bound to give slightly more room if it's dense
+    left_bound = [B, φmin(B + h_step*B_dot_val), -1*(ε_e[1] + 1.0*h_step*ε_t_dot[1]), -1*(ε_e[2] + 1.0*h_step*ε_t_dot[2]), -1*(ε_e[3] + 1.0*h_step*ε_t_dot[3]), -1*(ε_e[4] + 1.0*h_step*ε_t_dot[4]), -1*(ε_e[5] + 1.0*h_step*ε_t_dot[5]), -1*(ε_e[6] + 1.0*h_step*ε_t_dot[6]), -1*(ε_e[7] + 1.0*h_step*ε_t_dot[7]), -1*(ε_e[8] + 1.0*h_step*ε_t_dot[8]), -1*(ε_e[9] + 1.0*h_step*ε_t_dot[9]), 0.0]
+    right_bound = [1.0, φmax(B), ε_e[1] + 1.0*h_step*ε_t_dot[1], ε_e[2] + 1.0*h_step*ε_t_dot[2], ε_e[3] + 1.0*h_step*ε_t_dot[3], ε_e[4] + 1.0*h_step*ε_t_dot[4], ε_e[5] + 1.0*h_step*ε_t_dot[5], ε_e[6] + 1.0*h_step*ε_t_dot[6], ε_e[7] + 1.0*h_step*ε_t_dot[7], ε_e[8] + 1.0*h_step*ε_t_dot[8], ε_e[9] + 1.0*h_step*ε_t_dot[9], np.inf]
+    # Loop through and check that the left bound is less than the right bound, and swap if this is the case
+    for bound_index in 1:length(left_bound)
+        if left_bound[bound_index] > right_bound[bound_index]
+            swap_val = left_bound[bound_index]
+            left_bound[bound_index] = right_bound[bound_index]
+            right_bound[bound_index] = swap_val
+        end
+        # Put np.infs for the stress controlled entries
+        if  3 <= bound_index <= 11
+            if stress_control_vector[bound_index - 2]
+                left_bound[bound_index] = -np.inf
+                right_bound[bound_index] = np.inf
+            end
+        end
+    end
+    # Create a root-finding problem
+    solution = opt.minimize(scalar_residual_predictor_corrector, guess_state, args=args_vec, method="Nelder-Mead", bounds=opt.Bounds(left_bound, right_bound), tol=1e-11)
     corrected_state = solution["x"]
     return corrected_state
 end
@@ -462,78 +512,13 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
     ω_vals = zeros(Float64, (n_timesteps_simple + 1))
     λ_vals = zeros(Float64, (n_timesteps_simple + 1))
     for time_step in 1:n_timesteps_simple + 1
-        # Update the state guess by reverse Euler, after initial forward estimate
-        #state_vec = append!([B], ε_e)
-        #state_new = state_RK4_forward(state_vec, ε_t_dot)
-        #B_new = state_new[1]
-        #ε_e_new = state_new[2:10]
-        """TRY A PREDICTOR-CORRECTOR METHOD"""
-        #B_new_initial = B + h_step*B_dot(B, φ, ε_e)
-        #φ_new_initial = φ + h_step*φ_p_dot(B, φ, ε_e)
-        #ε_e_new_initial = ε_e + h_step*ε_t_dot
-        #state_new_initial = append!([B_new_initial], [φ_new_initial], ε_e_new_initial)
-        #args_guess = [append!([B], [φ], ε_e), append!([0.0], [0.0], ε_t_dot)]
-        # Create bounds vectors, giving 1.05x h_step size as the limit (seems to behave a bit funny with only 1.0x)
-        #left_bound = [B, φmin(B_new_initial), -1*(ε_e[1] + 1.0*h_step*ε_t_dot[1]), -1*(ε_e[2] + 1.0*h_step*ε_t_dot[2]), -1*(ε_e[3] + 1.0*h_step*ε_t_dot[3]), -1*(ε_e[4] + 1.0*h_step*ε_t_dot[4]), -1*(ε_e[5] + 1.0*h_step*ε_t_dot[5]), -1*(ε_e[6] + 1.0*h_step*ε_t_dot[6]), -1*(ε_e[7] + 1.0*h_step*ε_t_dot[7]), -1*(ε_e[8] + 1.0*h_step*ε_t_dot[8]), -1*(ε_e[9] + 1.0*h_step*ε_t_dot[9])]#-np.inf, -np.inf, -np.inf, -np.inf, -np.inf, -np.inf, -np.inf, -np.inf, -np.inf]
-        #right_bound = [1.0, φmax(B_new_initial), ε_e[1] + 1.0*h_step*ε_t_dot[1], ε_e[2] + 1.0*h_step*ε_t_dot[2], ε_e[3] + 1.0*h_step*ε_t_dot[3], ε_e[4] + 1.0*h_step*ε_t_dot[4], ε_e[5] + 1.0*h_step*ε_t_dot[5], ε_e[6] + 1.0*h_step*ε_t_dot[6], ε_e[7] + 1.0*h_step*ε_t_dot[7], ε_e[8] + 1.0*h_step*ε_t_dot[8], ε_e[9] + 1.0*h_step*ε_t_dot[9]]#np.inf, np.inf, np.inf, np.inf, np.inf, np.inf, np.inf, np.inf, np.inf]
-        # Loop through and check that the left bound is less than the right bound, and swap if this is the case
-        #for bound_index in 1:length(left_bound)
-        #    if left_bound[bound_index] > right_bound[bound_index]
-        #        swap_val = left_bound[bound_index]
-        #        left_bound[bound_index] = right_bound[bound_index]
-        #        right_bound[bound_index] = swap_val
-        #    end
-        #end
-        #strain_solution = opt.minimize(implicit_state_step, state_new_initial, args=args_guess, method="Nelder-Mead", bounds=opt.Bounds(left_bound, right_bound), tol=1e-10)
-        #state_new = strain_solution["x"]
-        #println("success = ", strain_solution["success"])
-        #if strain_solution["success"] == false
-        #    println("state_new = ", state_new)
-        #end
-        #B_new = state_new[1]
-        #if B_new < B
-        #    B_new = B
-        #end
-        #φ_new = state_new[2]
-        #ε_e_new = state_new[3:11]
-        #B_dot_val = (B_new - B)/h_step
-        #if B_dot_val < 0.0
-        #    B_dot_val = 0.0
-        #end
-        #ε_e_dot = (ε_e_new - ε_e)/h_step
-
-        # Declare the residuals
-        #if sum(stress_control_vector) >= 1
-        #    ε_e_guess = ε_e_new[stress_control_vector]
-        #    args_vec = [ε_e_new, ε_e, σ_dot, stress_control_vector, B_new, B]
-        #    solution = opt.minimize(stress_rate_function, ε_e_guess, args=args_vec, method="Nelder-Mead")
-        #    ε_e_nl = solution["x"]
-        #    ε_e_dot[stress_control_vector] = (ε_e_nl - ε_e[stress_control_vector])/h_step
-        #    ε_e[stress_control_vector] = ε_e_nl
-        #    ε_e[.!stress_control_vector] = ε_e_new[.!stress_control_vector]
-        #    ε_p_dot_val = ε_p_dot(B, φ, ε_e)
-        #    φ_p_dot_val = φ_p_dot(B, φ, ε_e)
-        #    ε_t_dot[stress_control_vector] = ε_e_dot[stress_control_vector] + ε_p_dot_val[stress_control_vector]
-        #    ε_p_accumulated = ε_p_accumulated + h_step*ε_p_dot_val
-        #    ε_t_accumulated = ε_t_accumulated + h_step*ε_p_dot_val
-        #    B = B_new
-        #    φ = φ_new
-        #else
-        #    ε_e = ε_e_new
-        #    ε_p_dot_val = ε_p_dot(B, φ, ε_e)
-        #    φ_p_dot_val = φ_p_dot(B, φ, ε_e)
-        #    ε_p_accumulated = ε_p_accumulated + h_step*ε_p_dot_val
-        #    ε_t_accumulated = ε_t_accumulated + h_step*ε_t_dot
-        #    B = B_new
-        #    φ = φ_new
-        #end
-        #σ_instant = ε_v_e(ε_e)*C_matrix*ε_e
-        #σ_dot_instant = ε_v_e(ε_e)*C_matrix*ε_e_dot
+        # Use a predictor-corrector method, starting with the prediction
         elastic_trial_state = elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
         B_trial = elastic_trial_state[1]
         φ_trial = elastic_trial_state[2]
         ε_e_trial = elastic_trial_state[3:11]
         if y(B_trial, φ_trial, ε_e_trial) <= 0.0
+            # Successful elastic prediction
             println("elastic trial success")
             B = B_trial
             φ = φ_trial
@@ -548,18 +533,14 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
             ε_p_accumulated = ε_p_accumulated + h_step*ε_p_dot_val
             ε_t_accumulated = ε_t_accumulated + h_step*ε_t_dot
         else
+            # Plastic correction required
             println("elastic trial fail, plastic corrector activated")
             # Construct guess state vector (that includes guess of λ)
             guess_state = append!(append!([B], append!([φ], ε_e)), λ)
-            # Add σ residuals if we are under stress control
-            if sum(stress_control_vector) > 0
-                stress_dot_guess = (σ(B_trial, ε_e_trial) - σ(B, ε_e))/h_step
-                stress_dot_guess_control = stress_dot_guess[stress_control_vector]
-                guess_state = append!(guess_state, stress_dot_guess_control)
-            end
-            #println("guess_state = ", guess_state)
+            # Note the current state
             current_state = append!([B], append!([φ], ε_e))
-            corrected_state = plastic_corrector(elastic_trial_state, guess_state, current_state, ε_t_dot, σ_dot, stress_control_vector)
+            # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
+            corrected_state = scalar_plastic_corrector(elastic_trial_state, guess_state, current_state, ε_t_dot, σ_dot, stress_control_vector, B_dot_vals[time_step - 1])
             B_update = corrected_state[1]
             φ_update = corrected_state[2]
             ε_e_update = corrected_state[3:11]
@@ -578,8 +559,7 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
             ε_t_accumulated = ε_t_accumulated + h_step*ε_t_dot
         end
 
-        # Calcualte σ stuff
-        σ_instant = ε_v_e(ε_e)*C_matrix*ε_e
+        # Calculate σ stuff
         σ_dot_instant = ε_v_e(ε_e)*C_matrix*ε_e_dot
 
         # Save them
@@ -605,9 +585,9 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
         λ_vals[time_step] = λ
 
         # Print a tracking stress
-        println("σ[1, 1] = ", σ_instant[1])
-        println("σ[2, 2] = ", σ_instant[5])
-        println("σ[3, 3] = ", σ_instant[9])
+        println("σ[1, 1] = ", σ_vals[1, time_step])
+        println("σ[2, 2] = ", σ_vals[5, time_step])
+        println("σ[3, 3] = ", σ_vals[9, time_step])
         println("y = ", y_vals[time_step])
     end
     return σ_vals, ε_e_vals, ε_e_v_vals, σ_dot_vals, y_vals, ε_e_dot_vals, ε_p_dot_vals, ε_t_dot_vals, ε_p_acc_vals, ε_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals
@@ -650,7 +630,5 @@ p7 = plot(time_vec, φ_vals, xlabel=L"$t$", ylabel=L"$\phi$",label="")
 p8 = plot(time_vec, χ_vals, xlabel=L"$t$", ylabel=L"$\chi$", label="")
 p9 = plot(time_vec, EB_vals, xlabel=L"$t$", ylabel=L"$E_{B}$",label="")
 p10 = plot(time_vec, B_dot_vals, xlabel=L"$t$", ylabel=L"$\omega$", label="")
-#p11 = plot(time_vec, [strains_e[1, :], strains_e[2, :], strains_e[3, :], strains_e[4, :], strains_e[5, :], strains_e[6, :], strains_e[7, :], strains_e[8, :], strains_e[9, :]], xlabel=L"$t$", ylabel=L"$\varepsilon_{e}$")
-#p12 = plot(time_vec, [stress_dots[1, :], [stress_dots[2, :], [stress_dots[3, :], [stress_dots[4, :], [stress_dots[5, :], [stress_dots[6, :], [stress_dots[7, :], [stress_dots[8, :], [stress_dots[9, :]], xlabel=L"$t$", ylabel=L"$\dot{\sigma}$")
 
 plot(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, layout = (5, 2))
