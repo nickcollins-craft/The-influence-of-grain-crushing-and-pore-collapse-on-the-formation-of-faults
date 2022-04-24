@@ -219,6 +219,13 @@ function φ_p_dot(B, φ, ε_e)
 end
 
 
+# Elastic rate for φ_dot
+function φ_e_dot_prefactor(B, φ)
+    φ_e_dot_prefac = -(1 - χ(B, φ))*(1 - φ)
+    return φ_e_dot_prefac
+end
+
+
 # Joint flow rules
 function flow_rules(B, φ, ε_e)
     flow_set = append!([B_dot(B, φ, ε_e)], φ_p_dot(B, φ, ε_e), ε_p_dot(B, φ, ε_e))
@@ -304,8 +311,8 @@ stress_control_vector = reshape(stress_control, (ndim^2))
 ε_e_dot = ε_t_dot
 ε_p_dot_val = zeros(Float64, (ndim^2))
 # Time and time-step
-tmax = 500.0
-h_step = 1.0 #0.05
+tmax = 400.0
+h_step = 2.0 #0.05
 n_timesteps_simple = Int(ceil(tmax/h_step))
 ε_e = transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])
 B = 0.0
@@ -436,9 +443,14 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
     # Update residual vector, of state variables, noting that we include in the
     # guess state λ, which we multiply by the time-step to get the increment
     resi_vec = -guess_state[1:11] + trial_state - (guess_state[12]*h_step)*flow_rates(guess_state)
-    resi_vec = append!(resi_vec, y(guess_state[1], guess_state[2], guess_state[3:11]))
+    # Now calculate and insert the elastic porosity rate into the appropriate residual entry
+    #ε_v_e_inc = (1/3)*((guess_state[3] + guess_state[5] + guess_state[9]) - (current_state[3] + current_state[5] + current_state[9]))
+    #φ_e_inc = φ_e_dot_prefactor(guess_state[1], guess_state[2])*ε_v_e_inc
+    #resi_vec[2] = resi_vec[2] - φ_e_inc # Minus because it would go in the last term
+    # Append the yield surface to the residual vector
+    resi_vec = append!(resi_vec, 10*y(guess_state[1], guess_state[2], guess_state[3:11]))
     if sum(stress_control_vector) > 0
-        # Calculate the stress residual of the guess state
+        # Calculate the stress residual of the guess state, divided by K_bar to make it the same dimensionally
         σ_residual_full = ((σ(guess_state[1], guess_state[3:11]) - σ(current_state[1], current_state[3:11]))/h_step) - σ_dot
         σ_residual_controlled = σ_residual_full[stress_control_vector]
         # Append falses to the front and back of the stress control vector, so that we can access the right entries of the guess vector
@@ -462,8 +474,8 @@ function scalar_plastic_corrector(trial_state, guess_state, current_state, ε_t_
     B = current_state[1]
     ε_e = current_state[3:11]
     # Create the bounds on the guess vector. We include B_dot_val in the lower B bound to give slightly more room if it's dense
-    left_bound = [B, φmin(B + h_step*B_dot_val), -1*(ε_e[1] + 1.0*h_step*ε_t_dot[1]), -1*(ε_e[2] + 1.0*h_step*ε_t_dot[2]), -1*(ε_e[3] + 1.0*h_step*ε_t_dot[3]), -1*(ε_e[4] + 1.0*h_step*ε_t_dot[4]), -1*(ε_e[5] + 1.0*h_step*ε_t_dot[5]), -1*(ε_e[6] + 1.0*h_step*ε_t_dot[6]), -1*(ε_e[7] + 1.0*h_step*ε_t_dot[7]), -1*(ε_e[8] + 1.0*h_step*ε_t_dot[8]), -1*(ε_e[9] + 1.0*h_step*ε_t_dot[9]), 0.0]
-    right_bound = [1.0, φmax(B), ε_e[1] + 1.0*h_step*ε_t_dot[1], ε_e[2] + 1.0*h_step*ε_t_dot[2], ε_e[3] + 1.0*h_step*ε_t_dot[3], ε_e[4] + 1.0*h_step*ε_t_dot[4], ε_e[5] + 1.0*h_step*ε_t_dot[5], ε_e[6] + 1.0*h_step*ε_t_dot[6], ε_e[7] + 1.0*h_step*ε_t_dot[7], ε_e[8] + 1.0*h_step*ε_t_dot[8], ε_e[9] + 1.0*h_step*ε_t_dot[9], np.inf]
+    left_bound = [B, φmin(B + h_step*B_dot_val), ε_e[1], ε_e[2], ε_e[3], ε_e[4], ε_e[5], ε_e[6], ε_e[7], ε_e[8], ε_e[9], 0.0]# -1*(ε_e[1] + h_step*ε_t_dot[1]), -1*(ε_e[2] + h_step*ε_t_dot[2]), -1*(ε_e[3] + h_step*ε_t_dot[3]), -1*(ε_e[4] + h_step*ε_t_dot[4]), -1*(ε_e[5] + h_step*ε_t_dot[5]), -1*(ε_e[6] + h_step*ε_t_dot[6]), -1*(ε_e[7] + h_step*ε_t_dot[7]), -1*(ε_e[8] + h_step*ε_t_dot[8]), -1*(ε_e[9] + h_step*ε_t_dot[9]), 0.0]
+    right_bound = [1.0, φmax(B), ε_e[1] + h_step*ε_t_dot[1], ε_e[2] + h_step*ε_t_dot[2], ε_e[3] + h_step*ε_t_dot[3], ε_e[4] + h_step*ε_t_dot[4], ε_e[5] + h_step*ε_t_dot[5], ε_e[6] + h_step*ε_t_dot[6], ε_e[7] + h_step*ε_t_dot[7], ε_e[8] + h_step*ε_t_dot[8], ε_e[9] + h_step*ε_t_dot[9], np.inf]
     # Loop through and check that the left bound is less than the right bound, and swap if this is the case
     for bound_index in 1:length(left_bound)
         if left_bound[bound_index] > right_bound[bound_index]
@@ -629,6 +641,6 @@ p6 = plot(time_vec, y_vals, xlabel=L"$t$", ylabel=L"$y$", label="")
 p7 = plot(time_vec, φ_vals, xlabel=L"$t$", ylabel=L"$\phi$",label="")
 p8 = plot(time_vec, χ_vals, xlabel=L"$t$", ylabel=L"$\chi$", label="")
 p9 = plot(time_vec, EB_vals, xlabel=L"$t$", ylabel=L"$E_{B}$",label="")
-p10 = plot(time_vec, B_dot_vals, xlabel=L"$t$", ylabel=L"$\omega$", label="")
+p10 = plot(time_vec, [strains_e[1, :], strains_e[2, :], strains_e[3, :], strains_e[4, :], strains_e[5, :], strains_e[6, :], strains_e[7, :], strains_e[8, :], strains_e[9, :]], xlabel=L"$t$", ylabel=L"$\varepsilon^{e}_{11}$", label="")
 
 plot(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, layout = (5, 2))
