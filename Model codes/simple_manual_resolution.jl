@@ -60,33 +60,33 @@ end
 
 
 # Stress function
-function σ(B, ε_e)
-    σ_val = (1 - θ_γ*B)*ε_v_e(ε_e)*C_matrix*ε_e
+function σ(B, φ, ε_e)
+    σ_val = ((1 - φ)^3)*(1 - θ_γ*B)*ε_v_e(ε_e)*C_matrix*ε_e
     return σ_val
 end
 
 
 # Mean stress function
-function p(B, ε_e)::Float64
-    σ_val = σ(B, ε_e)
+function p(B, φ, ε_e)::Float64
+    σ_val = σ(B, φ, ε_e)
     p_val = (1/3)*(σ_val[1] + σ_val[5] + σ_val[9])
     return p_val
 end
 
 
 # Deviatoric stress function
-function s(B, ε_e)
-    s_val = σ(B, ε_e)
-    s_val[1] = s_val[1] - p(B, ε_e)
-    s_val[5] = s_val[5] - p(B, ε_e)
-    s_val[9] = s_val[9] - p(B, ε_e)
+function s(B, φ, ε_e)
+    s_val = σ(B, φ, ε_e)
+    s_val[1] = s_val[1] - p(B, φ, ε_e)
+    s_val[5] = s_val[5] - p(B, φ, ε_e)
+    s_val[9] = s_val[9] - p(B, φ, ε_e)
     return s_val
 end
 
 
 # Deviatoric stress invariant
-function q(B, ε_e)::Float64
-    s_val = s(B, ε_e)
+function q(B, φ, ε_e)::Float64
+    s_val = s(B, φ, ε_e)
     q_sum = 0
     for i in 1:9
         q_sum = q_sum + s_val[i]^2
@@ -97,16 +97,16 @@ end
 
 
 # Breakage energy
-function EB(ε_e)::Float64
+function EB(φ, ε_e)::Float64
     first_product = θ_γ*ε_v_e(ε_e)*C_matrix*ε_e
-    EB_val = transpose(first_product)*ε_e
+    EB_val = ((1 - φ)^3)*transpose(first_product)*ε_e
     return EB_val[1]
 end
 
 
 # Porosity energy
 function Eφ(B, φ, ε_e)::Float64
-    Eφ_val = -p(B, ε_e)/(1 - φ)
+    Eφ_val = -p(B, φ, ε_e)/(1 - φ)
     return Eφ_val
 end
 
@@ -134,12 +134,12 @@ end
 
 # "F" function
 function F(B, φ, ε_e)::Float64
-    if EB(ε_e) < 0.0
+    if EB(φ, ε_e) < 0.0
         EB_use = Inf
-    elseif EB(ε_e) == NaN
+    elseif EB(φ, ε_e) == NaN
         EB_use = Inf
     else
-        EB_use = EB(ε_e)
+        EB_use = EB(φ, ε_e)
     end
     F_val = sqrt(EB_use/Ec)*(1 - B) - ζ*χ(B, φ)
     return F_val
@@ -155,14 +155,14 @@ end
 
 # Yield surface
 function y(B, φ, ε_e)::Float64
-    y_val = (F(B, φ, ε_e))^2 + (q(B, ε_e)/(M*p(B, ε_e)))^2 - 1
+    y_val = (F(B, φ, ε_e))^2 + (q(B, φ, ε_e)/(M*p(B, φ, ε_e)))^2 - 1
     return y_val
 end
 
 
 # Plastic flow rule for strain (deviatoric part)
 function e_p_dot(B, φ, ε_e)
-    e_p_dot_val = (Mac(y(B, φ, ε_e))/η)*(3/((M*p(B, ε_e))^2))*s(B, ε_e)
+    e_p_dot_val = (Mac(y(B, φ, ε_e))/η)*(3/((M*p(B, φ, ε_e))^2))*s(B, φ, ε_e)
     return e_p_dot_val
 end
 
@@ -179,12 +179,12 @@ end
 
 # Plastic flow rule for B
 function B_dot(B, φ, ε_e)
-    if EB(ε_e) < 0.0
+    if EB(φ, ε_e) < 0.0
         EB_use = Inf
-    elseif EB(ε_e) == NaN
+    elseif EB(φ, ε_e) == NaN
         EB_use = Inf
     else
-        EB_use = EB(ε_e)
+        EB_use = EB(φ, ε_e)
     end
     if ω(B, φ, ε_e) == Inf
         cos_omega_use = 0.0
@@ -200,12 +200,12 @@ end
 
 # Plastic flow rule for φ
 function φ_p_dot(B, φ, ε_e)
-    if EB(ε_e) < 0.0
+    if EB(φ, ε_e) < 0.0
         EB_use = Inf
-    elseif EB(ε_e) == NaN
+    elseif EB(φ, ε_e) == NaN
         EB_use = Inf
     else
-        EB_use = EB(ε_e)
+        EB_use = EB(φ, ε_e)
     end
     if ω(B, φ, ε_e) == Inf
         sin_omega_use = 0.0
@@ -214,7 +214,7 @@ function φ_p_dot(B, φ, ε_e)
     else
         sin_omega_use = sin(ω(B, φ, ε_e))
     end
-    φ_p_dot_val = (Mac(y(B, φ, ε_e))/η)*F(B, φ, ε_e)*(EB(ε_e)/Eφ(B, φ, ε_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec)
+    φ_p_dot_val = (Mac(y(B, φ, ε_e))/η)*F(B, φ, ε_e)*(EB(φ, ε_e)/Eφ(B, φ, ε_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec)
     return φ_p_dot_val
 end
 
@@ -235,12 +235,12 @@ end
 
 # Write the flow rules without the plastic multiplier
 function dyΦdEB(B, φ, ε_e)
-    if EB(ε_e) < 0.0
+    if EB(φ, ε_e) < 0.0
         EB_use = Inf
-    elseif EB(ε_e) == NaN
+    elseif EB(φ, ε_e) == NaN
         EB_use = Inf
     else
-        EB_use = EB(ε_e)
+        EB_use = EB(φ, ε_e)
     end
     if ω(B, φ, ε_e) == Inf
         cos_omega_use = 0.0
@@ -255,12 +255,12 @@ end
 
 
 function dyΦdEφ(B, φ, ε_e)
-    if EB(ε_e) < 0.0
+    if EB(φ, ε_e) < 0.0
         EB_use = Inf
-    elseif EB(ε_e) == NaN
+    elseif EB(φ, ε_e) == NaN
         EB_use = Inf
     else
-        EB_use = EB(ε_e)
+        EB_use = EB(φ, ε_e)
     end
     if ω(B, φ, ε_e) == Inf
         sin_omega_use = 0.0
@@ -269,13 +269,13 @@ function dyΦdEφ(B, φ, ε_e)
     else
         sin_omega_use = sin(ω(B, φ, ε_e))
     end
-    φ_flow_val = F(B, φ, ε_e)*(EB(ε_e)/Eφ(B, φ, ε_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec)
+    φ_flow_val = F(B, φ, ε_e)*(EB(φ, ε_e)/Eφ(B, φ, ε_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec)
     return φ_flow_val
 end
 
 
 function dyΦdσ(B, φ, ε_e)
-    ε_p_flow_val = (3/((M*p(B, ε_e))^2))*s(B, ε_e)
+    ε_p_flow_val = (3/((M*p(B, φ, ε_e))^2))*s(B, φ, ε_e)
     vol_part = -dyΦdEφ(B, φ, ε_e)/(1 - φ)
     ε_p_flow_val[1] = ε_p_flow_val[1] + vol_part
     ε_p_flow_val[5] = ε_p_flow_val[5] + vol_part
@@ -298,14 +298,14 @@ end
 
 stress_control = falses(ndim, ndim)
 #stress_control[1, 1] = true
-stress_control[2, 2] = true
-stress_control[3, 3] = true
+#stress_control[2, 2] = true
+#stress_control[3, 3] = true
 # Re-arrange to vector
 stress_control_vector = reshape(stress_control, (ndim^2))
 
 # Load rate
 ε_t_dot_applied = 0.0025
-ε_t_dot = transpose([ε_t_dot_applied 0. 0. 0. 0. 0. 0. 0. 0.])
+ε_t_dot = transpose([ε_t_dot_applied 0. 0. 0. ε_t_dot_applied 0. 0. 0. ε_t_dot_applied])
 σ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
 # Create dumy elastic and plastic loading rates
 ε_e_dot = ε_t_dot
@@ -329,8 +329,10 @@ function stress_rate_function(ε_new_u, args)
     stress_control_vector = args[4]
     B_new = args[5]
     B_old = args[6]
+    φ_new = args[7]
+    φ_old = args[8]
     ε_new[stress_control_vector] = ε_new_u
-    residual_full = ((σ(B_new, ε_new) - σ(B_old, ε_current))/h_step) - σ_dot
+    residual_full = ((σ(B_new, φ_new, ε_new) - σ(B_old, φ_old, ε_current))/h_step) - σ_dot
     residual_strains = residual_full[stress_control_vector]
     residual_squared = 0
     for i in 1:length(residual_strains)
@@ -348,9 +350,11 @@ function reduced_stress_rate_function(ε_new_u, args)
     ε_current = args[2]
     σ_dot = args[3]
     stress_control_vector = args[4]
-    B = args[5]
+    φ_new = args[5]
+    φ_current = args[6]
+    B = args[7]
     ε_new[stress_control_vector] = ε_new_u
-    residual_full = ((σ(B, ε_new) - σ(B, ε_current))/h_step) - σ_dot
+    residual_full = ((σ(B, φ_new, ε_new) - σ(B, φ_current, ε_current))/h_step) - σ_dot
     residual_strains = residual_full[stress_control_vector]
     residual_squared = 0
     for i in 1:length(residual_strains)
@@ -364,12 +368,14 @@ end
 function elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
     # Allocate all strain elastically
     ε_e_new = ε_e + h_step*ε_t_dot
+    # Get the inputed elastic porosity increment
+    φ_new = φ + φ_e_dot_prefactor(B, φ)*h_step*(ε_v_e(ε_e_new) - ε_v_e(ε_e))
     # Check if stress-controlled entries
     if sum(stress_control_vector) >= 1
         # Specify the variable to be modified (dofs subject to stress control)
         ε_e_guess = ε_e_new[stress_control_vector]
         # Assemble the vector of arguments that the stress rate function requries
-        args_vec = [ε_e_new, ε_e, σ_dot, stress_control_vector, B]
+        args_vec = [ε_e_new, ε_e, σ_dot, stress_control_vector, φ, φ_new, B]
         # Solve the function such that the ε_e of the dofs under stress rate control respect that stress rate
         solution = opt.minimize(reduced_stress_rate_function, ε_e_guess, args=args_vec, method="Nelder-Mead")
         # Take the solution and update
@@ -408,7 +414,7 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
     resi_vec = append!(resi_vec, 10*y(guess_state[1], guess_state[2], guess_state[3:11]))
     if sum(stress_control_vector) > 0
         # Calculate the stress residual of the guess state, divided by K_bar to make it the same dimensionally
-        σ_residual_full = ((σ(guess_state[1], guess_state[3:11]) - σ(current_state[1], current_state[3:11]))/h_step) - σ_dot
+        σ_residual_full = ((σ(guess_state[1], guess_state[2], guess_state[3:11]) - σ(current_state[1], current_state[2], current_state[3:11]))/h_step) - σ_dot
         σ_residual_controlled = σ_residual_full[stress_control_vector]
         # Append falses to the front and back of the stress control vector, so that we can access the right entries of the guess vector
         resi_control_vector = append!([false, false], append!(stress_control_vector, [false]))
@@ -535,7 +541,7 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
         end
 
         # Save them
-        σ_vals[:, time_step] = σ(B, ε_e)
+        σ_vals[:, time_step] = σ(B, φ, ε_e)
         ε_e_vals[:, time_step] = ε_e
         ε_e_v_vals[time_step] = ε_v_e(ε_e)
         y_vals[time_step] = y(B, φ, ε_e)
@@ -544,14 +550,14 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
         ε_t_dot_vals[:, time_step] = ε_t_dot
         ε_p_acc_vals[:, time_step] = ε_p_accumulated
         ε_t_acc_vals[:, time_step] = ε_t_accumulated
-        p_vals[time_step] = p(B, ε_e)
-        q_vals[time_step] = q(B, ε_e)
+        p_vals[time_step] = p(B, φ, ε_e)
+        q_vals[time_step] = q(B, φ, ε_e)
         B_vals[time_step] = B
         B_dot_vals[time_step] = B_dot_val
         φ_vals[time_step] = φ
         χ_vals[time_step] = χ(B, φ)
         F_vals[time_step] = F(B, φ, ε_e)
-        EB_vals[time_step] = EB(ε_e)
+        EB_vals[time_step] = EB(φ, ε_e)
         ω_vals[time_step] = ω(B, φ, ε_e)
         λ_vals[time_step] = λ
         φ_dot_vals[time_step] = φ_dot_val
