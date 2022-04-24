@@ -376,12 +376,12 @@ function elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
         ε_e_nl = solution["x"]
         ε_e_new[stress_control_vector] = ε_e_nl
         # Get the φ_e_increment, B and φ taken explicitly, ε_e_dot implictly (for the time being)
-        ε_v_e_inc = (1/3)*((ε_e_new[3] + ε_e_new[5] + ε_e_new[9]) - (ε_e[3] + ε_e[5] + ε_e[9]))
+        ε_v_e_inc = ε_v_e(ε_e_new) - ε_v_e(ε_e)
         φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
         ε_e = ε_e_new
     else
         # Get the φ_e_increment, B and φ taken explicitly, ε_e_dot implictly (for the time being)
-        ε_v_e_inc = (1/3)*((ε_e_new[3] + ε_e_new[5] + ε_e_new[9]) - (ε_e[3] + ε_e[5] + ε_e[9]))
+        ε_v_e_inc = ε_v_e(ε_e_new) - ε_v_e(ε_e)
         φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
         ε_e = ε_e_new
     end
@@ -401,7 +401,7 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
     # guess state λ, which we multiply by the time-step to get the increment
     resi_vec = -guess_state[1:11] + trial_state - (guess_state[12]*h_step)*flow_rates(guess_state)
     # Now calculate and insert the elastic porosity rate into the appropriate residual entry
-    ε_v_e_inc = (1/3)*((guess_state[3] + guess_state[5] + guess_state[9]) - (current_state[3] + current_state[5] + current_state[9]))
+    ε_v_e_inc = ((guess_state[3] + guess_state[7] + guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
     φ_e_inc = φ_e_dot_prefactor(guess_state[1], guess_state[2])*ε_v_e_inc
     resi_vec[2] = resi_vec[2] + φ_e_inc # Plus to give it the same effective sign as the porosity flow rate (we included a negative in the flow rate function)
     # Append the yield surface to the residual vector
@@ -520,7 +520,7 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
             λ = corrected_state[12]
             ε_e_dot = (ε_e_update - ε_e)/h_step
             ε_p_dot_val = (ε_e_trial - ε_e_update)/h_step
-            φ_e_dot_val = φ_e_dot_prefactor(B_update, φ_update)*(1/3)*(ε_e_dot[1] + ε_e_dot[5] + ε_e_dot[9])
+            φ_e_dot_val = φ_e_dot_prefactor(B_update, φ_update)*ε_v_e(ε_e_dot)
             φ_dot_val = (φ_update - φ)/h_step
             φ_p_dot_val = φ_dot_val - φ_e_dot_val
             B_dot_val = (B_update - B)/h_step
