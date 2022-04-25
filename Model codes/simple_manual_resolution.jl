@@ -298,14 +298,14 @@ end
 
 stress_control = falses(ndim, ndim)
 #stress_control[1, 1] = true
-#stress_control[2, 2] = true
-#stress_control[3, 3] = true
+stress_control[2, 2] = true
+stress_control[3, 3] = true
 # Re-arrange to vector
 stress_control_vector = reshape(stress_control, (ndim^2))
 
 # Load rate
 ε_t_dot_applied = 0.0025
-ε_t_dot = transpose([ε_t_dot_applied 0. 0. 0. ε_t_dot_applied 0. 0. 0. ε_t_dot_applied])
+ε_t_dot = transpose([ε_t_dot_applied 0. 0. 0. 0. 0. 0. 0. 0.])
 σ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
 # Create dumy elastic and plastic loading rates
 ε_e_dot = ε_t_dot
@@ -314,7 +314,7 @@ stress_control_vector = reshape(stress_control, (ndim^2))
 tmax = 400.0
 h_step = 1.0 #0.05
 n_timesteps_simple = Int(ceil(tmax/h_step))
-ε_e = transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])
+ε_e = transpose([0.03 0. 0. 0. 0.03 0. 0. 0. 0.03])#transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])
 B = 0.0
 φ = 0.5
 λ = 0.0
@@ -350,10 +350,12 @@ function reduced_stress_rate_function(ε_new_u, args)
     ε_current = args[2]
     σ_dot = args[3]
     stress_control_vector = args[4]
-    φ_new = args[5]
-    φ_current = args[6]
-    B = args[7]
+    φ_current = args[5]
+    B = args[6]
     ε_new[stress_control_vector] = ε_new_u
+    # Get the inputed elastic porosity increment
+    φ_new = φ + φ_e_dot_prefactor(B, φ)*(ε_v_e(ε_new) - ε_v_e(ε_e))
+    # Calculate the stress residual
     residual_full = ((σ(B, φ_new, ε_new) - σ(B, φ_current, ε_current))/h_step) - σ_dot
     residual_strains = residual_full[stress_control_vector]
     residual_squared = 0
@@ -365,33 +367,53 @@ function reduced_stress_rate_function(ε_new_u, args)
 end
 
 
+function elastic_porosity_rate_function(φ_new, args)
+    ε_old = args[1]
+    ε_new = args[2]
+    φ_old = args[3]
+    B = args[4]
+    ε_v_e_inc = ε_v_e(ε_new) - ε_v_e(ε_old)
+    φ_residual = φ_new[1] - φ_old - φ_e_dot_prefactor(B, φ_new[1])*ε_v_e_inc
+    residual = [sqrt(φ_residual^2)]
+    return residual
+end
+
+
 function elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
     # Allocate all strain elastically
     ε_e_new = ε_e + h_step*ε_t_dot
-    # Get the inputed elastic porosity increment
-    φ_new = φ + φ_e_dot_prefactor(B, φ)*h_step*(ε_v_e(ε_e_new) - ε_v_e(ε_e))
     # Check if stress-controlled entries
     if sum(stress_control_vector) >= 1
         # Specify the variable to be modified (dofs subject to stress control)
         ε_e_guess = ε_e_new[stress_control_vector]
         # Assemble the vector of arguments that the stress rate function requries
-        args_vec = [ε_e_new, ε_e, σ_dot, stress_control_vector, φ, φ_new, B]
+        args_vec = [ε_e_new, ε_e, σ_dot, stress_control_vector, φ, B]
         # Solve the function such that the ε_e of the dofs under stress rate control respect that stress rate
         solution = opt.minimize(reduced_stress_rate_function, ε_e_guess, args=args_vec, method="Nelder-Mead")
         # Take the solution and update
         ε_e_nl = solution["x"]
         ε_e_new[stress_control_vector] = ε_e_nl
         # Get the φ_e_increment, B and φ taken explicitly, ε_e_dot implictly (for the time being)
+        φ_args_vec = [ε_e, ε_e_new, φ, B]
         ε_v_e_inc = ε_v_e(ε_e_new) - ε_v_e(ε_e)
         φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
+        φ_guess = φ + φ_e_inc
+        # Implictly solve the porosity residual
+        φ_solution = opt.minimize(elastic_porosity_rate_function, φ_guess, args=φ_args_vec, method="Nelder-Mead")
+        φ_new = φ_solution["x"][1]
         ε_e = ε_e_new
     else
-        # Get the φ_e_increment, B and φ taken explicitly, ε_e_dot implictly (for the time being)
+        # Get the φ_e_increment, B and φ taken explicitly for the guess, ε_e_dot implictly
+        φ_args_vec = [ε_e, ε_e_new, φ, B]
         ε_v_e_inc = ε_v_e(ε_e_new) - ε_v_e(ε_e)
         φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
+        φ_guess = φ + φ_e_inc
+        # Implictly solve the porosity residual
+        φ_solution = opt.minimize(elastic_porosity_rate_function, φ_guess, args=φ_args_vec, method="Nelder-Mead")
+        φ_new = φ_solution["x"][1]
         ε_e = ε_e_new
     end
-    φ_new = φ + φ_e_inc
+    #φ_new = φ + φ_e_inc
     results = append!([B], append!([φ_new], ε_e))
     return results
 end
