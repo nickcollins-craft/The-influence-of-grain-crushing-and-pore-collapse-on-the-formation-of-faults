@@ -51,6 +51,20 @@ end
 # Re-arrange to a matrix form
 C_matrix = reshape(Celastic_linear_part, (ndim^2, ndim^2))
 
+# Write the unmodified stiffness tensor
+Celastic_nonlinear_part = zeros(Float64, (ndim, ndim, ndim, ndim))
+for l in 1:ndim
+    for k in 1:ndim
+        for j in 1:ndim
+            for i in 1:ndim
+                Celastic_nonlinear_part[i, j, k, l] = (3*G_bar/2)*(g1*KroneckerDelta(i, k)*KroneckerDelta(j, l) + g2*KroneckerDelta(i, l)*KroneckerDelta(j, k))
+            end
+        end
+    end
+end
+# Re-arrange to a matrix form
+C_nl_matrix = reshape(Celastic_nonlinear_part, (ndim^2, ndim^2))
+
 
 # Volumetric strain function
 function ε_v_e(ε_e)::Float64
@@ -59,9 +73,25 @@ function ε_v_e(ε_e)::Float64
 end
 
 
+# Deviatoric strain function
+function e_e(ε_e)
+    e_val = ε_e
+    e_val[1] = e_val[1] - (1/3)*ε_v_e(ε_e)
+    e_val[5] = e_val[5] - (1/3)*ε_v_e(ε_e)
+    e_val[9] = e_val[9] - (1/3)*ε_v_e(ε_e)
+    return e_val
+end
+
+
 # Stress function
 function σ(B, φ, ε_e)
     σ_val = ((1 - φ)^3)*(1 - θ_γ*B)*ε_v_e(ε_e)*C_matrix*ε_e
+    #p_val = p(B, φ, ε_e)
+    #s_val = s(B, φ, ε_e)
+    #σ_val = s_val
+    #σ_val[1] = σ_val[1] + p_val
+    #σ_val[5] = σ_val[5] + p_val
+    #σ_val[9] = σ_val[9] + p_val
     return σ_val
 end
 
@@ -70,6 +100,8 @@ end
 function p(B, φ, ε_e)::Float64
     σ_val = σ(B, φ, ε_e)
     p_val = (1/3)*(σ_val[1] + σ_val[5] + σ_val[9])
+    #first_product = C_nl_matrix*e_e(ε_e)
+    #p_val = ((1 - φ)^3)*(1 - θ_γ*B)*((K_bar/2)*ε_v_e(ε_e)^2 + (transpose(first_product)*e_e(ε_e))[1])
     return p_val
 end
 
@@ -80,6 +112,7 @@ function s(B, φ, ε_e)
     s_val[1] = s_val[1] - p(B, φ, ε_e)
     s_val[5] = s_val[5] - p(B, φ, ε_e)
     s_val[9] = s_val[9] - p(B, φ, ε_e)
+    #s_val = ((1 - φ)^3)*ε_v_e(ε_e)*(1 - θ_γ*B)*C_nl_matrix*e_e(ε_e)
     return s_val
 end
 
@@ -100,7 +133,9 @@ end
 function EB(φ, ε_e)::Float64
     first_product = θ_γ*ε_v_e(ε_e)*C_matrix*ε_e
     EB_val = ((1 - φ)^3)*transpose(first_product)*ε_e
-    return EB_val[1]
+    #first_product = C_nl_matrix*e_e(ε_e)
+    #EB_val = ((1 - φ)^3)*ε_v_e(ε_e)*θ_γ*((K_bar/2)*(ε_v_e(ε_e)^2)+(transpose(first_product)*e_e(ε_e))[1])
+    return EB_val[1]#EB_val#
 end
 
 
@@ -134,13 +169,14 @@ end
 
 # "F" function
 function F(B, φ, ε_e)::Float64
-    if EB(φ, ε_e) < 0.0
-        EB_use = Inf
-    elseif EB(φ, ε_e) == NaN
-        EB_use = Inf
-    else
-        EB_use = EB(φ, ε_e)
-    end
+    #if EB(φ, ε_e) < 0.0
+    #    EB_use = Inf
+    #elseif EB(φ, ε_e) == NaN
+    #    EB_use = Inf
+    #else
+    #    EB_use = EB(φ, ε_e)
+    #end
+    EB_use = EB(φ, ε_e)
     F_val = sqrt(EB_use/Ec)*(1 - B) - ζ*χ(B, φ)
     return F_val
 end
@@ -160,115 +196,55 @@ function y(B, φ, ε_e)::Float64
 end
 
 
-# Plastic flow rule for strain (deviatoric part)
-function e_p_dot(B, φ, ε_e)
-    e_p_dot_val = (Mac(y(B, φ, ε_e))/η)*(3/((M*p(B, φ, ε_e))^2))*s(B, φ, ε_e)
-    return e_p_dot_val
-end
-
-
-function ε_p_dot(B, φ, ε_e)
-    vol_part = -φ_p_dot(B, φ, ε_e)/(1 - φ)
-    ε_p_dot_val = e_p_dot(B, φ, ε_e)
-    ε_p_dot_val[1] = ε_p_dot_val[1] + vol_part
-    ε_p_dot_val[5] = ε_p_dot_val[5] + vol_part
-    ε_p_dot_val[9] = ε_p_dot_val[9] + vol_part
-    return ε_p_dot_val
-end
-
-
-# Plastic flow rule for B
-function B_dot(B, φ, ε_e)
-    if EB(φ, ε_e) < 0.0
-        EB_use = Inf
-    elseif EB(φ, ε_e) == NaN
-        EB_use = Inf
-    else
-        EB_use = EB(φ, ε_e)
-    end
-    if ω(B, φ, ε_e) == Inf
-        cos_omega_use = 0.0
-    elseif ω(B, φ, ε_e) == NaN
-        cos_omega_use = 0.0
-    else
-        cos_omega_use = cos(ω(B, φ, ε_e))
-    end
-    B_dot_val = (Mac(y(B, φ, ε_e))/η)*Mac(F(B, φ, ε_e))*(2*((1 - B))*cos_omega_use^2)/sqrt(EB_use*Ec)
-    return B_dot_val
-end
-
-
-# Plastic flow rule for φ
-function φ_p_dot(B, φ, ε_e)
-    if EB(φ, ε_e) < 0.0
-        EB_use = Inf
-    elseif EB(φ, ε_e) == NaN
-        EB_use = Inf
-    else
-        EB_use = EB(φ, ε_e)
-    end
-    if ω(B, φ, ε_e) == Inf
-        sin_omega_use = 0.0
-    elseif ω(B, φ, ε_e) == NaN
-        sin_omega_use = 0.0
-    else
-        sin_omega_use = sin(ω(B, φ, ε_e))
-    end
-    φ_p_dot_val = (Mac(y(B, φ, ε_e))/η)*F(B, φ, ε_e)*(EB(φ, ε_e)/Eφ(B, φ, ε_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec)
-    return φ_p_dot_val
-end
-
-
 # Elastic rate for φ_dot
 function φ_e_dot_prefactor(B, φ)
-    φ_e_dot_prefac = -(1 - χ(B, φ))*(1 - φ)
+    #φ_e_dot_prefac = -(1 - χ(B, φ))*(1 - φ)
+    φ_e_dot_prefac = -((2*ν_g)^(1/φ))*(1 - φ)
     return φ_e_dot_prefac
-end
-
-
-# Joint flow rules
-function flow_rules(B, φ, ε_e)
-    flow_set = append!([B_dot(B, φ, ε_e)], φ_p_dot(B, φ, ε_e), ε_p_dot(B, φ, ε_e))
-    return flow_set
 end
 
 
 # Write the flow rules without the plastic multiplier
 function dyΦdEB(B, φ, ε_e)
-    if EB(φ, ε_e) < 0.0
-        EB_use = Inf
-    elseif EB(φ, ε_e) == NaN
-        EB_use = Inf
-    else
-        EB_use = EB(φ, ε_e)
-    end
-    if ω(B, φ, ε_e) == Inf
-        cos_omega_use = 0.0
-    elseif ω(B, φ, ε_e) == NaN
-        cos_omega_use = 0.0
-    else
-        cos_omega_use = cos(ω(B, φ, ε_e))
-    end
-    B_flow_val = Mac(F(B, φ, ε_e))*(2*((1 - B))*cos_omega_use^2)/sqrt(EB_use*Ec)
+    #if EB(φ, ε_e) < 0.0
+    #    EB_use = Inf
+    #elseif EB(φ, ε_e) == NaN
+    #    EB_use = Inf
+    #else
+    #    EB_use = EB(φ, ε_e)
+    #end
+    #if ω(B, φ, ε_e) == Inf
+    #    cos_omega_use = 0.0
+    #elseif ω(B, φ, ε_e) == NaN
+    #    cos_omega_use = 0.0
+    #else
+    #    cos_omega_use = cos(ω(B, φ, ε_e))
+    #end
+    cos_omega_use = cos(ω(B, φ, ε_e))
+    EB_use = EB(φ, ε_e)
+    """Added 1/(1-χ) term as an experiment"""
+    B_flow_val = (Mac(F(B, φ, ε_e))*(2*((1 - B))*cos_omega_use^2)/sqrt(EB_use*Ec))*(1/(1 - χ(B, φ)))
     return B_flow_val
 end
 
 
 function dyΦdEφ(B, φ, ε_e)
-    if EB(φ, ε_e) < 0.0
-        EB_use = Inf
-    elseif EB(φ, ε_e) == NaN
-        EB_use = Inf
-    else
-        EB_use = EB(φ, ε_e)
-    end
-    if ω(B, φ, ε_e) == Inf
-        sin_omega_use = 0.0
-    elseif ω(B, φ, ε_e) == NaN
-        sin_omega_use = 0.0
-    else
-        sin_omega_use = sin(ω(B, φ, ε_e))
-    end
+    #if EB(φ, ε_e) < 0.0
+    #    EB_use = Inf
+    #elseif EB(φ, ε_e) == NaN
+    #    EB_use = Inf
+    #else
+    #    EB_use = EB(φ, ε_e)
+    #end
+    #if ω(B, φ, ε_e) == Inf
+    #    sin_omega_use = 0.0
+    #elseif ω(B, φ, ε_e) == NaN
+    #    sin_omega_use = 0.0
+    #else
+    #    sin_omega_use = sin(ω(B, φ, ε_e))
+    #end
+    EB_use = EB(φ, ε_e)
+    sin_omega_use = sin(ω(B, φ, ε_e))
     φ_flow_val = F(B, φ, ε_e)*(EB(φ, ε_e)/Eφ(B, φ, ε_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec)
     return φ_flow_val
 end
@@ -277,9 +253,9 @@ end
 function dyΦdσ(B, φ, ε_e)
     ε_p_flow_val = (3/((M*p(B, φ, ε_e))^2))*s(B, φ, ε_e)
     vol_part = -dyΦdEφ(B, φ, ε_e)/(1 - φ)
-    ε_p_flow_val[1] = ε_p_flow_val[1] + vol_part
-    ε_p_flow_val[5] = ε_p_flow_val[5] + vol_part
-    ε_p_flow_val[9] = ε_p_flow_val[9] + vol_part
+    ε_p_flow_val[1] = ε_p_flow_val[1] + (1/3)*vol_part
+    ε_p_flow_val[5] = ε_p_flow_val[5] + (1/3)*vol_part
+    ε_p_flow_val[9] = ε_p_flow_val[9] + (1/3)*vol_part
     return ε_p_flow_val
 end
 
@@ -297,24 +273,24 @@ end
 
 
 stress_control = falses(ndim, ndim)
-#stress_control[1, 1] = true
-stress_control[2, 2] = true
-stress_control[3, 3] = true
+stress_control[1, 1] = true
+#stress_control[2, 2] = true
+#stress_control[3, 3] = true
 # Re-arrange to vector
 stress_control_vector = reshape(stress_control, (ndim^2))
 
 # Load rate
 ε_t_dot_applied = 0.0025
-ε_t_dot = transpose([ε_t_dot_applied 0. 0. 0. 0. 0. 0. 0. 0.])
+ε_t_dot = transpose([0. ε_t_dot_applied 0. ε_t_dot_applied 0. 0. 0. 0. 0.])
 σ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
 # Create dumy elastic and plastic loading rates
 ε_e_dot = ε_t_dot
 ε_p_dot_val = zeros(Float64, (ndim^2))
 # Time and time-step
 tmax = 400.0
-h_step = 1.0 #0.05
+h_step = 0.5 #0.05
 n_timesteps_simple = Int(ceil(tmax/h_step))
-ε_e = transpose([0.03 0. 0. 0. 0.03 0. 0. 0. 0.03])#transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])
+ε_e = transpose([0.025 0. 0. 0. 0.025 0. 0. 0. 0.025])#transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])#
 B = 0.0
 φ = 0.5
 λ = 0.0
@@ -619,6 +595,8 @@ EB_vals = results[17]
 φ_e_dot_vals = results[20]
 φ_p_dot_vals = results[21]
 time_vec = 1:n_timesteps_simple + 1
+
+println("B_max = ", last(B_vals))
 
 # Now plot them
 gr()

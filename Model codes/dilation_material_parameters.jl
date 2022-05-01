@@ -45,6 +45,7 @@ const M = 1.7
 const ζ = 1.0
 const ξ = 1.0
 const ρ = 2.5*(10^(-3))
+const ν_g = 0.17
 
 # Set the initial values that we care about
 const p_frac = 0.8
