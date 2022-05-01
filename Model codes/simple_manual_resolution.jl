@@ -85,7 +85,8 @@ end
 
 # Stress function
 function σ(B, φ, ε_e)
-    σ_val = ((1 - φ)^3)*(1 - θ_γ*B)*ε_v_e(ε_e)*C_matrix*ε_e
+    #σ_val = ((1 - φ)^3)*(1 - θ_γ*B)*ε_v_e(ε_e)*C_matrix*ε_e
+    σ_val = ((1 - φ)^3)*(1 - θ_γ*B)*(ε_v_e(ε_e)*C_matrix*ε_e + ((2*ν_g)^(1/φ))*(ε_v_e(ε_e)^2)*C_matrix*ε_e)
     #p_val = p(B, φ, ε_e)
     #s_val = s(B, φ, ε_e)
     #σ_val = s_val
@@ -132,7 +133,7 @@ end
 # Breakage energy
 function EB(φ, ε_e)::Float64
     first_product = θ_γ*ε_v_e(ε_e)*C_matrix*ε_e
-    EB_val = ((1 - φ)^3)*transpose(first_product)*ε_e
+    EB_val = ((1 - φ)^3)*(1/3)*transpose(first_product)*ε_e
     #first_product = C_nl_matrix*e_e(ε_e)
     #EB_val = ((1 - φ)^3)*ε_v_e(ε_e)*θ_γ*((K_bar/2)*(ε_v_e(ε_e)^2)+(transpose(first_product)*e_e(ε_e))[1])
     return EB_val[1]#EB_val#
@@ -141,8 +142,10 @@ end
 
 # Porosity energy
 function Eφ(B, φ, ε_e)::Float64
-    Eφ_val = -p(B, φ, ε_e)/(1 - φ)
-    return Eφ_val
+    #Eφ_val = -p(B, φ, ε_e)/(1 - φ)
+    first_product = ε_v_e(ε_e)*C_matrix*ε_e
+    Eφ_val = -((p(B, φ, ε_e)/(1 - φ)) - 3*((1 - φ)^2)*((1/3)*(1 - θ_γ*B)*transpose(first_product)*ε_e))
+    return Eφ_val[1]#Eφ_val
 end
 
 
@@ -223,7 +226,7 @@ function dyΦdEB(B, φ, ε_e)
     cos_omega_use = cos(ω(B, φ, ε_e))
     EB_use = EB(φ, ε_e)
     """Added 1/(1-χ) term as an experiment"""
-    B_flow_val = (Mac(F(B, φ, ε_e))*(2*((1 - B))*cos_omega_use^2)/sqrt(EB_use*Ec))*(1/(1 - χ(B, φ)))
+    B_flow_val = (Mac(F(B, φ, ε_e))*(2*((1 - B))*cos_omega_use^2)/sqrt(EB_use*Ec))*(1/((1 - χ(B, φ))^2))
     return B_flow_val
 end
 
@@ -245,7 +248,8 @@ function dyΦdEφ(B, φ, ε_e)
     #end
     EB_use = EB(φ, ε_e)
     sin_omega_use = sin(ω(B, φ, ε_e))
-    φ_flow_val = F(B, φ, ε_e)*(EB(φ, ε_e)/Eφ(B, φ, ε_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec)
+    """Added (1-χ) term as an experiment"""
+    φ_flow_val = (F(B, φ, ε_e)*(EB(φ, ε_e)/Eφ(B, φ, ε_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec))*χ(B, φ)^2
     return φ_flow_val
 end
 
@@ -290,7 +294,7 @@ stress_control_vector = reshape(stress_control, (ndim^2))
 tmax = 400.0
 h_step = 0.5 #0.05
 n_timesteps_simple = Int(ceil(tmax/h_step))
-ε_e = transpose([0.025 0. 0. 0. 0.025 0. 0. 0. 0.025])#transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])#
+ε_e = transpose([0.02 0. 0. 0. 0.02 0. 0. 0. 0.02])#transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])#
 B = 0.0
 φ = 0.5
 λ = 0.0
@@ -309,7 +313,7 @@ function stress_rate_function(ε_new_u, args)
     φ_old = args[8]
     ε_new[stress_control_vector] = ε_new_u
     residual_full = ((σ(B_new, φ_new, ε_new) - σ(B_old, φ_old, ε_current))/h_step) - σ_dot
-    residual_strains = residual_full[stress_control_vector]
+    residual_strains = 1000*residual_full[stress_control_vector]
     residual_squared = 0
     for i in 1:length(residual_strains)
         residual_squared = residual_squared + residual_strains[i]^2
@@ -417,7 +421,7 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
         # Append falses to the front and back of the stress control vector, so that we can access the right entries of the guess vector
         resi_control_vector = append!([false, false], append!(stress_control_vector, [false]))
         # Replace the stress controlled entries of the residual vector with the stress residuals
-        resi_vec[resi_control_vector] = σ_residual_controlled
+        resi_vec[resi_control_vector] = 1000*σ_residual_controlled
     end
     # Calculate the scalar sum of the residual vector
     residual_squared = 0

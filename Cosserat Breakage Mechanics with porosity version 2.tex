@@ -1,5 +1,7 @@
 \documentclass[UKenglish, a4paper]{article}
 \usepackage{amsmath}\usepackage{graphicx}\usepackage{commath}\usepackage[cm]{fullpage}\usepackage{authblk}\usepackage[utf8]{inputenc}\usepackage{subcaption}\usepackage{float}\usepackage{amssymb}\usepackage{booktabs}\usepackage[UKenglish]{babel}\usepackage[backend=biber,style=authoryear,bibstyle=authoryear,citestyle=authoryear-comp,natbib=true,maxcitenames=2,uniquelist=false,uniquename=false]{biblatex}
+% Temporarily add comment package to ignore big chuncks
+\usepackage{comment}
 \addbibresource{library.bib}
 \graphicspath{{Images/}{Images/Concept/}{Images/Constant_volume/Calibrated/}{Images/Constant_volume/Calibrated/Linear/}{Images/Constant_volume/Calibrated/Nonlinear/}{Images/Constant_volume/chi_sensitivity/Linear/}{Images/Constant_volume/zeta_sensitivity/Linear/}{Images/Constant_confining_stress/Calibrated/Linear/}{Images/Constant_confining_stress/chi_sensitivity/Linear/}{Images/Constant_confining_stress/zeta_sensitivity/Linear/}{Images/Drained_triaxial/Calibrated/Linear/}{Images/Drained_triaxial/chi_sensitivity/Linear/}{Images/Drained_triaxial/zeta_sensitivity/Linear/}}
 \begin{document}
@@ -433,6 +435,56 @@
 		\caption{List of material constants for non-linear elasticity.}
 		\label{non_linear_material_constants}
 	\end{table}
+	\subsection{Alternative non-linear elastic model}
+	We want a potential that will allow us to write
+	\begin{equation}
+	\sigma_{ij}=\varepsilon_{v}^{e}C_{ijkl}^{el}\varepsilon_{kl},
+	\end{equation}
+	etc (adapt for Cosserat, porosity etc). If
+	\begin{align}
+	\Psi&=\frac{1}{3}\varepsilon_{v}^{e}C_{ijkl}^{el}\varepsilon_{ij}\varepsilon_{kl},\\
+	\frac{\partial\Psi}{\partial\varepsilon_{ij}}&=\frac{1}{3}\varepsilon_{v}^{e}\frac{\partial}{\partial\varepsilon_{ij}}\left(C_{ijkl}^{el}\varepsilon_{ij}\varepsilon_{kl}\right)+\frac{1}{3}C_{ijkl}^{el}\varepsilon_{ij}\varepsilon_{kl}\frac{\partial\varepsilon_{v}^{e}}{\partial\varepsilon_{ij}},\\
+	&=\frac{2}{3}\varepsilon_{v}^{e}C_{ijkl}^{el}\varepsilon_{kl}+\frac{1}{3}\delta_{ij}C_{ijkl}^{el}\varepsilon_{ij}\varepsilon_{kl},\\
+	&=\frac{2}{3}\varepsilon_{v}^{e}C_{ijkl}^{el}\varepsilon_{kl}+\frac{1}{3}C_{ijkl}^{el}\varepsilon_{kl}\varepsilon_{ij}\delta_{ij},\\
+	&=\varepsilon_{v}^{e}C_{ijkl}^{el}\varepsilon_{kl}.
+	\end{align}
+	Thus, extending to our desired system of variables, we have
+	\begin{equation}
+	\Psi=(1-\phi)^{3}\left(\frac{1}{3}(1-\theta_{\gamma}B)\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),
+	\end{equation}
+	where I've kept the $\varepsilon_{v}^{e}$ term away from the curvatures, because I can't see any way of doing this that makes the coupling only one way \textit{i.e.} the stresses would be dependent on the curvatures, not just the couple stresses on the strains (which in principle would be fine). Now, we want to get the rate of dissipation expression:
+	\begin{align}
+	\Phi&=W-\dot{\Psi},\nonumber\\
+	&=\tau_{ij}\dot{\gamma}_{ij}+\mu_{ij}\dot{\kappa}_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}-\frac{\partial\Psi}{\partial\phi}\dot{\phi},\nonumber\\
+	&=\tau_{ij}\left(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right)+\mu_{ij}\left(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}\right)-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}-\frac{\partial\Psi}{\partial\phi}\left(\dot{\phi}^{e}+\dot{\phi}^{p}\right),\nonumber\\
+	&=\tau_{ij}\left(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right)+\mu_{ij}\left(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}\right)-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}+(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\left(c\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right),\nonumber\\
+	&=\left(\tau_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}+c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}+\left(\tau_{ij}+(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}-\frac{\partial\Psi}{\partial B}\dot{B},
+	\end{align}
+	As usual, no dissipation can be due to elastic processes, therefore we have
+	\begin{align}
+	\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}-c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij},\\
+	\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}
+	\end{align}
+	In practice, our expression for $\tau_{ij}$ and $\mu_{ij}$ will be
+	\begin{align}
+	\tau_{ij}&=(1-\phi)^{3}(1-\theta_{\gamma}B)\left(\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{kl}^{e}+c{\varepsilon_{v}^{e}}^{2}C_{ijkl}^{el}\gamma_{kl}^{e}\right),\\
+	\mu_{ij}&=(1-\phi)^{3}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e},
+	\end{align}
+	which seems potentially tractable??? Following the usual definition, we would then have
+	\begin{equation}
+	E_{B}=(1-\phi)^{3}\left(\frac{1}{3}\theta_{\gamma}\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}\theta_{\kappa}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right).
+	\end{equation}
+	Now, if we separate the plastic strain part of the expression into parts we get
+	\begin{align}
+	\left(\tau_{ij}+(1-\phi)\delta_{ij}\frac{\partial\Psi}{\partial\phi}\right)\dot{\gamma}_{ij}^{p}&=\left(p\delta_{ij}+s_{ij}+(1-\phi)\delta_{ij}\frac{\partial\Psi}{\partial\phi}\right)\left(\dot{e}_{ij}^{p}-\frac{1}{3(1-\phi)}\dot{\phi}^{p}\delta_{ij}\right),\nonumber\\
+	&=-\left(p+(1-\phi)\frac{\partial\Psi}{\partial\phi}\right)\delta_{ij}\frac{1}{3(1-\phi)}\dot{\phi}^{p}\delta_{ij}+s_{ij}\dot{e}_{ij}^{p},\nonumber\\
+	&=E_{\phi}\dot{\phi}^{p}+s_{ij}\dot{e}_{ij}^{p},
+	\end{align}
+	where
+	\begin{equation}
+	E_{\phi}=-\left(\frac{p}{1-\phi}+\frac{\partial\Psi}{\partial\phi}\right).
+	\end{equation}
+	These expressions seem okayish?? To be seen.
 \iffalse
 	\section{Linear stability analysis}\label{Linear_stability_analysis}
 	\subsection{Method}
@@ -612,6 +664,7 @@
 	\end{equation}
 	As it is useful to separate the energy into the volumetric and deviatoric contributions, we can decompose $\gamma_{ij}^{e}$ in terms of $e_{ij}^{e}+\frac{1}{\text{dim}}\varepsilon_{v}^{e}\delta_{ij}$ and insert into $C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}$. We find the first part of $C_{ijkl}^{el}$ kills the $e_{ij}^{e}e_{kl}^{e}$ terms, index switching due to the Kronecker deltas kills the cross terms, and the whole tensor acts on the volumetric part, with the first part being completely recovered, but in the second part one of the Kronecker deltas will be ``consumed'' by index switching, meaning the dimension factor is not fully eliminated.
 \fi
+\begin{comment}
 	\subsection{Useful derivatives}
 	\begin{align}
 	\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}&=(1-\phi)^{3}\left(\varepsilon_{v}^{e}(1-\theta_{\gamma}B)C_{ijkl}^{el}+(1-\theta_{\gamma}B)C^{\prime}_{ij}\gamma_{kl}^{e}+2(1-\theta_{\gamma}B)C^{\prime}_{kl}\gamma_{ij}^{e}\right),\\
@@ -766,4 +819,5 @@
 	\bar{K}&=\left(\frac{2^{\frac{1}{3}}}{3^{\frac{5}{3}}(1-\phi)}\left[K^{\frac{1}{2}}\left(\frac{1+\zeta\chi}{1-B}\right)^{\frac{-1}{3}}\frac{2^{\frac{1}{2}}{\theta_{\gamma}}^{\frac{1}{6}}}{{E_{c}}^{\frac{1}{6}}}-\frac{3(1-\chi){E_{c}}^{\frac{1}{3}}}{{\theta_{\gamma}}^{\frac{1}{3}}}\left(\frac{1+\zeta\chi}{1-B}\right)^{\frac{2}{3}}\right]\right)^{3}.
 	\end{align}
 	This defines the value of $\bar{K}$ that gives the same value of $p_{crit}$ as a given value of linear volumetric stiffness $K$, as a function of the $\phi$ and $B$ state variables.
+\end{comment}
 \end{document}
