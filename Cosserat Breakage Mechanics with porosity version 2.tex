@@ -21,7 +21,7 @@
 	\section{Introduction}\label{Introduction}
 	MORE EXTENSIVE CONTENT GOES HERE
 	\section{Definitions} \label{definitions}
-	All of the state variables and their dependent quantities depend on the spatial position $x_{i}\in\mathbb{R}^{\text{dim}}$ and the time $t\in\mathbb{R}^{+}$, where $\text{dim}$ is the dimension of the problem (i.e. two or three). However, for the sake of notational simplicity we will not write this dependence, but it should be understood that unless otherwise noted, a variable $a$ is actually a real-valued function $a=a(x_{i},t)$.\\\\
+	All of the state variables and their dependent quantities depend on the spatial position $x_{i}\in\mathbb{R}^{3}$ and the time $t\in\mathbb{R}^{+}$. However, for the sake of notational simplicity we will not write this dependence, but it should be understood that unless otherwise noted, a variable $a$ is actually a real-valued function $a=a(x_{i},t)$.\\\\
 	Further, we follow the Einstein summation convention, where repeated indices represent a summation over the possible values of that index, and indices appearing after a comma represent a differentiation with respect to the spatial variable of that index i.e. $a_{i,j}=\frac{\partial a_{i}}{\partial x_{j}}$.
 	\subsection{Strain and curvature rates} \label{strain_and_curvature_definitions}
 	For the sake of relative simplicity, we will make use of the small-strain assumption. We define the infinitesimal (non-symmetric) strain rate tensor in the Cosserat continuum by
@@ -35,8 +35,8 @@
 	where $\dot{u}_{i}$ and $\dot{\omega}_{i}^{c}$ are the rates of translation and rotation along and about the $x_{i}$ axes and $\epsilon_{ijk}$ is the Levi-Civita symbol that returns the sign of the permutation of the indices $i$, $j$ and $k$. These tensors may be decomposed into symmetric and anti-symmetric parts, with the symmetric part of the strain rate tensor being the Cauchy strain rate $\dot{\varepsilon}_{ij}$.\\\\
 	Both strain and curvature rate tensors can also be split into trace and deviatoric parts:
 	\begin{align}
-	\dot{\gamma}_{ij}&=\frac{1}{\text{dim}}\dot{\varepsilon}_{kk}\delta_{ij}+\dot{e}_{ij}, \label{gamma_dot_vol_dev}\\
-	\dot{\kappa}_{ij}&=\frac{1}{\text{dim}}\dot{\kappa}_{kk}\delta_{ij}+\dot{k}_{ij}, \label{kappa_dot_vol_dev}
+	\dot{\gamma}_{ij}&=\frac{1}{3}\dot{\varepsilon}_{kk}\delta_{ij}+\dot{e}_{ij}, \label{gamma_dot_vol_dev}\\
+	\dot{\kappa}_{ij}&=\frac{1}{3}\dot{\kappa}_{kk}\delta_{ij}+\dot{k}_{ij}, \label{kappa_dot_vol_dev}
 	\end{align}
 	where $\delta_{ij}$ is the Kronecker delta, and $\dot{\varepsilon}_{kk}=\dot{\varepsilon}_{v}$.\\\\
 	The strain and curvature rates can be decomposed into elastic (recoverable) and plastic (non-recoverable) parts within the framework of rate-independent plasticity:
@@ -49,10 +49,10 @@
 	We denote the (non-symmetric) stress tensor in the Cosserat continuum as $\tau_{ij}$, and the couple-stress tensor $\mu_{ij}$.\\\\
 	Both of these tensors can also be decomposed into trace and deviatoric parts:
 	\begin{align}
-	\tau_{ij}&=\frac{1}{\text{dim}}\tau_{kk}\delta_{ij}+s_{ij}, \label{tau_vol_dev}\\
-	\mu_{ij}&=\frac{1}{\text{dim}}\mu_{kk}\delta_{ij}+m_{ij}, \label{mu_vol_dev}
+	\tau_{ij}&=\frac{1}{3}\tau_{kk}\delta_{ij}+s_{ij}, \label{tau_vol_dev}\\
+	\mu_{ij}&=\frac{1}{3}\mu_{kk}\delta_{ij}+m_{ij}, \label{mu_vol_dev}
 	\end{align}
-	where $\frac{1}{\text{dim}}\tau_{kk}$ is equivalent to the mean stress $p$. As with the strain, the deviatoric stresses and couple stresses can be further split into symmetric and anti-symmetric parts. The symmetric part of the stress tensor coincides with the Cauchy stress tensor $\sigma_{ij}$.\\\\
+	where $\frac{1}{3}\tau_{kk}$ is equivalent to the mean stress $p$. As with the strain, the deviatoric stresses and couple stresses can be further split into symmetric and anti-symmetric parts. The symmetric part of the stress tensor coincides with the Cauchy stress tensor $\sigma_{ij}$.\\\\
 	In addition to the mean stress $p$, which retains the same definition as in the classical continuum, we also have the deviatoric stress invariant $q$, and its corresponding deviatoric plastic strain rate invariant $\dot{\gamma}^{p}$.
 	We make use of the formulation given in \citet{Muhlhaus1987, Vardoulakis1995, Rattez2018a} with the appropriate modifications for Breakage mechanics outlined in \citet{Collins-Craft2020}:
 	\begin{align}
@@ -120,9 +120,9 @@
 	\dot{\phi}^{e}&=-c(1-\phi)\dot{\varepsilon}_{v}^{e},\label{phi_dot_elastic}\\
 	\dot{\phi}^{p}&=-(1-\phi)\dot{\varepsilon}_{v}^{p},\label{epsilon_p_phi_dot_plastic}
 	\end{align}
-	where $c$ is an expansion coefficient that depends on the elastic properties of the grains, as well as how much of the volume those grains occupy. Following \citet{Alaei2021}, we take the simple approximation that $c\approx1-\chi$. We also note that using the porosity as a thermodynamic state variable implies that we must also consider an energetic conjugate, $E_{\phi}$, in a similar fashion to $E_{B}$.
+	where $c$ is an expansion coefficient that depends on the elastic properties of the grains, as well as how much of the volume those grains occupy. Following \citet{Tengattini2016}, we take the approximation that $c\approx(2\nu_{g})^{\frac{1}{\phi}}$, where $\nu_{g}$ is the Poisson's ratio of the granular material. \footnote{Maybe I come back to the one in \citet{Alaei2021}, where we take the simple approximation that $c\approx1-\chi$. At the moment I am using Alessandro one because the curves seem to be smoother, but this can be fiddled with.} We also note that using the porosity as a thermodynamic state variable implies that we must also consider an energetic conjugate, $E_{\phi}$, in a similar fashion to $E_{B}$.
 	\subsection{Equilibrium and boundary conditions}\label{Equilibrium_and_boundary_conditions}
-	We consider a body $V\in\mathbb{R}^{\text{dim}}$, with a boundary $\partial V$, a density $\rho$, and a moment of rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial V_{D}$, with prescribed velocities $\dot{u}_{i}$ and rotation rates $\dot{\omega}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial V_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. These parts of the boundary fulfil the conditions $\partial V_{D}\cup\partial V_{N}=\partial V$ and $\partial V_{D}\cap\partial V_{N}=\varnothing$. Body forces $f_{i}$ and body couples $\pi_{i}$ apply everywhere in $V$.\\\\
+	We consider a body $V\in\mathbb{R}^{3}$, with a boundary $\partial V$, a density $\rho$, and a moment of rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial V_{D}$, with prescribed velocities $\dot{u}_{i}$ and rotation rates $\dot{\omega}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial V_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. These parts of the boundary fulfil the conditions $\partial V_{D}\cup\partial V_{N}=\partial V$ and $\partial V_{D}\cap\partial V_{N}=\varnothing$. Body forces $f_{i}$ and body couples $\pi_{i}$ apply everywhere in $V$.\\\\
 	By means of the principle of virtual power for the Cosserat continuum, applied on $V$, we arrive at the equations of motion and equilibrium equations, per \citet{Germain1973}:
 	\begin{align}
 	\tau_{ij,j}-f_{i}&=\rho\ddot{u}_{i},\label{linear_momentum_balance}\\
@@ -131,28 +131,26 @@
 	\bar{\mu}_{i}&=\mu_{ij}n_{j},\label{couple_BC}
 	\end{align}
 	where $n_{j}\in\mathbb{R}$ are the outward normal vectors on $\partial V$.\footnote{I'm not quite sure how to go from the general case of $I_{ij}$ to just $I$ (or alternatively how I should write \eqref{angular_momentum_balance} with $I_{ij}$). I find the dynamics part of Germain difficult to parse! To be returned to.}
-	\section{Constitutive Model}\label{Constitutive Model}
-	As the upscaling outlined in \citet{Collins-Craft2020} is valid for all Cosserat Breakage mechanics models, we may proceed directly to specifying an appropriate constitutive model, based on that proposed in \citet{Tengattini2016}.\\\\
-	As always, we start our model by making a statement of the first and second laws of thermodynamics:
+	\section{Constitutive models}\label{Constitutive Model}
+	As the upscaling outlined in \citet{Collins-Craft2020} is valid for all Cosserat Breakage mechanics models, we may proceed directly to specifying an appropriate constitutive model, based on that proposed in \citet{Tengattini2016}. We propose two variations of this model, one with linear elasticity and exclusively plastic porosity rates, and one with non-linear elasticity that depends on the porosity, and also has elastic porosity rates. As always, we start the specification of our models by making a statement of the first and second laws of thermodynamics that is valid for both:
 	\begin{equation}
 	W=\dot{\Psi}+\Phi, \qquad \Phi\geq 0, \label{thermodynamic_statement}
 	\end{equation}
 	where $\Psi$ is the Helmholtz free energy, and $W$ and $\Phi$ are the rates of work and dissipation.
-	\subsection{Thermodynamic relations}
+	\subsection{Linear elastic model}
+	\subsubsection{Thermodynamic relations}
 	The rate of internal work in the Cosserat continuum is given by
 	\begin{equation}
 	W=\tau_{ij}\dot{\gamma}_{ij}+\mu_{ij}\dot{\kappa}_{ij}, \label{basic_work}
 	\end{equation}
-	This expression can be decomposed into elastic and plastic parts, and expressed in terms of the volumetric components' dependence on the porosity rates as outlined in \eqref{phi_dot_elastic} and \eqref{epsilon_p_phi_dot_plastic}.
-	\subsubsection{Without elastic porosity rates}
-	In the simpler case where all changes to the porosity are plastic, and the Helmholtz free energy does not have any dependence on the porosity, \eqref{basic_work} may be decomposed as
+	This expression can be decomposed into elastic and plastic parts, and expressed in terms of the volumetric components' dependence on the porosity rates as outlined in \eqref{epsilon_p_phi_dot_plastic}. In the  case where all changes to the porosity are plastic, and the Helmholtz free energy does not have any dependence on the porosity, \eqref{basic_work} may be decomposed as
 	\begin{align}
 	W&=\left(p\delta_{ij}+s_{ij}\right)(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p})+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}),\nonumber\\
-	&=\left(p\delta_{ij}+s_{ij}\right)\left(\dot{\gamma}_{ij}^{e}+\frac{1}{\text{dim}}\dot{\varepsilon}_{v}^{p}\delta_{ij} + \dot{e}_{ij}^{p}\right)+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}),\nonumber\\
-	&=\left(p\delta_{ij}+s_{ij}\right)\left(\dot{\gamma}_{ij}^{e}-\frac{1}{\text{dim}(1-\phi)}\dot{\phi}^{p}\delta_{ij} + \dot{e}_{ij}^{p}\right)+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}),\nonumber\\
+	&=\left(p\delta_{ij}+s_{ij}\right)\left(\dot{\gamma}_{ij}^{e}+\frac{1}{3}\dot{\varepsilon}_{v}^{p}\delta_{ij} + \dot{e}_{ij}^{p}\right)+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}),\nonumber\\
+	&=\left(p\delta_{ij}+s_{ij}\right)\left(\dot{\gamma}_{ij}^{e}-\frac{1}{3(1-\phi)}\dot{\phi}^{p}\delta_{ij} + \dot{e}_{ij}^{p}\right)+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}),\nonumber\\
 	&=\tau_{ij}\dot{\gamma}_{ij}^{e}+ s_{ij}\dot{e}_{ij}^{p}-\frac{p}{1-\phi}\dot{\phi}^{p}+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}),\label{Work_rate_phi_p_only}
 	\end{align}
-	where to pass between the last two lines we exploit the relations $\delta_{ij}\delta_{ij}=\text{dim}$ and $\delta_{ij}\dot{e}_{ij}^{e/p}=\delta_{ij}s_{ij}=0$.\\\\
+	where to pass between the last two lines we exploit the relations $\delta_{ij}\delta_{ij}=3$ and $\delta_{ij}\dot{e}_{ij}^{e/p}=\delta_{ij}s_{ij}=0$.\\\\
 	Now, the rate of the Helmholtz free energy is given by
 	\begin{equation}
 	\dot{\Psi}=\frac{\partial\Psi}{\partial \gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}+\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}+\frac{\partial\Psi}{\partial B}\dot{B}.\label{Psi_rate_general_phi_p_only}
@@ -173,51 +171,7 @@
 	E_{\phi}&=-\frac{p}{1-\phi},\label{E_phi_phi_p_only}\\
 	E_{B}&=-\frac{\partial\Psi}{\partial B}.\label{E_B_phi_p_only}
 	\end{align}
-	\subsubsection{With elastic porosity rates}
-	In the more complicated case where elastic porosity rates are included in the model, and the Helmholtz free energy may depend on the porosity, \eqref{basic_work} may be decomposed as follows:
-	\begin{align}
-	W&=\left(p\delta_{ij}+s_{ij}\right)(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p})+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}),\nonumber\\
-	&=\left(p\delta_{ij}+s_{ij}\right)\left(\frac{1}{\text{dim}}\dot{\varepsilon}_{v}^{e}\delta_{ij} + \dot{e}_{ij}^{e}+\frac{1}{\text{dim}}\dot{\varepsilon}_{v}^{p}\delta_{ij} + \dot{e}_{ij}^{p}\right)+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}),\nonumber\\
-	&=\left(p\delta_{ij}+s_{ij}\right)\left(-\frac{1}{c\text{dim}(1-\phi)}\dot{\phi}^{e}\delta_{ij} + \dot{e}_{ij}^{e}-\frac{1}{\text{dim}(1-\phi)}\dot{\phi}^{p}\delta_{ij} + \dot{e}_{ij}^{p}\right)+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}),\nonumber\\
-	&=-p\left(\frac{1}{c(1-\phi)}\dot{\phi}^{e} +\frac{1}{1-\phi}\dot{\phi}^{p}\right)+ s_{ij}(\dot{e}_{ij}^{e}+ \dot{e}_{ij}^{p})+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}).\label{Work_rate_general}
-	\end{align}
-	Now, the rate of the Helmholtz free energy\footnote{This has been causing me quite a lot of difficulty. I think in order to include the porosity properly (i.e. rigourously), it's strictly required to work in the hydrodynamic framework, and consider mass conservation etc. That's the only way I can make sense of \citet{Alaei2021}, where $p=\frac{\partial\Psi}{\varepsilon_{v}^{e}}$, and no elastic porosity component enters into the expression, with density dependence dealt with via chemical potential and mass conservation.} is given by
-%	\begin{equation}
-%	\dot{\Psi}=\frac{\partial\Psi}{\partial e_{ij}^{e}}\dot{e}_{ij}^{e}+\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}+\left(\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}+\frac{\partial\Psi}{\partial \phi}\right)\dot{\phi}^{e}+\frac{\partial\Psi}{\partial \phi}\dot{\phi}^{p}+\frac{\partial\Psi}{\partial B}\dot{B}.\label{Psi_rate_general}
-%	\end{equation}
-	\begin{equation}
-	\dot{\Psi}=\frac{\partial\Psi}{\partial e_{ij}^{e}}\dot{e}_{ij}^{e}+\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}+\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\dot{\phi}^{e}+\frac{\partial\Psi}{\partial B}\dot{B},\label{Psi_rate_general}
-	\end{equation}
-	where for our purposes, the porosity is treated as a ``passive variable'' that we do not differentiate the energy with respect to, as a rigourous treatment requires working in the more general hydrodynamic framework (see \citet{Alaei2021} for details)\footnote{See previous footnote too!}. 
-	Now, substituting \eqref{Work_rate_general} and \eqref{Psi_rate_general} into \eqref{thermodynamic_statement}, we have
-%	\begin{align}
-%	\Phi&=W-\dot{\Psi},\nonumber\\
-%	&=-p\left(\frac{1}{c(1-\phi)}\dot{\phi}^{e} +\frac{1}{1-\phi}\dot{\phi}^{p}\right)+s_{ij}(\dot{e}_{ij}^{e}+ \dot{e}_{ij}^{p})+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p})\nonumber\\
-%	 &-\frac{\partial\Psi}{\partial e_{ij}^{e}}\dot{e}_{ij}^{e}-\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\left(\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}+\frac{\partial\Psi}{\partial \phi}\right)\dot{\phi}^{e}-\frac{\partial\Psi}{\partial \phi}\dot{\phi}^{p}-\frac{\partial\Psi}{\partial B}\dot{B},\nonumber\\
-%	&=\left(s_{ij}-\frac{\partial\Psi}{\partial e_{ij}^{e}}\right)\dot{e}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}+\left(\frac{-p}{c(1-\phi)}-\frac{\partial\Psi}{\partial\phi}-\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\right)\dot{\phi}^{e}\nonumber\\
-%	&+s_{ij}\dot{e}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}+\left(\frac{-p}{1-\phi}-\frac{\partial\Psi}{\partial\phi}\right)\dot{\phi}^{p}-\frac{\partial\Psi}{\partial B}\dot{B}. \label{Phi_rate_general}
-%	\end{align}
-\begin{align}
-	\Phi&=W-\dot{\Psi},\nonumber\\
-	&=-p\left(\frac{1}{c(1-\phi)}\dot{\phi}^{e} +\frac{1}{1-\phi}\dot{\phi}^{p}\right)+s_{ij}(\dot{e}_{ij}^{e}+ \dot{e}_{ij}^{p})+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p})\nonumber\\
-	 &-\frac{\partial\Psi}{\partial e_{ij}^{e}}\dot{e}_{ij}^{e}-\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\dot{\phi}^{e}-\frac{\partial\Psi}{\partial B}\dot{B},\nonumber\\
-	&=\left(s_{ij}-\frac{\partial\Psi}{\partial e_{ij}^{e}}\right)\dot{e}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}+\left(\frac{-p}{c(1-\phi)}-\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\right)\dot{\phi}^{e}\nonumber\\
-	&+s_{ij}\dot{e}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}+\frac{-p}{1-\phi}\dot{\phi}^{p}-\frac{\partial\Psi}{\partial B}\dot{B}. \label{Phi_rate_general}
-	\end{align}
-	Now, examining the dissipation terms above, we cannot have any dissipation attributable to the elastic rates, meaning that we arrive at the necessary conclusions
-	\begin{align}
-	s_{ij}&=\frac{\partial\Psi}{\partial e_{ij}^{e}},\label{deviatoric_stress_relation}\\
-	\mu_{ij}&=\frac{\partial\Psi}{\partial \kappa_{ij}^{e}},\label{couple_stress_relation}\\
-	%p&=-c(1-\phi)\left(\frac{\partial\Psi}{\partial\phi}+\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}\right).\label{mean_stress_relation}
-	p&=-c(1-\phi)\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\phi}^{e}}=\frac{\partial\Psi}{\partial\varepsilon_{v}^{e}}.\label{mean_stress_relation}
-	\end{align}
-	When considering the dissipation due to the plastic porosity rate and the breakage rate, we may define the porosity and breakage energies that are the terms acting on the plastic porosity and breakage rates respectively:
-	\begin{align}
-	%E_{\phi}&=-\frac{p}{1-\phi}-\frac{\partial\Psi}{\partial\phi},\label{E_phi_relation}\\
-	E_{\phi}&=-\frac{p}{1-\phi},\label{E_phi_relation}\\
-	E_{B}&=-\frac{\partial\Psi}{\partial B}.\label{E_B_relation}
-	\end{align}
-	\subsection{Dissipation}\label{Dissipation}
+	\subsubsection{Dissipation}\label{Dissipation}
 	The total dissipation rate can be written as the product of the dissipative variables and their energetic conjugates, i.e.
 	\begin{equation}
 	\Phi(\dot{B}, \dot{\phi}^{p}, \dot{\gamma}_{s}^{p}) =E_{B}\dot{B}+E_{\phi}\dot{\phi}^{p}+q\dot{\gamma}^{p}, \label{general_dissipation}
@@ -269,13 +223,12 @@
 	\omega = \frac{\pi}{2}(1-\chi\mathcal{H}(F)), \label{omega}
 	\end{equation}
 	where $\mathcal{H}$ is the Heaviside step function, and where we use the definition $\mathcal{H}(0)=1$.
-	\subsection{Elasticity}\label{Elasticity}
+	\subsubsection{Elasticity}\label{Elasticity}
 	We specify the energy storage of the system by reference to the Helmholtz free energy potential for the Cosserat continuum, given by
 	\begin{equation}
 	\Psi=\frac{1-\theta_{\gamma}B}{2}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e} + {d_{\textrm{\textrm{Max}}}}^{2}\frac{1-\theta_{\kappa}B}{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{ij}^{e}, \label{Helmholtz_free_energy}
 	\end{equation}
-	where $C_{ijkl}^{el}$ and $D_{ijkl}^{el}$ are the elastic stiffness tensors for the strains and curvatures respectively, $\theta_{\gamma}$ and $\theta_{\kappa}$ are grading indices dependent on the minimum and maximum grain sizes, as specified in \citet{Collins-Craft2020}. A third index, $\theta_{I}$ will later be made use of to account for rotational inertia.
-	\subsubsection{Linear elasticity}\label{Linear_elasticity}
+	where $C_{ijkl}^{el}$ and $D_{ijkl}^{el}$ are the elastic stiffness tensors for the strains and curvatures respectively, $\theta_{\gamma}$ and $\theta_{\kappa}$ are grading indices dependent on the minimum and maximum grain sizes, as specified in \citet{Collins-Craft2020}. A third index, $\theta_{I}$ will later be made use of to account for rotational inertia.\\\\
 	Linear elasticity is the most commonly used form of elasticity, and has the benefits of simplicity and mathematical tractability.
 	We can specify a linear elastic Cosserat energy potential by stating
 	\begin{align}
@@ -293,8 +246,42 @@
 	\begin{equation}
 	E_{\phi}=-\frac{p}{1-\phi}.
 	\end{equation}
-	\subsubsection{Non-linear poro-elasticity}\label{Non-linear_elasticity}
-	Alternatively, we may specify a non-linear elastic Cosserat energy potential. Non-linearity (specifically, pressure dependence) of the elastic behaviour is experimentally observed \citep{Clayton2011, Yang2018} and theoretically justified \citep{Goddard1990} by virtue of the Hertzian or conical contacts between grains.\\\\
+	\subsection{Non-linear porosity-dependent elasticity}\label{Non-linear_elasticity}
+	Alternatively, we may specify a model that uses a non-linear elastic Cosserat energy potential. Non-linearity (specifically, pressure dependence) of the elastic behaviour is experimentally observed \citep{Clayton2011, Yang2018} and theoretically justified \citep{Goddard1990} by virtue of the Hertzian or conical contacts between grains.
+	\subsubsection{Thermodynamic relations}
+	In the more complicated case where elastic porosity rates are included in the model, and the Helmholtz free energy may depend on the porosity,  
+	\begin{equation}
+	\dot{\Psi}=\frac{\partial\Psi}{\partial \gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}+\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}+\frac{\partial\Psi}{\partial\phi}\dot{\phi}+\frac{\partial\Psi}{\partial B}\dot{B},\label{Psi_rate_general}
+	\end{equation}
+	Now, substituting \eqref{basic_work} and \eqref{Psi_rate_general} into \eqref{thermodynamic_statement}, we have
+	\begin{align}
+	\Phi&=W-\dot{\Psi},\nonumber\\
+	&=\tau_{ij}\dot{\gamma}_{ij}+\mu_{ij}\dot{\kappa}_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}-\frac{\partial\Psi}{\partial\phi}\dot{\phi},\nonumber\\
+	&=\tau_{ij}\left(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right)+\mu_{ij}\left(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}\right)-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}-\frac{\partial\Psi}{\partial\phi}\left(\dot{\phi}^{e}+\dot{\phi}^{p}\right),\nonumber\\
+	&=\tau_{ij}\left(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right)+\mu_{ij}\left(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}\right)-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}+(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\left(c\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right),\nonumber\\
+	&=\left(\tau_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}+c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}+\left(\tau_{ij}+(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}-\frac{\partial\Psi}{\partial B}\dot{B},\nonumber\\
+	&=\left(\tau_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}+c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}-\left(p+(1-\phi)\frac{\partial\Psi}{\partial\phi}\right)\frac{1}{1-\phi}\dot{\phi}^{p}+s_{ij}\dot{e}_{ij}^{p}\dot{\gamma}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}-\frac{\partial\Psi}{\partial B}\dot{B}.
+	 \label{Phi_rate_general}
+	\end{align}
+	Now, examining the dissipation terms above, we cannot have any dissipation attributable to the elastic rates, meaning that we arrive at the necessary conclusions
+	\begin{align}
+	\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}-c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij},\label{nonlinear_stress_relation}\\
+	\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\label{nonlinear_couple_relation}
+	\end{align}
+	While the couple-stress relationship is conventional, the stress carries some modifying terms that account for the effect of the porosity-dependence of the Helmholtz free energy. When considering the dissipation due to the plastic porosity rate and the breakage rate, we may define the porosity and breakage energies that are the terms acting on the plastic porosity and breakage rates respectively:
+	\begin{align}
+	E_{\phi}&=-\left(\frac{p}{1-\phi}+\frac{\partial\Psi}{\partial\phi}\right),\label{E_phi_relation}\\
+	E_{B}&=-\frac{\partial\Psi}{\partial B}.\label{E_B_relation}
+	\end{align}
+	\subsubsection{Dissipation}
+	We retain the overall structure of the dissipation relations of the linear elastic model up to and including \eqref{generalised_yield_surface}, however, we modify the individual components of the dissipation rate pseudo-potential slightly so as to take account of the effects of including the porosity in the Helmholtz potential:
+	\begin{align}
+	D_{B}(\dot{B})&=\frac{\sqrt{E_{B}E_{c}}}{(1-B)\cos(\omega)}\frac{\dot{B}^{2}}{\langle\dot{B}\rangle},\label{B_nonlinear_dissipation}\\
+	D_{\phi}(\dot{\phi}^{p})&=\frac{\sqrt{E_{B}E_{c}}}{(1-B)\sin(\omega)}\frac{E_{\phi}}{E_{B}}\dot{\phi}^{p},\label{phi_nonlinear_dissipation}\\
+	D_{s}(\dot{\gamma}_{s}^{p})&=Mp\abs{\dot{\gamma}_{s}^{p}},\label{shear_nonlinear_dissipation}
+	\end{align}
+	I'M UP TO HERE, I HAVEN'T MODIFIED THESE YET (AND TO BE SEE EXACTLY HOW I MODIFY).
+	\subsubsection{Elasticity}
 	We propose a non-linear Helmholtz free energy potential that also includes a contribution from the porosity, based on that from \citet{Alaei2021}\footnote{Maybe it's better to get rid of the porosity component in $\Psi$, if it can only be treated by hydrodynamics}, modified appropriately for Cosserat Breakage Mechanics\footnote{We can probably also decouple the elastic curvatures and the volumetric strains (or not): as it is, $\kappa^{e}$ contributes towards the mean stress $p$, which is a bit odd, but it is also attractive to have rotational stiffnesses that increase with pressure, which accords with my intuition that it should be harder to rotate the tighter the medium is squeezed}:
 	\begin{equation}
 	\Psi = (1-\phi)^{3}\varepsilon_{v}^{e}\left[(1-\theta_{\gamma}B)\left(\frac{\bar{K}}{6}{\varepsilon_{v}^{e}}^{2}+C_{ijkl}^{el}e_{ij}^{e}e_{kl}^{e}\right)+{d_{\textrm{\textrm{Max}}}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right], \label{Psi_non_linear}
@@ -302,7 +289,7 @@
 	where
 	\begin{align}
 	C_{ijkl}^{el}&=\frac{3\bar{G}}{2}\left(g_{1}^{*}\delta_{ik}\delta_{jl}+g_{2}^{*}\delta_{il}\delta_{jk}\right),\label{non_linear_C}\\
-	D_{ijkl}^{el}&=-\frac{\bar{G}}{\text{dim}}\delta_{ij}\delta_{kl}+\frac{3\bar{G}}{2}\left(g_{3}^{*}\delta_{il}\delta_{jk}+g_{4}^{*}\delta_{ik}\delta_{jl}\right)\label{non_linear_D}.
+	D_{ijkl}^{el}&=-\frac{\bar{G}}{3}\delta_{ij}\delta_{kl}+\frac{3\bar{G}}{2}\left(g_{3}^{*}\delta_{il}\delta_{jk}+g_{4}^{*}\delta_{ik}\delta_{jl}\right)\label{non_linear_D}.
 	\end{align}
 	$\bar{K}$ and $\bar{G}$ are the non-linear stiffnesses, noting that they have the typical dimensions of stresses.\\\\
 	Let's look at the convexity of the potential (we will do this in invariants so my life is easier). Starting with the energy:
@@ -450,29 +437,20 @@
 	\end{align}
 	Thus, extending to our desired system of variables, we have
 	\begin{equation}
-	\Psi=(1-\phi)^{3}\left(\frac{1}{3}(1-\theta_{\gamma}B)\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),
+	\Psi=\frac{1}{3}(1-\phi)^{3}(1-\theta_{\gamma}B)\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e},
 	\end{equation}
 	where I've kept the $\varepsilon_{v}^{e}$ term away from the curvatures, because I can't see any way of doing this that makes the coupling only one way \textit{i.e.} the stresses would be dependent on the curvatures, not just the couple stresses on the strains (which in principle would be fine). Now, we want to get the rate of dissipation expression:
-	\begin{align}
-	\Phi&=W-\dot{\Psi},\nonumber\\
-	&=\tau_{ij}\dot{\gamma}_{ij}+\mu_{ij}\dot{\kappa}_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}-\frac{\partial\Psi}{\partial\phi}\dot{\phi},\nonumber\\
-	&=\tau_{ij}\left(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right)+\mu_{ij}\left(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}\right)-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}-\frac{\partial\Psi}{\partial\phi}\left(\dot{\phi}^{e}+\dot{\phi}^{p}\right),\nonumber\\
-	&=\tau_{ij}\left(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right)+\mu_{ij}\left(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}\right)-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}+(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\left(c\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right),\nonumber\\
-	&=\left(\tau_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}+c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}+\left(\tau_{ij}+(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}-\frac{\partial\Psi}{\partial B}\dot{B},
-	\end{align}
+	
 	As usual, no dissipation can be due to elastic processes, therefore we have
-	\begin{align}
-	\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}-c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij},\\
-	\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}
-	\end{align}
+	
 	In practice, our expression for $\tau_{ij}$ and $\mu_{ij}$ will be
 	\begin{align}
 	\tau_{ij}&=(1-\phi)^{3}(1-\theta_{\gamma}B)\left(\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{kl}^{e}+c{\varepsilon_{v}^{e}}^{2}C_{ijkl}^{el}\gamma_{kl}^{e}\right),\\
-	\mu_{ij}&=(1-\phi)^{3}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e},
+	\mu_{ij}&=(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e},
 	\end{align}
 	which seems potentially tractable??? Following the usual definition, we would then have
 	\begin{equation}
-	E_{B}=(1-\phi)^{3}\left(\frac{1}{3}\theta_{\gamma}\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}\theta_{\kappa}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right).
+	E_{B}=\frac{1}{3}(1-\phi)^{3}\theta_{\gamma}\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}\theta_{\kappa}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}.
 	\end{equation}
 	Now, if we separate the plastic strain part of the expression into parts we get
 	\begin{align}
@@ -629,24 +607,24 @@
 	While the two expressions in \eqref{shear_invariant_expansion} are equivalent, the right-hand side is inadequate for our purposes, as we require the energy to be a function of both $\gamma_{ij}^{e}$ and $\gamma_{kl}^{e}$ so that our stress tensors etc don't depend on which strain we differentiate with respect to (i.e. $\tau_{ij}=\tau_{kl}$), which is not the case if we left the expression as is. Hence, we must introduce some $kl$ indices, the first step in this process being to expand the deviatoric strains in terms of the full strains and the volumetric component. Leaving aside the stiffness terms for the time being, we have:
 	\begin{align}
 	{\gamma_{s}^{e}}^{2}&=g_{1}^{*}e_{ij}^{e}e_{ij}^{e}+g_{2}^{*}e_{ij}^{e}e_{ji}^{e}+{\ell^{e}}^{2}\left(g_{3}^{*}k_{ij}^{e}k_{ij}^{e}+g_{4}^{*}k_{ij}^{e}k_{ji}^{e}\right)\\
-	&=g_{1}^{*}\left(\gamma_{ij}^{e}-\frac{1}{\text{dim}}\varepsilon_{v}^{e}\delta_{ij}\right)\left(\gamma_{ij}^{e}-\frac{1}{\text{dim}}\varepsilon_{v}^{e}\delta_{ij}\right)+g_{2}^{*}\left(\gamma_{ij}^{e}-\frac{1}{\text{dim}}\varepsilon_{v}^{e}\delta_{ij}\right)\left(\gamma_{ji}^{e}-\frac{1}{\text{dim}}\varepsilon_{v}^{e}\delta_{ji}\right)\\\nonumber
-	&+{\ell^{e}}^{2}\left(g_{3}^{*}\left(\kappa_{ij}^{e}-\frac{1}{\text{dim}}\eta\delta_{ij}\right)\left(\kappa_{ij}^{e}-\frac{1}{\text{dim}}\eta\delta_{ij}\right)+g_{4}^{*}\left(\kappa_{ij}^{e}-\frac{1}{\text{dim}}\eta\delta_{ij}\right)\left(\kappa_{ji}^{e}-\frac{1}{\text{dim}}\eta\delta_{ji}\right)\right).
+	&=g_{1}^{*}\left(\gamma_{ij}^{e}-\frac{1}{3}\varepsilon_{v}^{e}\delta_{ij}\right)\left(\gamma_{ij}^{e}-\frac{1}{3}\varepsilon_{v}^{e}\delta_{ij}\right)+g_{2}^{*}\left(\gamma_{ij}^{e}-\frac{1}{3}\varepsilon_{v}^{e}\delta_{ij}\right)\left(\gamma_{ji}^{e}-\frac{1}{3}\varepsilon_{v}^{e}\delta_{ji}\right)\\\nonumber
+	&+{\ell^{e}}^{2}\left(g_{3}^{*}\left(\kappa_{ij}^{e}-\frac{1}{3}\eta\delta_{ij}\right)\left(\kappa_{ij}^{e}-\frac{1}{3}\eta\delta_{ij}\right)+g_{4}^{*}\left(\kappa_{ij}^{e}-\frac{1}{3}\eta\delta_{ij}\right)\left(\kappa_{ji}^{e}-\frac{1}{3}\eta\delta_{ji}\right)\right).
 	\end{align}
 	where $\eta$ is representing the volumetric part of the elastic curvature tensor, in an equivalent fashion to $\varepsilon_{v}^{e}$ does for the elastic strain tensor.\\\\
 	Considering the first product only, we have
 	\begin{align}
-	g_{1}^{*}\left(\gamma_{ij}^{e}-\frac{1}{\text{dim}}\varepsilon_{v}^{e}\delta_{ij}\right)\left(\gamma_{ij}^{e}-\frac{1}{\text{dim}}\varepsilon_{v}^{e}\delta_{ij}\right)&=g_{1}^{*}\left(\gamma_{ij}^{e}\gamma_{ij}^{e}-\frac{2}{\text{dim}}\gamma_{ij}^{e}\varepsilon_{v}^{e}\delta_{ij}+\frac{1}{\text{dim}^{2}}{\varepsilon_{v}^{e}}^{2}\delta_{ij}\delta_{ij}\right),\\
-	&=g_{1}^{*}\left(\gamma_{ij}^{e}\gamma_{ij}^{e}-\frac{1}{\text{dim}}{\varepsilon_{v}^{e}}^{2}\right).
+	g_{1}^{*}\left(\gamma_{ij}^{e}-\frac{1}{3}\varepsilon_{v}^{e}\delta_{ij}\right)\left(\gamma_{ij}^{e}-\frac{1}{3}\varepsilon_{v}^{e}\delta_{ij}\right)&=g_{1}^{*}\left(\gamma_{ij}^{e}\gamma_{ij}^{e}-\frac{2}{3}\gamma_{ij}^{e}\varepsilon_{v}^{e}\delta_{ij}+\frac{1}{3^{2}}{\varepsilon_{v}^{e}}^{2}\delta_{ij}\delta_{ij}\right),\\
+	&=g_{1}^{*}\left(\gamma_{ij}^{e}\gamma_{ij}^{e}-\frac{1}{3}{\varepsilon_{v}^{e}}^{2}\right).
 	\end{align}
 	Now we can exploit the Kronecker delta's index switching properties and replace the volumetric strains with their equivalent tensorial expressions to change the expression into one dependent on both $\gamma_{ij}^{e}$ and $\gamma_{kl}^{e}$:
 	\begin{align}
-	g_{1}^{*}\left(\gamma_{ij}^{e}\gamma_{ij}^{e}-\frac{1}{\text{dim}}{\varepsilon_{v}^{e}}^{2}\right)&=g_{1}^{*}\left(\gamma_{ij}^{e}\gamma_{kl}^{e}\delta_{ik}\delta_{jl}-\frac{1}{\text{dim}}\gamma_{ij}^{e}\delta_{ij}\gamma_{kl}^{e}\delta_{kl}\right),\\
-	&=g_{1}^{*}\gamma_{ij}^{e}\gamma_{kl}^{e}\left(\delta_{ik}\delta_{jl}-\frac{1}{\text{dim}}\delta_{ij}\delta_{kl}\right).
+	g_{1}^{*}\left(\gamma_{ij}^{e}\gamma_{ij}^{e}-\frac{1}{3}{\varepsilon_{v}^{e}}^{2}\right)&=g_{1}^{*}\left(\gamma_{ij}^{e}\gamma_{kl}^{e}\delta_{ik}\delta_{jl}-\frac{1}{3}\gamma_{ij}^{e}\delta_{ij}\gamma_{kl}^{e}\delta_{kl}\right),\\
+	&=g_{1}^{*}\gamma_{ij}^{e}\gamma_{kl}^{e}\left(\delta_{ik}\delta_{jl}-\frac{1}{3}\delta_{ij}\delta_{kl}\right).
 	\end{align}
 	Repeating the process for each of the products, we arrive at
 	\begin{align}
-	{\gamma_{s}^{e}}^{2}&=\gamma_{ij}^{e}\gamma_{kl}^{e}\left(g_{1}^{*}\left(\delta_{ik}\delta_{jl}-\frac{1}{\text{dim}}\delta_{ij}\delta_{kl}\right)+g_{2}^{*}\left(\delta_{il}\delta_{jk}-\frac{1}{\text{dim}}\delta_{ij}\delta_{kl}\right)\right),\\\nonumber
-	&+{\ell^{e}}^{2}\kappa_{ij}^{e}\kappa_{kl}^{e}\left(g_{3}^{*}\left(\delta_{ik}\delta_{jl}-\frac{1}{\text{dim}}\delta_{ij}\delta_{kl}\right)+g_{4}^{*}\left(\delta_{il}\delta_{jk}-\frac{1}{\text{dim}}\delta_{ij}\delta_{kl}\right)\right).
+	{\gamma_{s}^{e}}^{2}&=\gamma_{ij}^{e}\gamma_{kl}^{e}\left(g_{1}^{*}\left(\delta_{ik}\delta_{jl}-\frac{1}{3}\delta_{ij}\delta_{kl}\right)+g_{2}^{*}\left(\delta_{il}\delta_{jk}-\frac{1}{3}\delta_{ij}\delta_{kl}\right)\right),\\\nonumber
+	&+{\ell^{e}}^{2}\kappa_{ij}^{e}\kappa_{kl}^{e}\left(g_{3}^{*}\left(\delta_{ik}\delta_{jl}-\frac{1}{3}\delta_{ij}\delta_{kl}\right)+g_{4}^{*}\left(\delta_{il}\delta_{jk}-\frac{1}{3}\delta_{ij}\delta_{kl}\right)\right).
 	\end{align}
 	Putting it all back together with the stiffness terms and the volumetric components, we have
 	\begin{equation}
@@ -654,15 +632,15 @@
 	\end{equation}
 	where
 	\begin{align}
-	C_{ijkl}^{el}&=\left(\frac{\bar{K}}{6}-\frac{\bar{G}}{\text{dim}}\right)\delta_{ij}\delta_{kl}+\frac{3\bar{G}}{2}\left(g_{1}^{*}\delta_{ik}\delta_{jl}+g_{2}^{*}\delta_{il}\delta_{jk}\right),\\
-	D_{ijkl}^{el}&=-\frac{\bar{G}}{\text{dim}}\delta_{ij}\delta_{kl}+\frac{3\bar{G}}{2}\left(g_{3}^{*}\delta_{il}\delta_{jk}+g_{4}^{*}\delta_{ik}\delta_{jl}\right),
+	C_{ijkl}^{el}&=\left(\frac{\bar{K}}{6}-\frac{\bar{G}}{3}\right)\delta_{ij}\delta_{kl}+\frac{3\bar{G}}{2}\left(g_{1}^{*}\delta_{ik}\delta_{jl}+g_{2}^{*}\delta_{il}\delta_{jk}\right),\\
+	D_{ijkl}^{el}&=-\frac{\bar{G}}{3}\delta_{ij}\delta_{kl}+\frac{3\bar{G}}{2}\left(g_{3}^{*}\delta_{il}\delta_{jk}+g_{4}^{*}\delta_{ik}\delta_{jl}\right),
 	\end{align}
 	noting that $g_{1}^{*}+g_{2}^{*}=g_{3}^{*}+g_{4}^{*}=\frac{2}{3}$.\\\\
 	The inclusion of the energetic length scale means that we already have a contribution from breakage mechanics acting on the curvature part, but as it stands, there is no contribution acting on the strain part. Hence, we propose a small modification to align the energy with breakage mechanics:
 	\begin{equation}
 	\Psi = (1-\phi)^{3}\varepsilon_{v}^{e}\left((1-\theta_{\gamma}B)C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+{d_{\textrm{Max}}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right). \label{Psi_non_linear_Ebrahim}
 	\end{equation}
-	As it is useful to separate the energy into the volumetric and deviatoric contributions, we can decompose $\gamma_{ij}^{e}$ in terms of $e_{ij}^{e}+\frac{1}{\text{dim}}\varepsilon_{v}^{e}\delta_{ij}$ and insert into $C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}$. We find the first part of $C_{ijkl}^{el}$ kills the $e_{ij}^{e}e_{kl}^{e}$ terms, index switching due to the Kronecker deltas kills the cross terms, and the whole tensor acts on the volumetric part, with the first part being completely recovered, but in the second part one of the Kronecker deltas will be ``consumed'' by index switching, meaning the dimension factor is not fully eliminated.
+	As it is useful to separate the energy into the volumetric and deviatoric contributions, we can decompose $\gamma_{ij}^{e}$ in terms of $e_{ij}^{e}+\frac{1}{3}\varepsilon_{v}^{e}\delta_{ij}$ and insert into $C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}$. We find the first part of $C_{ijkl}^{el}$ kills the $e_{ij}^{e}e_{kl}^{e}$ terms, index switching due to the Kronecker deltas kills the cross terms, and the whole tensor acts on the volumetric part, with the first part being completely recovered, but in the second part one of the Kronecker deltas will be ``consumed'' by index switching, meaning the dimension factor is not fully eliminated.
 \fi
 \begin{comment}
 	\subsection{Useful derivatives}
