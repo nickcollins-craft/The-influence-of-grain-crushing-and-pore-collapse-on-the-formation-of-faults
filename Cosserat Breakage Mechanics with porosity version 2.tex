@@ -276,11 +276,23 @@
 	\subsubsection{Dissipation}
 	We retain the overall structure of the dissipation relations of the linear elastic model up to and including \eqref{generalised_yield_surface}, however, we modify the individual components of the dissipation rate pseudo-potential slightly so as to take account of the effects of including the porosity in the Helmholtz potential:
 	\begin{align}
-	D_{B}(\dot{B})&=\frac{\sqrt{E_{B}E_{c}}}{(1-B)\cos(\omega)}\frac{\dot{B}^{2}}{\langle\dot{B}\rangle},\label{B_nonlinear_dissipation}\\
-	D_{\phi}(\dot{\phi}^{p})&=\frac{\sqrt{E_{B}E_{c}}}{(1-B)\sin(\omega)}\frac{E_{\phi}}{E_{B}}\dot{\phi}^{p},\label{phi_nonlinear_dissipation}\\
-	D_{s}(\dot{\gamma}_{s}^{p})&=Mp\abs{\dot{\gamma}_{s}^{p}},\label{shear_nonlinear_dissipation}
+	D_{B}(\dot{B})&=\frac{(1-\chi)^{2}\sqrt{E_{B}E_{c}}}{(1-B)\cos(\omega)}\frac{\dot{B}^{2}}{\langle\dot{B}\rangle},\label{B_nonlinear_dissipation}\\
+	D_{\phi}(\dot{\phi}^{p})&=\frac{\sqrt{E_{B}E_{c}}}{\phi^{2}(1-B)\sin(\omega)}\frac{E_{\phi}}{E_{B}}\dot{\phi}^{p},\label{phi_nonlinear_dissipation}\\
+	D_{s}(\dot{\gamma}_{s}^{p})&=Mp\abs{\dot{\gamma}_{s}^{p}}.\label{shear_nonlinear_dissipation}
 	\end{align}
-	I'M UP TO HERE, I HAVEN'T MODIFIED THESE YET (AND TO BE SEE EXACTLY HOW I MODIFY).
+	While the dissipation due to plastic shear straining remains unchanged, the dissipation due to the breakage now features a more explicit dependence on the relative porosity, and the dissipation due to the plastic pore change now features a more explicit dependence on the (absolute) porosity. The effect of these changes is to compensate the strong hardening effect that arises from including the porosity in the Helmholtz free energy potential. 
+	\footnote{I have modified the flow rules to encourage a bit more grain breakage and a bit less porosity change under compaction. This is because there is a substantial hardening effect due to the inclusion of the porosity, so if loaded with enough strain, $B$ will max out at some value e.g. $B=0.8$, and the system finds a state similar to perfect plasticity. By changing the flow rules, we delay this a bit (i.e. put it well beyond the strains we would normally see in a geotech test). I also tested the given dissipation expression on the dilative side of the yield surface, and compared with changing the porosity expression to feature $(\mathcal{H}(F)\phi)^{2}$ instead, i.e. making it so the flow rule is the same as for the linear model on the dilative side. I found that the version given here produces smoother curves, however, under continued shearing at constant confining stress, it also causes $F$ to gradually increase until we eventually pass to the crushing side of the yield surface. By comparison, with the Heaviside function, we stay on the dilative side. I leave it to your judgement which behaviour is more desirable.} Differentiating to obtain the flow rules and substituting in the appropriate parts of the pseudo-potential gives the flow rules:
+	\begin{align}
+	\dot{B} &= \lambda\frac{\partial y_{\Phi}}{\partial E_{B}} = \lambda\left\langle\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right\rangle\frac{2(1-B)}{(1-\chi)^{2}\sqrt{E_{B}E_{c}}}\cos^{2}(\omega), \label{nonlinear_B_dot}\\
+	\dot{\phi}^{p} &= \lambda\frac{\partial y_{\Phi}}{\partial E_{\phi}}  = \lambda\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2\phi^{2}(1-B)}{\sqrt{E_{B}E_{c}}}\frac{E_{B}}{E_{\phi}}\sin^{2}(\omega), \label{nonlinear_phi_p_dot}\\
+	\dot{e}_{ij}^{p} &= \lambda\frac{\partial y_{\Phi}}{\partial s_{ij}} = \lambda\left[\frac{2}{(Mp)^{2}}(h_{1}^{*}s_{ij}+h_{2}^{*}s_{ji})\right], \label{nonlinear_e_p_dot}\\
+	\dot{\kappa}_{ij}^{p} &= \lambda\frac{\partial y_{\Phi}}{\partial \mu_{ij}} = \lambda\left[ \frac{2}{(\ell^{e}Mp)^{2}}(h_{3}^{*}m_{ij}+h_{4}^{*}m_{ji})\right]. \label{nonlinear_kappa_p_dot}
+	\end{align}
+	Once again, the expressions for \eqref{nonlinear_phi_p_dot} and \eqref{nonlinear_e_p_dot} can be readily combined to give an expression for the full plastic strain rate tensor:
+	\begin{equation}
+	\dot{\gamma}_{ij}^{p}=\lambda\left[-\frac{1}{1-\phi}\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2\phi^{2}(1-B)}{\sqrt{E_{B}E_{c}}}\frac{E_{B}}{E_{\phi}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}(h_{1}^{*}s_{ij}+h_{2}^{*}s_{ji})\right]. \label{nonlinear_gamma_p_dot}
+	\end{equation}
+	UP TO HERE, GOTTA SUB IN THE EXPRESSIONS AND CHECK THAT THE YIELD SURFACE HASN'T CHANGED!!
 	\subsubsection{Elasticity}
 	We propose a non-linear Helmholtz free energy potential that also includes a contribution from the porosity, based on that from \citet{Alaei2021}\footnote{Maybe it's better to get rid of the porosity component in $\Psi$, if it can only be treated by hydrodynamics}, modified appropriately for Cosserat Breakage Mechanics\footnote{We can probably also decouple the elastic curvatures and the volumetric strains (or not): as it is, $\kappa^{e}$ contributes towards the mean stress $p$, which is a bit odd, but it is also attractive to have rotational stiffnesses that increase with pressure, which accords with my intuition that it should be harder to rotate the tighter the medium is squeezed}:
 	\begin{equation}

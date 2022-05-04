@@ -249,7 +249,7 @@ function dyΦdEφ(B, φ, ε_e)
     EB_use = EB(φ, ε_e)
     sin_omega_use = sin(ω(B, φ, ε_e))
     """Added (1-χ) term as an experiment"""
-    φ_flow_val = (F(B, φ, ε_e)*(EB(φ, ε_e)/Eφ(B, φ, ε_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec))*χ(B, φ)^2
+    φ_flow_val = (F(B, φ, ε_e)*(EB(φ, ε_e)/Eφ(B, φ, ε_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec))*(φ^2)#*(Heaviside(F(B, φ, ε_e))*φ^2)
     return φ_flow_val
 end
 
@@ -294,7 +294,7 @@ stress_control_vector = reshape(stress_control, (ndim^2))
 tmax = 400.0
 h_step = 0.5 #0.05
 n_timesteps_simple = Int(ceil(tmax/h_step))
-ε_e = transpose([0.02 0. 0. 0. 0.02 0. 0. 0. 0.02])#transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])#
+ε_e = transpose([0.0075 0. 0. 0. 0.0075 0. 0. 0. 0.0075])#transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])#
 B = 0.0
 φ = 0.5
 λ = 0.0
@@ -302,25 +302,25 @@ println("y = ", y(B, φ, ε_e))
 println("target strain = ", ε_t_dot_applied*tmax)
 
 
-function stress_rate_function(ε_new_u, args)
-    ε_new = args[1]
-    ε_current = args[2]
-    σ_dot = args[3]
-    stress_control_vector = args[4]
-    B_new = args[5]
-    B_old = args[6]
-    φ_new = args[7]
-    φ_old = args[8]
-    ε_new[stress_control_vector] = ε_new_u
-    residual_full = ((σ(B_new, φ_new, ε_new) - σ(B_old, φ_old, ε_current))/h_step) - σ_dot
-    residual_strains = 1000*residual_full[stress_control_vector]
-    residual_squared = 0
-    for i in 1:length(residual_strains)
-        residual_squared = residual_squared + residual_strains[i]^2
-    end
-    residual = sqrt(residual_squared)
-    return residual
-end
+#function stress_rate_function(ε_new_u, args)
+#    ε_new = args[1]
+#    ε_current = args[2]
+#    σ_dot = args[3]
+#    stress_control_vector = args[4]
+#    B_new = args[5]
+#    B_old = args[6]
+#    φ_new = args[7]
+#    φ_old = args[8]
+#    ε_new[stress_control_vector] = ε_new_u
+#    residual_full = ((σ(B_new, φ_new, ε_new) - σ(B_old, φ_old, ε_current))/h_step) - σ_dot
+#    residual_strains = 1000*residual_full[stress_control_vector]
+#    residual_squared = 0
+#    for i in 1:length(residual_strains)
+#        residual_squared = residual_squared + residual_strains[i]^2
+#    end
+#    residual = sqrt(residual_squared)
+#    return residual
+#end
 
 
 function reduced_stress_rate_function(ε_new_u, args)
@@ -421,7 +421,7 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
         # Append falses to the front and back of the stress control vector, so that we can access the right entries of the guess vector
         resi_control_vector = append!([false, false], append!(stress_control_vector, [false]))
         # Replace the stress controlled entries of the residual vector with the stress residuals
-        resi_vec[resi_control_vector] = 1000*σ_residual_controlled
+        resi_vec[resi_control_vector] = σ_residual_controlled
     end
     # Calculate the scalar sum of the residual vector
     residual_squared = 0
@@ -571,6 +571,7 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
         println("σ[2, 2] = ", σ_vals[5, time_step])
         println("σ[3, 3] = ", σ_vals[9, time_step])
         println("y = ", y_vals[time_step])
+        println("F = ", F_vals[time_step])
     end
     return σ_vals, ε_e_vals, ε_e_v_vals, y_vals, ε_e_dot_vals, ε_p_dot_vals, ε_t_dot_vals, ε_p_acc_vals, ε_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals
 end
