@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.18 (TeX Live 2017/Debian) (preloaded format=pdflatex 2021.4.6)  4 MAY 2022 22:12
+This is pdfTeX, Version 3.14159265-2.6-1.40.18 (TeX Live 2017/Debian) (preloaded format=pdflatex 2021.4.6)  8 MAY 2022 22:32
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -933,52 +933,57 @@ Underfull \hbox (badness 10000) in paragraph at lines 125--127
  []
 
 [4]
-Underfull \hbox (badness 10000) in paragraph at lines 152--155
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 182--185
+Underfull \hbox (badness 10000) in paragraph at lines 153--156
 
  []
 
 [5]
-Underfull \hbox (badness 10000) in paragraph at lines 199--202
+Underfull \hbox (badness 10000) in paragraph at lines 208--211
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 219--222
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 230--234
+Underfull \hbox (badness 10000) in paragraph at lines 225--228
 
  []
 
 [6]
-Underfull \hbox (badness 10000) in paragraph at lines 237--240
+Underfull \hbox (badness 10000) in paragraph at lines 245--248
 
  []
 
 
-Overfull \hbox (0.60196pt too wide) detected at line 265
-[]
- []
-
-[7] [8]
-Underfull \hbox (badness 10000) in paragraph at lines 305--308
+Underfull \hbox (badness 10000) in paragraph at lines 257--261
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 324--336
+Underfull \hbox (badness 10000) in paragraph at lines 264--267
+
+ []
+
+[7]
+Underfull \hbox (badness 10000) in paragraph at lines 274--276
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 283--286
+
+ []
+
+[8]
+Underfull \hbox (badness 10000) in paragraph at lines 310--312
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 338--341
 
  []
 
 [9]
-Underfull \hbox (badness 10000) in paragraph at lines 353--355
+Underfull \hbox (badness 10000) in paragraph at lines 364--367
 
  []
 
@@ -988,11 +993,16 @@ Underfull \hbox (badness 10000) in paragraph at lines 381--384
  []
 
 [10]
-Underfull \hbox (badness 10000) in paragraph at lines 414--436
+Underfull \hbox (badness 10000) in paragraph at lines 402--405
 
  []
 
-[11] Excluding 'comment' comment. [12]
+[11]
+Underfull \hbox (badness 10000) in paragraph at lines 424--446
+
+ []
+
+Excluding 'comment' comment. [12]
 (./Cosserat Breakage Mechanics with porosity version 2.aux)
 Package logreq Info: Writing requests to '"Cosserat Breakage Mechanics with por
 osity version 2".run.xml'.
@@ -1000,13 +1010,13 @@ osity version 2".run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 11449 strings out of 492982
- 192218 string characters out of 6134897
- 631158 words of memory out of 5000000
- 14849 multiletter control sequences out of 15000+600000
- 11849 words of font info for 46 fonts, out of 8000000 for 9000
+ 11469 strings out of 492982
+ 192605 string characters out of 6134897
+ 632399 words of memory out of 5000000
+ 14868 multiletter control sequences out of 15000+600000
+ 12201 words of font info for 47 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 62i,13n,74p,3757b,2206s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 62i,13n,74p,2599b,2206s stack positions out of 5000i,500n,10000p,200000b,80000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/shar
 e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texl
@@ -1025,12 +1035,13 @@ f-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist
 /fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/
 type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
 ublic/amsfonts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/
-amsfonts/symbols/msbm10.pfb>
+amsfonts/cm/cmti8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfont
+s/symbols/msbm10.pfb>
 Output written on "Cosserat Breakage Mechanics with porosity version 2.pdf" (12
- pages, 371447 bytes).
+ pages, 380297 bytes).
 PDF statistics:
- 144 PDF objects out of 1000 (max. 8388607)
- 106 compressed objects within 2 object streams
+ 148 PDF objects out of 1000 (max. 8388607)
+ 109 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  6 words of extra memory for PDF output out of 10000 (max. 10000000)
 

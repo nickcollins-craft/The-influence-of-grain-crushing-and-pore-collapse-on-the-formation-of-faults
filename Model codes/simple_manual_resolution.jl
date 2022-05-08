@@ -226,7 +226,7 @@ function dyΦdEB(B, φ, ε_e)
     cos_omega_use = cos(ω(B, φ, ε_e))
     EB_use = EB(φ, ε_e)
     """Added 1/(1-χ) term as an experiment"""
-    B_flow_val = (Mac(F(B, φ, ε_e))*(2*((1 - B))*cos_omega_use^2)/sqrt(EB_use*Ec))*(1/((1 - χ(B, φ))^2))
+    B_flow_val = (Mac(F(B, φ, ε_e))*(2*((1 - B))*cos_omega_use^2)/sqrt(EB_use*Ec))#*(1/((1 - χ(B, φ))^2))
     return B_flow_val
 end
 
@@ -249,7 +249,7 @@ function dyΦdEφ(B, φ, ε_e)
     EB_use = EB(φ, ε_e)
     sin_omega_use = sin(ω(B, φ, ε_e))
     """Added (1-χ) term as an experiment"""
-    φ_flow_val = (F(B, φ, ε_e)*(EB(φ, ε_e)/Eφ(B, φ, ε_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec))*(φ^2)#*(Heaviside(F(B, φ, ε_e))*φ^2)
+    φ_flow_val = (F(B, φ, ε_e)*(EB(φ, ε_e)/Eφ(B, φ, ε_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec))#*(φ^2)#*(Heaviside(F(B, φ, ε_e))*φ^2)
     return φ_flow_val
 end
 
@@ -277,15 +277,15 @@ end
 
 
 stress_control = falses(ndim, ndim)
-stress_control[1, 1] = true
-#stress_control[2, 2] = true
-#stress_control[3, 3] = true
+#stress_control[1, 1] = true
+stress_control[2, 2] = true
+stress_control[3, 3] = true
 # Re-arrange to vector
 stress_control_vector = reshape(stress_control, (ndim^2))
 
 # Load rate
 ε_t_dot_applied = 0.0025
-ε_t_dot = transpose([0. ε_t_dot_applied 0. ε_t_dot_applied 0. 0. 0. 0. 0.])
+ε_t_dot = transpose([ε_t_dot_applied 0. 0. 0. 0. 0. 0. 0. 0.])
 σ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
 # Create dumy elastic and plastic loading rates
 ε_e_dot = ε_t_dot
@@ -294,7 +294,7 @@ stress_control_vector = reshape(stress_control, (ndim^2))
 tmax = 400.0
 h_step = 0.5 #0.05
 n_timesteps_simple = Int(ceil(tmax/h_step))
-ε_e = transpose([0.0075 0. 0. 0. 0.0075 0. 0. 0. 0.0075])#transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])#
+ε_e = transpose([0.02 0. 0. 0. 0.02 0. 0. 0. 0.02])#transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])#
 B = 0.0
 φ = 0.5
 λ = 0.0

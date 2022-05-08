@@ -277,22 +277,22 @@
       \field{labeldatesource}{year}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{Different measures have been suggested for quantifying the amount of fragmentation in randomly compacted crushable aggregates. A most effective and popular measure is to adopt variants of Hardin's [1985. Crushing of soil particles. J. Geotech. Eng. ASCE 111(10), 1177-1192] definition of relative breakage 'Br'. In this paper we further develop the concept of breakage to formulate a new continuum mechanics theory for crushable granular materials based on statistical and thermomechanical principles. Analogous to the damage internal variable 'D' which is used in continuum damage mechanics (CDM), here the breakage internal variable 'B' is adopted. This internal variable represents a particular form of the relative breakage 'Br' and measures the relative distance of the current grain size distribution from the initial and ultimate distributions. Similar to 'D', 'B' varies from zero to one and describes processes of micro-fractures and the growth of surface area. However, unlike damage that is most suitable to tensioned solid-like materials, the breakage is aimed towards compressed granular matter. While damage effectively represents the opening of micro-cavities and cracks, breakage represents comminution of particles. We term the new theory continuum breakage mechanics (CBM), reflecting the analogy with CDM. A focus is given to developing fundamental concepts and postulates, and identifying the physical meaning of the various variables. In this part of the paper we limit the study to describe an ideal dissipative process that includes breakage without plasticity. Plastic strains are essential, however, in representing aspects that relate to frictional dissipation, and this is covered in Part II of this paper together with model examples. {©} 2006 Elsevier Ltd. All rights reserved.}
+      \field{abstract}{The compression of granular materials has been traditionally modelled with the limitations of classical elasto-plasticity. The energy was implicitly assumed to dissipate from the frictional interaction of particles. However, the fact that brittle granular materials crush suggests that energy must also be dissipated from the fracturing of the grains, as in fracture mechanics. The concept of breakage as a thermomechanical internal variable was introduced in Part I [Einav, I., 2006. Breakage mechanics-Part I: theory. J. Mech. Phys. Solids 00,000-000] to describe the fracturing mechanisms. The theory allows to treat ideal theoretical materials that undergo dissipation purely from breakage with no other mechanism allowed for the energy consumption. However, as accounted for in elasto-plasticity, dissipation must also occur from the frictional rearrangement of grains. The combination of the two dissipative mechanisms of breakage and plasticity must therefore be investigated, as we do in this paper. Those two mechanisms are generally coupled, in the sense that one inevitably appears when the other develops. Plastic dissipation emerges as a by-product of breakage dissipation because after grains crush, local rearrangement must occur. This scenario may be termed an 'active breakage mechanism', and typifies compression deformations. In shear the plastic dissipation is dominant but breakage appears inevitably from grains abrasion. This scenario may be called a 'passive breakage mechanism'. Based on the coupling assumption, models are developed for granular materials. In particular, we show that in compression isotropic hardening of sands may appear without involving plastic strains, i.e., independent of frictional dissipation. This interpretation of hardening is different from the one used in classical critical state soil mechanics. However, frictional dissipation leads to plastic straining that are necessary for the models to be predictive in unloading. {©} 2006 Elsevier Ltd. All rights reserved.}
       \field{issn}{00225096}
       \field{journaltitle}{Journal of the Mechanics and Physics of Solids}
       \field{number}{6}
-      \field{title}{{Breakage mechanics-Part I: Theory}}
+      \field{title}{{Breakage mechanics-Part II: Modelling granular materials}}
       \field{volume}{55}
       \field{year}{2007}
-      \field{pages}{1274\bibrangedash 1297}
-      \range{pages}{24}
+      \field{pages}{1298\bibrangedash 1320}
+      \range{pages}{23}
       \verb{doi}
-      \verb 10.1016/j.jmps.2006.11.003
+      \verb 10.1016/j.jmps.2006.11.004
       \endverb
       \verb{file}
-      \verb :scratch/ncollins/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/Einav - 2007 - Breakage mechanics-Part I Theory.pdf:pdf
+      \verb :scratch/ncollins/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/Einav - 2007 - Breakage mechanics-Part II Modelling granular materials.pdf:pdf
       \endverb
-      \keyw{Breakage,Comminution,Continuum mechanics,Grain size distribution,Granular materials}
+      \keyw{Breakage,Dissipation,Granular materials,Micromechanics,Plasticity}
     \endentry
     \entry{Einav2007b}{article}{}
       \name{author}{1}{}{%
@@ -454,49 +454,88 @@
       \verb :scratch/ncollins/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/Kendall - 1978 - The impossibility of comminuting small particles by compression.pdf:pdf
       \endverb
     \endentry
-    \entry{Mogensen2018}{article}{}
-      \name{author}{2}{}{%
-        {{hash=1130c285f2b91c5fbcf2ccdc153698b1}{%
-           family={Mogensen},
-           familyi={M\bibinitperiod},
-           given={Patrick\bibnamedelima K.},
-           giveni={P\bibinitperiod\bibinitdelim K\bibinitperiod}}}%
-        {{hash=3abc5360f0fdc43d18ab4476e8278d3d}{%
-           family={Riseth},
-           familyi={R\bibinitperiod},
-           given={Asbjørn\bibnamedelima N.},
-           giveni={A\bibinitperiod\bibinitdelim N\bibinitperiod}}}%
+    \entry{Levenberg1944}{article}{}
+      \name{author}{1}{}{%
+        {{hash=eba04bf6e5797c2dcec585717652eb5b}{%
+           family={Levenberg},
+           familyi={L\bibinitperiod},
+           given={Kenneth},
+           giveni={K\bibinitperiod}}}%
       }
-      \strng{namehash}{af1b93cc175f1ba442d707b6ec900d7b}
-      \strng{fullhash}{af1b93cc175f1ba442d707b6ec900d7b}
-      \strng{bibnamehash}{af1b93cc175f1ba442d707b6ec900d7b}
-      \strng{authorbibnamehash}{af1b93cc175f1ba442d707b6ec900d7b}
-      \strng{authornamehash}{af1b93cc175f1ba442d707b6ec900d7b}
-      \strng{authorfullhash}{af1b93cc175f1ba442d707b6ec900d7b}
+      \strng{namehash}{eba04bf6e5797c2dcec585717652eb5b}
+      \strng{fullhash}{eba04bf6e5797c2dcec585717652eb5b}
+      \strng{bibnamehash}{eba04bf6e5797c2dcec585717652eb5b}
+      \strng{authorbibnamehash}{eba04bf6e5797c2dcec585717652eb5b}
+      \strng{authornamehash}{eba04bf6e5797c2dcec585717652eb5b}
+      \strng{authorfullhash}{eba04bf6e5797c2dcec585717652eb5b}
+      \field{sortinit}{L}
+      \field{sortinithash}{2c7981aaabc885868aba60f0c09ee20f}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{The standard method for solving least squares problems which lead to non-linear normal equations depends upon a reduction of the residuals to linear form by first order Taylor approximations taken about an initial or trial solution for the parameters .2 If the usual least squares procedure, performed with these linear approximations , yields new values for the parameters which are not sufficiently close to the initial values, the neglect of second and higher order terms may invalidate the process, and may actually give rise to a larger value of the sum of the squares of the residuals than that corresponding to the initial solution. This failure of the standard method to improve the initial solution has received some notice in statistical applications of least squares3 and has been encountered rather frequently in connection with certain engineering applications involving the approximate representation of one function by another. The purpose of this article is to show how the problem may be solved by an extension of the standard method which insures improvement of the initial solution.4 The process can also be used for solving non-linear simultaneous equations, in which case it may be considered an extension of Newton's method. Let the function to be approximated be h{x, y, z, • • •), and let the approximating function be H{oc, y, z, • • ■ ; a, j3, y, ■ • ■), where a, /3, 7, • ■ ■ are the unknown parameters. Then the residuals at the points, yit zit • • •), i = 1, 2, ■ • • , n, are /,•(«, /3, 7, • • •) = H(xi, yit zit • • • ; a, /3, y, ■ • •)-h(xit yit z,-, • • •), (1) and the least squares criterion requires the minimization of n s(a, 0, 7. and Sci. (Boston), 68, 285-382 (1933). 4 Another extension of the standard method, which requires the use of second partial derivatives, is given by Wilson and Puffer (I.e.). A different kind of approach, not based upon the standard method, is given by Cauchy, MSthode generate pour la resolution des systemes d'equations simultanees, C. R. Acad. Sci. Paris, 25, 536-538 (1847).}}}
+      \field{issn}{0033-569X}
+      \field{journaltitle}{Quarterly of Applied Mathematics}
+      \field{number}{2}
+      \field{title}{{A method for the solution of certain non-linear problems in least squares}}
+      \field{volume}{2}
+      \field{year}{1944}
+      \field{pages}{164\bibrangedash 168}
+      \range{pages}{5}
+      \verb{doi}
+      \verb 10.1090/qam/10666
+      \endverb
+      \verb{file}
+      \verb :scratch/ncollins/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/Levenberg1, Arsenal - Unknown - NOTES-A METHOD FOR THE SOLUTION OF CERTAIN NON-LINEAR PROBLEMS IN LEAST SQUARES.pdf:pdf
+      \endverb
+      \verb{urlraw}
+      \verb https://www.ams.org/qam/1944-02-02/S0033-569X-1944-10666-0/
+      \endverb
+      \verb{url}
+      \verb https://www.ams.org/qam/1944-02-02/S0033-569X-1944-10666-0/
+      \endverb
+    \endentry
+    \entry{Marquardt1963}{article}{}
+      \name{author}{1}{}{%
+        {{hash=fe3ebe44abc27d886fc5e28d1850bff9}{%
+           family={Marquardt},
+           familyi={M\bibinitperiod},
+           given={Donald\bibnamedelima W},
+           giveni={D\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{fe3ebe44abc27d886fc5e28d1850bff9}
+      \strng{fullhash}{fe3ebe44abc27d886fc5e28d1850bff9}
+      \strng{bibnamehash}{fe3ebe44abc27d886fc5e28d1850bff9}
+      \strng{authorbibnamehash}{fe3ebe44abc27d886fc5e28d1850bff9}
+      \strng{authornamehash}{fe3ebe44abc27d886fc5e28d1850bff9}
+      \strng{authorfullhash}{fe3ebe44abc27d886fc5e28d1850bff9}
       \field{sortinit}{M}
       \field{sortinithash}{cfd219b90152c06204fab207bc6c7cab}
       \field{extradatescope}{labelyear}
       \field{labeldatesource}{year}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{Optim provides a range of optimization capabilities written in the Julia programming language (Bezanson et al. 2017). Our aim is to enable researchers, users, and other Julia packages to solve optimization problems without writing such algorithms themselves. The package supports optimization on manifolds, functions of complex numbers, and input types such as arbitrary precision vectors and matrices. We have implemented routines for derivative free, first-order, and second-order optimization methods. The user can provide derivatives themselves, or request that they are calculated using automatic differentiation or finite difference methods. The main focus of the package has currently been on unconstrained optimization, however, box-constrained optimization is supported, and a more comprehensive support for constraints is underway. Similar to Optim, the C library NLopt (Johnson 2008) contains a collection of nonlinear optimization routines. In Python, scipy.optimize supports many of the same algorithms as Optim does, and Pymanopt (Townsend, Niklas, and Weichwald 2016) is a toolbox for manifold optimization. Within the Julia community, the packages BlackBoxOptim.jl and Optimize.jl provide optimization capabilities focusing on derivative-free and large-scale smooth problems respectively. The packages Convex.jl and JuMP.jl (Dunning, Huchette, and Lubin 2017) define modelling languages for which users can formulate optimization problems. In contrast to the previously mentioned optimization codes, Convex and JuMP work as abstraction layers between the user and solvers from a other packages. Optimization routines As of version 0.14, the following optimization routines are available. • Second-order methods – Newton – Newton with trust region – Hessian-vector with trust region • First-order methods – BFGS – L-BFGS (with linear preconditioning) – Conjugate gradient (with linear preconditioning) – Gradient descent (with linear preconditioning) • Acceleration methods – Nonlinear GMRES – Objective acceleration • Derivative-free methods – Nelder–Mead – Simulated annealing – Particle swarm • Interval bound univariate methods Mogensen et al., (2018). Optim: A mathematical optimization package for Julia. Journal of Open Source Software, 3(24), 615. https://doi.org/10.21105/joss.00615 1 – Brent's method – Golden-section search The derivative based methods use line searches to assist convergence. Multiple line search algorithms are available, including interpolating backtracking and methods that aim to satisfy the Wolfe conditions. The optimization routines in this package have been used in both industrial and academic contexts. For example, parts of the internal work in the company Ternary Intelligence Inc. (Paramonov 2017) rely on the package. Notably, an upcoming book on optimization (Kochenderfer and Wheeler Forthcoming, 2018) uses Optim for its examples. Optim has been used for a wide range of applications in academic research, including optimal con-trol (Riseth, Dewynne, and Farmer 2017; Riseth 2017a), parameter estimation (Riseth and Taylor-King 2017; Rackauckas and Nie 2017; and Dony, He, and Stumpf 2018), quan-tum physics (Damle, Levitt, and Lin 2018), crystalline modelling (Chen and Ortner 2017; Braun, Buze, and Ortner 2017), and the large-scale astronomical cataloguing project Ce-leste (Regier et al. 2015; Regier et al. 2016). A new acceleration scheme for optimization (Riseth 2017b), and a preconditioning scheme for geometry optimisation (Packwood et al. 2016) have also been tested within the Optim framework.}
-      \field{eprinttype}{arXiv}
-      \field{issn}{2475-9066}
-      \field{journaltitle}{Journal of Open Source Software}
-      \field{number}{24}
-      \field{title}{{Optim: A mathematical optimization package for Julia}}
-      \field{volume}{3}
-      \field{year}{2018}
-      \field{pages}{615}
-      \range{pages}{1}
+      \field{issn}{0368-4245}
+      \field{journaltitle}{Journal of the Society for Industrial and Applied Mathematics}
+      \field{month}{6}
+      \field{number}{2}
+      \field{title}{{An Algorithm for Least-Squares Estimation of Nonlinear Parameters}}
+      \field{volume}{11}
+      \field{year}{1963}
+      \field{pages}{431\bibrangedash 441}
+      \range{pages}{11}
       \verb{doi}
-      \verb 10.21105/joss.00615
-      \endverb
-      \verb{eprint}
-      \verb arXiv:1710.07708
+      \verb 10.1137/0111030
       \endverb
       \verb{file}
-      \verb :scratch/ncollins/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/Mogensen, Riseth - 2018 - Optim A mathematical optimization package for Julia.pdf:pdf
+      \verb :scratch/ncollins/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/Marquardt - 1963 - An Algorithm for Least-Squares Estimation of Nonlinear Parameters.pdf:pdf
+      \endverb
+      \verb{urlraw}
+      \verb http://epubs.siam.org/doi/10.1137/0111030
+      \endverb
+      \verb{url}
+      \verb http://epubs.siam.org/doi/10.1137/0111030
       \endverb
     \endentry
     \entry{Muhlhaus1987}{article}{}
@@ -533,6 +572,54 @@
       \range{pages}{13}
       \verb{file}
       \verb :scratch/ncollins/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/M{\"{u}}hlhaus, Vardoulakis - 1987 - The thickness of shear bands in granular materials.pdf:pdf
+      \endverb
+    \endentry
+    \entry{Nelder1965}{article}{}
+      \name{author}{2}{}{%
+        {{hash=f679d2c76561037caf851bc78e48e730}{%
+           family={Nelder},
+           familyi={N\bibinitperiod},
+           given={J.\bibnamedelimi A.},
+           giveni={J\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=910a207c5358ae3442325672a3c22ade}{%
+           family={Mead},
+           familyi={M\bibinitperiod},
+           given={R.},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{84865b0f440e946ff4902ee3db0217ce}
+      \strng{fullhash}{84865b0f440e946ff4902ee3db0217ce}
+      \strng{bibnamehash}{84865b0f440e946ff4902ee3db0217ce}
+      \strng{authorbibnamehash}{84865b0f440e946ff4902ee3db0217ce}
+      \strng{authornamehash}{84865b0f440e946ff4902ee3db0217ce}
+      \strng{authorfullhash}{84865b0f440e946ff4902ee3db0217ce}
+      \field{sortinit}{N}
+      \field{sortinithash}{f7242c3ed3dc50029fca1be76c497c7c}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{A method is descipted for minimization of a function of n variables, which depends on the comparison of function values at the (n+1) vertices of the general simplex, followed by the replacement of the vertex with the highest value by another point. The simplex adapts itself to the local landscape, and contracts on the final minimum. The method is shown to be effective and computationally compact. A procedure is given for the estimation of the hessian matrix on the neighbourhood of the minimum, needed in statistical estimation problems.}
+      \field{issn}{0010-4620}
+      \field{journaltitle}{The Computer Journal}
+      \field{month}{1}
+      \field{number}{4}
+      \field{title}{{A Simplex Method for Function Minimization}}
+      \field{volume}{7}
+      \field{year}{1965}
+      \field{pages}{308\bibrangedash 313}
+      \range{pages}{6}
+      \verb{doi}
+      \verb 10.1093/comjnl/7.4.308
+      \endverb
+      \verb{file}
+      \verb :scratch/ncollins/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/Nelder, Mead - 1965 - A Simplex Method for Function Minimization(2).pdf:pdf
+      \endverb
+      \verb{urlraw}
+      \verb https://academic.oup.com/comjnl/article-lookup/doi/10.1093/comjnl/7.4.308
+      \endverb
+      \verb{url}
+      \verb https://academic.oup.com/comjnl/article-lookup/doi/10.1093/comjnl/7.4.308
       \endverb
     \endentry
     \entry{Rackauckas2017}{article}{}
