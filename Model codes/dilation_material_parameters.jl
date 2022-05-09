@@ -43,7 +43,7 @@ const θ_I = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (dmin/dmax
 const Ec = 7.5#4.65
 const M = 1.7
 const ζ = 1.0
-const ξ = 1.0
+const ξ = 1000.0
 const ρ = 2.5*(10^(-3))
 const ν_g = 0.17
 

@@ -332,6 +332,52 @@
       \endverb
       \keyw{Breakage mechanics,Comminution,Fracture mechanics,Granular matter,Thermomechanics}
     \endentry
+    \entry{Einav2012}{article}{}
+      \name{author}{1}{}{%
+        {{hash=75e722f453320f81649486191c39ef5b}{%
+           family={Einav},
+           familyi={E\bibinitperiod},
+           given={Itai},
+           giveni={I\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Elsevier Ltd}%
+      }
+      \strng{namehash}{75e722f453320f81649486191c39ef5b}
+      \strng{fullhash}{75e722f453320f81649486191c39ef5b}
+      \strng{bibnamehash}{75e722f453320f81649486191c39ef5b}
+      \strng{authorbibnamehash}{75e722f453320f81649486191c39ef5b}
+      \strng{authornamehash}{75e722f453320f81649486191c39ef5b}
+      \strng{authorfullhash}{75e722f453320f81649486191c39ef5b}
+      \field{sortinit}{E}
+      \field{sortinithash}{f615fb9c6fba11c6f962fb3fd599810e}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{A unifying theory of plasticity is developed that allows deducing models with either hypo-plastic, elasto-plastic or hyper-plastic constitutive structures. Elasto-plasticity is shown to be a singular case of hypo-plasticity. It is further demonstrated that certain conditions can be imposed to generate a new hierarchy of thermodynamically consistent hypo-plastic models, with a hyper-plastic structure as a singular case. The unifying theory is powerfully bridging between the tools created specifically for advancing models under either of those previous formulations. {©} 2012 Elsevier Ltd. All rights reserved.}
+      \field{issn}{00207683}
+      \field{journaltitle}{International Journal of Solids and Structures}
+      \field{number}{11-12}
+      \field{title}{{The unification of hypo-plastic and elasto-plastic theories}}
+      \field{volume}{49}
+      \field{year}{2012}
+      \field{pages}{1305\bibrangedash 1315}
+      \range{pages}{11}
+      \verb{doi}
+      \verb 10.1016/j.ijsolstr.2012.02.003
+      \endverb
+      \verb{file}
+      \verb :scratch/ncollins/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/Einav - 2012 - The unification of hypo-plastic and elasto-plastic theories.pdf:pdf
+      \endverb
+      \verb{urlraw}
+      \verb http://dx.doi.org/10.1016/j.ijsolstr.2012.02.003
+      \endverb
+      \verb{url}
+      \verb http://dx.doi.org/10.1016/j.ijsolstr.2012.02.003
+      \endverb
+      \keyw{Constitutive equations,Elasto-plasticity,Hyper-plasticity,Hypo-plasticity,Thermodynamics}
+    \endentry
     \entry{Germain1973}{article}{}
       \name{author}{1}{}{%
         {{hash=679a3c3d1cac7ca1a362a00983eefcad}{%

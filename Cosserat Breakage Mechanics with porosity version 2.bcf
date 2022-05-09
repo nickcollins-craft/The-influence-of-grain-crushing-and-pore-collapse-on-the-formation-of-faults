@@ -1974,16 +1974,18 @@
     <bcf:citekey order="37">Alaei2021</bcf:citekey>
     <bcf:citekey order="38">Collins-Craft2020</bcf:citekey>
     <bcf:citekey order="39">Collins-Craft2020</bcf:citekey>
-    <bcf:citekey order="40">Rackauckas2017</bcf:citekey>
-    <bcf:citekey order="41">Levenberg1944</bcf:citekey>
-    <bcf:citekey order="41">Marquardt1963</bcf:citekey>
-    <bcf:citekey order="42">Nelder1965</bcf:citekey>
-    <bcf:citekey order="43">Collins-Craft2020</bcf:citekey>
-    <bcf:citekey order="44">Collins-Craft2020</bcf:citekey>
-    <bcf:citekey order="45">Tengattini2016</bcf:citekey>
-    <bcf:citekey order="46">Tengattini2016</bcf:citekey>
-    <bcf:citekey order="47">Collins-Craft2020</bcf:citekey>
-    <bcf:citekey order="48">Collins-Craft2020</bcf:citekey>
+    <bcf:citekey order="40">Einav2012</bcf:citekey>
+    <bcf:citekey order="41">Einav2012</bcf:citekey>
+    <bcf:citekey order="42">Rackauckas2017</bcf:citekey>
+    <bcf:citekey order="43">Levenberg1944</bcf:citekey>
+    <bcf:citekey order="43">Marquardt1963</bcf:citekey>
+    <bcf:citekey order="44">Nelder1965</bcf:citekey>
+    <bcf:citekey order="45">Collins-Craft2020</bcf:citekey>
+    <bcf:citekey order="46">Collins-Craft2020</bcf:citekey>
+    <bcf:citekey order="47">Tengattini2016</bcf:citekey>
+    <bcf:citekey order="48">Tengattini2016</bcf:citekey>
+    <bcf:citekey order="49">Collins-Craft2020</bcf:citekey>
+    <bcf:citekey order="50">Collins-Craft2020</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="nyt">
