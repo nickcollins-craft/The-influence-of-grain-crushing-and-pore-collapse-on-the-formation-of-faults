@@ -368,19 +368,23 @@
 	\begin{align}
 	\hat{\varepsilon}_{n+1}=\hat{\varepsilon}_{n}+h\dot{\hat{\varepsilon}}_{n+1}.\label{strain_controlled_trial}
 	\end{align}
-	We create an initial explicit expression for the elastic porosity rate:
+	We also create an initial explicit expression for the elastic porosity rate:
 	\begin{equation}
 	\phi_{n+1}=\phi_{n}-(2\nu_{g})^{\frac{1}{\phi_{n}}}(\varepsilon_{v,n+1}^{e}-\varepsilon_{v,n}^{e}).\label{explicit_porosity_update}
 	\end{equation}
-	\footnote{Come back to this if I change the expression of $c$.}Then, we consider those entries subject to stress rate control, and while holding $\hat{\varepsilon}_{\varepsilon}$ constant, we vary $\hat{\varepsilon}_{\sigma}$ (updating \eqref{explicit_porosity_update} at each iteration) until the equation
-	\begin{equation}
-	\frac{\hat{\sigma}_{\sigma,n+1}(B_{n+1},\phi_{n+1},\hat{\varepsilon}_{n+1})-\hat{\sigma}_{\sigma,n+1}(B_{n},\phi_{n},\hat{\varepsilon}_{n})}{h}-\dot{\hat{\sigma}}_{\sigma}=R^{\sigma},\label{stress_rate_residual}
-	\end{equation}
-	is equal to zero to within some required tolerance. This is in general a multi-dimensional root-finding problem, which may be addressed using standard algorithms such as Levenberg--Marquardt \citep{Levenberg1944,Marquardt1963}. However, in order to maintain coherence with the approach adopted for the plastic corrector below, we instead treat this as a scalar minimisation problem by minimising the scalar product $\sqrt{R^{\sigma}R^{\sigma}}$, using the Nelder--Mead method \citep{Nelder1965}. Once the required $\hat{\varepsilon}_{\sigma}$ are found, we then solve an implicit expression for the elastic porosity rate:
+	\footnote{Come back to this if I change the expression of $c$.}
+	If we are in a fully strain-controlled system, we then solve an implicit expression for the elastic porosity rate, using the explicit expression as our initial guess:
 	\begin{equation}
 	\phi_{n+1}-\phi_{n}+(2\nu_{g})^{\frac{1}{\phi_{n+1}}}(\varepsilon_{v,n+1}^{e}-\varepsilon_{v,n}^{e})=R_{\phi}^{e},\label{implicit_porosity_update}
 	\end{equation}
-	finding the value of $\phi_{n+1}$ at which \eqref{implicit_porosity_update} is equal to zero. As this is a scalar-root-finding problem, many algorithms are available, such as the classical Newton-Raphson.\footnote{Why don't I just solve the porosity implicitly with the stress rate?}\\\\
+	finding the value of $\phi_{n+1}$ at which \eqref{implicit_porosity_update} is equal to zero. As this is a scalar-root-finding problem, many algorithms are available, such as the classical Newton-Raphson.\\\\
+	However, if we have entries subject to stress rate control, while holding $\hat{\varepsilon}_{\varepsilon}$ constant, we vary $\hat{\varepsilon}_{\sigma}$ and $\phi_{n+1}$  until the set of equations
+	\begin{align}
+	\frac{\hat{\sigma}_{\sigma,n+1}(B_{n+1},\phi_{n+1},\hat{\varepsilon}_{n+1})-\hat{\sigma}_{\sigma,n+1}(B_{n},\phi_{n},\hat{\varepsilon}_{n})}{h}-\dot{\hat{\sigma}}_{\sigma}=R^{\sigma},\label{stress_rate_residual}\\
+	\phi_{n+1}-\phi_{n}+(2\nu_{g})^{\frac{1}{\phi_{n+1}}}(\varepsilon_{v,n+1}^{e}-\varepsilon_{v,n}^{e})=R_{\phi}^{e},
+	\end{align}
+	is equal to zero to within some required tolerance. This is in general a multi-dimensional root-finding problem, which may be addressed using standard algorithms such as Levenberg--Marquardt \citep{Levenberg1944,Marquardt1963}. However, in order to maintain coherence with the approach adopted for the plastic corrector below, we instead treat this as a scalar minimisation problem by minimising the scalar product $\sqrt{\textrm{col}(R^{\sigma},R^{\phi})\textrm{col}(R^{\sigma},R^{\phi})}$, using the Nelder--Mead method \citep{Nelder1965}. 
+	\\\\
 	At this point, we have the trial values of the state variables $B_{n+1}^{\textrm{trial}}, \phi_{n+1}^{\textrm{trial}}, \hat{\varepsilon}_{n+1}^{\textrm{trial}}$, as well as trial values of the strain rate $\dot{\hat{\varepsilon}}^{\textrm{trial}}$. We then evaluate the trial yield function. If $y_{n+1}(B_{n+1}^{\textrm{trial}},\phi_{n+1}^{\textrm{trial}},\hat{\varepsilon}_{n+1}^{\textrm{trial}})<=0$, the trial step is accepted, the state variables are updated to their trial value, and the system moves to the next time-step. If $y_{n+1}(B_{n+1}^{\textrm{trial}},\phi_{n+1}^{\textrm{trial}},\hat{\varepsilon}_{n+1}^{\textrm{trial}})>0$, the elastic predictor has failed, and a plastic corrector must be applied.
 	\subsection{Plastic corrector}\label{Plastic_corrector}
 	The plastic corrector works to ensure that the system respects the condition $y_{n+1}=0$ to within a given tolerance. We retain the expression of $R_{\sigma}$ given in \eqref{stress_rate_residual} (noting that in general now $B_{n+1}\neq B_{n}$), as well as that of the elastic porosity residual given in \eqref{implicit_porosity_update}. We define three new residuals as follows:
@@ -389,7 +393,7 @@
 	R^{\phi}&=\phi_{n+1}^{\textrm{trial}}-\phi_{n+1}^{m}+h\dot{\phi}^{e}(B_{n+1}^{m},\phi_{n+1}^{m},\hat{\varepsilon}_{n+1}^{m})+h\lambda_{n+1}^{m}f_{\phi}(B_{n+1}^{m},\phi_{n+1}^{m},\hat{\varepsilon}_{n+1}^{m}),\label{phi_residual}\\
 	R^{\varepsilon}&=\hat{\varepsilon}_{n+1}^{\textrm{trial}}-\hat{\varepsilon}_{n+1}^{m}-h\lambda_{n+1}^{m}f_{\hat{\varepsilon}}(B_{n+1}^{m},\phi_{n+1}^{m},\hat{\varepsilon}_{n+1}^{m}),\label{strain_residual}
 	\end{align}
-	\footnote{Really not sure of the signs for $B$ and $\phi$ here, come back and think hard to check.}\footnote{Also can potentially take the $B$ out of the $\dot{\phi}^{e}$ expression, depending on which one I end up using.}\footnote{Also need a better notation for $\dot{\phi}^{e}$, because really it depends on the strain rate.}where $f_{B}, f_{\phi}$ and $f_{\hat{\varepsilon}}$ are the non-$\lambda$ parts of the flow rules \eqref{B_dot}, \eqref{phi_p_dot}, \eqref{kappa_p_dot} and \eqref{gamma_p_dot}, made column vectors as appropriate, and the $m$ superscript indicates the $m$th internal iteration. Note that the plastic flow of the generalised strain vector has opposite sign, as the plastic correction takes place at constant strain. We construct a total residual vector by
+	\footnote{Also can potentially take the $B$ out of the $\dot{\phi}^{e}$ expression, depending on which one I end up using.}\footnote{Also need a better notation for $\dot{\phi}^{e}$, because really it depends on the strain rate.}where $f_{B}, f_{\phi}$ and $f_{\hat{\varepsilon}}$ are the non-$\lambda$ parts of the flow rules \eqref{B_dot}, \eqref{phi_p_dot}, \eqref{kappa_p_dot} and \eqref{gamma_p_dot}, made column vectors as appropriate, and the $m$ superscript indicates the $m$th internal iteration. Note that the plastic flow of the generalised strain vector has opposite sign, as the plastic correction takes place at constant strain. We construct a total residual vector by
 	\begin{equation}
 	\hat{R}=\textrm{col}(R^{B},R^{\phi},R^{\varepsilon}, y_{n+1}^{m})\label{plastic_residual_vector},
 	\end{equation}

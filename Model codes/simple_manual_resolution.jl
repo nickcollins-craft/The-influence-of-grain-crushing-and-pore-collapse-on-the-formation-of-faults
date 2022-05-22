@@ -355,7 +355,7 @@ println("y = ", y(B, φ, ε_e))
 println("target strain = ", ε_t_dot_applied*tmax)
 
 
-function reduced_stress_rate_function(ε_new_u, args)
+function reduced_stress_rate_function(state_new_u, args)
     # Small reduction in complexity for sake of predictor-corrector method, we
     # assume a fully-elastic step
     ε_new = args[1]
@@ -364,13 +364,15 @@ function reduced_stress_rate_function(ε_new_u, args)
     stress_control_vector = args[4]
     φ_current = args[5]
     B = args[6]
-    ε_new[stress_control_vector] = ε_new_u
+    φ_new = state_new_u[1]
+    ε_new[stress_control_vector] = @view state_new_u[2:end]
     # Get the inputed elastic porosity increment
-    φ_new = φ + φ_e_dot_prefactor(B, φ)*(ε_v_e(ε_new) - ε_v_e(ε_e))
+    #φ_new = φ + φ_e_dot_prefactor(B, φ)*(ε_v_e(ε_new) - ε_v_e(ε_e))
     # Calculate the stress residual
     residual_full = ((σ(B, φ_new, ε_new) - σ(B, φ_current, ε_current))/h_step) - σ_dot
     residual_strains = residual_full[stress_control_vector]
-    residual_squared = 0
+    porosity_args = [ε_current, ε_new, φ_current, B]
+    residual_squared = (elastic_porosity_rate_function(φ_new, porosity_args)[1])^2
     for i in 1:length(residual_strains)
         residual_squared = residual_squared + residual_strains[i]^2
     end
@@ -394,32 +396,37 @@ end
 function elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
     # Allocate all strain elastically
     ε_e_new = ε_e + h_step*ε_t_dot
+    # Make a guess of φ
+    ε_v_e_inc = ε_v_e(ε_e_new) - ε_v_e(ε_e)
+    φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
+    φ_guess = φ + φ_e_inc
     # Check if stress-controlled entries
     if sum(stress_control_vector) >= 1
-        # Specify the variable to be modified (dofs subject to stress control)
-        ε_e_guess = ε_e_new[stress_control_vector]
+        # Specify the variable to be modified (dofs subject to stress control + φ)
+        state_guess = append!([φ_guess], ε_e_new[stress_control_vector])
         # Assemble the vector of arguments that the stress rate function requries
         args_vec = [ε_e_new, ε_e, σ_dot, stress_control_vector, φ, B]
         # Solve the function such that the ε_e of the dofs under stress rate control respect that stress rate
-        solution = opt.minimize(reduced_stress_rate_function, ε_e_guess, args=args_vec, method="Nelder-Mead")
+        solution = opt.minimize(reduced_stress_rate_function, state_guess, args=args_vec, method="Nelder-Mead", tol=1e-11)
         # Take the solution and update
-        ε_e_nl = solution["x"]
-        ε_e_new[stress_control_vector] = ε_e_nl
+        state_nl = solution["x"]
+        φ_new = state_nl[1]
+        ε_e_new[stress_control_vector] = @view state_nl[2:end]
         # Get the φ_e_increment, B and φ taken explicitly, ε_e_dot implictly (for the time being)
-        φ_args_vec = [ε_e, ε_e_new, φ, B]
-        ε_v_e_inc = ε_v_e(ε_e_new) - ε_v_e(ε_e)
-        φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
-        φ_guess = φ + φ_e_inc
+        #φ_args_vec = [ε_e, ε_e_new, φ, B]
+        #ε_v_e_inc = ε_v_e(ε_e_new) - ε_v_e(ε_e)
+        #φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
+        #φ_guess = φ + φ_e_inc
         # Implictly solve the porosity residual
-        φ_solution = opt.minimize(elastic_porosity_rate_function, φ_guess, args=φ_args_vec, method="Nelder-Mead")
-        φ_new = φ_solution["x"][1]
+        #φ_solution = opt.minimize(elastic_porosity_rate_function, φ_guess, args=φ_args_vec, method="Nelder-Mead")
+        #φ_new = φ_solution["x"][1]
         ε_e = ε_e_new
     else
         # Get the φ_e_increment, B and φ taken explicitly for the guess, ε_e_dot implictly
         φ_args_vec = [ε_e, ε_e_new, φ, B]
-        ε_v_e_inc = ε_v_e(ε_e_new) - ε_v_e(ε_e)
-        φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
-        φ_guess = φ + φ_e_inc
+        #ε_v_e_inc = ε_v_e(ε_e_new) - ε_v_e(ε_e)
+        #φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
+        #φ_guess = φ + φ_e_inc
         # Implictly solve the porosity residual
         φ_solution = opt.minimize(elastic_porosity_rate_function, φ_guess, args=φ_args_vec, method="Nelder-Mead")
         φ_new = φ_solution["x"][1]
@@ -618,6 +625,7 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
         guess_state = append!(append!([B_trial], append!([φ_trial], ε_e_trial)), λ)
         # Note the current state
         current_state = append!([B], append!([φ], ε_e))
+        """
         # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
         if time_step == 1 # So it doesn't try to access a vector at [0]
             corrected_state = h_squared_corrector(elastic_trial_state, guess_state, current_state, ε_t_dot, σ_dot, stress_control_vector, 0.0)
@@ -710,7 +718,7 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
             ε_p_accumulated = ε_p_accumulated + h_step*ε_p_dot_val
             ε_t_accumulated = ε_t_accumulated + h_step*ε_t_dot
         end
-"""
+
         # Save them
         σ_vals[:, time_step] = σ(B, φ, ε_e)
         ε_e_vals[:, time_step] = ε_e
