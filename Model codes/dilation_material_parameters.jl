@@ -59,6 +59,9 @@ const n_timesteps = t_max
 const strain_rate = γ_target/t_max
 const h = 1
 
+# Numerical parameter for getting stiffness tensors
+const pet_factor = 1e-6
+
 # DEBUGGING MATERIAL PARAMETER, PERYZNA VISCOSITY
 const η = 7E-4
 

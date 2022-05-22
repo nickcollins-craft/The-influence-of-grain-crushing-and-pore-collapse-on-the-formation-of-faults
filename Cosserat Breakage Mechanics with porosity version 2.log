@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.18 (TeX Live 2017/Debian) (preloaded format=pdflatex 2021.4.6)  15 MAY 2022 23:12
+This is pdfTeX, Version 3.14159265-2.6-1.40.18 (TeX Live 2017/Debian) (preloaded format=pdflatex 2021.4.6)  22 MAY 2022 17:09
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -468,6 +468,9 @@ Package: float 2001/11/08 v1.3d Float enhancements (AL)
 \float@box=\box28
 \@float@everytoks=\toks23
 \@floatcapt=\box29
+)
+(/usr/share/texlive/texmf-dist/tex/latex/doublestroke/dsfont.sty
+Package: dsfont 1995/08/01 v0.1 Double stroke roman fonts
 )
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/amssymb.sty
 Package: amssymb 2013/01/14 v3.01 AMS font symbols
@@ -1023,11 +1026,16 @@ Underfull \hbox (badness 10000) in paragraph at lines 429--434
  []
 
 [12]
-Underfull \hbox (badness 10000) in paragraph at lines 453--475
+LaTeX Font Info:    Try loading font information for U+dsrom on input line 435.
+
+ (/usr/share/texlive/texmf-dist/tex/latex/doublestroke/Udsrom.fd
+File: Udsrom.fd 1995/08/01 v0.1 Double stroke roman font definitions
+)
+Underfull \hbox (badness 10000) in paragraph at lines 462--484
 
  []
 
-Excluding 'comment' comment. [13]
+Excluding 'comment' comment. [13] [14]
 (./Cosserat Breakage Mechanics with porosity version 2.aux)
 Package logreq Info: Writing requests to '"Cosserat Breakage Mechanics with por
 osity version 2".run.xml'.
@@ -1035,11 +1043,11 @@ osity version 2".run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 11487 strings out of 492982
- 192942 string characters out of 6134897
- 632553 words of memory out of 5000000
- 14886 multiletter control sequences out of 15000+600000
- 12201 words of font info for 47 fonts, out of 8000000 for 9000
+ 11518 strings out of 492982
+ 193572 string characters out of 6134897
+ 632701 words of memory out of 5000000
+ 14907 multiletter control sequences out of 15000+600000
+ 12681 words of font info for 52 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  62i,13n,74p,2599b,2206s stack positions out of 5000i,500n,10000p,200000b,80000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></us
@@ -1061,13 +1069,14 @@ xmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist
 /type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/
 public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/
 amsfonts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfon
-ts/cm/cmti8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symb
-ols/msbm10.pfb>
-Output written on "Cosserat Breakage Mechanics with porosity version 2.pdf" (13
- pages, 397124 bytes).
+ts/cm/cmti8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/doublestroke/
+dsrom10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/
+msbm10.pfb>
+Output written on "Cosserat Breakage Mechanics with porosity version 2.pdf" (14
+ pages, 401128 bytes).
 PDF statistics:
- 156 PDF objects out of 1000 (max. 8388607)
- 115 compressed objects within 2 object streams
+ 163 PDF objects out of 1000 (max. 8388607)
+ 120 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  6 words of extra memory for PDF output out of 10000 (max. 10000000)
 

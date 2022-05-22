@@ -579,6 +579,12 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
     # Declare a holding value for the plastic and total strains
     ε_p_accumulated = zeros(Float64, (ndim^2))
     ε_t_accumulated = zeros(Float64, (ndim^2))
+    # Declare the numerical perturbation terms
+    γ_tilde = pet_factor*ones(Float64, (9))
+    κ_tilde = pet_factor*ones(Float64, (9))
+    γ_tilde_tensor = reshape(γ_tilde, (3, 3))
+    # Declare a holding value for the instantaneous stiffness tensors
+    E_ep = zeros(Float64, (3, 3, 3, 3))
     # Declare holding vectors for the various quantities
     σ_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
     ε_e_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
@@ -602,6 +608,7 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
     φ_dot_vals = zeros(Float64, (n_timesteps_simple + 1))
     φ_e_dot_vals = zeros(Float64, (n_timesteps_simple + 1))
     φ_p_dot_vals = zeros(Float64, (n_timesteps_simple + 1))
+    E_ep_vals = zeros(Float64, (3, 3, 3, 3, n_timesteps_simple + 1))
     for time_step in 1:n_timesteps_simple + 1
         # Use a predictor-corrector method, starting with the prediction
         elastic_trial_state = elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
@@ -635,6 +642,28 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
         end
         ε_p_accumulated = ε_p_accumulated + h_step*ε_p_dot_val
         ε_t_accumulated = ε_t_accumulated + h_step*ε_t_dot
+        # Now calculate the plastic-to-elastic ratio
+        ratio = 0.0
+        for i in 1:9
+            if ε_t_dot[i] > 0.0
+                # Get it like this because the plastic part may be zero
+                ratio = ε_p_dot_val[i]/ε_e_dot[i]
+                break
+            end
+        end
+        # Now get the split of the numerical perturbation terms
+        γ_tilde_e = (1 - ratio)*γ_tilde
+        κ_tilde_e = (1 - ratio)*κ_tilde
+        τ_tilde_γ = reshape(σ(B, φ, ε_e + γ_tilde_e), (3, 3))
+        for l in 1:3
+            for k in 1:3
+                for j in 1:3
+                    for i in 1:3
+                        E_ep[i, j, k, l] = τ_tilde_γ[i, j]/γ_tilde_tensor[k, l]
+                    end
+                end
+            end
+        end
         """
         if y(B_trial, φ_trial, ε_e_trial) <= 0.0
             # Successful elastic prediction
@@ -705,6 +734,7 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
         φ_dot_vals[time_step] = φ_dot_val
         φ_e_dot_vals[time_step] = φ_e_dot_val
         φ_p_dot_vals[time_step] = φ_p_dot_val
+        E_ep_vals[:, :, :, :, time_step] = E_ep
 
         # Print a tracking stress
         println("σ[1, 1] = ", σ_vals[1, time_step])
@@ -713,7 +743,7 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
         println("y = ", y_vals[time_step])
         println("F = ", F_vals[time_step])
     end
-    return σ_vals, ε_e_vals, ε_e_v_vals, y_vals, ε_e_dot_vals, ε_p_dot_vals, ε_t_dot_vals, ε_p_acc_vals, ε_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals
+    return σ_vals, ε_e_vals, ε_e_v_vals, y_vals, ε_e_dot_vals, ε_p_dot_vals, ε_t_dot_vals, ε_p_acc_vals, ε_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, E_ep_vals
 end
 
 
