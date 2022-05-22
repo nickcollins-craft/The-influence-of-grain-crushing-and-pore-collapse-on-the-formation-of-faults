@@ -1,10 +1,10 @@
 using Plots
 using LaTeXStrings
-using NLsolve
+using NLopt
 using PyCall
 include("dilation_material_parameters.jl")
-opt = pyimport("scipy.optimize")
-np = pyimport("numpy")
+#opt = pyimport("scipy.optimize")
+#np = pyimport("numpy")
 
 
 # Kronecker delta function
@@ -322,9 +322,19 @@ end
 function λ_maximiser(current_state, trial_state, stress_control_vector)
     λ_guess = 0.0
     args_vec = [current_state, trial_state[3:11], stress_control_vector]
-    solution = opt.minimize(Φ_rate, λ_guess, args=args_vec, method="Nelder-Mead", bounds=opt.Bounds(0.0, np.inf), tol=1e-11)
-    λ_max_vec = solution["x"]
-    λ_max = λ_max_vec[1]
+    #solution = opt.minimize(Φ_rate, λ_guess, args=args_vec, method="Nelder-Mead", bounds=opt.Bounds(0.0, np.inf), tol=1e-11)
+    #λ_max_vec = solution["x"]
+    #λ_max = λ_max_vec[1]
+    # Declare the optimisation object, the algorithm and its bounds and tolerance
+    opt = Opt(:LN_NELDERMEAD, 1)
+    opt.lower_bounds = [0.0]
+    opt.upper_bounds = [Inf]
+    opt.xtol_abs = 1e-11
+    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
+    opt.min_objective = x -> Φ_rate(x, args_vec)
+    # Optimise and get the result
+    (minf, minx, ret) = optimize(opt, [λ_guess])
+    λ_max = minx[1]
     return λ_max
 end
 
@@ -407,9 +417,17 @@ function elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
         # Assemble the vector of arguments that the stress rate function requries
         args_vec = [ε_e_new, ε_e, σ_dot, stress_control_vector, φ, B]
         # Solve the function such that the ε_e of the dofs under stress rate control respect that stress rate
-        solution = opt.minimize(reduced_stress_rate_function, state_guess, args=args_vec, method="Nelder-Mead", tol=1e-11)
+        #solution = opt.minimize(reduced_stress_rate_function, state_guess, args=args_vec, method="Nelder-Mead", tol=1e-11)
         # Take the solution and update
-        state_nl = solution["x"]
+        #state_nl = solution["x"]
+        # Declare the optimisation object, the algorithm and tolerance
+        opt = Opt(:LN_NELDERMEAD, 1 + sum(stress_control_vector))
+        opt.xtol_abs = 1e-11
+        # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
+        opt.min_objective = x -> reduced_stress_rate_function(x, args_vec)
+        # Optimise and get the result
+        (minf, minx, ret) = optimize(opt, state_guess)
+        state_nl = minx
         φ_new = state_nl[1]
         ε_e_new[stress_control_vector] = @view state_nl[2:end]
         # Get the φ_e_increment, B and φ taken explicitly, ε_e_dot implictly (for the time being)
@@ -428,8 +446,15 @@ function elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
         #φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
         #φ_guess = φ + φ_e_inc
         # Implictly solve the porosity residual
-        φ_solution = opt.minimize(elastic_porosity_rate_function, φ_guess, args=φ_args_vec, method="Nelder-Mead")
-        φ_new = φ_solution["x"][1]
+        #φ_solution = opt.minimize(elastic_porosity_rate_function, φ_guess, args=φ_args_vec, method="Nelder-Mead")
+        #φ_new = φ_solution["x"][1]
+        # Declare the optimisation object, the algorithm and tolerance
+        opt = Opt(:LN_NELDERMEAD, 1)
+        opt.xtol_abs = 1e-11
+        # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
+        opt.min_objective = x -> elastic_porosity_rate_function(x, φ_args_vec)
+        # Optimise and get the result
+        (minf, minx, ret) = optimize(opt, φ_guess)
         ε_e = ε_e_new
     end
     #φ_new = φ + φ_e_inc
@@ -462,6 +487,7 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
         # Replace the stress controlled entries of the residual vector with the stress residuals
         resi_vec[resi_control_vector] = σ_residual_controlled
     end
+    println("resi_vec = ", resi_vec)
     # Calculate the scalar sum of the residual vector
     residual_squared = 0
     for i in 1:length(resi_vec)
@@ -479,7 +505,7 @@ function scalar_plastic_corrector(trial_state, guess_state, current_state, ε_t_
     ε_e = current_state[3:11]
     # Create the bounds on the guess vector. We include B_dot_val in the lower B bound to give slightly more room if it's dense
     left_bound = [B, φmin(B + h_step*B_dot_val), ε_e[1], ε_e[2], ε_e[3], ε_e[4], ε_e[5], ε_e[6], ε_e[7], ε_e[8], ε_e[9], 0.0]
-    right_bound = [1.0, φmax(B), ε_e[1] + h_step*ε_t_dot[1], ε_e[2] + h_step*ε_t_dot[2], ε_e[3] + h_step*ε_t_dot[3], ε_e[4] + h_step*ε_t_dot[4], ε_e[5] + h_step*ε_t_dot[5], ε_e[6] + h_step*ε_t_dot[6], ε_e[7] + h_step*ε_t_dot[7], ε_e[8] + h_step*ε_t_dot[8], ε_e[9] + h_step*ε_t_dot[9], np.inf]
+    right_bound = [1.0, φmax(B), ε_e[1] + h_step*ε_t_dot[1], ε_e[2] + h_step*ε_t_dot[2], ε_e[3] + h_step*ε_t_dot[3], ε_e[4] + h_step*ε_t_dot[4], ε_e[5] + h_step*ε_t_dot[5], ε_e[6] + h_step*ε_t_dot[6], ε_e[7] + h_step*ε_t_dot[7], ε_e[8] + h_step*ε_t_dot[8], ε_e[9] + h_step*ε_t_dot[9], Inf]
     # Loop through and check that the left bound is less than the right bound, and swap if this is the case
     for bound_index in 1:length(left_bound)
         if left_bound[bound_index] > right_bound[bound_index]
@@ -487,11 +513,11 @@ function scalar_plastic_corrector(trial_state, guess_state, current_state, ε_t_
             left_bound[bound_index] = right_bound[bound_index]
             right_bound[bound_index] = swap_val
         end
-        # Put np.infs for the stress controlled entries
+        # Put Infs for the stress controlled entries
         if  3 <= bound_index <= 11
             if stress_control_vector[bound_index - 2]
-                left_bound[bound_index] = -np.inf
-                right_bound[bound_index] = np.inf
+                left_bound[bound_index] = -Inf
+                right_bound[bound_index] = Inf
             end
         end
         if guess_state[bound_index] < left_bound[bound_index]
@@ -503,8 +529,22 @@ function scalar_plastic_corrector(trial_state, guess_state, current_state, ε_t_
         end
     end
     # Create a root-finding problem
-    solution = opt.minimize(scalar_residual_predictor_corrector, guess_state, args=args_vec, method="Nelder-Mead", bounds=opt.Bounds(left_bound, right_bound), tol=1e-11)
-    corrected_state = solution["x"]
+    #solution = opt.minimize(scalar_residual_predictor_corrector, guess_state, args=args_vec, method="Nelder-Mead", bounds=opt.Bounds(left_bound, right_bound), tol=1e-11)
+    #corrected_state = solution["x"]
+    # Declare the optimisation object, the algorithm and its bounds and tolerance
+    opt = Opt(:LN_NELDERMEAD, 12)
+    opt.lower_bounds = left_bound
+    opt.upper_bounds = right_bound
+    #opt.xtol_abs = 1e-11
+    #opt.xtol_rel = 1e-10
+    #opt.ftol_abs = 1e-11
+    #opt.xtol_abs = 1e-11
+    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
+    opt.min_objective = x -> scalar_residual_predictor_corrector(x, args_vec)
+    # Optimise and get the result
+    (minf, minx, ret) = optimize(opt, guess_state)
+    corrected_state = minx
+    println("min_F = ", minf)
     return corrected_state
 end
 
@@ -558,11 +598,11 @@ function h_squared_corrector(trial_state, guess_state, current_state, ε_t_dot, 
             left_bound[bound_index] = right_bound[bound_index]
             right_bound[bound_index] = swap_val
         end
-        # Put np.infs for the stress controlled entries
+        # Put infs for the stress controlled entries
         if  3 <= bound_index <= 11
             if stress_control_vector[bound_index - 2]
-                left_bound[bound_index] = -np.inf
-                right_bound[bound_index] = np.inf
+                left_bound[bound_index] = -Inf
+                right_bound[bound_index] = Inf
             end
         end
         if guess_state[bound_index] < left_bound[bound_index]
@@ -574,8 +614,18 @@ function h_squared_corrector(trial_state, guess_state, current_state, ε_t_dot, 
         end
     end
     # Create a root-finding problem
-    solution = opt.minimize(h_squared_residual_predictor_corrector, guess_state, args=args_vec, method="Nelder-Mead", bounds=opt.Bounds(left_bound, right_bound), tol=1e-11)
-    corrected_state = solution["x"]
+    #solution = opt.minimize(h_squared_residual_predictor_corrector, guess_state, args=args_vec, method="Nelder-Mead", bounds=opt.Bounds(left_bound, right_bound), tol=1e-11)
+    #corrected_state = solution["x"]
+    # Declare the optimisation object, the algorithm and its bounds and tolerance
+    opt = Opt(:LN_NELDERMEAD, 12)
+    opt.lower_bounds = left_bound
+    opt.upper_bounds = right_bound
+    opt.xtol_abs = 1e-11
+    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
+    opt.min_objective = x -> h_squared_residual_predictor_corrector(x, args_vec)
+    # Optimise and get the result
+    (minf, minx, ret) = optimize(opt, guess_state)
+    corrected_state = minx
     println("λ_max = ", λ_max)
     println("λ = ", corrected_state[12])
     return corrected_state
@@ -625,7 +675,7 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
         guess_state = append!(append!([B_trial], append!([φ_trial], ε_e_trial)), λ)
         # Note the current state
         current_state = append!([B], append!([φ], ε_e))
-        """
+"""
         # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
         if time_step == 1 # So it doesn't try to access a vector at [0]
             corrected_state = h_squared_corrector(elastic_trial_state, guess_state, current_state, ε_t_dot, σ_dot, stress_control_vector, 0.0)
