@@ -1,10 +1,7 @@
 using Plots
 using LaTeXStrings
 using NLopt
-using PyCall
 include("dilation_material_parameters.jl")
-#opt = pyimport("scipy.optimize")
-#np = pyimport("numpy")
 
 
 # Kronecker delta function
@@ -322,47 +319,18 @@ end
 function λ_maximiser(current_state, trial_state, stress_control_vector)
     λ_guess = 0.0
     args_vec = [current_state, trial_state[3:11], stress_control_vector]
-    #solution = opt.minimize(Φ_rate, λ_guess, args=args_vec, method="Nelder-Mead", bounds=opt.Bounds(0.0, np.inf), tol=1e-11)
-    #λ_max_vec = solution["x"]
-    #λ_max = λ_max_vec[1]
     # Declare the optimisation object, the algorithm and its bounds and tolerance
     opt = Opt(:LN_NELDERMEAD, 1)
     opt.lower_bounds = [0.0]
     opt.upper_bounds = [Inf]
     opt.xtol_abs = 1e-11
     # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
-    opt.min_objective = x -> Φ_rate(x, args_vec)
+    opt.min_objective = (x, grad) -> Φ_rate(x, args_vec)
     # Optimise and get the result
     (minf, minx, ret) = optimize(opt, [λ_guess])
     λ_max = minx[1]
     return λ_max
 end
-
-
-stress_control = falses(ndim, ndim)
-#stress_control[1, 1] = true
-stress_control[2, 2] = true
-stress_control[3, 3] = true
-# Re-arrange to vector
-stress_control_vector = reshape(stress_control, (ndim^2))
-
-# Load rate
-ε_t_dot_applied = 0.0025
-ε_t_dot = transpose([ε_t_dot_applied 0. 0. 0. 0. 0. 0. 0. 0.])
-σ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
-# Create dumy elastic and plastic loading rates
-ε_e_dot = ε_t_dot
-ε_p_dot_val = zeros(Float64, (ndim^2))
-# Time and time-step
-tmax = 300.0
-h_step = 0.5 #0.05
-n_timesteps_simple = Int(ceil(tmax/h_step))
-ε_e = transpose([0.025 0. 0. 0. 0.025 0. 0. 0. 0.025])#transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])#
-B = 0.0
-φ = 0.5
-λ = 0.0
-println("y = ", y(B, φ, ε_e))
-println("target strain = ", ε_t_dot_applied*tmax)
 
 
 function reduced_stress_rate_function(state_new_u, args)
@@ -376,8 +344,6 @@ function reduced_stress_rate_function(state_new_u, args)
     B = args[6]
     φ_new = state_new_u[1]
     ε_new[stress_control_vector] = @view state_new_u[2:end]
-    # Get the inputed elastic porosity increment
-    #φ_new = φ + φ_e_dot_prefactor(B, φ)*(ε_v_e(ε_new) - ε_v_e(ε_e))
     # Calculate the stress residual
     residual_full = ((σ(B, φ_new, ε_new) - σ(B, φ_current, ε_current))/h_step) - σ_dot
     residual_strains = residual_full[stress_control_vector]
@@ -417,44 +383,28 @@ function elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
         # Assemble the vector of arguments that the stress rate function requries
         args_vec = [ε_e_new, ε_e, σ_dot, stress_control_vector, φ, B]
         # Solve the function such that the ε_e of the dofs under stress rate control respect that stress rate
-        #solution = opt.minimize(reduced_stress_rate_function, state_guess, args=args_vec, method="Nelder-Mead", tol=1e-11)
-        # Take the solution and update
-        #state_nl = solution["x"]
         # Declare the optimisation object, the algorithm and tolerance
         opt = Opt(:LN_NELDERMEAD, 1 + sum(stress_control_vector))
-        opt.xtol_abs = 1e-11
-        # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
-        opt.min_objective = x -> reduced_stress_rate_function(x, args_vec)
+        # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLOpt syntax)
+        opt.min_objective = (x, grad) -> reduced_stress_rate_function(x, args_vec)
+        opt.ftol_abs = 1e-11
         # Optimise and get the result
-        (minf, minx, ret) = optimize(opt, state_guess)
-        state_nl = minx
+        (minf, state_nl, ret) = optimize(opt, state_guess)
         φ_new = state_nl[1]
         ε_e_new[stress_control_vector] = @view state_nl[2:end]
-        # Get the φ_e_increment, B and φ taken explicitly, ε_e_dot implictly (for the time being)
-        #φ_args_vec = [ε_e, ε_e_new, φ, B]
-        #ε_v_e_inc = ε_v_e(ε_e_new) - ε_v_e(ε_e)
-        #φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
-        #φ_guess = φ + φ_e_inc
-        # Implictly solve the porosity residual
-        #φ_solution = opt.minimize(elastic_porosity_rate_function, φ_guess, args=φ_args_vec, method="Nelder-Mead")
-        #φ_new = φ_solution["x"][1]
         ε_e = ε_e_new
     else
         # Get the φ_e_increment, B and φ taken explicitly for the guess, ε_e_dot implictly
         φ_args_vec = [ε_e, ε_e_new, φ, B]
-        #ε_v_e_inc = ε_v_e(ε_e_new) - ε_v_e(ε_e)
-        #φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
-        #φ_guess = φ + φ_e_inc
         # Implictly solve the porosity residual
-        #φ_solution = opt.minimize(elastic_porosity_rate_function, φ_guess, args=φ_args_vec, method="Nelder-Mead")
-        #φ_new = φ_solution["x"][1]
         # Declare the optimisation object, the algorithm and tolerance
         opt = Opt(:LN_NELDERMEAD, 1)
-        opt.xtol_abs = 1e-11
         # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
-        opt.min_objective = x -> elastic_porosity_rate_function(x, φ_args_vec)
+        opt.min_objective = (x, grad) -> elastic_porosity_rate_function(x, φ_args_vec)
+        opt.ftol_abs = 1e-11
         # Optimise and get the result
-        (minf, minx, ret) = optimize(opt, φ_guess)
+        (minf, state_nl, ret) = optimize(opt, [φ_guess])
+        φ_new = state_nl[1]
         ε_e = ε_e_new
     end
     #φ_new = φ + φ_e_inc
@@ -478,6 +428,10 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
     resi_vec[2] = resi_vec[2] + φ_e_inc # Plus to give it the same effective sign as the porosity flow rate (we included a negative in the flow rate function)
     # Append the yield surface to the residual vector
     resi_vec = append!(resi_vec, 10*y(guess_state[1], guess_state[2], guess_state[3:11]))
+    # Add this term in because somehow the stress control is lengthening???
+    if length(stress_control_vector) > 9
+        stress_control_vector = stress_control_vector[1:9]
+    end
     if sum(stress_control_vector) > 0
         # Calculate the stress residual of the guess state, divided by K_bar to make it the same dimensionally
         σ_residual_full = ((σ(guess_state[1], guess_state[2], guess_state[3:11]) - σ(current_state[1], current_state[2], current_state[3:11]))/h_step) - σ_dot
@@ -487,7 +441,6 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
         # Replace the stress controlled entries of the residual vector with the stress residuals
         resi_vec[resi_control_vector] = σ_residual_controlled
     end
-    println("resi_vec = ", resi_vec)
     # Calculate the scalar sum of the residual vector
     residual_squared = 0
     for i in 1:length(resi_vec)
@@ -528,23 +481,15 @@ function scalar_plastic_corrector(trial_state, guess_state, current_state, ε_t_
             guess_state[bound_index] = right_bound[bound_index]
         end
     end
-    # Create a root-finding problem
-    #solution = opt.minimize(scalar_residual_predictor_corrector, guess_state, args=args_vec, method="Nelder-Mead", bounds=opt.Bounds(left_bound, right_bound), tol=1e-11)
-    #corrected_state = solution["x"]
     # Declare the optimisation object, the algorithm and its bounds and tolerance
     opt = Opt(:LN_NELDERMEAD, 12)
+    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
+    opt.min_objective = (x, grad) -> scalar_residual_predictor_corrector(x, args_vec)
     opt.lower_bounds = left_bound
     opt.upper_bounds = right_bound
-    #opt.xtol_abs = 1e-11
-    #opt.xtol_rel = 1e-10
-    #opt.ftol_abs = 1e-11
-    #opt.xtol_abs = 1e-11
-    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
-    opt.min_objective = x -> scalar_residual_predictor_corrector(x, args_vec)
+    opt.ftol_abs = 1e-11
     # Optimise and get the result
-    (minf, minx, ret) = optimize(opt, guess_state)
-    corrected_state = minx
-    println("min_F = ", minf)
+    (minf, corrected_state, ret) = optimize(opt, guess_state)
     return corrected_state
 end
 
@@ -630,6 +575,32 @@ function h_squared_corrector(trial_state, guess_state, current_state, ε_t_dot, 
     println("λ = ", corrected_state[12])
     return corrected_state
 end
+
+
+stress_control = falses(ndim, ndim)
+#stress_control[1, 1] = true
+stress_control[2, 2] = true
+stress_control[3, 3] = true
+# Re-arrange to vector
+stress_control_vector = reshape(stress_control, (ndim^2))
+
+# Load rate
+ε_t_dot_applied = 0.0025
+ε_t_dot = transpose([ε_t_dot_applied 0. 0. 0. 0. 0. 0. 0. 0.])
+σ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
+# Create dumy elastic and plastic loading rates
+ε_e_dot = ε_t_dot
+ε_p_dot_val = zeros(Float64, (ndim^2))
+# Time and time-step
+tmax = 300.0
+h_step = 0.05 #0.05
+n_timesteps_simple = Int(ceil(tmax/h_step))
+ε_e = transpose([0.025 0. 0. 0. 0.025 0. 0. 0. 0.025])#transpose([0.01 0. 0. 0. 0.01 0. 0. 0. 0.01])#
+B = 0.0
+φ = 0.5
+λ = 0.0
+println("y = ", y(B, φ, ε_e))
+println("target strain = ", ε_t_dot_applied*tmax)
 
 
 function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, φ, λ)
@@ -763,6 +734,10 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
             φ = φ_update
             ε_e = ε_e_update
             if sum(stress_control_vector) >= 1
+                # Stress control vector is getting a zero appended somehow? Cut it off
+                if size(stress_control_vector)[1] > 9
+                    stress_control_vector = stress_control_vector[1:9]
+                end
                 ε_t_dot[stress_control_vector] = ε_e_dot[stress_control_vector] + ε_p_dot_val[stress_control_vector]
             end
             ε_p_accumulated = ε_p_accumulated + h_step*ε_p_dot_val
@@ -800,8 +775,9 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
         println("σ[3, 3] = ", σ_vals[9, time_step])
         println("y = ", y_vals[time_step])
         println("F = ", F_vals[time_step])
+        println("λ = ",  λ)
     end
-    return σ_vals, ε_e_vals, ε_e_v_vals, y_vals, ε_e_dot_vals, ε_p_dot_vals, ε_t_dot_vals, ε_p_acc_vals, ε_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, E_ep_vals
+    return σ_vals, ε_e_vals, ε_e_v_vals, y_vals, ε_e_dot_vals, ε_p_dot_vals, ε_t_dot_vals, ε_p_acc_vals, ε_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, λ_vals, E_ep_vals
 end
 
 
@@ -827,6 +803,8 @@ EB_vals = results[17]
 φ_dot_vals = results[19]
 φ_e_dot_vals = results[20]
 φ_p_dot_vals = results[21]
+λ_vals = results[22]
+Eep_vals = results[23]
 time_vec = 1:n_timesteps_simple + 1
 
 println("B_max = ", last(B_vals))
@@ -843,7 +821,7 @@ p5 = plot(time_vec, B_vals, xlabel=L"$t$", ylabel=L"$B$", label="")
 p6 = plot(time_vec, y_vals, xlabel=L"$t$", ylabel=L"$y$", label="")
 p7 = plot(time_vec, φ_vals, xlabel=L"$t$", ylabel=L"$\phi$",label="")
 p8 = plot(time_vec, χ_vals, xlabel=L"$t$", ylabel=L"$\chi$", label="")
-p9 = plot(time_vec, EB_vals, xlabel=L"$t$", ylabel=L"$E_{B}$",label="")
+p9 = plot(time_vec, λ_vals, xlabel=L"$t$", ylabel=L"$\lambda$",label="")
 p10 = plot(time_vec, [strains_e[1, :], strains_e[2, :], strains_e[3, :], strains_e[4, :], strains_e[5, :], strains_e[6, :], strains_e[7, :], strains_e[8, :], strains_e[9, :]], xlabel=L"$t$", ylabel=L"$\varepsilon^{e}_{11}$", label="")
 
 plot(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, layout = (5, 2))
