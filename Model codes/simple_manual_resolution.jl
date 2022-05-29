@@ -317,15 +317,15 @@ end
 
 
 function λ_maximiser(current_state, trial_state, stress_control_vector)
-    λ_guess = 0.0
+    λ_guess = 1.0
     args_vec = [current_state, trial_state[3:11], stress_control_vector]
     # Declare the optimisation object, the algorithm and its bounds and tolerance
     opt = Opt(:LN_NELDERMEAD, 1)
-    opt.lower_bounds = [0.0]
-    opt.upper_bounds = [Inf]
-    opt.xtol_abs = 1e-11
     # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
     opt.min_objective = (x, grad) -> Φ_rate(x, args_vec)
+    opt.lower_bounds = [0.0]
+    opt.upper_bounds = [Inf]
+    opt.ftol_abs = 1e-11
     # Optimise and get the result
     (minf, minx, ret) = optimize(opt, [λ_guess])
     λ_max = minx[1]
@@ -507,6 +507,9 @@ function h_squared_residual_predictor_corrector(guess_state, args_vec)
     ε_v_e_inc = ((guess_state[3] + guess_state[7] + guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
     φ_e_inc = φ_e_dot_prefactor(guess_state[1], guess_state[2])*ε_v_e_inc
     resi_vec[2] = resi_vec[2] + φ_e_inc # Plus to give it the same effective sign as the porosity flow rate (we included a negative in the flow rate function)
+    if length(stress_control_vector) > 9
+        stress_control_vector = stress_control_vector[1:9]
+    end
     if sum(stress_control_vector) > 0
         # Calculate the stress residual of the guess state, divided by K_bar to make it the same dimensionally
         σ_residual_full = ((σ(guess_state[1], guess_state[2], guess_state[3:11]) - σ(current_state[1], current_state[2], current_state[3:11]))/h_step) - σ_dot
@@ -558,35 +561,32 @@ function h_squared_corrector(trial_state, guess_state, current_state, ε_t_dot, 
             guess_state[bound_index] = right_bound[bound_index]
         end
     end
-    # Create a root-finding problem
-    #solution = opt.minimize(h_squared_residual_predictor_corrector, guess_state, args=args_vec, method="Nelder-Mead", bounds=opt.Bounds(left_bound, right_bound), tol=1e-11)
-    #corrected_state = solution["x"]
     # Declare the optimisation object, the algorithm and its bounds and tolerance
     opt = Opt(:LN_NELDERMEAD, 12)
+    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
+    opt.min_objective = (x, grad) -> h_squared_residual_predictor_corrector(x, args_vec)
     opt.lower_bounds = left_bound
     opt.upper_bounds = right_bound
-    opt.xtol_abs = 1e-11
-    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
-    opt.min_objective = x -> h_squared_residual_predictor_corrector(x, args_vec)
+    opt.ftol_abs = 1e-11
     # Optimise and get the result
-    (minf, minx, ret) = optimize(opt, guess_state)
-    corrected_state = minx
+    (minf, corrected_state, ret) = optimize(opt, guess_state)
     println("λ_max = ", λ_max)
-    println("λ = ", corrected_state[12])
+    #println("minf = ", minf)
+    #println("ret = ", ret)
     return corrected_state
 end
 
 
 stress_control = falses(ndim, ndim)
-#stress_control[1, 1] = true
-stress_control[2, 2] = true
-stress_control[3, 3] = true
+stress_control[1, 1] = true
+#stress_control[2, 2] = true
+#stress_control[3, 3] = true
 # Re-arrange to vector
 stress_control_vector = reshape(stress_control, (ndim^2))
 
 # Load rate
 ε_t_dot_applied = 0.0025
-ε_t_dot = transpose([ε_t_dot_applied 0. 0. 0. 0. 0. 0. 0. 0.])
+ε_t_dot = transpose([0. ε_t_dot_applied 0. ε_t_dot_applied 0. 0. 0. 0. 0.])
 σ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
 # Create dumy elastic and plastic loading rates
 ε_e_dot = ε_t_dot
@@ -646,7 +646,7 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
         guess_state = append!(append!([B_trial], append!([φ_trial], ε_e_trial)), λ)
         # Note the current state
         current_state = append!([B], append!([φ], ε_e))
-"""
+
         # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
         if time_step == 1 # So it doesn't try to access a vector at [0]
             corrected_state = h_squared_corrector(elastic_trial_state, guess_state, current_state, ε_t_dot, σ_dot, stress_control_vector, 0.0)
@@ -667,6 +667,10 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
         φ = φ_update
         ε_e = ε_e_update
         if sum(stress_control_vector) >= 1
+            # Stress control vector is getting a zero appended somehow? Cut it off
+            if size(stress_control_vector)[1] > 9
+                stress_control_vector = stress_control_vector[1:9]
+            end
             ε_t_dot[stress_control_vector] = ε_e_dot[stress_control_vector] + ε_p_dot_val[stress_control_vector]
         end
         ε_p_accumulated = ε_p_accumulated + h_step*ε_p_dot_val
@@ -743,7 +747,7 @@ function loading_protocol(σ, ε_e, ε_t_dot, σ_dot, stress_control_vector, B, 
             ε_p_accumulated = ε_p_accumulated + h_step*ε_p_dot_val
             ε_t_accumulated = ε_t_accumulated + h_step*ε_t_dot
         end
-
+"""
         # Save them
         σ_vals[:, time_step] = σ(B, φ, ε_e)
         ε_e_vals[:, time_step] = ε_e
