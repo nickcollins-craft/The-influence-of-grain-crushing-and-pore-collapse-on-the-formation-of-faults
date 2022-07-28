@@ -1,6 +1,9 @@
 using Plots
 using LaTeXStrings
 using NLopt
+using IntervalRootFinding
+using StaticArrays
+using ForwardDiff
 include("dilation_material_parameters.jl")
 
 
@@ -26,7 +29,7 @@ end
 
 
 # Heaviside step function
-function Heaviside(x)::Float64
+function Heaviside(x)#::Float64
     if x < 0.0
         return 0.0
     else
@@ -54,7 +57,7 @@ D_matrix = reshape(Delastic, (ndim^2, ndim^2))
 
 
 # Volumetric strain function
-function ε_v_e(γ_e)::Float64
+function ε_v_e(γ_e)#::Float64
     ε_v = γ_e[1] + γ_e[5] + γ_e[9]
     return ε_v
 end
@@ -78,7 +81,7 @@ end
 
 
 # Mean stress function
-function p(B, φ, γ_e)::Float64
+function p(B, φ, γ_e)#::Float64
     τ_val = τ(B, φ, γ_e)
     p_val = (1/3)*(τ_val[1] + τ_val[5] + τ_val[9])
     return p_val
@@ -103,7 +106,7 @@ end
 
 
 # Deviatoric stress invariant
-function q(B, φ, γ_e)::Float64
+function q(B, φ, γ_e)#::Float64
     s_val = s(B, φ, γ_e)
     q_sum = 0
     for i in 1:9
@@ -122,7 +125,7 @@ end
 
 
 # Breakage energy
-function EB(φ, γ_e)::Float64
+function EB(φ, γ_e)#::Float64
     first_product = θ_γ*ε_v_e(γ_e)*C_matrix*γ_e
     EB_val = ((1 - φ)^3)*(1/3)*transpose(first_product)*γ_e
     return EB_val[1]
@@ -130,7 +133,7 @@ end
 
 
 # Porosity energy
-function Eφ(B, φ, γ_e)::Float64
+function Eφ(B, φ, γ_e)#::Float64
     first_product = ε_v_e(γ_e)*C_matrix*γ_e
     Eφ_val = -((p(B, φ, γ_e)/(1 - φ)) - 3*((1 - φ)^2)*((1/3)*(1 - θ_γ*B)*transpose(first_product)*γ_e))
     return Eφ_val[1]
@@ -138,7 +141,7 @@ end
 
 
 # Minimum porosity
-function φmin(B)::Float64
+function φmin(B)#::Float64
     if B < 0.0
         B_use = 0.0
     elseif B > 1.0
@@ -154,7 +157,7 @@ end
 
 
 # Maximum porosity
-function φmax(B)::Float64
+function φmax(B)#::Float64
     if B < 0.0
         B_use = 0.0
     elseif B > 1.0
@@ -170,14 +173,14 @@ end
 
 
 # Relative porosity
-function χ(B, φ)::Float64
+function χ(B, φ)#::Float64
     χ_val = (φmax(B) - φ)/(φmax(B) - φmin(B))
     return χ_val
 end
 
 
 # "F" function
-function F(B, φ, γ_e)::Float64
+function F(B, φ, γ_e)#::Float64
     if EB(φ, γ_e) < 0.0
         EB_use = Inf
     elseif EB(φ, γ_e) == NaN
@@ -191,14 +194,14 @@ end
 
 
 # Coupling angle function
-function ω(B, φ, γ_e)::Float64
+function ω(B, φ, γ_e)#::Float64
     ω_val = (π/2)*(1 - χ(B, φ)*Heaviside(F(B, φ, γ_e)))
     return ω_val
 end
 
 
 # Yield surface
-function y(B, φ, γ_e)::Float64
+function y(B, φ, γ_e)#::Float64
     y_val = (F(B, φ, γ_e))^2 + (q(B, φ, γ_e)/(M*p(B, φ, γ_e)))^2 - 1
     return y_val
 end
@@ -267,13 +270,24 @@ function dyΦdτ(B, φ, γ_e)
 end
 
 
+"""THIS IS A FILLER VERSION OF THIS FUNCTION, NEEDS TO BE CHANGED"""
+function dyΦdμ(B, φ, γ_e)
+    γ_p_flow_val = zeros(Float64, 9)#(3/((M*p(B, φ, γ_e))^2))*s(B, φ, γ_e)
+    vol_part = #-dyΦdEφ(B, φ, γ_e)/(1 - φ)
+    #γ_p_flow_val[1] = γ_p_flow_val[1] + (1/3)*vol_part
+    #γ_p_flow_val[5] = γ_p_flow_val[5] + (1/3)*vol_part
+    #γ_p_flow_val[9] = γ_p_flow_val[9] + (1/3)*vol_part
+    return γ_p_flow_val
+end
+
+
 # Group them together as flow rates
 function flow_rates(state_vec)
     B = state_vec[1]
     φ = state_vec[2]
     γ_e = state_vec[3:11]
     # Negatives for the B and φ, because they evolve positively with λ (whereas γ_e will reduce in a given time step)
-    flow_set = vcat([-dyΦdEB(B, φ, γ_e)], -dyΦdEφ(B, φ, γ_e), dyΦdτ(B, φ, γ_e), zeros(Float64, (9)))
+    flow_set = vcat([-dyΦdEB(B, φ, γ_e)], -dyΦdEφ(B, φ, γ_e), dyΦdτ(B, φ, γ_e), dyΦdμ(B, φ, γ_e))
     return flow_set
 end
 
@@ -421,19 +435,17 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
     current_state = args_vec[2]
     σ_dot = args_vec[3]
     stress_control_vector = args_vec[4]
-    full_guess_state = vcat(current_state, 0.0)
-    full_guess_state[sub_problem_entries] = guess_state
     # Update residual vector, of state variables, noting that we include in the
     # guess state λ, which we multiply by the time-step to get the increment
     #resi_vec = -guess_state[1:20] + trial_state - (guess_state[21]*h_step)*flow_rates(guess_state)
-    resi_vec = -full_guess_state[1:20] + trial_state - (full_guess_state[21]*h_step)*flow_rates(full_guess_state)
+    resi_vec = -guess_state[1:20] + trial_state - (guess_state[21]*h_step)*flow_rates(guess_state)
     # Now calculate and insert the elastic porosity rate into the appropriate residual entry
     #ε_v_e_inc = ((guess_state[3] + guess_state[7] + guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
-    ε_v_e_inc = ((full_guess_state[3] + full_guess_state[7] + full_guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
+    ε_v_e_inc = ((guess_state[3] + guess_state[7] + guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
     φ_e_inc = φ_e_dot_prefactor(guess_state[1], guess_state[2])*ε_v_e_inc
     resi_vec[2] = resi_vec[2] + φ_e_inc # Plus to give it the same effective sign as the porosity flow rate (we included a negative in the flow rate function)
     # Append the yield surface to the residual vector
-    resi_vec = vcat(resi_vec, 2.5*y(guess_state[1], guess_state[2], guess_state[3:11]))
+    resi_vec = vcat(resi_vec, 10*y(guess_state[1], guess_state[2], guess_state[3:11]))
     # Add this term in because somehow the stress control is lengthening???
     if length(stress_control_vector) > 18
         stress_control_vector = stress_control_vector[1:18]
@@ -445,9 +457,8 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
         # Append falses to the front and back of the stress control vector, so that we can access the right entries of the guess vector
         resi_control_vector = vcat([false, false], stress_control_vector, [false])
         # Replace the stress controlled entries of the residual vector with the stress residuals
-        resi_vec[resi_control_vector] = 1000*σ_residual_controlled
+        resi_vec[resi_control_vector] = σ_residual_controlled
     end
-    println("σ_residual_full = ", σ_residual_full)
     # Calculate the scalar sum of the residual vector
     residual_squared = 0
     for i in 1:length(resi_vec)
@@ -458,9 +469,9 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
 end
 
 
-function scalar_plastic_corrector(trial_state, guess_state, current_state, ε_t_dot, σ_dot, stress_control_vector, sub_problem_entries, B_dot_val)
+function scalar_plastic_corrector(trial_state, guess_state, current_state, ε_t_dot, σ_dot, stress_control_vector, B_dot_val)
     # Assemble the args vector
-    args_vec = [trial_state, current_state, σ_dot, stress_control_vector, sub_problem_entries]
+    args_vec = [trial_state, current_state, σ_dot, stress_control_vector]
     B = current_state[1]
     ε_e = current_state[3:20]
     # Create the bounds on the guess vector. We include B_dot_val in the lower B bound to give slightly more room if it's dense
@@ -488,21 +499,18 @@ function scalar_plastic_corrector(trial_state, guess_state, current_state, ε_t_
             guess_state[bound_index] = right_bound[bound_index]
         end
     end
-    # Reduce size of the bounds to the active entries
-    left_bound_reduced = left_bound[sub_problem_entries]
-    right_bound_reduced = right_bound[sub_problem_entries]
     # Declare the optimisation object, the algorithm and its bounds and tolerance
-    #opt = Opt(:LN_NELDERMEAD, 21)
-    sub_problem_size = sum(sub_problem_entries)
-    println("sub_problem_size = ", sub_problem_size)
-    opt = Opt(:LN_NELDERMEAD, sub_problem_size)
+    opt = Opt(:LD_CCSAQ, 21)#Opt(:LN_NELDERMEAD, 21)
     # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
-    opt.min_objective = (x, grad) -> scalar_residual_predictor_corrector(x, args_vec)
-    opt.lower_bounds = left_bound_reduced#left_bound
-    opt.upper_bounds = right_bound_reduced#right_bound
+    opt.min_objective = (x, grad) -> objective_and_gradient_function(x, grad, args_vec)#scalar_residual_predictor_corrector(x, args_vec)
+    opt.lower_bounds = left_bound
+    opt.upper_bounds = right_bound
     opt.ftol_abs = 1e-11
     # Optimise and get the result
     (minf, corrected_state, ret) = optimize(opt, guess_state)
+    #println("minf = ", minf)
+    #println("ret = ", ret)
+    #readline()
     return corrected_state
 end
 
@@ -587,6 +595,101 @@ function h_squared_corrector(trial_state, guess_state, current_state, γ_t_dot, 
     #println("minf = ", minf)
     #println("ret = ", ret)
     return corrected_state
+end
+
+
+function residual_vector_predictor_corrector(guess_state, args_vec)#::SVector
+    # Get the components of the arguments out
+    trial_state = args_vec[1]
+    current_state = args_vec[2]
+    σ_dot = args_vec[3]
+    stress_control_vector = args_vec[4]
+    resi_vec = zeros(Float64, 21)
+    # Update residual vector, of state variables, noting that we include in the
+    # guess state λ, which we multiply by the time-step to get the increment
+    #resi_vec = -guess_state[1:20] + trial_state - (guess_state[21]*h_step)*flow_rates(guess_state)
+    resi_vec[1:20] = -guess_state[1:20] + trial_state - (guess_state[21]*h_step)*flow_rates(guess_state)
+    # Now calculate and insert the elastic porosity rate into the appropriate residual entry
+    #ε_v_e_inc = ((guess_state[3] + guess_state[7] + guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
+    ε_v_e_inc = ((guess_state[3] + guess_state[7] + guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
+    φ_e_inc = φ_e_dot_prefactor(guess_state[1], guess_state[2])*ε_v_e_inc
+    resi_vec[2] = resi_vec[2] + φ_e_inc # Plus to give it the same effective sign as the porosity flow rate (we included a negative in the flow rate function)
+    # Append the yield surface to the residual vector
+    resi_vec[21] = 10*y(guess_state[1], guess_state[2], guess_state[3:11])#vcat(resi_vec, 2.5*y(guess_state[1], guess_state[2], guess_state[3:11]))
+    # Add this term in because somehow the stress control is lengthening???
+    if length(stress_control_vector) > 18
+        stress_control_vector = stress_control_vector[1:18]
+    end
+    if sum(stress_control_vector) > 0
+        # Calculate the stress residual of the guess state, divided by K_bar to make it the same dimensionally
+        σ_residual_full = ((σ(guess_state[1], guess_state[2], guess_state[3:20]) - σ(current_state[1], current_state[2], current_state[3:20]))/h_step) - σ_dot
+        σ_residual_controlled = σ_residual_full[stress_control_vector]
+        # Append falses to the front and back of the stress control vector, so that we can access the right entries of the guess vector
+        resi_control_vector = vcat([false, false], stress_control_vector, [false])
+        # Replace the stress controlled entries of the residual vector with the stress residuals
+        resi_vec[resi_control_vector] = σ_residual_controlled
+    end
+    # Create SVector version
+    S_resi_vec = SVector{21}(resi_vec)
+    return S_resi_vec#resi_vec
+end
+
+
+function gradient_of_scalar_residual(guess_state, args_vec)
+    # Nest two anonymous versions of the functions so that it only has one argument
+    first_anon_func = g -> scalar_residual_predictor_corrector(g, args_vec)
+    second_anon_func = h -> ForwardDiff.gradient(anon_func_1, h)
+    grad_val = second_anon_func(guess_state)
+    return grad_val
+end
+
+
+function objective_and_gradient_function(guess_state, grad_vec, args_vec)
+    grad_vec = gradient_of_scalar_residual(guess_state, args_vec)
+    objective_function = scalar_residual_predictor_corrector(guess_state, args_vec)
+    return objective_function
+end
+
+
+function residual_root_finding(guess_state, args_vec)
+    # Get the args vec
+    trial_state = args_vec[1]
+    current_state = args_vec[2]
+    σ_dot = args_vec[3]
+    stress_control_vector = args_vec[4]
+    B_dot_val = args_vec[5]
+    left_bound = vec(vcat(B, φmin(B + h_step*B_dot_val), ε_e, 0.0))
+    right_bound = vec(vcat(1.0, φmax(B), ε_e + h_step*ε_t_dot, Inf))
+    # Loop through and check that the left bound is less than the right bound, and swap if this is the case
+    for bound_index in 1:length(left_bound)
+        if left_bound[bound_index] > right_bound[bound_index]
+            swap_val = left_bound[bound_index]
+            left_bound[bound_index] = right_bound[bound_index]
+            right_bound[bound_index] = swap_val
+        end
+        # Put Infs for the stress controlled entries
+        if  3 <= bound_index <= 20
+            if stress_control_vector[bound_index - 2]
+                left_bound[bound_index] = -Inf
+                right_bound[bound_index] = Inf
+            end
+        end
+        if guess_state[bound_index] < left_bound[bound_index]
+            println("guess below bound at bound ", bound_index)
+            guess_state[bound_index] = left_bound[bound_index]
+        elseif guess_state[bound_index] > right_bound[bound_index]
+            println("guess above bound at bound ", bound_index)
+            guess_state[bound_index] = right_bound[bound_index]
+        end
+    end
+    # Construct the interval box from the bounds. There might be an opportunity to
+    # do it in a loop using X ∩ Y type formatting
+    intervals = IntervalBox(left_bound[1]..right_bound[1], left_bound[2]..right_bound[2], left_bound[3]..right_bound[3], left_bound[4]..right_bound[4], left_bound[5]..right_bound[5], left_bound[6]..right_bound[6], left_bound[7]..right_bound[7], left_bound[8]..right_bound[8], left_bound[9]..right_bound[9], left_bound[10]..right_bound[10], left_bound[11]..right_bound[11], left_bound[12]..right_bound[12], left_bound[13]..right_bound[13], left_bound[14]..right_bound[14], left_bound[15]..right_bound[15], left_bound[16]..right_bound[16], left_bound[17]..right_bound[17], left_bound[18]..right_bound[18], left_bound[19]..right_bound[19], left_bound[20]..right_bound[20], left_bound[21]..right_bound[21])
+    # Make an anonymous version of the function so that it only has one argument and find the roots
+    rts = roots(g -> residual_vector_predictor_corrector(g, args_vec), intervals)
+    # Take the mid-points of the intervals as the roots and return them
+    midpoints = mid.(interval.(rts))
+    return midpoints
 end
 
 
@@ -783,21 +886,17 @@ function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stre
             # Plastic correction required
             println("elastic trial fail, plastic corrector activated")
             # Construct guess state vector (that includes guess of λ)
-            guess_state_full = vcat([B_trial], [φ_trial], ε_e_trial, [λ])
-            guess_state = guess_state_full[sub_problem_entries]
+            guess_state = vcat([B_trial], [φ_trial], ε_e_trial, [100.0])#[λ])
             # Note the current state
-            #current_state_full = vcat([B], [φ], ε_e)
-            current_state = vcat([B], [φ], ε_e)#current_state_full[sub_problem_entries[1:20]]
+            current_state = vcat([B], [φ], ε_e)
             # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
-            corrected_state = scalar_plastic_corrector(elastic_trial_state, guess_state, current_state, ε_t_dot, σ_dot, stress_control_vector, sub_problem_entries, B_dot_vals[time_step - 1])
+            corrected_state = scalar_plastic_corrector(elastic_trial_state, guess_state, current_state, ε_t_dot, σ_dot, stress_control_vector, B_dot_vals[time_step - 1])
             B_update = corrected_state[1]
             φ_update = corrected_state[2]
-            ε_e_update[sub_problem_entries[3:20]] = corrected_state[3:end - 1]
-            λ = corrected_state[end]
-            #ε_e_update = corrected_state[3:20]
-            #γ_e_update = corrected_state[3:11]
-            #κ_e_update = corrected_state[12:20]
-            #λ = corrected_state[21]
+            ε_e_update = corrected_state[3:20]
+            γ_e_update = corrected_state[3:11]
+            κ_e_update = corrected_state[12:20]
+            λ = corrected_state[21]
             ε_e_dot = (ε_e_update - ε_e)/h_step
             ε_p_dot_val = (ε_e_trial - ε_e_update)/h_step
             γ_e_dot = (γ_e_update - γ_e)/h_step
