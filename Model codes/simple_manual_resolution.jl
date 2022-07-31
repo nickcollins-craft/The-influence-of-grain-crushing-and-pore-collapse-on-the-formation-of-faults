@@ -80,7 +80,7 @@ end
 
 # Mean stress function
 function p(B, φ, γ_e)#::Float64
-    σ_val = σ(B, φ, γ_e)
+    σ_val = τ(B, φ, γ_e)
     p_val = (1/3)*(σ_val[1] + σ_val[5] + σ_val[9])
     return p_val
 end
@@ -437,6 +437,8 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
     # guess state λ, which we multiply by the time-step to get the increment
     #resi_vec = -guess_state[1:20] + trial_state - (guess_state[21]*h_step)*flow_rates(guess_state)
     resi_vec = -guess_state[1:20] + trial_state - (guess_state[21]*h_step)*flow_rates(guess_state)
+    println("resi_vec = ", resi_vec)
+    readline()
     # Now calculate and insert the elastic porosity rate into the appropriate residual entry
     #ε_v_e_inc = ((guess_state[3] + guess_state[7] + guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
     ε_v_e_inc = ((guess_state[3] + guess_state[7] + guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
@@ -649,7 +651,9 @@ stress_control_vector = vcat(reshape(stress_control, (ndim^2)), reshape(couple_c
 γ_t_dot = transpose([γ_t_dot_applied 0. 0. 0. 0. 0. 0. 0. 0.])
 κ_t_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
 ε_t_dot = vcat(γ_t_dot, κ_t_dot)
-σ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
+τ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
+μ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
+σ_dot = vcat(τ_dot, μ_dot)
 
 # Create dumy elastic and plastic loading rates
 γ_e_dot = γ_t_dot
@@ -668,7 +672,7 @@ println("y = ", y(B, φ, γ_e))
 println("target strain = ", γ_t_dot_applied*tmax)
 
 
-function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, sub_problem_entries, B, φ, λ)
+function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
     # Declare a holding value for the plastic and total strains
     ε_p_accumulated = zeros(Float64, (18))
     ε_t_accumulated = zeros(Float64, (18))
@@ -759,11 +763,7 @@ function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stre
             # Plastic correction required
             println("elastic trial fail, plastic corrector activated")
             # Construct guess state vector (that includes guess of λ)
-<<<<<<< HEAD
-            guess_state = vcat([B_trial], [φ_trial], ε_e_trial, [100.0])#[λ])
-=======
             guess_state = vcat([B_trial], [φ_trial], γ_e_trial, κ_e_trial, [λ])
->>>>>>> grad_descent_incremental_Cosserat
             # Note the current state
             current_state = vcat([B], [φ], ε_e)
             # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
@@ -843,7 +843,7 @@ function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stre
 end
 
 
-results = loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, sub_problem_entries, B, φ, λ)
+results = loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
 stresses = results[1]
 strains_e = results[2]
 vol_strains_e = results[3]
