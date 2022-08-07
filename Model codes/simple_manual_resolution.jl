@@ -117,21 +117,31 @@ end
 function m(B, κ_e)
     μ_val = μ(B, κ_e)
     p_μ_val = p_μ(B, κ_e)
-    μ_val[1] = μ_val - p_μ_val
-    μ_val[5] = μ_val - p_μ_val
-    μ_val[9] = μ_val - p_μ_val
+    μ_val[1] = μ_val[1] - p_μ_val
+    μ_val[5] = μ_val[5] - p_μ_val
+    μ_val[9] = μ_val[9] - p_μ_val
     return μ_val
 end
 
 
+# Internal length scale function
+function l_e(B)
+    l_e_val = dmax*sqrt(1 - θ_κ*B)
+    return l_e_val
+end
+
+
 # Deviatoric stress invariant
-function q(B, φ, γ_e)
-    s_val = s(B, φ, γ_e)
+function q(B, φ, γ_e, κ_e)
+    s_val = reshape(s(B, φ, γ_e), (3, 3))
+    m_val = reshape(m(B, κ_e), (3, 3))
     q_sum = 0
-    for i in 1:9
-        q_sum = q_sum + s_val[i]^2
+    for i in 1:3
+        for j in 1:3
+            q_sum = q_sum + h1*s_val[i, j]*s_val[i, j] + h2*s_val[i, j]*s_val[j, i] + (1/l_e(B)^2)*(h3*m_val[i, j]*m_val[i, j] + h4*m_val[i, j]*m_val[j, i])
+        end
     end
-    q_val = sqrt((3/2)*q_sum)
+    q_val = sqrt(q_sum)
     return q_val
 end
 
@@ -220,8 +230,8 @@ end
 
 
 # Yield surface
-function y(B, φ, γ_e)
-    y_val = (F(B, φ, γ_e))^2 + (q(B, φ, γ_e)/(M*p(B, φ, γ_e)))^2 - 1
+function y(B, φ, γ_e, κ_e)
+    y_val = (F(B, φ, γ_e))^2 + (q(B, φ, γ_e, κ_e)/(M*p(B, φ, γ_e)))^2 - 1
     return y_val
 end
 
@@ -449,7 +459,7 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
     φ_e_inc = φ_e_dot_prefactor(guess_state[1], guess_state[2])*ε_v_e_inc
     resi_vec[2] = resi_vec[2] + φ_e_inc # Plus to give it the same effective sign as the porosity flow rate (we included a negative in the flow rate function)
     # Append the yield surface to the residual vector
-    resi_vec = vcat(resi_vec, 10*y(guess_state[1], guess_state[2], guess_state[3:11]))
+    resi_vec = vcat(resi_vec, 10*y(guess_state[1], guess_state[2], guess_state[3:11], guess_state[12:20]))
     # Add this term in because somehow the stress control is lengthening???
     if length(stress_control_vector) > 18
         stress_control_vector = stress_control_vector[1:18]
@@ -567,21 +577,21 @@ function root_finding_residual(guess_state, args_vec)
     φ_e_inc = φ_e_dot_prefactor(guess_state[1], guess_state[2])*ε_v_e_inc
     resi_vec[2] = resi_vec[2] + φ_e_inc # Plus to give it the same effective sign as the porosity flow rate (we included a negative in the flow rate function)
     # Append the yield surface to the residual vector
-    resi_vec = vcat(resi_vec, 10*y(guess_state[1], guess_state[2], guess_state[3:11]))
+    resi_vec = vcat(resi_vec, 10*y(guess_state[1], guess_state[2], guess_state[3:11], guess_state[12:20]))
     # Add this term in because somehow the stress control is lengthening???
     if length(stress_control_vector) > 18
         stress_control_vector = stress_control_vector[1:18]
     end
     if sum(stress_control_vector) > 0
         # Calculate the stress residual of the guess state, divided by K_bar to make it the same dimensionally
-        σ_residual_full = ((σ(guess_state[1], guess_state[2], guess_state[3:11]) - σ(current_state[1], current_state[2], current_state[3:11]))/h_step) - σ_dot
-        σ_residual_controlled = σ_residual_full[stress_control_vector[1:9]]
+        σ_residual_full = ((σ(guess_state[1], guess_state[2], guess_state[3:20]) - σ(current_state[1], current_state[2], current_state[3:20]))/h_step) - σ_dot
+        σ_residual_controlled = σ_residual_full[stress_control_vector]
         # Append falses to the front and back of the stress control vector, so that we can access the right entries of the guess vector
         resi_control_vector = vcat([false, false], stress_control_vector, [false])
         # Replace the stress controlled entries of the residual vector with the stress residuals
         resi_vec[resi_control_vector] = σ_residual_controlled
     end
-    residual = SVector(resi_vec)
+    residual = SVector{21}(resi_vec)
     return residual
 end
 
@@ -619,7 +629,8 @@ function root_finding_function(trial_state, guess_state, current_state, γ_t_dot
     end
     # Create the IntervalBox (manually for the time being)
     box = IntervalBox(left_bound[1]..right_bound[1], left_bound[2]..right_bound[2], left_bound[3]..right_bound[3], left_bound[4]..right_bound[4], left_bound[5]..right_bound[5], left_bound[6]..right_bound[6], left_bound[7]..right_bound[7], left_bound[8]..right_bound[8], left_bound[9]..right_bound[9], left_bound[10]..right_bound[10], left_bound[11]..right_bound[11], left_bound[12]..right_bound[12], left_bound[13]..right_bound[13], left_bound[14]..right_bound[14], left_bound[15]..right_bound[15], left_bound[16]..right_bound[16], left_bound[17]..right_bound[17], left_bound[18]..right_bound[18], left_bound[19]..right_bound[19], left_bound[20]..right_bound[20], left_bound[21]..right_bound[21])
-    root_vals = roots(root_finding_residual, box)
+    root_function = x -> root_finding_residual(x, args_vec)
+    root_vals = roots(root_function, box)
     corrected_state = mid.(interval.(root_vals))
     return corrected_state
 end
@@ -649,12 +660,12 @@ stress_control_vector = vcat(reshape(stress_control, (9)), reshape(couple_contro
 tmax = 300.0
 h_step = 0.05 #0.05
 n_timesteps_simple = Int(ceil(tmax/h_step))
-γ_e = transpose([0.025125 0.0 0.0 0.0 0.025 0.0 0.0 0.0 0.025])#transpose([0.025 0. 0. 0. 0.025 0. 0. 0. 0.025])
+γ_e = transpose([0.025 0. 0. 0. 0.025 0. 0. 0. 0.025])
 κ_e = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
 B = 0.0
 φ = 0.5
 λ = 0.0
-println("y = ", y(B, φ, γ_e))
+println("y = ", y(B, φ, γ_e, κ_e))
 println("target strain = ", γ_t_dot_applied*tmax)
 
 
@@ -696,23 +707,8 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         φ_trial = elastic_trial_state[2]
         γ_e_trial = elastic_trial_state[3:11]
         κ_e_trial = elastic_trial_state[12:20]
-        #println("B_trial = ", B_trial)
-        #println("φ_trial = ", φ_trial)
-        #println("γ_e_trial = ", γ_e_trial)
-        #println("κ_e_trial = ", κ_e_trial)
-        #println("y_trial = ", y(B_trial, φ_trial, γ_e_trial))
-        #println("F_trial = ", F(B_trial, φ_trial, γ_e_trial))
-        #println("q_trial = ", q(B_trial, φ_trial, γ_e_trial))
-        #println("p_trial = ", p(B_trial, φ_trial, γ_e_trial))
-        #println("τ_trial = ", τ(B_trial, φ_trial, γ_e_trial))
-        #println("C*γ_e = ", C_matrix*γ_e)
-        #println("ε_v_e*C*γ_e = ", ε_v_e(γ_e)*C_matrix*γ_e)
-        #println("((1 - φ)^3)*ε_v_e*C*γ_e = ", ((1 - φ)^3)*ε_v_e(γ_e)*C_matrix*γ_e)
-        #println("((1 - φ)^3)*ε_v_e*C*γ_e + ((2*ν_g)^(1/φ))*(ε_v_e(γ_e)^2)*C_matrix*γ_e = ", ((1 - φ)^3)*(ε_v_e(γ_e)*C_matrix*γ_e + ((2*ν_g)^(1/φ))*(ε_v_e(γ_e)^2)*C_matrix*γ_e))
-        #((1 - φ)^3)*(1 - θ_γ*B)*(ε_v_e(γ_e)*C_matrix*γ_e + ((2*ν_g)^(1/φ))*(ε_v_e(γ_e)^2)*C_matrix*γ_e)
-        #readline()
         # Then check if correction required, and do it if necessary
-        if y(B_trial, φ_trial, γ_e_trial) <= 0.0
+        if y(B_trial, φ_trial, γ_e_trial, κ_e_trial) <= 0.0
             # Successful elastic prediction
             println("elastic trial success")
             B = B_trial
@@ -774,14 +770,14 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         τ_vals[:, time_step] = τ(B, φ, γ_e)
         γ_e_vals[:, time_step] = γ_e
         γ_e_v_vals[time_step] = ε_v_e(γ_e)
-        y_vals[time_step] = y(B, φ, γ_e)
+        y_vals[time_step] = y(B, φ, γ_e, κ_e)
         γ_e_dot_vals[:, time_step] = γ_e_dot
         γ_p_dot_vals[:, time_step] = γ_p_dot_val
         γ_t_dot_vals[:, time_step] = γ_t_dot
         γ_p_acc_vals[:, time_step] = γ_p_accumulated
         γ_t_acc_vals[:, time_step] = γ_t_accumulated
         p_vals[time_step] = p(B, φ, γ_e)
-        q_vals[time_step] = q(B, φ, γ_e)
+        q_vals[time_step] = q(B, φ, γ_e, κ_e)
         B_vals[time_step] = B
         B_dot_vals[time_step] = B_dot_val
         φ_vals[time_step] = φ
