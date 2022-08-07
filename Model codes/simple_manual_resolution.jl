@@ -154,9 +154,10 @@ end
 
 
 # Breakage energy
-function EB(φ, γ_e)
+function EB(φ, γ_e, κ_e)
     first_product = θ_γ*ε_v_e(γ_e)*C_matrix*γ_e
-    EB_val = ((1 - φ)^3)*(1/3)*transpose(first_product)*γ_e
+    second_product = θ_κ*D_matrix*κ_e
+    EB_val = ((1 - φ)^3)*(1/3)*transpose(first_product)*γ_e + (1/2)*((dmax)^2)*transpose(second_product)*κ_e
     return EB_val[1]
 end
 
@@ -209,13 +210,13 @@ end
 
 
 # "F" function
-function F(B, φ, γ_e)
-    if EB(φ, γ_e) < 0.0
+function F(B, φ, γ_e, κ_e)
+    if EB(φ, γ_e, κ_e) < 0.0
         EB_use = Inf
-    elseif EB(φ, γ_e) == NaN
+    elseif EB(φ, γ_e, κ_e) == NaN
         EB_use = Inf
     else
-        EB_use = EB(φ, γ_e)
+        EB_use = EB(φ, γ_e, κ_e)
     end
     F_val = sqrt(EB_use/Ec)*(1 - B) - ζ*χ(B, φ)
     return F_val
@@ -223,15 +224,15 @@ end
 
 
 # Coupling angle function
-function ω(B, φ, γ_e)
-    ω_val = (π/2)*(1 - χ(B, φ)*Heaviside(F(B, φ, γ_e)))
+function ω(B, φ, γ_e, κ_e)
+    ω_val = (π/2)*(1 - χ(B, φ)*Heaviside(F(B, φ, γ_e, κ_e)))
     return ω_val
 end
 
 
 # Yield surface
 function y(B, φ, γ_e, κ_e)
-    y_val = (F(B, φ, γ_e))^2 + (q(B, φ, γ_e, κ_e)/(M*p(B, φ, γ_e)))^2 - 1
+    y_val = (F(B, φ, γ_e, κ_e))^2 + (q(B, φ, γ_e, κ_e)/(M*p(B, φ, γ_e)))^2 - 1
     return y_val
 end
 
@@ -244,53 +245,53 @@ end
 
 
 # Write the flow rules without the plastic multiplier
-function dyΦdEB(B, φ, γ_e)
-    if EB(φ, γ_e) < 0.0
+function dyΦdEB(B, φ, γ_e, κ_e)
+    if EB(φ, γ_e, κ_e) < 0.0
         EB_use = Inf
-    elseif EB(φ, γ_e) == NaN
+    elseif EB(φ, γ_e, κ_e) == NaN
         EB_use = Inf
     else
-        EB_use = EB(φ, γ_e)
+        EB_use = EB(φ, γ_e, κ_e)
     end
-    if ω(B, φ, γ_e) == Inf
+    if ω(B, φ, γ_e, κ_e) == Inf
         cos_omega_use = 0.0
-    elseif ω(B, φ, γ_e) == -Inf
+    elseif ω(B, φ, γ_e, κ_e) == -Inf
         cos_omega_use = 0.0
-    elseif ω(B, φ, γ_e) == NaN
+    elseif ω(B, φ, γ_e, κ_e) == NaN
         cos_omega_use = 0.0
     else
-        cos_omega_use = cos(ω(B, φ, γ_e))
+        cos_omega_use = cos(ω(B, φ, γ_e, κ_e))
     end
-    B_flow_val = (Mac(F(B, φ, γ_e))*(2*((1 - B))*cos_omega_use^2)/sqrt(EB_use*Ec))
+    B_flow_val = (Mac(F(B, φ, γ_e, κ_e))*(2*((1 - B))*cos_omega_use^2)/sqrt(EB_use*Ec))
     return B_flow_val
 end
 
 
-function dyΦdEφ(B, φ, γ_e)
-    if EB(φ, γ_e) < 0.0
+function dyΦdEφ(B, φ, γ_e, κ_e)
+    if EB(φ, γ_e, κ_e) < 0.0
         EB_use = Inf
-    elseif EB(φ, γ_e) == NaN
+    elseif EB(φ, γ_e, κ_e) == NaN
         EB_use = Inf
     else
-        EB_use = EB(φ, γ_e)
+        EB_use = EB(φ, γ_e, κ_e)
     end
-    if ω(B, φ, γ_e) == Inf
+    if ω(B, φ, γ_e, κ_e) == Inf
         sin_omega_use = 0.0
-    elseif ω(B, φ, γ_e) == -Inf
+    elseif ω(B, φ, γ_e, κ_e) == -Inf
         sin_omega_use = 0.0
-    elseif ω(B, φ, γ_e) == NaN
+    elseif ω(B, φ, γ_e, κ_e) == NaN
         sin_omega_use = 0.0
     else
-        sin_omega_use = sin(ω(B, φ, γ_e))
+        sin_omega_use = sin(ω(B, φ, γ_e, κ_e))
     end
-    φ_flow_val = (F(B, φ, γ_e)*(EB(φ, γ_e)/Eφ(B, φ, γ_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec))
+    φ_flow_val = (F(B, φ, γ_e, κ_e)*(EB(φ, γ_e, κ_e)/Eφ(B, φ, γ_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec))
     return φ_flow_val
 end
 
 
-function dyΦdτ(B, φ, γ_e)
+function dyΦdτ(B, φ, γ_e, κ_e)
     γ_p_flow_val = (3/((M*p(B, φ, γ_e))^2))*s(B, φ, γ_e)
-    vol_part = -dyΦdEφ(B, φ, γ_e)/(1 - φ)
+    vol_part = -dyΦdEφ(B, φ, γ_e, κ_e)/(1 - φ)
     γ_p_flow_val[1] = γ_p_flow_val[1] + (1/3)*vol_part
     γ_p_flow_val[5] = γ_p_flow_val[5] + (1/3)*vol_part
     γ_p_flow_val[9] = γ_p_flow_val[9] + (1/3)*vol_part
@@ -303,8 +304,9 @@ function flow_rates(state_vec)
     B = state_vec[1]
     φ = state_vec[2]
     γ_e = state_vec[3:11]
+    κ_e = state_vec[12:20]
     # Negatives for the B and φ, because they evolve positively with λ (whereas γ_e will reduce in a given time step)
-    flow_set = vcat([-dyΦdEB(B, φ, γ_e)], -dyΦdEφ(B, φ, γ_e), dyΦdτ(B, φ, γ_e), zeros(Float64, 9))
+    flow_set = vcat([-dyΦdEB(B, φ, γ_e, κ_e)], -dyΦdEφ(B, φ, γ_e, κ_e), dyΦdτ(B, φ, γ_e, κ_e), zeros(Float64, 9))
     return flow_set
 end
 
@@ -317,10 +319,10 @@ function Φ_rate(λ, args_vec)
     γ_e_trial = args_vec[2]
     stress_control_vector = args_vec[3]
     inferred_strain_rate = (γ_e_trial - γ_e_current)/h_step
-    γ_e_guess = γ_e_current + h_step*(inferred_strain_rate - λ[1]*dyΦdτ(B_current, φ_current, γ_e_current))
-    B_guess = B_current + h_step*λ[1]*dyΦdEB(B_current, φ_current, γ_e_guess)
-    φ_guess = φ_current + φ_e_dot_prefactor(B_guess, φ_current)*(ε_v_e(γ_e_guess) - ε_v_e(γ_e_current)) + h_step*λ[1]*dyΦdEφ(B_guess, φ_current, γ_e_guess)
-    Φ = EB(φ_guess, γ_e_guess)*λ[1]*dyΦdEB(B_guess, φ_guess, γ_e_guess) + Eφ(B_guess, φ_guess, γ_e_guess)*λ[1]*dyΦdEφ(B_guess, φ_guess, γ_e_guess) + transpose(s(B_guess, φ_guess, γ_e_guess))*λ[1]*e_e(dyΦdτ(B_guess, φ_guess, γ_e_guess))
+    γ_e_guess = γ_e_current + h_step*(inferred_strain_rate - λ[1]*dyΦdτ(B_current, φ_current, γ_e_current, κ_e_current))
+    B_guess = B_current + h_step*λ[1]*dyΦdEB(B_current, φ_current, γ_e_guess, κ_e_guess)
+    φ_guess = φ_current + φ_e_dot_prefactor(B_guess, φ_current)*(ε_v_e(γ_e_guess) - ε_v_e(γ_e_current)) + h_step*λ[1]*dyΦdEφ(B_guess, φ_current, γ_e_guess, κ_e_guess)
+    Φ = EB(φ_guess, γ_e_guess, κ_e_guess)*λ[1]*dyΦdEB(B_guess, φ_guess, γ_e_guess, κ_e_guess) + Eφ(B_guess, φ_guess, γ_e_guess)*λ[1]*dyΦdEφ(B_guess, φ_guess, γ_e_guess, κ_e_guess) + transpose(s(B_guess, φ_guess, γ_e_guess))*λ[1]*e_e(dyΦdτ(B_guess, φ_guess, γ_e_guess, κ_e_guess))
     # Check that we don't use more plastic strain than is available in the increment, but only for the entries we are active on
     abs_strain_entries = broadcast(abs, inferred_strain_rate)[:, 1]
     active_entries = falses(9)
@@ -331,7 +333,7 @@ function Φ_rate(λ, args_vec)
             active_entries[entry_index] = true
         end
     end
-    if any(λ[1]*dyΦdτ(B_current, φ_current, γ_e_current)[active_entries] > inferred_strain_rate[active_entries])
+    if any(λ[1]*dyΦdτ(B_current, φ_current, γ_e_current, κ_e_current)[active_entries] > inferred_strain_rate[active_entries])
         Φ = -100.0
     end
     # Return negative, because we only have *minimisation* methods
@@ -782,9 +784,9 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         B_dot_vals[time_step] = B_dot_val
         φ_vals[time_step] = φ
         χ_vals[time_step] = χ(B, φ)
-        F_vals[time_step] = F(B, φ, γ_e)
-        EB_vals[time_step] = EB(φ, γ_e)
-        ω_vals[time_step] = ω(B, φ, γ_e)
+        F_vals[time_step] = F(B, φ, γ_e, κ_e)
+        EB_vals[time_step] = EB(φ, γ_e, κ_e)
+        ω_vals[time_step] = ω(B, φ, γ_e, κ_e)
         λ_vals[time_step] = λ
         φ_dot_vals[time_step] = φ_dot_val
         φ_e_dot_vals[time_step] = φ_e_dot_val
