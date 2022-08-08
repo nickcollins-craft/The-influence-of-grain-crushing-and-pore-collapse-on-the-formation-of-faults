@@ -290,14 +290,24 @@ end
 
 
 function dyΦdτ(B, φ, γ_e, κ_e)
+    # Maybe s should just be (3, 3) anyway?
     s_val = reshape(s(B, φ, γ_e), (3, 3))
     s_val_T = transpose(s_val)
-    γ_p_flow_val = reshape((3/((M*p(B, φ, γ_e))^2))*(h1*s_val + h2*s_val_T), (9))
+    γ_p_flow_val = reshape((2/((M*p(B, φ, γ_e))^2))*(h1*s_val + h2*s_val_T), (9))
     vol_part = -dyΦdEφ(B, φ, γ_e, κ_e)/(1 - φ)
     γ_p_flow_val[1] = γ_p_flow_val[1] + (1/3)*vol_part
     γ_p_flow_val[5] = γ_p_flow_val[5] + (1/3)*vol_part
     γ_p_flow_val[9] = γ_p_flow_val[9] + (1/3)*vol_part
     return γ_p_flow_val
+end
+
+
+function dyΦdμ(B, φ, γ_e, κ_e)
+    # Maybe m should also just be (3, 3)?
+    m_val = reshape(m(B, κ_e), (3, 3))
+    m_val_T = transpose(m_val)
+    κ_p_flow_val = reshape((2/((l_e(B)*M*p(B, φ, γ_e))^2))*(h3*m_val + h4*m_val_T), (9))
+    return κ_p_flow_val
 end
 
 
@@ -307,8 +317,8 @@ function flow_rates(state_vec)
     φ = state_vec[2]
     γ_e = state_vec[3:11]
     κ_e = state_vec[12:20]
-    # Negatives for the B and φ, because they evolve positively with λ (whereas γ_e will reduce in a given time step)
-    flow_set = vcat([-dyΦdEB(B, φ, γ_e, κ_e)], -dyΦdEφ(B, φ, γ_e, κ_e), dyΦdτ(B, φ, γ_e, κ_e), zeros(Float64, 9))
+    # Negatives for the B and φ, because they evolve positively with λ (whereas γ_e and κ_e will reduce in a given time step)
+    flow_set = vcat([-dyΦdEB(B, φ, γ_e, κ_e)], -dyΦdEφ(B, φ, γ_e, κ_e), dyΦdτ(B, φ, γ_e, κ_e), dyΦdμ(B, φ, γ_e, κ_e))
     return flow_set
 end
 
@@ -529,6 +539,9 @@ function scalar_plastic_corrector(trial_state, guess_state, current_state, γ_t_
     #println("grad_vec = ", grad_vec)
     #println("optimiser_function = ", optimiser_function(guess_state, grad_vec))
     #readline()
+    #wooby = scalar_residual_predictor_corrector(guess_state, args_vec)
+    #println("wooby = ", wooby)
+    #readline()
     opt.min_objective = (x, grad) -> scalar_residual_predictor_corrector(x, args_vec)#optimiser_function(x, grad)#objective_and_gradient_function(x, grad, args_vec)#
     opt.lower_bounds = left_bound
     opt.upper_bounds = right_bound
@@ -662,7 +675,7 @@ stress_control_vector = vcat(reshape(stress_control, (9)), reshape(couple_contro
 γ_p_dot_val = zeros(Float64, (9))
 # Time and time-step
 tmax = 300.0
-h_step = 0.05 #0.05
+h_step = 0.05
 n_timesteps_simple = Int(ceil(tmax/h_step))
 γ_e = transpose([0.025 0. 0. 0. 0.025 0. 0. 0. 0.025])
 κ_e = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
