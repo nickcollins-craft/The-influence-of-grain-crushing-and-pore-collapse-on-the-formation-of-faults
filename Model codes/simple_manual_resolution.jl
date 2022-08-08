@@ -290,7 +290,9 @@ end
 
 
 function dyΦdτ(B, φ, γ_e, κ_e)
-    γ_p_flow_val = (3/((M*p(B, φ, γ_e))^2))*s(B, φ, γ_e)
+    s_val = reshape(s(B, φ, γ_e), (3, 3))
+    s_val_T = transpose(s_val)
+    γ_p_flow_val = reshape((3/((M*p(B, φ, γ_e))^2))*(h1*s_val + h2*s_val_T), (9))
     vol_part = -dyΦdEφ(B, φ, γ_e, κ_e)/(1 - φ)
     γ_p_flow_val[1] = γ_p_flow_val[1] + (1/3)*vol_part
     γ_p_flow_val[5] = γ_p_flow_val[5] + (1/3)*vol_part
