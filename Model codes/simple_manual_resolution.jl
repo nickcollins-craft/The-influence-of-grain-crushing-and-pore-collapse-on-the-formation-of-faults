@@ -414,7 +414,7 @@ function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress
     ε_e = vcat(γ_e, κ_e)
     ε_e_new = vcat(γ_e_new, κ_e_new)
     # Make a guess of φ
-    ε_v_e_inc = ε_v_e(ε_e_new) - ε_v_e(ε_e)
+    ε_v_e_inc = ε_v_e(γ_e_new) - ε_v_e(γ_e)
     φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
     φ_guess = φ + φ_e_inc
     # Check if stress-controlled entries
@@ -449,9 +449,11 @@ function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress
         # Optimise and get the result
         (minf, state_nl, ret) = optimize(opt, [φ_guess])
         φ_new = state_nl[1]
+        γ_e = γ_e_new
+        κ_e = κ_e_new
     end
-    ε_e = ε_e_new
-    results = vcat([B], [φ_new], ε_e)
+    #φ_new = φ + φ_e_inc
+    results = vcat([B], [φ_new], γ_e, κ_e)
     return results
 end
 
@@ -677,7 +679,6 @@ h_step = 0.05
 n_timesteps_simple = Int(ceil(tmax/h_step))
 γ_e = transpose([0.025 0. 0. 0. 0.025 0. 0. 0. 0.025])
 κ_e = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
-ε_e = vcat(γ_e, κ_e)
 B = 0.0
 φ = 0.5
 λ = 0.0
@@ -685,12 +686,10 @@ println("y = ", y(B, φ, γ_e, κ_e))
 println("target strain = ", γ_t_dot_applied*tmax)
 
 
-function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
+function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
     # Declare a holding value for the plastic and total strains
     γ_p_accumulated = zeros(Float64, (9))
     γ_t_accumulated = zeros(Float64, (9))
-    ε_p_accumulated = zeros(Float64, (18))
-    ε_t_accumulated = zeros(Float64, (18))
     # Declare the numerical perturbation terms
     γ_tilde = pet_factor*ones(Float64, (9))
     κ_tilde = pet_factor*ones(Float64, (9))
@@ -723,7 +722,6 @@ function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stre
         elastic_trial_state = elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector)
         B_trial = elastic_trial_state[1]
         φ_trial = elastic_trial_state[2]
-        ε_e_trial = elastic_trial_state[3:20]
         γ_e_trial = elastic_trial_state[3:11]
         κ_e_trial = elastic_trial_state[12:20]
         # Then check if correction required, and do it if necessary
@@ -734,9 +732,6 @@ function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stre
             φ_e_dot_val = (φ_trial - φ)/h_step
             φ_dot_val = φ_e_dot_val
             φ = φ_trial
-            ε_e_dot = (ε_e_trial - ε_e)/h_step
-            ε_e = ε_e_trial
-            ε_p_dot_val = zeros(Float64, (18))
             γ_e_dot = (γ_e_trial - γ_e)/h_step
             γ_e = γ_e_trial
             γ_p_dot_val = zeros(Float64, (9))
@@ -746,34 +741,25 @@ function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stre
             φ_p_dot_val = 0.0
             B_dot_val = 0.0
             if sum(stress_control_vector) >= 1
-                ε_t_dot[stress_control_vector] = ε_e_dot[stress_control_vector] + ε_p_dot_val[stress_control_vector]
+                γ_t_dot[stress_control_vector[1:9]] = γ_e_dot[stress_control_vector[1:9]] + γ_p_dot_val[stress_control_vector[1:9]]
             end
-            ε_p_accumulated = ε_p_accumulated + h_step*ε_p_dot_val
-            ε_t_accumulated = ε_t_accumulated + h_step*ε_t_dot
-            γ_t_dot = ε_t_dot[1:9]
-            γ_p_accumulated = ε_p_accumulated[1:9]
-            γ_t_accumulated = ε_t_accumulated[1:9]
-            κ_t_dot = ε_t_dot[10:18]
-            κ_p_accumulated = ε_p_accumulated[10:18]
-            κ_t_accumulated = ε_t_accumulated[10:18]
+            γ_p_accumulated = γ_p_accumulated + h_step*γ_p_dot_val
+            γ_t_accumulated = γ_t_accumulated + h_step*γ_t_dot
         else
             # Plastic correction required
             println("elastic trial fail, plastic corrector activated")
             # Construct guess state vector (that includes guess of λ)
             guess_state = vcat([B_trial], [φ_trial], γ_e_trial, κ_e_trial, [λ])
             # Note the current state
-            current_state = vcat([B], [φ], ε_e)
+            current_state = vcat([B], [φ], γ_e, κ_e)
             # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
             corrected_state = scalar_plastic_corrector(elastic_trial_state, guess_state, current_state, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B_dot_vals[time_step - 1])
             #corrected_state = root_finding_function(elastic_trial_state, guess_state, current_state, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B_dot_vals[time_step - 1])
             B_update = corrected_state[1]
             φ_update = corrected_state[2]
-            ε_e_update = corrected_state[3:20]
             γ_e_update = corrected_state[3:11]
             κ_e_update = corrected_state[12:20]
             λ = corrected_state[21]
-            ε_e_dot = (ε_e_update - ε_e)/h_step
-            ε_p_dot_val = (ε_e_trial - ε_e_update)/h_step
             γ_e_dot = (γ_e_update - γ_e)/h_step
             γ_p_dot_val = (γ_e_trial - γ_e_update)/h_step
             κ_e_dot = (κ_e_update - κ_e)/h_step
@@ -791,16 +777,10 @@ function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stre
                 if size(stress_control_vector)[1] > 18
                     stress_control_vector = stress_control_vector[1:18]
                 end
-                ε_t_dot[stress_control_vector] = ε_e_dot[stress_control_vector] + ε_p_dot_val[stress_control_vector]
+                γ_t_dot[stress_control_vector[1:9]] = γ_e_dot[stress_control_vector[1:9]] + γ_p_dot_val[stress_control_vector[1:9]]
             end
-            ε_p_accumulated = ε_p_accumulated + h_step*ε_p_dot_val
-            ε_t_accumulated = ε_t_accumulated + h_step*ε_t_dot
-            γ_t_dot = ε_t_dot[1:9]
-            γ_p_accumulated = ε_p_accumulated[1:9]
-            γ_t_accumulated = ε_t_accumulated[1:9]
-            κ_t_dot = ε_t_dot[10:18]
-            κ_p_accumulated = ε_p_accumulated[10:18]
-            κ_t_accumulated = ε_t_accumulated[10:18]
+            γ_p_accumulated = γ_p_accumulated + h_step*γ_p_dot_val
+            γ_t_accumulated = γ_t_accumulated + h_step*γ_t_dot
         end
 
         # Save them
@@ -839,7 +819,7 @@ function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stre
 end
 
 
-results = loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
+results = loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
 stresses = results[1]
 strains_e = results[2]
 vol_strains_e = results[3]
