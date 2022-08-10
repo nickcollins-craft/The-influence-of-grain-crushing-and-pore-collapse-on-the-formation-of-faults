@@ -500,14 +500,15 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
 end
 
 
-function scalar_plastic_corrector(trial_state, guess_state, current_state, ε_t_dot, σ_dot, stress_control_vector, B_dot_val)
+function scalar_plastic_corrector(trial_state, guess_state, current_state, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B_dot_val)
     # Assemble the args vector
     args_vec = [trial_state, current_state, σ_dot, stress_control_vector]
     B = current_state[1]
-    ε_e = current_state[3:20]
+    γ_e = current_state[3:11]
+    κ_e = current_state[12:20]
     # Create the bounds on the guess vector. We include B_dot_val in the lower B bound to give slightly more room if it's dense
-    left_bound = vec(vcat(B, φmin(B + h_step*B_dot_val), ε_e, 0.0))
-    right_bound = vec(vcat(1.0, φmax(B), ε_e + h_step*ε_t_dot, Inf))
+    left_bound = [B, φmin(B + h_step*B_dot_val), γ_e[1], γ_e[2], γ_e[3], γ_e[4], γ_e[5], γ_e[6], γ_e[7], γ_e[8], γ_e[9], κ_e[1], κ_e[2], κ_e[3], κ_e[4], κ_e[5], κ_e[6], κ_e[7], κ_e[8], κ_e[9], 0.0]
+    right_bound = [1.0, φmax(B), γ_e[1] + h_step*γ_t_dot[1], γ_e[2] + h_step*γ_t_dot[2], γ_e[3] + h_step*γ_t_dot[3], γ_e[4] + h_step*γ_t_dot[4], γ_e[5] + h_step*γ_t_dot[5], γ_e[6] + h_step*γ_t_dot[6], γ_e[7] + h_step*γ_t_dot[7], γ_e[8] + h_step*γ_t_dot[8], γ_e[9] + h_step*γ_t_dot[9], κ_e[1] + h_step*κ_t_dot[1], κ_e[2] + h_step*κ_t_dot[2], κ_e[3] + h_step*κ_t_dot[3], κ_e[4] + h_step*κ_t_dot[4], κ_e[5] + h_step*κ_t_dot[5], κ_e[6] + h_step*κ_t_dot[6], κ_e[7] + h_step*κ_t_dot[7], κ_e[8] + h_step*κ_t_dot[8], κ_e[9] + h_step*κ_t_dot[9], 100.0]#Inf]
     # Loop through and check that the left bound is less than the right bound, and swap if this is the case
     for bound_index in 1:length(left_bound)
         if left_bound[bound_index] > right_bound[bound_index]
