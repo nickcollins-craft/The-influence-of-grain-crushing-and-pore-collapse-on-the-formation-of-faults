@@ -337,8 +337,8 @@ function Φ_rate(λ, args_vec)
     Φ = EB(φ_guess, γ_e_guess, κ_e_guess)*λ[1]*dyΦdEB(B_guess, φ_guess, γ_e_guess, κ_e_guess) + Eφ(B_guess, φ_guess, γ_e_guess)*λ[1]*dyΦdEφ(B_guess, φ_guess, γ_e_guess, κ_e_guess) + transpose(s(B_guess, φ_guess, γ_e_guess))*λ[1]*e_e(dyΦdτ(B_guess, φ_guess, γ_e_guess, κ_e_guess))
     # Check that we don't use more plastic strain than is available in the increment, but only for the entries we are active on
     abs_strain_entries = broadcast(abs, inferred_strain_rate)[:, 1]
-    active_entries = falses(18)
-    for entry_index in 1:18
+    active_entries = falses(9)
+    for entry_index in 1:9
         if stress_control_vector[entry_index]
             continue
         elseif abs_strain_entries[entry_index] > 0.0
@@ -356,7 +356,7 @@ end
 
 function λ_maximiser(current_state, trial_state, stress_control_vector)
     λ_guess = 1.0
-    args_vec = [current_state, trial_state[3:20], stress_control_vector]
+    args_vec = [current_state, trial_state[3:11], stress_control_vector]
     # Declare the optimisation object, the algorithm and its bounds and tolerance
     opt = Opt(:LN_NELDERMEAD, 1)
     # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
@@ -400,7 +400,6 @@ function elastic_porosity_rate_function(φ_new, args)
     ε_new = args[2]
     φ_old = args[3]
     B = args[4]
-    # Volumetric increment automatically takes the part of ε that is γ
     ε_v_e_inc = ε_v_e(ε_new) - ε_v_e(ε_old)
     φ_residual = φ_new[1] - φ_old - φ_e_dot_prefactor(B, φ_new[1])*ε_v_e_inc
     residual = [sqrt(φ_residual^2)]
@@ -488,12 +487,6 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
         # Replace the stress controlled entries of the residual vector with the stress residuals
         resi_vec[resi_control_vector] = σ_residual_controlled
     end
-    # Add a stupid check section
-    #if guess_state[21] > 0.0
-    #    if guess_state[1] == 0.0
-    #        resi_vec[1] = 100.0
-    #    end
-    #end
     # Calculate the scalar sum of the residual vector
     residual_squared = 0
     for i in 1:length(resi_vec)
@@ -857,7 +850,7 @@ println("B_max = ", last(B_vals))
 gr()
 default(size=(1500, 1000), tickfont=10, guidefont=10, legendfontsize=10)
 Plots.font("serif")
-p1 = plot(time_vec,  [τ_vals[1, :], τ_vals[5, :], τ_vals[9, :]], label="", xlabel=L"$t$", ylabel=L"$\sigma$")
+p1 = plot(time_vec,  [stresses[1, :], stresses[5, :], stresses[9, :]], label="", xlabel=L"$t$", ylabel=L"$\sigma$")
 p2 = plot(time_vec, p_vals, xlabel=L"$t$", ylabel=L"$p$", label="")
 p3 = plot(time_vec, q_vals, xlabel=L"$t$", ylabel=L"$q$", label="")
 p4 = plot(p_vals, q_vals, xlabel=L"$p$", ylabel=L"$q$", label="")
@@ -866,6 +859,6 @@ p6 = plot(time_vec, y_vals, xlabel=L"$t$", ylabel=L"$y$", label="")
 p7 = plot(time_vec, φ_vals, xlabel=L"$t$", ylabel=L"$\phi$",label="")
 p8 = plot(time_vec, χ_vals, xlabel=L"$t$", ylabel=L"$\chi$", label="")
 p9 = plot(time_vec, λ_vals, xlabel=L"$t$", ylabel=L"$\lambda$",label="")
-p10 = plot(time_vec, [γ_e_vals[1, :], γ_e_vals[2, :], γ_e_vals[3, :], γ_e_vals[4, :], γ_e_vals[5, :], γ_e_vals[6, :], γ_e_vals[7, :], γ_e_vals[8, :], γ_e_vals[9, :]], xlabel=L"$t$", ylabel=L"$\varepsilon^{e}_{11}$", label="")
+p10 = plot(time_vec, [strains_e[1, :], strains_e[2, :], strains_e[3, :], strains_e[4, :], strains_e[5, :], strains_e[6, :], strains_e[7, :], strains_e[8, :], strains_e[9, :]], xlabel=L"$t$", ylabel=L"$\varepsilon^{e}_{11}$", label="")
 
 plot(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, layout = (5, 2))
