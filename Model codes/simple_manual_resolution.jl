@@ -407,7 +407,7 @@ function elastic_porosity_rate_function(φ_new, args)
 end
 
 
-function elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
+function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector)
     # Allocate all strain elastically
     γ_e_new = γ_e + h_step*γ_t_dot
     κ_e_new = κ_e + h_step*κ_t_dot
@@ -687,10 +687,12 @@ println("y = ", y(B, φ, γ_e, κ_e))
 println("target strain = ", γ_t_dot_applied*tmax)
 
 
-function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
+function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
     # Declare a holding value for the plastic and total strains
     γ_p_accumulated = zeros(Float64, (9))
     γ_t_accumulated = zeros(Float64, (9))
+    ε_p_accumulated = zeros(Float64, (18))
+    ε_t_accumulated = zeros(Float64, (18))
     # Declare the numerical perturbation terms
     γ_tilde = pet_factor*ones(Float64, (9))
     κ_tilde = pet_factor*ones(Float64, (9))
@@ -720,7 +722,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     φ_p_dot_vals = zeros(Float64, (n_timesteps_simple + 1))
     for time_step in 1:n_timesteps_simple + 1
         # Use a predictor-corrector method, starting with the prediction
-        elastic_trial_state = elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
+        elastic_trial_state = elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector)
         B_trial = elastic_trial_state[1]
         φ_trial = elastic_trial_state[2]
         ε_e_trial = elastic_trial_state[3:20]
@@ -839,7 +841,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
 end
 
 
-results = loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
+results = loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
 stresses = results[1]
 strains_e = results[2]
 vol_strains_e = results[3]
