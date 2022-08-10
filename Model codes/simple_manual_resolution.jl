@@ -1,7 +1,9 @@
 using Plots
 using LaTeXStrings
 using NLopt
-using ForwardDiff
+#using ForwardDiff
+#using IntervalRootFinding
+#using StaticArrays
 include("dilation_material_parameters.jl")
 
 
@@ -27,7 +29,7 @@ end
 
 
 # Heaviside step function
-function Heaviside(x)#::Float64
+function Heaviside(x)
     if x < 0.0
         return 0.0
     else
@@ -35,27 +37,26 @@ function Heaviside(x)#::Float64
     end
 end
 
-
-# Write the unmodified stiffness tensor
-Celastic_linear_part = zeros(Float64, (ndim, ndim, ndim, ndim))
-Delastic = zeros(Float64, (3, 3, 3, 3))
-for l in 1:ndim
-    for k in 1:ndim
-        for j in 1:ndim
-            for i in 1:ndim
+# Write the unmodified stiffness tensors
+Celastic_linear_part = zeros(Float64, (3, 3, 3, 3))
+Delastic_linear_part = zeros(Float64, (3, 3, 3, 3))
+for l in 1:3
+    for k in 1:3
+        for j in 1:3
+            for i in 1:3
                 Celastic_linear_part[i, j, k, l] = (K_bar - 2*G_bar/3)*KroneckerDelta(i, j)*KroneckerDelta(k, l) + (G_bar + Gc_bar)*KroneckerDelta(i, k)*KroneckerDelta(j, l) + (G_bar - Gc_bar)*KroneckerDelta(i, l)*KroneckerDelta(j, k)
-                Delastic[i, j, k, l] = (L - 2*G_bar/3)*KroneckerDelta(i, j)*KroneckerDelta(k, l) + (H + Hc)*KroneckerDelta(i, k)*KroneckerDelta(j, l) + (H - Hc)*KroneckerDelta(i, l)*KroneckerDelta(j, k)
+                Delastic_linear_part[i, j, k, l] = (L - 2*H/3)*KroneckerDelta(i, j)*KroneckerDelta(k, l) + (H + Hc)*KroneckerDelta(i, k)*KroneckerDelta(j, l) + (H - Hc)*KroneckerDelta(i, l)*KroneckerDelta(j, k)
             end
         end
     end
 end
 # Re-arrange to a matrix form
-C_matrix = reshape(Celastic_linear_part, (ndim^2, ndim^2))
-D_matrix = reshape(Delastic, (ndim^2, ndim^2))
+C_matrix = reshape(Celastic_linear_part, (9, 9))
+D_matrix = reshape(Delastic_linear_part, (9, 9))
 
 
 # Volumetric strain function
-function ε_v_e(γ_e)#::Float64
+function ε_v_e(γ_e)
     ε_v = γ_e[1] + γ_e[5] + γ_e[9]
     return ε_v
 end
@@ -79,9 +80,9 @@ end
 
 
 # Mean stress function
-function p(B, φ, γ_e)#::Float64
-    σ_val = τ(B, φ, γ_e)
-    p_val = (1/3)*(σ_val[1] + σ_val[5] + σ_val[9])
+function p(B, φ, γ_e)
+    τ_val = τ(B, φ, γ_e)
+    p_val = (1/3)*(τ_val[1] + τ_val[5] + τ_val[9])
     return p_val
 end
 
@@ -89,49 +90,80 @@ end
 # Deviatoric stress function
 function s(B, φ, γ_e)
     s_val = τ(B, φ, γ_e)
-    s_val[1] = s_val[1] - p(B, φ, γ_e)
-    s_val[5] = s_val[5] - p(B, φ, γ_e)
-    s_val[9] = s_val[9] - p(B, φ, γ_e)
+    p_val = p(B, φ, γ_e)
+    s_val[1] = s_val[1] - p_val
+    s_val[5] = s_val[5] - p_val
+    s_val[9] = s_val[9] - p_val
     return s_val
 end
 
 
 # Couple stress function
 function μ(B, κ_e)
-    μ = (dmax^2)*(1 - θ_κ*B)*D_matrix*κ_e
-    return μ
+    μ_val = (1 - θ_κ*B)*(dmax^2)*D_matrix*κ_e
+    return μ_val
+end
+
+
+# Mean couple function
+function p_μ(B, κ_e)
+    μ_val = μ(B, κ_e)
+    p_μ_val = (1/3)*(μ_val[1] + μ_val[5] + μ_val[9])
+    return p_μ_val
+end
+
+
+# Deviatoric couple function
+function m(B, κ_e)
+    μ_val = μ(B, κ_e)
+    p_μ_val = p_μ(B, κ_e)
+    μ_val[1] = μ_val[1] - p_μ_val
+    μ_val[5] = μ_val[5] - p_μ_val
+    μ_val[9] = μ_val[9] - p_μ_val
+    return μ_val
+end
+
+
+# Internal length scale function
+function l_e(B)
+    l_e_val = dmax*sqrt(1 - θ_κ*B)
+    return l_e_val
 end
 
 
 # Deviatoric stress invariant
-function q(B, φ, γ_e)#::Float64
-    s_val = s(B, φ, γ_e)
+function q(B, φ, γ_e, κ_e)
+    s_val = reshape(s(B, φ, γ_e), (3, 3))
+    m_val = reshape(m(B, κ_e), (3, 3))
     q_sum = 0
-    for i in 1:9
-        q_sum = q_sum + s_val[i]^2
+    for i in 1:3
+        for j in 1:3
+            q_sum = q_sum + h1*s_val[i, j]*s_val[i, j] + h2*s_val[i, j]*s_val[j, i] + (1/l_e(B)^2)*(h3*m_val[i, j]*m_val[i, j] + h4*m_val[i, j]*m_val[j, i])
+        end
     end
-    q_val = sqrt((3/2)*q_sum)
+    q_val = sqrt(q_sum)
     return q_val
 end
 
 
-# Generalised stress function
+# Total stress-like variables
 function σ(B, φ, ε_e)
-    σ = vcat(τ(B, φ, ε_e[1:9]), μ(B, ε_e[10:18]))
-    return σ
+    σ_val = vcat(τ(B, φ, ε_e[1:9]), μ(B, ε_e[10:18]))
+    return σ_val
 end
 
 
 # Breakage energy
-function EB(φ, γ_e)#::Float64
+function EB(φ, γ_e, κ_e)
     first_product = θ_γ*ε_v_e(γ_e)*C_matrix*γ_e
-    EB_val = ((1 - φ)^3)*(1/3)*transpose(first_product)*γ_e
+    second_product = θ_κ*D_matrix*κ_e
+    EB_val = ((1 - φ)^3)*(1/3)*transpose(first_product)*γ_e + (1/2)*((dmax)^2)*transpose(second_product)*κ_e
     return EB_val[1]
 end
 
 
 # Porosity energy
-function Eφ(B, φ, γ_e)#::Float64
+function Eφ(B, φ, γ_e)
     first_product = ε_v_e(γ_e)*C_matrix*γ_e
     Eφ_val = -((p(B, φ, γ_e)/(1 - φ)) - 3*((1 - φ)^2)*((1/3)*(1 - θ_γ*B)*transpose(first_product)*γ_e))
     return Eφ_val[1]
@@ -139,7 +171,7 @@ end
 
 
 # Minimum porosity
-function φmin(B)#::Float64
+function φmin(B)
     if B < 0.0
         B_use = 0.0
     elseif B > 1.0
@@ -155,7 +187,7 @@ end
 
 
 # Maximum porosity
-function φmax(B)#::Float64
+function φmax(B)
     if B < 0.0
         B_use = 0.0
     elseif B > 1.0
@@ -171,20 +203,20 @@ end
 
 
 # Relative porosity
-function χ(B, φ)#::Float64
+function χ(B, φ)
     χ_val = (φmax(B) - φ)/(φmax(B) - φmin(B))
     return χ_val
 end
 
 
 # "F" function
-function F(B, φ, γ_e)#::Float64
-    if EB(φ, γ_e) < 0.0
+function F(B, φ, γ_e, κ_e)
+    if EB(φ, γ_e, κ_e) < 0.0
         EB_use = Inf
-    elseif EB(φ, γ_e) == NaN
+    elseif EB(φ, γ_e, κ_e) == NaN
         EB_use = Inf
     else
-        EB_use = EB(φ, γ_e)
+        EB_use = EB(φ, γ_e, κ_e)
     end
     F_val = sqrt(EB_use/Ec)*(1 - B) - ζ*χ(B, φ)
     return F_val
@@ -192,75 +224,77 @@ end
 
 
 # Coupling angle function
-function ω(B, φ, γ_e)#::Float64
-    ω_val = (π/2)*(1 - χ(B, φ)*Heaviside(F(B, φ, γ_e)))
+function ω(B, φ, γ_e, κ_e)
+    ω_val = (π/2)*(1 - χ(B, φ)*Heaviside(F(B, φ, γ_e, κ_e)))
     return ω_val
 end
 
 
 # Yield surface
-function y(B, φ, γ_e)#::Float64
-    y_val = (F(B, φ, γ_e))^2 + (q(B, φ, γ_e)/(M*p(B, φ, γ_e)))^2 - 1
+function y(B, φ, γ_e, κ_e)
+    y_val = (F(B, φ, γ_e, κ_e))^2 + (q(B, φ, γ_e, κ_e)/(M*p(B, φ, γ_e)))^2 - 1
     return y_val
 end
 
 
 # Elastic rate for φ_dot
 function φ_e_dot_prefactor(B, φ)
-    #φ_e_dot_prefac = -(1 - χ(B, φ))*(1 - φ)
     φ_e_dot_prefac = -((2*ν_g)^(1/φ))*(1 - φ)
     return φ_e_dot_prefac
 end
 
 
 # Write the flow rules without the plastic multiplier
-function dyΦdEB(B, φ, γ_e)
-    if EB(φ, γ_e) < 0.0
+function dyΦdEB(B, φ, γ_e, κ_e)
+    if EB(φ, γ_e, κ_e) < 0.0
         EB_use = Inf
-    elseif EB(φ, γ_e) == NaN
+    elseif EB(φ, γ_e, κ_e) == NaN
         EB_use = Inf
     else
-        EB_use = EB(φ, γ_e)
+        EB_use = EB(φ, γ_e, κ_e)
     end
-    if ω(B, φ, γ_e) == Inf
+    if ω(B, φ, γ_e, κ_e) == Inf
         cos_omega_use = 0.0
-    elseif ω(B, φ, γ_e) == -Inf
+    elseif ω(B, φ, γ_e, κ_e) == -Inf
         cos_omega_use = 0.0
-    elseif ω(B, φ, γ_e) == NaN
+    elseif ω(B, φ, γ_e, κ_e) == NaN
         cos_omega_use = 0.0
     else
-        cos_omega_use = cos(ω(B, φ, γ_e))
+        cos_omega_use = cos(ω(B, φ, γ_e, κ_e))
     end
-    B_flow_val = (Mac(F(B, φ, γ_e))*(2*((1 - B))*cos_omega_use^2)/sqrt(EB_use*Ec))
+    B_flow_val = (Mac(F(B, φ, γ_e, κ_e))*(2*((1 - B))*cos_omega_use^2)/sqrt(EB_use*Ec))
     return B_flow_val
 end
 
 
-function dyΦdEφ(B, φ, γ_e)
-    if EB(φ, γ_e) < 0.0
+function dyΦdEφ(B, φ, γ_e, κ_e)
+    if EB(φ, γ_e, κ_e) < 0.0
         EB_use = Inf
-    elseif EB(φ, γ_e) == NaN
+    elseif EB(φ, γ_e, κ_e) == NaN
         EB_use = Inf
     else
-        EB_use = EB(φ, γ_e)
+        EB_use = EB(φ, γ_e, κ_e)
     end
-    if ω(B, φ, γ_e) == Inf
+    if ω(B, φ, γ_e, κ_e) == Inf
         sin_omega_use = 0.0
-    elseif ω(B, φ, γ_e) == -Inf
+    elseif ω(B, φ, γ_e, κ_e) == -Inf
         sin_omega_use = 0.0
-    elseif ω(B, φ, γ_e) == NaN
+    elseif ω(B, φ, γ_e, κ_e) == NaN
         sin_omega_use = 0.0
     else
-        sin_omega_use = sin(ω(B, φ, γ_e))
+        sin_omega_use = sin(ω(B, φ, γ_e, κ_e))
     end
-    φ_flow_val = (F(B, φ, γ_e)*(EB(φ, γ_e)/Eφ(B, φ, γ_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec))
+    φ_flow_val = (F(B, φ, γ_e, κ_e)*(EB(φ, γ_e, κ_e)/Eφ(B, φ, γ_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec))
     return φ_flow_val
 end
 
 
-function dyΦdτ(B, φ, γ_e)
-    γ_p_flow_val = (3/((M*p(B, φ, γ_e))^2))*s(B, φ, γ_e)
-    vol_part = -dyΦdEφ(B, φ, γ_e)/(1 - φ)
+function dyΦdτ(B, φ, γ_e, κ_e)
+    # Maybe s should just be (3, 3) anyway?
+    s_val = reshape(s(B, φ, γ_e), (3, 3))
+    s_val_T = transpose(s_val)
+    γ_p_flow_val = reshape((2/((M*p(B, φ, γ_e))^2))*(h1*s_val + h2*s_val_T), (9))
+    vol_part = -dyΦdEφ(B, φ, γ_e, κ_e)/(1 - φ)
     γ_p_flow_val[1] = γ_p_flow_val[1] + (1/3)*vol_part
     γ_p_flow_val[5] = γ_p_flow_val[5] + (1/3)*vol_part
     γ_p_flow_val[9] = γ_p_flow_val[9] + (1/3)*vol_part
@@ -268,14 +302,12 @@ function dyΦdτ(B, φ, γ_e)
 end
 
 
-"""THIS IS A FILLER VERSION OF THIS FUNCTION, NEEDS TO BE CHANGED"""
-function dyΦdμ(B, φ, γ_e)
-    γ_p_flow_val = zeros(Float64, 9)#(3/((M*p(B, φ, γ_e))^2))*s(B, φ, γ_e)
-    vol_part = #-dyΦdEφ(B, φ, γ_e)/(1 - φ)
-    #γ_p_flow_val[1] = γ_p_flow_val[1] + (1/3)*vol_part
-    #γ_p_flow_val[5] = γ_p_flow_val[5] + (1/3)*vol_part
-    #γ_p_flow_val[9] = γ_p_flow_val[9] + (1/3)*vol_part
-    return γ_p_flow_val
+function dyΦdμ(B, φ, γ_e, κ_e)
+    # Maybe m should also just be (3, 3)?
+    m_val = reshape(m(B, κ_e), (3, 3))
+    m_val_T = transpose(m_val)
+    κ_p_flow_val = reshape((2/((l_e(B)*M*p(B, φ, γ_e))^2))*(h3*m_val + h4*m_val_T), (9))
+    return κ_p_flow_val
 end
 
 
@@ -284,19 +316,9 @@ function flow_rates(state_vec)
     B = state_vec[1]
     φ = state_vec[2]
     γ_e = state_vec[3:11]
-    # Negatives for the B and φ, because they evolve positively with λ (whereas γ_e will reduce in a given time step)
-    flow_set = vcat([-dyΦdEB(B, φ, γ_e)], -dyΦdEφ(B, φ, γ_e), dyΦdσ(B, φ, γ_e), zeros(Float64, 9))
-    return flow_set
-end
-
-
-# Group them together as flow rates
-function h_squared_flow_rates(state_vec)
-    B = state_vec[1]
-    φ = state_vec[2]
-    γ_e = state_vec[3:11]
-    # Negatives for the B and φ, because they evolve positively with λ (whereas γ_e will reduce in a given time step)
-    flow_set = vcat([-((1 + y(B, φ, γ_e))^ξ)*dyΦdEB(B, φ, γ_e)], -((1 + y(B, φ, γ_e))^ξ)*dyΦdEφ(B, φ, γ_e), ((1 + y(B, φ, γ_e))^ξ)*dyΦdτ(B, φ, γ_e))
+    κ_e = state_vec[12:20]
+    # Negatives for the B and φ, because they evolve positively with λ (whereas γ_e and κ_e will reduce in a given time step)
+    flow_set = vcat([-dyΦdEB(B, φ, γ_e, κ_e)], -dyΦdEφ(B, φ, γ_e, κ_e), dyΦdτ(B, φ, γ_e, κ_e), dyΦdμ(B, φ, γ_e, κ_e))
     return flow_set
 end
 
@@ -309,10 +331,10 @@ function Φ_rate(λ, args_vec)
     γ_e_trial = args_vec[2]
     stress_control_vector = args_vec[3]
     inferred_strain_rate = (γ_e_trial - γ_e_current)/h_step
-    γ_e_guess = γ_e_current + h_step*(inferred_strain_rate - λ[1]*dyΦdτ(B_current, φ_current, γ_e_current))
-    B_guess = B_current + h_step*λ[1]*dyΦdEB(B_current, φ_current, γ_e_guess)
-    φ_guess = φ_current + φ_e_dot_prefactor(B_guess, φ_current)*(ε_v_e(γ_e_guess) - ε_v_e(γ_e_current)) + h_step*λ[1]*dyΦdEφ(B_guess, φ_current, γ_e_guess)
-    Φ = EB(φ_guess, γ_e_guess)*λ[1]*dyΦdEB(B_guess, φ_guess, γ_e_guess) + Eφ(B_guess, φ_guess, γ_e_guess)*λ[1]*dyΦdEφ(B_guess, φ_guess, γ_e_guess) + transpose(s(B_guess, φ_guess, γ_e_guess))*λ[1]*e_e(dyΦdτ(B_guess, φ_guess, γ_e_guess))
+    γ_e_guess = γ_e_current + h_step*(inferred_strain_rate - λ[1]*dyΦdτ(B_current, φ_current, γ_e_current, κ_e_current))
+    B_guess = B_current + h_step*λ[1]*dyΦdEB(B_current, φ_current, γ_e_guess, κ_e_guess)
+    φ_guess = φ_current + φ_e_dot_prefactor(B_guess, φ_current)*(ε_v_e(γ_e_guess) - ε_v_e(γ_e_current)) + h_step*λ[1]*dyΦdEφ(B_guess, φ_current, γ_e_guess, κ_e_guess)
+    Φ = EB(φ_guess, γ_e_guess, κ_e_guess)*λ[1]*dyΦdEB(B_guess, φ_guess, γ_e_guess, κ_e_guess) + Eφ(B_guess, φ_guess, γ_e_guess)*λ[1]*dyΦdEφ(B_guess, φ_guess, γ_e_guess, κ_e_guess) + transpose(s(B_guess, φ_guess, γ_e_guess))*λ[1]*e_e(dyΦdτ(B_guess, φ_guess, γ_e_guess, κ_e_guess))
     # Check that we don't use more plastic strain than is available in the increment, but only for the entries we are active on
     abs_strain_entries = broadcast(abs, inferred_strain_rate)[:, 1]
     active_entries = falses(9)
@@ -323,7 +345,7 @@ function Φ_rate(λ, args_vec)
             active_entries[entry_index] = true
         end
     end
-    if any(λ[1]*dyΦdτ(B_current, φ_current, γ_e_current)[active_entries] > inferred_strain_rate[active_entries])
+    if any(λ[1]*dyΦdτ(B_current, φ_current, γ_e_current, κ_e_current)[active_entries] > inferred_strain_rate[active_entries])
         Φ = -100.0
     end
     # Return negative, because we only have *minimisation* methods
@@ -387,7 +409,10 @@ end
 
 function elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
     # Allocate all strain elastically
-    ε_e_new = ε_e + h_step*ε_t_dot
+    γ_e_new = γ_e + h_step*γ_t_dot
+    κ_e_new = κ_e + h_step*κ_t_dot
+    ε_e = vcat(γ_e, κ_e)
+    ε_e_new = vcat(γ_e_new, κ_e_new)
     # Make a guess of φ
     ε_v_e_inc = ε_v_e(ε_e_new) - ε_v_e(ε_e)
     φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
@@ -398,7 +423,7 @@ function elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
         state_guess = vcat([φ_guess], ε_e_new[stress_control_vector])
         # Assemble the vector of arguments that the stress rate function requries
         args_vec = [ε_e_new, ε_e, σ_dot, stress_control_vector, φ, B]
-        # Solve the function such that the ε_e of the dofs under stress rate control respect that stress rate
+        # Solve the function such that the γ_e of the dofs under stress rate control respect that stress rate
         # Declare the optimisation object, the algorithm and tolerance
         opt = Opt(:LN_NELDERMEAD, 1 + sum(stress_control_vector))
         # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLOpt syntax)
@@ -408,8 +433,12 @@ function elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
         (minf, state_nl, ret) = optimize(opt, state_guess)
         φ_new = state_nl[1]
         ε_e_new[stress_control_vector] = @view state_nl[2:end]
+        γ_e_new = ε_e_new[1:9]
+        κ_e_new = ε_e_new[10:18]
+        γ_e = γ_e_new
+        κ_e = κ_e_new
     else
-        # Get the φ_e_increment, B and φ taken explicitly for the guess, ε_e_dot implictly
+        # Get the φ_e_increment, B and φ taken explicitly for the guess, γ_e_dot implictly
         φ_args_vec = [ε_e, ε_e_new, φ, B]
         # Implictly solve the porosity residual
         # Declare the optimisation object, the algorithm and tolerance
@@ -445,7 +474,7 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
     φ_e_inc = φ_e_dot_prefactor(guess_state[1], guess_state[2])*ε_v_e_inc
     resi_vec[2] = resi_vec[2] + φ_e_inc # Plus to give it the same effective sign as the porosity flow rate (we included a negative in the flow rate function)
     # Append the yield surface to the residual vector
-    resi_vec = vcat(resi_vec, 10*y(guess_state[1], guess_state[2], guess_state[3:11]))
+    resi_vec = vcat(resi_vec, 10*y(guess_state[1], guess_state[2], guess_state[3:11], guess_state[12:20]))
     # Add this term in because somehow the stress control is lengthening???
     if length(stress_control_vector) > 18
         stress_control_vector = stress_control_vector[1:18]
@@ -465,6 +494,8 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
         residual_squared = residual_squared + resi_vec[i]^2
     end
     residual = sqrt(residual_squared)
+    #println("residual = ", residual)
+    #readline()
     return residual
 end
 
@@ -508,12 +539,17 @@ function scalar_plastic_corrector(trial_state, guess_state, current_state, ε_t_
     #println("grad_vec = ", grad_vec)
     #println("optimiser_function = ", optimiser_function(guess_state, grad_vec))
     #readline()
+    #wooby = scalar_residual_predictor_corrector(guess_state, args_vec)
+    #println("wooby = ", wooby)
+    #readline()
     opt.min_objective = (x, grad) -> scalar_residual_predictor_corrector(x, args_vec)#optimiser_function(x, grad)#objective_and_gradient_function(x, grad, args_vec)#
     opt.lower_bounds = left_bound
     opt.upper_bounds = right_bound
     opt.ftol_abs = 1e-11
     #opt.xtol_abs = 1e-11
     # Optimise and get the result
+    #println("scalar_residual_predictor_corrector = ", scalar_residual_predictor_corrector(guess_state, args_vec))
+    #readline()
     (minf, corrected_state, ret) = optimize(opt, guess_state)
     println("ret = ", ret)
     println("minf = ", minf)
@@ -543,24 +579,22 @@ function objective_and_gradient_function(guess_state, grad_vec, args_vec)
 end
 
 
-function residual_vector_predictor_corrector(guess_state, args_vec)#::SVector
+function root_finding_residual(guess_state, args_vec)
     # Get the components of the arguments out
     trial_state = args_vec[1]
     current_state = args_vec[2]
     σ_dot = args_vec[3]
     stress_control_vector = args_vec[4]
-    resi_vec = zeros(Float64, 21)
     # Update residual vector, of state variables, noting that we include in the
     # guess state λ, which we multiply by the time-step to get the increment
-    #resi_vec = -guess_state[1:20] + trial_state - (guess_state[21]*h_step)*flow_rates(guess_state)
-    resi_vec[1:20] = -guess_state[1:20] + trial_state - (guess_state[21]*h_step)*flow_rates(guess_state)
+    resi_vec = -guess_state[1:20] + trial_state[1:20] - (guess_state[21]*h_step)*flow_rates(guess_state)
+    #resi_vec = vcat(resi_vec, -guess_state[12:20] + trial_state[12:20])
     # Now calculate and insert the elastic porosity rate into the appropriate residual entry
-    #ε_v_e_inc = ((guess_state[3] + guess_state[7] + guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
     ε_v_e_inc = ((guess_state[3] + guess_state[7] + guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
     φ_e_inc = φ_e_dot_prefactor(guess_state[1], guess_state[2])*ε_v_e_inc
     resi_vec[2] = resi_vec[2] + φ_e_inc # Plus to give it the same effective sign as the porosity flow rate (we included a negative in the flow rate function)
     # Append the yield surface to the residual vector
-    resi_vec[21] = 10*y(guess_state[1], guess_state[2], guess_state[3:11])#vcat(resi_vec, 2.5*y(guess_state[1], guess_state[2], guess_state[3:11]))
+    resi_vec = vcat(resi_vec, 10*y(guess_state[1], guess_state[2], guess_state[3:11], guess_state[12:20]))
     # Add this term in because somehow the stress control is lengthening???
     if length(stress_control_vector) > 18
         stress_control_vector = stress_control_vector[1:18]
@@ -574,37 +608,20 @@ function residual_vector_predictor_corrector(guess_state, args_vec)#::SVector
         # Replace the stress controlled entries of the residual vector with the stress residuals
         resi_vec[resi_control_vector] = σ_residual_controlled
     end
-    # Create SVector version
-    S_resi_vec = SVector{21}(resi_vec)
-    return S_resi_vec#resi_vec
+    residual = SVector{21}(resi_vec)
+    return residual
 end
 
 
-function gradient_of_scalar_residual(guess_state, args_vec)
-    # Nest two anonymous versions of the functions so that it only has one argument
-    first_anon_func = g -> scalar_residual_predictor_corrector(g, args_vec)
-    second_anon_func = h -> ForwardDiff.gradient(anon_func_1, h)
-    grad_val = second_anon_func(guess_state)
-    return grad_val
-end
-
-
-function objective_and_gradient_function(guess_state, grad_vec, args_vec)
-    grad_vec = gradient_of_scalar_residual(guess_state, args_vec)
-    objective_function = scalar_residual_predictor_corrector(guess_state, args_vec)
-    return objective_function
-end
-
-
-function residual_root_finding(guess_state, args_vec)
-    # Get the args vec
-    trial_state = args_vec[1]
-    current_state = args_vec[2]
-    σ_dot = args_vec[3]
-    stress_control_vector = args_vec[4]
-    B_dot_val = args_vec[5]
-    left_bound = vec(vcat(B, φmin(B + h_step*B_dot_val), ε_e, 0.0))
-    right_bound = vec(vcat(1.0, φmax(B), ε_e + h_step*ε_t_dot, Inf))
+function root_finding_function(trial_state, guess_state, current_state, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B_dot_val)
+    # Assemble the args vector
+    args_vec = [trial_state, current_state, σ_dot, stress_control_vector]
+    B = current_state[1]
+    γ_e = current_state[3:11]
+    κ_e = current_state[12:20]
+    # Create the bounds on the guess vector. We include B_dot_val in the lower B bound to give slightly more room if it's dense
+    left_bound = [B, φmin(B + h_step*B_dot_val), γ_e[1], γ_e[2], γ_e[3], γ_e[4], γ_e[5], γ_e[6], γ_e[7], γ_e[8], γ_e[9], κ_e[1], κ_e[2], κ_e[3], κ_e[4], κ_e[5], κ_e[6], κ_e[7], κ_e[8], κ_e[9], 0.0]
+    right_bound = [1.0, φmax(B), γ_e[1] + h_step*γ_t_dot[1], γ_e[2] + h_step*γ_t_dot[2], γ_e[3] + h_step*γ_t_dot[3], γ_e[4] + h_step*γ_t_dot[4], γ_e[5] + h_step*γ_t_dot[5], γ_e[6] + h_step*γ_t_dot[6], γ_e[7] + h_step*γ_t_dot[7], γ_e[8] + h_step*γ_t_dot[8], γ_e[9] + h_step*γ_t_dot[9], κ_e[1] + h_step*κ_t_dot[1], κ_e[2] + h_step*κ_t_dot[2], κ_e[3] + h_step*κ_t_dot[3], κ_e[4] + h_step*κ_t_dot[4], κ_e[5] + h_step*κ_t_dot[5], κ_e[6] + h_step*κ_t_dot[6], κ_e[7] + h_step*κ_t_dot[7], κ_e[8] + h_step*κ_t_dot[8], κ_e[9] + h_step*κ_t_dot[9], 100.0]#Inf]
     # Loop through and check that the left bound is less than the right bound, and swap if this is the case
     for bound_index in 1:length(left_bound)
         if left_bound[bound_index] > right_bound[bound_index]
@@ -615,8 +632,8 @@ function residual_root_finding(guess_state, args_vec)
         # Put Infs for the stress controlled entries
         if  3 <= bound_index <= 20
             if stress_control_vector[bound_index - 2]
-                left_bound[bound_index] = -Inf
-                right_bound[bound_index] = Inf
+                left_bound[bound_index] = -Inf#left_bound[bound_index] - 0.5*(h_step/2)*γ_t_dot[1]
+                right_bound[bound_index] = Inf#right_bound[bound_index] + 0.5*(h_step/2)*γ_t_dot[1]
             end
         end
         if guess_state[bound_index] < left_bound[bound_index]
@@ -627,24 +644,22 @@ function residual_root_finding(guess_state, args_vec)
             guess_state[bound_index] = right_bound[bound_index]
         end
     end
-    # Construct the interval box from the bounds. There might be an opportunity to
-    # do it in a loop using X ∩ Y type formatting
-    intervals = IntervalBox(left_bound[1]..right_bound[1], left_bound[2]..right_bound[2], left_bound[3]..right_bound[3], left_bound[4]..right_bound[4], left_bound[5]..right_bound[5], left_bound[6]..right_bound[6], left_bound[7]..right_bound[7], left_bound[8]..right_bound[8], left_bound[9]..right_bound[9], left_bound[10]..right_bound[10], left_bound[11]..right_bound[11], left_bound[12]..right_bound[12], left_bound[13]..right_bound[13], left_bound[14]..right_bound[14], left_bound[15]..right_bound[15], left_bound[16]..right_bound[16], left_bound[17]..right_bound[17], left_bound[18]..right_bound[18], left_bound[19]..right_bound[19], left_bound[20]..right_bound[20], left_bound[21]..right_bound[21])
-    # Make an anonymous version of the function so that it only has one argument and find the roots
-    rts = roots(g -> residual_vector_predictor_corrector(g, args_vec), intervals)
-    # Take the mid-points of the intervals as the roots and return them
-    midpoints = mid.(interval.(rts))
-    return midpoints
+    # Create the IntervalBox (manually for the time being)
+    box = IntervalBox(left_bound[1]..right_bound[1], left_bound[2]..right_bound[2], left_bound[3]..right_bound[3], left_bound[4]..right_bound[4], left_bound[5]..right_bound[5], left_bound[6]..right_bound[6], left_bound[7]..right_bound[7], left_bound[8]..right_bound[8], left_bound[9]..right_bound[9], left_bound[10]..right_bound[10], left_bound[11]..right_bound[11], left_bound[12]..right_bound[12], left_bound[13]..right_bound[13], left_bound[14]..right_bound[14], left_bound[15]..right_bound[15], left_bound[16]..right_bound[16], left_bound[17]..right_bound[17], left_bound[18]..right_bound[18], left_bound[19]..right_bound[19], left_bound[20]..right_bound[20], left_bound[21]..right_bound[21])
+    root_function = x -> root_finding_residual(x, args_vec)
+    root_vals = roots(root_function, box)
+    corrected_state = mid.(interval.(root_vals))
+    return corrected_state
 end
 
 
-stress_control = falses(ndim, ndim)
+stress_control = falses(3, 3)
 #stress_control[1, 1] = true
 stress_control[2, 2] = true
 stress_control[3, 3] = true
 couple_control = falses(3, 3)
 # Re-arrange to vector
-stress_control_vector = vcat(reshape(stress_control, (ndim^2)), reshape(couple_control, (9)))
+stress_control_vector = vcat(reshape(stress_control, (9)), reshape(couple_control, (9)))
 
 # Load rate
 γ_t_dot_applied = 0.0025
@@ -657,10 +672,10 @@ stress_control_vector = vcat(reshape(stress_control, (ndim^2)), reshape(couple_c
 
 # Create dumy elastic and plastic loading rates
 γ_e_dot = γ_t_dot
-γ_p_dot_val = zeros(Float64, (ndim^2))
+γ_p_dot_val = zeros(Float64, (9))
 # Time and time-step
 tmax = 300.0
-h_step = 0.05 #0.05
+h_step = 0.05
 n_timesteps_simple = Int(ceil(tmax/h_step))
 γ_e = transpose([0.025 0. 0. 0. 0.025 0. 0. 0. 0.025])
 κ_e = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
@@ -668,45 +683,28 @@ n_timesteps_simple = Int(ceil(tmax/h_step))
 B = 0.0
 φ = 0.5
 λ = 0.0
-println("y = ", y(B, φ, γ_e))
+println("y = ", y(B, φ, γ_e, κ_e))
 println("target strain = ", γ_t_dot_applied*tmax)
 
 
-function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
+function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
     # Declare a holding value for the plastic and total strains
-    ε_p_accumulated = zeros(Float64, (18))
-    ε_t_accumulated = zeros(Float64, (18))
     γ_p_accumulated = zeros(Float64, (9))
     γ_t_accumulated = zeros(Float64, (9))
-    κ_p_accumulated = zeros(Float64, (9))
-    κ_t_accumulated = zeros(Float64, (9))
     # Declare the numerical perturbation terms
     γ_tilde = pet_factor*ones(Float64, (9))
     κ_tilde = pet_factor*ones(Float64, (9))
     γ_tilde_tensor = reshape(γ_tilde, (3, 3))
-    # Declare a holding value for the instantaneous stiffness tensors
-    E_ep = zeros(Float64, (3, 3, 3, 3))
     # Declare holding vectors for the various quantities
-    τ_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
-    μ_vals = zeros(Float64, (9, n_timesteps_simple + 1))
-    γ_e_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
+    τ_vals = zeros(Float64, (9, n_timesteps_simple + 1))
+    γ_e_vals = zeros(Float64, (9, n_timesteps_simple + 1))
     γ_e_v_vals = zeros(Float64, (n_timesteps_simple + 1))
     y_vals = zeros(Float64, (n_timesteps_simple + 1))
-    ε_e_dot_vals = zeros(Float64, (18, n_timesteps_simple + 1))
-    ε_p_dot_vals = zeros(Float64, (18, n_timesteps_simple + 1))
-    ε_t_dot_vals = zeros(Float64, (18, n_timesteps_simple + 1))
-    ε_p_acc_vals = zeros(Float64, (18, n_timesteps_simple + 1))
-    ε_t_acc_vals = zeros(Float64, (18, n_timesteps_simple + 1))
-    γ_e_dot_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
-    γ_p_dot_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
-    γ_t_dot_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
-    γ_p_acc_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
-    γ_t_acc_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
-    κ_e_dot_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
-    κ_p_dot_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
-    κ_t_dot_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
-    κ_p_acc_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
-    κ_t_acc_vals = zeros(Float64, (ndim^2, n_timesteps_simple + 1))
+    γ_e_dot_vals = zeros(Float64, (9, n_timesteps_simple + 1))
+    γ_p_dot_vals = zeros(Float64, (9, n_timesteps_simple + 1))
+    γ_t_dot_vals = zeros(Float64, (9, n_timesteps_simple + 1))
+    γ_p_acc_vals = zeros(Float64, (9, n_timesteps_simple + 1))
+    γ_t_acc_vals = zeros(Float64, (9, n_timesteps_simple + 1))
     p_vals = zeros(Float64, (n_timesteps_simple + 1))
     q_vals = zeros(Float64, (n_timesteps_simple + 1))
     B_vals = zeros(Float64, (n_timesteps_simple + 1))
@@ -720,7 +718,6 @@ function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stre
     φ_dot_vals = zeros(Float64, (n_timesteps_simple + 1))
     φ_e_dot_vals = zeros(Float64, (n_timesteps_simple + 1))
     φ_p_dot_vals = zeros(Float64, (n_timesteps_simple + 1))
-    E_ep_vals = zeros(Float64, (3, 3, 3, 3, n_timesteps_simple + 1))
     for time_step in 1:n_timesteps_simple + 1
         # Use a predictor-corrector method, starting with the prediction
         elastic_trial_state = elastic_predictor(B, φ, ε_e, ε_t_dot, σ_dot, stress_control_vector)
@@ -730,7 +727,7 @@ function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stre
         γ_e_trial = elastic_trial_state[3:11]
         κ_e_trial = elastic_trial_state[12:20]
         # Then check if correction required, and do it if necessary
-        if y(B_trial, φ_trial, γ_e_trial) <= 0.0
+        if y(B_trial, φ_trial, γ_e_trial, κ_e_trial) <= 0.0
             # Successful elastic prediction
             println("elastic trial success")
             B = B_trial
@@ -767,7 +764,8 @@ function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stre
             # Note the current state
             current_state = vcat([B], [φ], ε_e)
             # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
-            corrected_state = scalar_plastic_corrector(elastic_trial_state, guess_state, current_state, ε_t_dot, σ_dot, stress_control_vector, B_dot_vals[time_step - 1])
+            corrected_state = scalar_plastic_corrector(elastic_trial_state, guess_state, current_state, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B_dot_vals[time_step - 1])
+            #corrected_state = root_finding_function(elastic_trial_state, guess_state, current_state, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B_dot_vals[time_step - 1])
             B_update = corrected_state[1]
             φ_update = corrected_state[2]
             ε_e_update = corrected_state[3:20]
@@ -807,29 +805,27 @@ function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stre
 
         # Save them
         τ_vals[:, time_step] = τ(B, φ, γ_e)
-        μ_vals[:, time_step] = μ(B, κ_e)
         γ_e_vals[:, time_step] = γ_e
         γ_e_v_vals[time_step] = ε_v_e(γ_e)
-        y_vals[time_step] = y(B, φ, γ_e)
+        y_vals[time_step] = y(B, φ, γ_e, κ_e)
         γ_e_dot_vals[:, time_step] = γ_e_dot
         γ_p_dot_vals[:, time_step] = γ_p_dot_val
         γ_t_dot_vals[:, time_step] = γ_t_dot
         γ_p_acc_vals[:, time_step] = γ_p_accumulated
         γ_t_acc_vals[:, time_step] = γ_t_accumulated
         p_vals[time_step] = p(B, φ, γ_e)
-        q_vals[time_step] = q(B, φ, γ_e)
+        q_vals[time_step] = q(B, φ, γ_e, κ_e)
         B_vals[time_step] = B
         B_dot_vals[time_step] = B_dot_val
         φ_vals[time_step] = φ
         χ_vals[time_step] = χ(B, φ)
-        F_vals[time_step] = F(B, φ, γ_e)
-        EB_vals[time_step] = EB(φ, γ_e)
-        ω_vals[time_step] = ω(B, φ, γ_e)
+        F_vals[time_step] = F(B, φ, γ_e, κ_e)
+        EB_vals[time_step] = EB(φ, γ_e, κ_e)
+        ω_vals[time_step] = ω(B, φ, γ_e, κ_e)
         λ_vals[time_step] = λ
         φ_dot_vals[time_step] = φ_dot_val
         φ_e_dot_vals[time_step] = φ_e_dot_val
         φ_p_dot_vals[time_step] = φ_p_dot_val
-        E_ep_vals[:, :, :, :, time_step] = E_ep
 
         # Print a tracking stress
         println("τ[1, 1] = ", τ_vals[1, time_step])
@@ -839,11 +835,11 @@ function loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stre
         println("F = ", F_vals[time_step])
         println("λ = ",  λ)
     end
-    return τ_vals, γ_e_vals, γ_e_v_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, λ_vals, E_ep_vals
+    return τ_vals, γ_e_vals, γ_e_v_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, λ_vals
 end
 
 
-results = loading_protocol(τ, γ_e, κ_e, ε_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
+results = loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
 stresses = results[1]
 strains_e = results[2]
 vol_strains_e = results[3]
@@ -866,7 +862,6 @@ EB_vals = results[17]
 φ_e_dot_vals = results[20]
 φ_p_dot_vals = results[21]
 λ_vals = results[22]
-Eep_vals = results[23]
 time_vec = 1:n_timesteps_simple + 1
 
 println("B_max = ", last(B_vals))
