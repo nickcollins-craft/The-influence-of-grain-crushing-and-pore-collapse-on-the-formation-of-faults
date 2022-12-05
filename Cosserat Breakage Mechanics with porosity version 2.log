@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.18 (TeX Live 2017/Debian) (preloaded format=pdflatex 2021.4.6)  22 MAY 2022 18:30
+This is pdfTeX, Version 3.14159265-2.6-1.40.18 (TeX Live 2017/Debian) (preloaded format=pdflatex 2021.4.6)  5 DEC 2022 21:27
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1006,41 +1006,51 @@ Underfull \hbox (badness 10000) in paragraph at lines 407--410
  []
 
 [11]
-Underfull \hbox (badness 10000) in paragraph at lines 416--419
+Underfull \hbox (badness 10000) in paragraph at lines 415--418
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 416--419
+Underfull \hbox (badness 10000) in paragraph at lines 419--422
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 433--438
+Underfull \hbox (badness 10000) in paragraph at lines 419--422
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 433--438
+Underfull \hbox (badness 10000) in paragraph at lines 436--441
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 433--438
+Underfull \hbox (badness 10000) in paragraph at lines 436--441
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 436--441
 
  []
 
 [12]
-LaTeX Font Info:    Try loading font information for U+dsrom on input line 439.
+LaTeX Font Info:    Try loading font information for U+dsrom on input line 442.
 
  (/usr/share/texlive/texmf-dist/tex/latex/doublestroke/Udsrom.fd
 File: Udsrom.fd 1995/08/01 v0.1 Double stroke roman font definitions
 ) [13]
-Underfull \hbox (badness 10000) in paragraph at lines 466--488
+Underfull \hbox (badness 10000) in paragraph at lines 469--491
 
  []
 
-Excluding 'comment' comment. [14]
+
+Overfull \hbox (13.37509pt too wide) detected at line 516
+[]
+ []
+
+[14] Excluding 'comment' comment. [15]
 (./Cosserat Breakage Mechanics with porosity version 2.aux)
 Package logreq Info: Writing requests to '"Cosserat Breakage Mechanics with por
 osity version 2".run.xml'.
@@ -1048,13 +1058,13 @@ osity version 2".run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 11518 strings out of 492982
- 193572 string characters out of 6134897
- 632702 words of memory out of 5000000
- 14907 multiletter control sequences out of 15000+600000
+ 11519 strings out of 492982
+ 193576 string characters out of 6134897
+ 638702 words of memory out of 5000000
+ 14908 multiletter control sequences out of 15000+600000
  12681 words of font info for 52 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 62i,13n,74p,2599b,2206s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 62i,13n,74p,2915b,2206s stack positions out of 5000i,500n,10000p,200000b,80000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/shar
 e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texl
@@ -1077,11 +1087,11 @@ amsfonts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfon
 ts/cm/cmti8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/doublestroke/
 dsrom10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/
 msbm10.pfb>
-Output written on "Cosserat Breakage Mechanics with porosity version 2.pdf" (14
- pages, 400675 bytes).
+Output written on "Cosserat Breakage Mechanics with porosity version 2.pdf" (15
+ pages, 406728 bytes).
 PDF statistics:
- 163 PDF objects out of 1000 (max. 8388607)
- 120 compressed objects within 2 object streams
+ 166 PDF objects out of 1000 (max. 8388607)
+ 122 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  6 words of extra memory for PDF output out of 10000 (max. 10000000)
 

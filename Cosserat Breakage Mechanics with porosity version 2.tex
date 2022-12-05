@@ -86,7 +86,7 @@
 		\caption{The ratio of two grading areas is used to define the internal breakage variable $B$, as per \citet{Einav2007a,Buscarnera2012}. $F_{0}(x), F_{u}(x)$ and $F(x)$ are the initial, ultimate and current cumulative GSDs respectively for a given grain size $x$. $d_{\textrm{min}}$ and $d_{\textrm{\textrm{Max}}}$ are the minimum and maximum grain sizes present in the GSDs.}
 		\label{Breakage_plot}
 	\end{figure}
-	The maximum grain size $d_{\textrm{\textrm{Max}}}$ remains constant between the initial and ultimate distributions, and $d_{\textrm{min}}$ is the smallest grain size in the distribution. We take this to be the smallest grain that it is possible to obtain due to comminution, typically understood to be one micron \citep{Kendall1978}.\\\\
+	\footnote{Gotta change this figure, see dmin and dmax, maybe also change the colour to purple or something.}The maximum grain size $d_{\textrm{\textrm{Max}}}$ remains constant between the initial and ultimate distributions, and $d_{\textrm{min}}$ is the smallest grain size in the distribution. We take this to be the smallest grain that it is possible to obtain due to comminution, typically understood to be one micron \citep{Kendall1978}.\\\\
 	As it is mathematically favourable, we make use of the universal initial distribution from \citet{Buscarnera2012}, that entails the selection of a Heaviside step function about $d_{\textrm{\textrm{Max}}}$ to express the cumulative initial distribution. Following directly from this, the corresponding probability density function of the initial distribution is given by
 	\begin{equation}
 	p_{0}(x)=\delta(x-d_{\textrm{\textrm{Max}}}), \label{Dirac_delta}
@@ -489,6 +489,41 @@
 		\caption{List of material constants for non-linear elasticity.}
 		\label{non_linear_material_constants}
 	\end{table}
+\subsection{Temporary storage of differential expressions}
+I'm just keeping these here so that I can refer to them in writing the code:
+\begin{align}
+\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}=(1-\phi)^{3}(1-\theta_{\gamma}B)\left(\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{kl}^{e}+c{\varepsilon_{v}^{e}}^{2}C_{ijkl}^{el}\gamma_{kl}^{e}\right),\\
+\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}=(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e},
+\end{align}
+which give
+\begin{align}
+\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}&=\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\varepsilon_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}=(1-\phi)^{3}(1-\theta_{\gamma}B)\left(\varepsilon_{v}^{e}C_{ijkl}^{el}+\bar{C}_{ij}\gamma_{kl}^{e}+c{\varepsilon_{v}^{e}}^{2}C_{ijkl}^{el}+2c\varepsilon_{v}^{e}\bar{C}_{ij}\gamma_{kl}^{e}\right),\nonumber\\
+ &=(1-\phi)^{3}(1-\theta_{\gamma}B)\left(\varepsilon_{v}^{e}\left(c\varepsilon_{v}^{e}+1\right)C_{ijkl}^{el}+\left(2c\varepsilon_{v}^{e}+1\right)\bar{C}_{ij}\gamma_{kl}^{e}\right),\\
+\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}&=0,\\
+\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}&=0,\\
+\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}&=(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el},
+\end{align}
+where $\bar{C}_{ij}=C_{ijkl}^{el}\delta_{kl}$. Now, let's write the incremental constitutive response:
+\begin{align}
+\dot{\tau}_{ij}&=\frac{\partial\tau_{ij}}{\partial B}\dot{B}+\frac{\partial\tau_{ij}}{\partial\phi}\dot{\phi}+\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}\dot{\gamma}_{kl}^{e},\nonumber\\
+ &=\frac{\partial\tau_{ij}}{\partial B}\dot{B}+\frac{\partial\tau_{ij}}{\partial\phi}\left(\dot{\phi}^{e}+\dot{\phi}^{p}\right)+\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}\left(\dot{\gamma}_{kl}-\dot{\gamma}_{kl}^{p}\right),\nonumber\\
+ &=\frac{\partial\tau_{ij}}{\partial B}\dot{B}+\frac{\partial\tau_{ij}}{\partial\phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}\left(\dot{\gamma}_{kl}-\dot{\gamma}_{kl}^{p}\right)+\dot{\phi}^{p}\right)+\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}\left(\dot{\gamma}_{kl}-\dot{\gamma}_{kl}^{p}\right),\nonumber\\
+ &=\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}\right)\left(\dot{\gamma}_{kl}-\lambda\frac{\partial y_{\Phi}}{\partial\tau_{kl}}\right)+\frac{\partial\tau_{ij}}{\partial\phi}\lambda\frac{\partial y_{\Phi}}{\partial E_{\phi}}+\frac{\partial\tau_{ij}}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial E_{B}},\nonumber\\ 
+&=\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}\right)\left(\dot{\gamma}_{kl}-\left(\lambda_{kl}^{\gamma}\dot{\gamma}_{kl}+\lambda_{kl}^{\kappa}\dot{\kappa}_{kl}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}\right)+\frac{\partial\tau_{ij}}{\partial\phi}\left(\lambda_{kl}^{\gamma}\dot{\gamma}_{kl}+\lambda_{kl}^{\kappa}\dot{\kappa}_{kl}\right)\frac{\partial y_{\Phi}}{\partial E_{\phi}}+\frac{\partial\tau_{ij}}{\partial B}\left(\lambda_{kl}^{\gamma}\dot{\gamma}_{kl}+\lambda_{kl}^{\kappa}\dot{\kappa}_{kl}\right)\frac{\partial y_{\Phi}}{\partial E_{B}},\nonumber\\
+&=\left[\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}\right)\left(1-\lambda_{mn}^{\gamma}\frac{\partial y_{\Phi}}{\partial\tau_{mn}}\right)+\lambda_{kl}^{\gamma}\left(\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial y_{\Phi}}{\partial E_{\phi}}+\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)\right]\dot{\gamma}_{kl}\nonumber\\
+&+\left[-\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}\right)\lambda_{mn}^{\kappa}\frac{\partial y_{\Phi}}{\partial\tau_{mn}}+\lambda_{kl}^{\kappa}\left(\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial y_{\Phi}}{\partial E_{\phi}}+\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)\right]\dot{\kappa}_{kl},\nonumber\\
+&=E^{ep}_{ijkl}\dot{\gamma}_{kl}+F^{ep}_{ijkl}\dot{\kappa}_{kl}.
+\end{align}
+\footnote{This obviously needs to be closely checked, particularly my implied manipulation of the dummy variables, and just generally for sense.}Then, we also have
+\begin{align}
+\dot{\mu}_{ij}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{e}+\frac{\partial\mu_{ij}}{\partial B}\dot{B},\nonumber\\
+ &=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\left(\dot{\kappa}_{kl}-\dot{\kappa}_{kl}^{p}\right)+\frac{\partial\mu_{ij}}{\partial B}\dot{B},\nonumber\\
+ &=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\left(\dot{\kappa}_{kl}-\lambda\frac{\partial y_{\Phi}}{\partial\mu_{kl}}\right)+\frac{\partial\mu_{ij}}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial E_{B}},\nonumber\\
+ &=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\left(\dot{\kappa}_{kl}-\lambda\frac{\partial y_{\Phi}}{\partial\mu_{kl}}\right)+\frac{\partial\mu_{ij}}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial E_{B}},\nonumber\\
+ &=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\left(\dot{\kappa}_{kl}-\left(\lambda_{kl}^{\gamma}\dot{\gamma}_{kl}+\lambda^{\kappa}_{kl}\dot{\kappa}_{kl}\right)\frac{\partial y_{\Phi}}{\partial\mu_{kl}}\right)+\frac{\partial\mu_{ij}}{\partial B}\left(\lambda_{kl}^{\gamma}\dot{\gamma}_{kl}+\lambda^{\kappa}_{kl}\dot{\kappa}_{kl}\right)\frac{\partial y_{\Phi}}{\partial E_{B}},\nonumber\\
+ &=\left[-\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\lambda_{mn}^{\gamma}\frac{\partial y_{\Phi}}{\partial\mu_{mn}}+\frac{\partial\mu_{ij}}{\partial B}\lambda_{kl}^{\gamma}\frac{\partial y_{\Phi}}{\partial E_{B}}\right]\dot{\gamma}_{kl}+\left[\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\left(1-\lambda^{\kappa}_{mn}\frac{\partial y_{\Phi}}{\partial\mu_{mn}}\right)+\frac{\partial\mu_{ij}}{\partial B}\lambda^{\kappa}_{kl}\frac{\partial y_{\Phi}}{\partial E_{B}}\right]\dot{\kappa}_{kl},\nonumber\\
+ &=K^{ep}_{ijkl}\dot{\gamma}_{kl}+M^{ep}_{ijkl}\dot{\kappa}_{kl}.
+\end{align}
 \iffalse
 	\section{Linear stability analysis}\label{Linear_stability_analysis}
 	\subsection{Method}
