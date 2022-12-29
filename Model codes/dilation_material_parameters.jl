@@ -42,7 +42,7 @@ const θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dma
 const θ_I = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (dmin/dmax)^(3 - α)))
 const Ec = 7.5#4.65
 const M = 1.7
-const ζ = 1.0
+const ζ = 0.5
 const ξ = 50.0
 const ρ = 2.5*(10^(-3))
 const ν_g = 0.17
@@ -80,7 +80,7 @@ const optimisation_iterations = 25
 const optimisation_x_tol = 0.0001
 
 # Set the save file for the data in julia's version of pickling
-save_folder = "/scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Data/Calibrated_volumetric_compaction_zeta_0.0_"
+save_folder = "/scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Data/drained_triaxial/calibrated/"
 yield_save_filename = save_folder * "yield_surfaces.jld2"
 integration_save_filename = save_folder * "integration_results.jld2"
 optimisation_save_filename = save_folder * "optimisation_results.jld2"

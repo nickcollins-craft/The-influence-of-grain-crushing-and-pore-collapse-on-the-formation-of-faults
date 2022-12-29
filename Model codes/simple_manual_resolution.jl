@@ -2,6 +2,7 @@ using Plots
 using LaTeXStrings
 using NLopt
 using StaticArrays
+using LinearAlgebra
 include("dilation_material_parameters.jl")
 
 
@@ -747,8 +748,22 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         end
 
         # Now calculate the secondary quantities that we will use in our LSA
-        γ_t_dot_inv = inv(reshape(γ_t_dot, (3, 3)))
-        κ_t_dot_inv = inv(reshape(κ_t_dot, (3, 3)))
+        # We need to reshape and manually allocate because inv has trouble when the array is accessed as a view
+        γ_t_dot_reshaped = zeros(Float64, (3, 3))
+        κ_t_dot_reshaped = zeros(Float64, (3, 3))
+        for i in 1:9
+            row_index = ceil(Int64, i/3)
+            col_index = (i - 1) % 3 + 1
+            γ_t_dot_reshaped[row_index, col_index] = γ_t_dot[i]
+            κ_t_dot_reshaped[row_index, col_index] = κ_t_dot[i]
+        end
+        γ_t_dot_inv = inv(γ_t_dot_reshaped)
+        # Stop a zero κ_dot from blowing it up
+        if sum(κ_t_dot_reshaped) > 0.0
+            κ_t_dot_inv = inv(κ_t_dot_reshaped)
+        else
+            κ_t_dot_inv = zeros(Float64, (3, 3))
+        end
         # Find λ_γ by right multiplication
         λ_γ = λ*γ_t_dot_inv
         # We assume λ_κ is zero, as in the circumstances in which we need the tensors there are no curvatures present
@@ -815,27 +830,27 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         println("F = ", F_vals[time_step])
         println("λ = ",  λ)
     end
-    return τ_vals, μ_vals, γ_e_vals, γ_e_v_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, λ_vals
+    return τ_vals, μ_vals, γ_e_vals, γ_e_v_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, λ_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals
 end
 
 
 results = loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
-stresses = results[1]
-couple_stresses = results[2]
-strains_e = results[3]
+stresses = reshape(results[1], (3, 3, n_timesteps_simple + 1))
+couple_stresses = reshape(results[2], (3, 3, n_timesteps_simple + 1))
+strains_e = reshape(results[3], (3, 3, n_timesteps_simple + 1))
 vol_strains_e = results[4]
-κ_e_vals = results[5]
+κ_e_vals = reshape(results[5], (3, 3, n_timesteps_simple + 1))
 y_vals = results[6]
-γ_e_dots = results[7]
-γ_p_dots = results[8]
-γ_t_dots = results[9]
-γ_p_acc = results[10]
-γ_t_acc = results[11]
-κ_e_dots = results[12]
-κ_p_dots = results[13]
-κ_t_dots = results[14]
-κ_p_acc = results[15]
-κ_t_acc = results[16]
+γ_e_dots = reshape(results[7], (3, 3, n_timesteps_simple + 1))
+γ_p_dots = reshape(results[8], (3, 3, n_timesteps_simple + 1))
+γ_t_dots = reshape(results[9], (3, 3, n_timesteps_simple + 1))
+γ_p_acc = reshape(results[10], (3, 3, n_timesteps_simple + 1))
+γ_t_acc = reshape(results[11], (3, 3, n_timesteps_simple + 1))
+κ_e_dots = reshape(results[12], (3, 3, n_timesteps_simple + 1))
+κ_p_dots = reshape(results[13], (3, 3, n_timesteps_simple + 1))
+κ_t_dots = reshape(results[14], (3, 3, n_timesteps_simple + 1))
+κ_p_acc = reshape(results[15], (3, 3, n_timesteps_simple + 1))
+κ_t_acc = reshape(results[16], (3, 3, n_timesteps_simple + 1))
 p_vals = results[17]
 q_vals = results[18]
 B_vals = results[19]
@@ -849,6 +864,10 @@ EB_vals = results[24]
 φ_e_dot_vals = results[27]
 φ_p_dot_vals = results[28]
 λ_vals = results[29]
+Eep_vals = results[30]
+Fep_vals = results[31]
+Kep_vals = results[32]
+Mep_vals = results[33]
 time_vec = 1:n_timesteps_simple + 1
 
 println("B_max = ", last(B_vals))
@@ -857,7 +876,7 @@ println("B_max = ", last(B_vals))
 gr()
 default(size=(1500, 1000), tickfont=10, guidefont=10, legendfontsize=10)
 Plots.font("serif")
-p1 = plot(time_vec,  [stresses[1, :], stresses[5, :], stresses[9, :]], label="", xlabel=L"$t$", ylabel=L"$\sigma$")
+p1 = plot(time_vec,  [stresses[1, 1, :], stresses[2, 2, :], stresses[3, 3, :]], label="", xlabel=L"$t$", ylabel=L"$\sigma$")
 p2 = plot(time_vec, p_vals, xlabel=L"$t$", ylabel=L"$p$", label="")
 p3 = plot(time_vec, q_vals, xlabel=L"$t$", ylabel=L"$q$", label="")
 p4 = plot(p_vals, q_vals, xlabel=L"$p$", ylabel=L"$q$", label="")
@@ -866,6 +885,16 @@ p6 = plot(time_vec, y_vals, xlabel=L"$t$", ylabel=L"$y$", label="")
 p7 = plot(time_vec, φ_vals, xlabel=L"$t$", ylabel=L"$\phi$",label="")
 p8 = plot(time_vec, χ_vals, xlabel=L"$t$", ylabel=L"$\chi$", label="")
 p9 = plot(time_vec, λ_vals, xlabel=L"$t$", ylabel=L"$\lambda$",label="")
-p10 = plot(time_vec, [strains_e[1, :], strains_e[2, :], strains_e[3, :], strains_e[4, :], strains_e[5, :], strains_e[6, :], strains_e[7, :], strains_e[8, :], strains_e[9, :]], xlabel=L"$t$", ylabel=L"$\varepsilon^{e}_{11}$", label="")
+p10 = plot(time_vec, [strains_e[1, 1, :], strains_e[1, 2, :], strains_e[1, 3, :], strains_e[2, 1, :], strains_e[2, 2, :], strains_e[2, 3, :], strains_e[3, 1, :], strains_e[3, 2, :], strains_e[3, 3, :]], xlabel=L"$t$", ylabel=L"$\varepsilon^{e}_{11}$", label="")
 
 plot(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, layout = (5, 2))
+
+# Now save them
+save(integration_save_filename, Dict("Bres"=>Bvals, "φres"=>φvals, "γeres"=>strains_e,
+"εveres"=>vol_strains_e,"κeres"=>κ_e_vals, "τres"=>stresses, "μres"=>couple_stresses,
+"pres"=>p_vals, "qres"=>q_vals, "yres"=>y_vals, "Fres"=>F_vals, "EBres"=>EB_vals,
+"ωres"=>ω_vals, "Eepres"=>Eep_res, "Fepres"=>Fep_res, "Kepres"=>Kep_res, "Mepres"=>Mep_res,
+"γtotres"=>γ_t_acc, "κtotres"=>κ_t_acc, "Fres"=>F_res, "χres"=>χ_res, "γpres"=>γ_p_acc,
+"κpres"=>κ_p_acc, "γedotres"=>γ_e_dots, "γpdotres"=>γ_p_dots, "γtdotres"=>γ_t_dots,
+"κedotres"=>κ_e_dots, "κpdotres"=>κ_p_dots, "κtdotres"=>κ_t_dots, "φdotres"=>φ_dot_vals,
+"φedotres"=>φ_e_dot_vals, "φpdotres"=>φ_p_dot_vals, "λres"=>λ_vals))
