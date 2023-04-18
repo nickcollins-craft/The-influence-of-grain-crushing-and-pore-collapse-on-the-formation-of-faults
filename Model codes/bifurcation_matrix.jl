@@ -5,24 +5,20 @@ using SymEngine
 include("dilation_material_parameters.jl")
 
 # Define the symbolic variabls for manipulation
-x = [symbols("x_$i") for i in 1:ndim]
-n = [symbols("n_$i") for i in 1:ndim]
+x = [symbols("x_$i") for i in 1:3]
+n = [symbols("n_$i") for i in 1:3]
 t = symbols(:t)
 s = symbols(:s)
 Λ = symbols(:Λ)
 fake_s = symbols(:fake_s)
 fake_Λ = symbols(:fake_Λ)
 Irot = symbols(:Irot)
-U = [symbols("U_$i") for i in 1:ndim]
-if ndim == 2
-    Ω_c = symbols(Ω_c)
-else
-    Ω_c = [symbols("Ω_c_$i") for i in 1:ndim]
-end
-Eepsym = [symbols("Eepsym_$i$j$k$l") for i in 1:ndim, j in 1:ndim, k in 1:ndim, l in 1:ndim]
-Fepsym = [symbols("Fepsym_$i$j$k$l") for i in 1:ndim, j in 1:ndim, k in 1:ndim, l in 1:ndim]
-Kepsym = [symbols("Kepsym_$i$j$k$l") for i in 1:ndim, j in 1:ndim, k in 1:ndim, l in 1:ndim]
-Mepsym = [symbols("Mepsym_$i$j$k$l") for i in 1:ndim, j in 1:ndim, k in 1:ndim, l in 1:ndim]
+U = [symbols("U_$i") for i in 1:3]
+Ω_c = [symbols("Ω_c_$i") for i in 1:3]
+Eepsym = [symbols("Eepsym_$i$j$k$l") for i in 1:3, j in 1:3, k in 1:3, l in 1:3]
+Fepsym = [symbols("Fepsym_$i$j$k$l") for i in 1:3, j in 1:3, k in 1:3, l in 1:3]
+Kepsym = [symbols("Kepsym_$i$j$k$l") for i in 1:3, j in 1:3, k in 1:3, l in 1:3]
+Mepsym = [symbols("Mepsym_$i$j$k$l") for i in 1:3, j in 1:3, k in 1:3, l in 1:3]
 
 # Levi-Civita symbol
 function LeviCivita(i, j, k)::Int
@@ -50,71 +46,72 @@ end
 
 #= Write some supplementary tensors to declare symbolic variables and to aid
 TensorOperations not be overwhelmed by too much maths at once=#
-LevCiv = [LeviCivita(i, j, k) for i in 1:ndim, j in 1:ndim, k in 1:ndim]
-mombalance = [symbols("mom_$i") for i in 1:ndim]
-angmombalance = [symbols("angmom_$i") for i in 1:ndim]
-u_first_derivative = [diff(u(x, t)[i], x[j]) for i in 1:ndim, j in 1:ndim]
-u_second_derivative = [diff(u(x, t)[i], x[j], x[k]) for i in 1:ndim, j in 1:ndim, k in 1:ndim]
-raw_ω = [ω_c(x, t)[i] for i in 1:ndim]
-ω_first_derivative = [diff(ω_c(x, t)[i], x[j]) for i in 1:ndim, j in 1:ndim]
-ω_second_derivative = [diff(ω_c(x, t)[i], x[j], x[k]) for i in 1:ndim, j in 1:ndim, k in 1:ndim]
-u_time_derivative = [diff(u(x, t)[i], t, t) for i in 1:ndim]
-ω_time_derivative = [diff(ω_c(x, t)[i], t, t) for i in 1:ndim]
-first_product = [symbols("fp_$i$j$k") for i in 1:ndim, j in 1:ndim, k in 1:ndim]
-second_product = [symbols("sp_$i") for i in 1:ndim]
-third_product = [symbols("fop_$i") for i in 1:ndim]
-fourth_product = [symbols("tp_$i$j") for i in 1:ndim, j in 1:ndim]
-fifth_product = [symbols("fip_$i$j") for i in 1:ndim, j in 1:ndim]
-sixth_product = [symbols("sip_$i$j") for i in 1:ndim, j in 1:ndim]
+LevCiv = [LeviCivita(i, j, k) for i in 1:3, j in 1:3, k in 1:3]
+mombalance = [symbols("mom_$i") for i in 1:3]
+angmombalance = [symbols("angmom_$i") for i in 1:3]
+u_first_derivative = [diff(u(x, t)[i], x[j]) for i in 1:3, j in 1:3]
+u_second_derivative = [diff(u(x, t)[i], x[j], x[k]) for i in 1:3, j in 1:3, k in 1:3]
+raw_ω = [ω_c(x, t)[i] for i in 1:3]
+ω_first_derivative = [diff(ω_c(x, t)[i], x[j]) for i in 1:3, j in 1:3]
+ω_second_derivative = [diff(ω_c(x, t)[i], x[j], x[k]) for i in 1:3, j in 1:3, k in 1:3]
+u_time_derivative = [diff(u(x, t)[i], t, t) for i in 1:3]
+ω_time_derivative = [diff(ω_c(x, t)[i], t, t) for i in 1:3]
+first_product = [symbols("fp_$i$j$k") for i in 1:3, j in 1:3, k in 1:3]
+second_product = [symbols("sp_$i") for i in 1:3]
+third_product_l = [symbols("fop_$i") for i in 1:3]
+third_product_a = [symbols("fop_$i") for i in 1:3]
+fourth_product = [symbols("tp_$i$j") for i in 1:3, j in 1:3]
+fifth_product = [symbols("fip_$i$j") for i in 1:3, j in 1:3]
+sixth_product = [symbols("sip_$i$j") for i in 1:3, j in 1:3]
 first_sum = fifth_product + sixth_product
-seventh_product = [symbols("sep_$i") for i in 1:ndim]
-solved_sans_exps = [symbols("sse_$i") for i in 1:2*ndim]
+seventh_product = [symbols("sep_$i") for i in 1:3]
+solved_sans_exps = [symbols("sse_$i") for i in 1:6]
 
 
 # Write the momentum balance equations (just in 3D for the time being)
-@tensor function linear_momentum_balance(x, t)
+@tensor function linear_momentum_balance(x, t, first_product, second_product, third_product_l)
     first_product[k, l, j] = u_second_derivative[k, l, j] + LevCiv[k, l, m]*ω_first_derivative[m, j]
     second_product[i] = Eepsym[i, j, k, l]*first_product[k, l, j]
-    third_product[i] = Fepsym[i, j, k, l]*ω_second_derivative[k, l, j]
-    mombalance = second_product + third_product - ρ*u_time_derivative
+    third_product_l[i] = Fepsym[i, j, k, l]*ω_second_derivative[k, l, j]
+    mombalance = second_product + third_product_l - ρ*u_time_derivative
     return mombalance
 end
 
 
-@tensor function angular_momentum_balance(x, t)
+@tensor function angular_momentum_balance(x, t, first_product, second_product, third_product_a, fourth_product, fifth_product, sixth_product, seventh_product)
     first_product[k, l, j] = u_second_derivative[k, l, j] + LevCiv[k, l, m]*ω_first_derivative[m, j]
     second_product[i] = Kepsym[i, j, k, l]*first_product[k, l, j]
-    third_product[i] = Mepsym[i, j, k, l]*ω_second_derivative[k, l, j]
+    third_product_a[i] = Mepsym[i, j, k, l]*ω_second_derivative[k, l, j]
     fourth_product[l, m] = u_first_derivative[l, m] + LevCiv[l, m, o]*raw_ω[o]
     fifth_product[j, k] = Eepsym[j, k, l, m]*fourth_product[l, m]
     sixth_product[j, k] = Fepsym[j, k, l, m]*ω_first_derivative[l, m]
     first_sum = fifth_product + sixth_product
     seventh_product[i] = LevCiv[i, j, k]*first_sum[j, k]
-    angmombalance = second_product + third_product - seventh_product - Irot*ω_time_derivative
+    angmombalance = second_product + third_product_a - seventh_product - Irot*ω_time_derivative
     return angmombalance
 end
 
 
 # Get rid of the exponentials
-function balance_equations(x, t)
-    balanced = vcat(linear_momentum_balance(x, t), angular_momentum_balance(x, t))
+function balance_equations(x, t, first_product, second_product, third_product_l, third_product_a, fourth_product, fifth_product, sixth_product, seventh_product)
+    balanced = vcat(linear_momentum_balance(x, t, first_product, second_product, third_product_l), angular_momentum_balance(x, t, first_product, second_product, third_product_a, fourth_product, fifth_product, sixth_product, seventh_product))
     return balanced
 end
-for i in 1:2*ndim
-    solved_sans_exps[i] = subs(balance_equations(x, t)[i], fake_s=>-1*s*t, fake_Λ=>(-2*π*im/Λ)*sum(x.*n))
+for i in 1:6
+    solved_sans_exps[i] = subs(balance_equations(x, t, first_product, second_product, third_product_l, third_product_a, fourth_product, fifth_product, sixth_product, seventh_product)[i], fake_s=>-1*s*t, fake_Λ=>(-2*π*im/Λ)*sum(x.*n))
 end
 
 
 # Get the coefficient matrix
-coefficient_matrix = [symbols("res$i$j") for i in 1:2*ndim, j in 1:2*ndim]
+coefficient_matrix = [symbols("res$i$j") for i in 1:6, j in 1:6]
 sq = symbols(:sq)
 in_terms_of = vcat(U, Ω_c)
-for i in 1:2*ndim
-    for j in 1:2*ndim
+for i in 1:6
+    for j in 1:6
         #= Get the terms that give the U_jth item in the ith momentum equation
         and reduce the power of s=#
         coefficient_matrix[i, j] = subs(solved_sans_exps[i], in_terms_of[j]=>1, s^2=>sq)
-        for k in 1:2*ndim
+        for k in 1:6
             if j != k
                 # Set to zero all the other ones
                 coefficient_matrix[i, j] = subs(coefficient_matrix[i, j], in_terms_of[k]=>0)

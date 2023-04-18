@@ -22,8 +22,8 @@ const alt = true
 # Set the material values
 const K = 13833.0
 const G = 7588.0
-const K_bar = 138330.0#121596.0#300000.0
-const G_bar = 7588.0#150000.0#187500.0#21250.0
+const K_bar = 138330.0
+const G_bar = 75880.0
 const h1 = 6/5.
 const h2 = 3/10.
 const h3 = 6/5.
@@ -32,15 +32,20 @@ const g1 = 8.0/9
 const g2 = -2.0/9
 const g3 = 8.0/9
 const g4 = -2.0/9
-const Gc_bar = 3*G_bar/(2*(h1 - h2))
 const Gc = 3*G/(2*(h1 - h2))
 const L = 0.00001
 const H = 3*G/(2*(h3 + h4))
 const Hc = 3*G/(2*(h3 - h4))
+const ε_ref = 0.001
+const φ_ref = 0.5
+const L_bar = 0.00001
+const Gc_bar = 3*ε_ref*((1 - φ_ref)^3)*G_bar/(2*(h1 - h2))
+const H_bar = 3*ε_ref*((1 - φ_ref)^3)*G_bar/(2*(h3 + h4))
+const Hc_bar = 3*ε_ref*((1 - φ_ref)^3)*G_bar/(2*(h3 - h4))
 const θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 const θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
 const θ_I = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (dmin/dmax)^(3 - α)))
-const Ec = 7.5#4.65
+const Ec = 7.5
 const M = 1.7
 const ζ = 0.5
 const ξ = 50.0
@@ -58,6 +63,10 @@ const t_max = 400
 const n_timesteps = t_max
 const strain_rate = γ_target/t_max
 const h = 1
+
+tmax = 150.0
+h_step = 1.0
+n_timesteps_simple = Int(ceil(tmax/h_step))
 
 # Numerical parameter for getting stiffness tensors
 const pet_factor = 1e-6
@@ -80,7 +89,7 @@ const optimisation_iterations = 25
 const optimisation_x_tol = 0.0001
 
 # Set the save file for the data in julia's version of pickling
-save_folder = "/scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Data/drained_triaxial/calibrated/"
+save_folder = "/scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Data/drained_triaxial/zeta_0.0/"
 yield_save_filename = save_folder * "yield_surfaces.jld2"
 integration_save_filename = save_folder * "integration_results.jld2"
 optimisation_save_filename = save_folder * "optimisation_results.jld2"

@@ -3,6 +3,7 @@ using LaTeXStrings
 using NLopt
 using StaticArrays
 using LinearAlgebra
+using FileIO
 include("dilation_material_parameters.jl")
 
 
@@ -45,7 +46,7 @@ for l in 1:3
         for j in 1:3
             for i in 1:3
                 Celastic_linear_part[i, j, k, l] = (K_bar - 2*G_bar/3)*KroneckerDelta(i, j)*KroneckerDelta(k, l) + (G_bar + Gc_bar)*KroneckerDelta(i, k)*KroneckerDelta(j, l) + (G_bar - Gc_bar)*KroneckerDelta(i, l)*KroneckerDelta(j, k)
-                Delastic_linear_part[i, j, k, l] = (L - 2*H/3)*KroneckerDelta(i, j)*KroneckerDelta(k, l) + (H + Hc)*KroneckerDelta(i, k)*KroneckerDelta(j, l) + (H - Hc)*KroneckerDelta(i, l)*KroneckerDelta(j, k)
+                Delastic_linear_part[i, j, k, l] = (L_bar - 2*H/3)*KroneckerDelta(i, j)*KroneckerDelta(k, l) + (H_bar + Hc_bar)*KroneckerDelta(i, k)*KroneckerDelta(j, l) + (H_bar - Hc_bar)*KroneckerDelta(i, l)*KroneckerDelta(j, k)
                 C_bar[i, j] = C_bar[i, j] + Celastic_linear_part[i, j, k, l]*KroneckerDelta(k, l)
             end
         end
@@ -89,7 +90,7 @@ end
 
 
 # Deviatoric stress function
-function s(B, φ, γ_e)
+function s_dev(B, φ, γ_e)
     s_val = τ(B, φ, γ_e)
     p_val = p(B, φ, γ_e)
     s_val[1] = s_val[1] - p_val
@@ -115,7 +116,7 @@ end
 
 
 # Deviatoric couple function
-function m(B, κ_e)
+function m_dev(B, κ_e)
     μ_val = μ(B, κ_e)
     p_μ_val = p_μ(B, κ_e)
     μ_val[1] = μ_val[1] - p_μ_val
@@ -134,8 +135,8 @@ end
 
 # Deviatoric stress invariant
 function q(B, φ, γ_e, κ_e)
-    s_val = reshape(s(B, φ, γ_e), (3, 3))
-    m_val = reshape(m(B, κ_e), (3, 3))
+    s_val = reshape(s_dev(B, φ, γ_e), (3, 3))
+    m_val = reshape(m_dev(B, κ_e), (3, 3))
     q_sum = 0
     for i in 1:3
         for j in 1:3
@@ -292,7 +293,7 @@ end
 
 function dyΦdτ(B, φ, γ_e, κ_e)
     # Maybe s should just be (3, 3) anyway?
-    s_val = reshape(s(B, φ, γ_e), (3, 3))
+    s_val = reshape(s_dev(B, φ, γ_e), (3, 3))
     s_val_T = transpose(s_val)
     γ_p_flow_val = reshape((2/((M*p(B, φ, γ_e))^2))*(h1*s_val + h2*s_val_T), (9))
     vol_part = -dyΦdEφ(B, φ, γ_e, κ_e)/(1 - φ)
@@ -305,7 +306,7 @@ end
 
 function dyΦdμ(B, φ, γ_e, κ_e)
     # Maybe m should also just be (3, 3)?
-    m_val = reshape(m(B, κ_e), (3, 3))
+    m_val = reshape(m_dev(B, κ_e), (3, 3))
     m_val_T = transpose(m_val)
     κ_p_flow_val = reshape((2/((l_e(B)*M*p(B, φ, γ_e))^2))*(h3*m_val + h4*m_val_T), (9))
     return κ_p_flow_val
@@ -601,7 +602,7 @@ stress_control_vector = vcat(reshape(stress_control, (9)), reshape(couple_contro
 
 # Load rate
 γ_t_dot_applied = 0.0025
-γ_t_dot = transpose([γ_t_dot_applied 0. 0. 0. 0. 0. 0. 0. 0.])
+γ_t_dot = transpose([γ_t_dot_applied 0. 0. 0. 0.0 0. 0. 0. 0.0])
 κ_t_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
 ε_t_dot = vcat(γ_t_dot, κ_t_dot)
 τ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
@@ -612,9 +613,9 @@ stress_control_vector = vcat(reshape(stress_control, (9)), reshape(couple_contro
 γ_e_dot = γ_t_dot
 γ_p_dot_val = zeros(Float64, (9))
 # Time and time-step
-tmax = 300.0
+#=tmax = 300.0
 h_step = 0.05
-n_timesteps_simple = Int(ceil(tmax/h_step))
+n_timesteps_simple = Int(ceil(tmax/h_step))=#
 γ_e = transpose([0.025 0. 0. 0. 0.025 0. 0. 0. 0.025])
 κ_e = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
 B = 0.0
@@ -657,6 +658,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     φ_p_dot_vals = zeros(Float64, (n_timesteps_simple + 1))
     λ_γ_vals = zeros(Float64, (3, 3, n_timesteps_simple + 1))
     λ_κ_vals = zeros(Float64, (3, 3, n_timesteps_simple + 1))
+    I_vals = zeros(Float64, (n_timesteps_simple + 1))
     # Declare a holding value for the plastic and total strains and curvatures
     γ_p_accumulated = zeros(Float64, (9))
     γ_t_accumulated = zeros(Float64, (9))
@@ -757,10 +759,10 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             γ_t_dot_reshaped[row_index, col_index] = γ_t_dot[i]
             κ_t_dot_reshaped[row_index, col_index] = κ_t_dot[i]
         end
-        γ_t_dot_inv = inv(γ_t_dot_reshaped)
+        γ_t_dot_inv = pinv(γ_t_dot_reshaped)
         # Stop a zero κ_dot from blowing it up
         if sum(κ_t_dot_reshaped) > 0.0
-            κ_t_dot_inv = inv(κ_t_dot_reshaped)
+            κ_t_dot_inv = pinv(κ_t_dot_reshaped)
         else
             κ_t_dot_inv = zeros(Float64, (3, 3))
         end
@@ -819,6 +821,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         φ_dot_vals[time_step] = φ_dot_val
         φ_e_dot_vals[time_step] = φ_e_dot_val
         φ_p_dot_vals[time_step] = φ_p_dot_val
+        I_vals[time_step] = (π/60)*(1 - θ_I*B)*ρ*(dmax^5)
         # We have saved Eep_vals above, Fep and Kep are zero when we don't have Cosserat effects active, so we save only Mep
         Mep_vals[:, :, :, :, time_step] = (1 - θ_κ*B)*(dmax^2)*Delastic_linear_part
 
@@ -830,71 +833,71 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         println("F = ", F_vals[time_step])
         println("λ = ",  λ)
     end
-    return τ_vals, μ_vals, γ_e_vals, γ_e_v_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, λ_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals
+    return τ_vals, μ_vals, γ_e_vals, γ_e_v_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, λ_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals, I_vals
 end
 
 
 results = loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
-stresses = reshape(results[1], (3, 3, n_timesteps_simple + 1))
-couple_stresses = reshape(results[2], (3, 3, n_timesteps_simple + 1))
-strains_e = reshape(results[3], (3, 3, n_timesteps_simple + 1))
-vol_strains_e = results[4]
-κ_e_vals = reshape(results[5], (3, 3, n_timesteps_simple + 1))
-y_vals = results[6]
-γ_e_dots = reshape(results[7], (3, 3, n_timesteps_simple + 1))
-γ_p_dots = reshape(results[8], (3, 3, n_timesteps_simple + 1))
-γ_t_dots = reshape(results[9], (3, 3, n_timesteps_simple + 1))
-γ_p_acc = reshape(results[10], (3, 3, n_timesteps_simple + 1))
-γ_t_acc = reshape(results[11], (3, 3, n_timesteps_simple + 1))
-κ_e_dots = reshape(results[12], (3, 3, n_timesteps_simple + 1))
-κ_p_dots = reshape(results[13], (3, 3, n_timesteps_simple + 1))
-κ_t_dots = reshape(results[14], (3, 3, n_timesteps_simple + 1))
-κ_p_acc = reshape(results[15], (3, 3, n_timesteps_simple + 1))
-κ_t_acc = reshape(results[16], (3, 3, n_timesteps_simple + 1))
-p_vals = results[17]
-q_vals = results[18]
-B_vals = results[19]
-B_dot_vals = results[20]
-φ_vals = results[21]
-χ_vals = results[22]
-F_vals = results[23]
-EB_vals = results[24]
-ω_vals = results[25]
-φ_dot_vals = results[26]
-φ_e_dot_vals = results[27]
-φ_p_dot_vals = results[28]
-λ_vals = results[29]
-Eep_vals = results[30]
-Fep_vals = results[31]
-Kep_vals = results[32]
-Mep_vals = results[33]
+τres = reshape(results[1], (3, 3, n_timesteps_simple + 1))
+μres = reshape(results[2], (3, 3, n_timesteps_simple + 1))
+γeres = reshape(results[3], (3, 3, n_timesteps_simple + 1))
+εveres = results[4]
+κeres = reshape(results[5], (3, 3, n_timesteps_simple + 1))
+yres = results[6]
+γedotres = reshape(results[7], (3, 3, n_timesteps_simple + 1))
+γpdotres = reshape(results[8], (3, 3, n_timesteps_simple + 1))
+γtdotres = reshape(results[9], (3, 3, n_timesteps_simple + 1))
+γpres = reshape(results[10], (3, 3, n_timesteps_simple + 1))
+γtotres = reshape(results[11], (3, 3, n_timesteps_simple + 1))
+κedotres = reshape(results[12], (3, 3, n_timesteps_simple + 1))
+κpdotres = reshape(results[13], (3, 3, n_timesteps_simple + 1))
+κtdotres = reshape(results[14], (3, 3, n_timesteps_simple + 1))
+κpres = reshape(results[15], (3, 3, n_timesteps_simple + 1))
+κtotres = reshape(results[16], (3, 3, n_timesteps_simple + 1))
+pres = results[17]
+qres = results[18]
+Bres = results[19]
+Bdotres = results[20]
+φres = results[21]
+χres = results[22]
+Fres = results[23]
+EBres = results[24]
+ωres = results[25]
+φdotres = results[26]
+φedotres = results[27]
+φpdotres = results[28]
+λres = results[29]
+Eepres = results[30]
+Fepres = results[31]
+Kepres = results[32]
+Mepres = results[33]
+Ires = results[34]
 time_vec = 1:n_timesteps_simple + 1
 
-println("B_max = ", last(B_vals))
+# Now save them
+save(integration_save_filename, Dict("Bres"=>Bres, "φres"=>φres, "γeres"=>γeres,
+"εveres"=>εveres,"κeres"=>κeres, "τres"=>τres, "μres"=>μres, "pres"=>pres, "qres"=>qres,
+"yres"=>yres, "Fres"=>Fres, "EBres"=>EBres, "ωres"=>ωres, "Eepres"=>Eepres, "Fepres"=>Fepres,
+"Kepres"=>Kepres, "Mepres"=>Mepres, "γtotres"=>γtotres, "κtotres"=>κtotres, "χres"=>χres,
+"γpres"=>γpres, "κpres"=>κpres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres,
+"κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "Bdotres"=>Bdotres,
+"φdotres"=>φdotres, "φedotres"=>φedotres, "φpdotres"=>φpdotres, "λres"=>λres, "Ires"=>Ires))
+
+println("B_max = ", last(Bres))
 
 # Now plot them
 gr()
 default(size=(1500, 1000), tickfont=10, guidefont=10, legendfontsize=10)
 Plots.font("serif")
-p1 = plot(time_vec,  [stresses[1, 1, :], stresses[2, 2, :], stresses[3, 3, :]], label="", xlabel=L"$t$", ylabel=L"$\sigma$")
-p2 = plot(time_vec, p_vals, xlabel=L"$t$", ylabel=L"$p$", label="")
-p3 = plot(time_vec, q_vals, xlabel=L"$t$", ylabel=L"$q$", label="")
-p4 = plot(p_vals, q_vals, xlabel=L"$p$", ylabel=L"$q$", label="")
-p5 = plot(time_vec, B_vals, xlabel=L"$t$", ylabel=L"$B$", label="")
-p6 = plot(time_vec, y_vals, xlabel=L"$t$", ylabel=L"$y$", label="")
-p7 = plot(time_vec, φ_vals, xlabel=L"$t$", ylabel=L"$\phi$",label="")
-p8 = plot(time_vec, χ_vals, xlabel=L"$t$", ylabel=L"$\chi$", label="")
-p9 = plot(time_vec, λ_vals, xlabel=L"$t$", ylabel=L"$\lambda$",label="")
-p10 = plot(time_vec, [strains_e[1, 1, :], strains_e[1, 2, :], strains_e[1, 3, :], strains_e[2, 1, :], strains_e[2, 2, :], strains_e[2, 3, :], strains_e[3, 1, :], strains_e[3, 2, :], strains_e[3, 3, :]], xlabel=L"$t$", ylabel=L"$\varepsilon^{e}_{11}$", label="")
+p1 = plot(time_vec,  [τres[1, 1, :], τres[2, 2, :], τres[3, 3, :]], label="", xlabel=L"$t$", ylabel=L"$\sigma$")
+p2 = plot(time_vec, pres, xlabel=L"$t$", ylabel=L"$p$", label="")
+p3 = plot(time_vec, qres, xlabel=L"$t$", ylabel=L"$q$", label="")
+p4 = plot(pres, qres, xlabel=L"$p$", ylabel=L"$q$", label="")
+p5 = plot(time_vec, Bres, xlabel=L"$t$", ylabel=L"$B$", label="")
+p6 = plot(time_vec, yres, xlabel=L"$t$", ylabel=L"$y$", label="")
+p7 = plot(time_vec, φres, xlabel=L"$t$", ylabel=L"$\phi$",label="")
+p8 = plot(time_vec, χres, xlabel=L"$t$", ylabel=L"$\chi$", label="")
+p9 = plot(time_vec, λres, xlabel=L"$t$", ylabel=L"$\lambda$",label="")
+p10 = plot(time_vec, [γeres[1, 1, :], γeres[1, 2, :], γeres[1, 3, :], γeres[2, 1, :], γeres[2, 2, :], γeres[2, 3, :], γeres[3, 1, :], γeres[3, 2, :], γeres[3, 3, :]], xlabel=L"$t$", ylabel=L"$\varepsilon^{e}_{11}$", label="")
 
 plot(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, layout = (5, 2))
-
-# Now save them
-save(integration_save_filename, Dict("Bres"=>Bvals, "φres"=>φvals, "γeres"=>strains_e,
-"εveres"=>vol_strains_e,"κeres"=>κ_e_vals, "τres"=>stresses, "μres"=>couple_stresses,
-"pres"=>p_vals, "qres"=>q_vals, "yres"=>y_vals, "Fres"=>F_vals, "EBres"=>EB_vals,
-"ωres"=>ω_vals, "Eepres"=>Eep_res, "Fepres"=>Fep_res, "Kepres"=>Kep_res, "Mepres"=>Mep_res,
-"γtotres"=>γ_t_acc, "κtotres"=>κ_t_acc, "Fres"=>F_res, "χres"=>χ_res, "γpres"=>γ_p_acc,
-"κpres"=>κ_p_acc, "γedotres"=>γ_e_dots, "γpdotres"=>γ_p_dots, "γtdotres"=>γ_t_dots,
-"κedotres"=>κ_e_dots, "κpdotres"=>κ_p_dots, "κtdotres"=>κ_t_dots, "φdotres"=>φ_dot_vals,
-"φedotres"=>φ_e_dot_vals, "φpdotres"=>φ_p_dot_vals, "λres"=>λ_vals))
