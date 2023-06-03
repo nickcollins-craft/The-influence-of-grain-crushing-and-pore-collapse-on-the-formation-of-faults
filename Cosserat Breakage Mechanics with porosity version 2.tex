@@ -67,7 +67,7 @@
 	\dot{\gamma}^{p}&=\sqrt{g_{1}^{*}\dot{e}_{ij}^{p}\dot{e}_{ij}^{p}+g_{2}^{*}\dot{e}_{ij}^{p}\dot{e}_{ji}^{p}+{\ell^{e}}^{2}(g_{3}^{*}\dot{k}_{ij}^{p}\dot{k}_{ij}^{p}+g_{4}^{*}\dot{k}_{ij}^{p}\dot{k}_{ji}^{p})}, \label{gamma_inv}\\
 	q&=\sqrt{h_{1}^{*}s_{ij}s_{ij}+h_{2}^{*}s_{ij}s_{ji}+\frac{1}{{\ell^{e}}^{2}}(h_{3}^{*}m_{ij}m_{ij}+h_{4}^{*}m_{ij}m_{ji})}, \label{q_inv}
 	\end{align}
-	where $g_{i}^{*}$ and $h_{i}^{*}$ are weighting factors. The expression $\ell^{e}$ is the energetic length scale defined in \citet{Collins-Craft2020} defined by
+	where $g_{i}^{*}$ and $h_{i}^{*}$ are weighting factors. The expression $\ell^{e}$ is the energetic length scale defined in \citet{Collins-Craft2020} and given by
 	\begin{equation}
 	\ell^{e}=d_{\textrm{\textrm{Max}}}\sqrt{1-\theta_{\kappa}B}. \label{ell^e}
 	\end{equation}
@@ -119,7 +119,7 @@
 	\phi_{\textrm{min}}&=\alpha_{l}(1-B)^{l_{\phi}}\exp({-l_{\phi}B}),\label{phi_min}\\
 	\phi_{\textrm{\textrm{Max}}}&=\alpha_{u}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{phi_max}
 	\end{align}
-	where $\alpha_{l}$ and $\alpha_{u}$ are the lower and upper limiting porosities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally.\\\\
+	where $\alpha_{l}$ and $\alpha_{u}$ are the lower and upper limiting porosities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally\notencc{They claim these expressions are better at high values of $B$ then those in \citet{Rubin2011}}\\ .\\\\
 	In addition, we follow the methodology outlined in \citet{Tengattini2016} (specifically, the appendix) in specifying particular relationships between the porosity rates and those of the other state variables. We will advance two models, one where all changes to the porosity are assumed plastic, and one where we allow elastic changes to the porosity. Thus, in the general case we decompose the rate of change of the porosity into elastic and plastic parts:
 	\begin{equation}
 	\dot{\phi}=\dot{\phi}^{e}+\dot{\phi}^{p}, \label{phi_decomposition}
@@ -135,11 +135,11 @@
 	By means of the principle of virtual power for the Cosserat continuum, applied on $V$, we arrive at the equations of motion and equilibrium equations, per \citet{Germain1973}:
 	\begin{align}
 	\tau_{ij,j}-f_{i}&=\rho\ddot{u}_{i},\label{linear_momentum_balance}\\
-	\mu_{ij,j}-\varepsilon_{ijk}\tau_{jk}-\pi_{i}&=I\ddot{\omega}_{i}^{c},\label{angular_momentum_balance}\\
+	\mu_{ij,j}-\varepsilon_{ijk}\tau_{jk}-\pi_{i}&=I_{ij}\ddot{\omega}_{j}^{c},\label{angular_momentum_balance}\\
 	\bar{\tau}_{i}&=\tau_{ij}n_{j},\label{stress_BC}\\
 	\bar{\mu}_{i}&=\mu_{ij}n_{j},\label{couple_BC}
 	\end{align}
-	where $n_{j}\in\mathbb{R}$ are the outward normal vectors on $\partial V$.\notencc{I'm not quite sure how to go from the general case of $I_{ij}$ to just $I$ (or alternatively how I should write \eqref{angular_momentum_balance} with $I_{ij}$). I find the dynamics part of Germain difficult to parse! To be returned to.}
+	where $n_{j}\in\mathbb{R}$ are the outward normal vectors on $\partial V$.\notencc{I think I've interpreted \citet{Germain1973} correctly, although I find the dynamics part difficult to parse! To be returned to.}
 	\section{Constitutive models}\label{Constitutive Model}
 	As the upscaling outlined in \citet{Collins-Craft2020} is valid for all Cosserat Breakage mechanics models, we may proceed directly to specifying an appropriate constitutive model, based on that proposed in \citet{Tengattini2016}. We propose two variations of this model, one with linear elasticity and exclusively plastic porosity rates, and one with non-linear elasticity that depends on the porosity, and also has elastic porosity rates. As always, we start the specification of our models by making a statement of the first and second laws of thermodynamics that is valid for both:
 	\begin{equation}
@@ -285,7 +285,7 @@
 	\begin{equation}
 	\Psi=\frac{1}{3}(1-\phi)^{3}(1-\theta_{\gamma}B)\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e},\label{Psi_non_linear}
 	\end{equation}
-	\notencc{I've kept the $\varepsilon_{v}^{e}$ and porosity terms away from the curvatures, because I can't see any way of doing this that makes the coupling only one way \textit{i.e.} the stresses would be dependent on the curvatures, not just the couple stresses on the strains (which in principle seems to be fine to me).}
+	\notencc{I've kept the $\varepsilon_{v}^{e}$ and porosity terms away from the curvatures, because I can't see any way of doing this that makes the coupling only one way \textit{i.e.} the stresses would be dependent on the curvatures, not just the couple stresses on the strains (the latter in principle seems to be fine to me, the former not so much).}
 	\begin{align}
 	C_{ijkl}^{el}&=\left(\bar{K}-\frac{2}{3}\bar{G}\right)\delta_{ij}\delta_{kl}+(\bar{G}+\bar{G}_{c})\delta_{ik}\delta_{jl}+(\bar{G}-\bar{G}_{c})\delta_{il}\delta_{jk}, \label{C_nonlinear}\\
 	D_{ijkl}^{el}&=\left(\bar{L}-\frac{2}{3}\bar{H}\right)\delta_{ij}\delta_{kl}+(\bar{H}+\bar{H}_{c})\delta_{ik}\delta_{jl}+(\bar{H}-\bar{H}_{c})\delta_{il}\delta_{jk}, \label{D_nonlinear}
@@ -322,7 +322,7 @@
 	\begin{equation}
 	\lambda=\lambda^{\gamma}_{kl}\dot{\gamma}_{kl}+\lambda^{\kappa}_{kl}\dot{\kappa}_{kl}. \label{lambda_decomposition}
 	\end{equation}
-	Using \eqref{lambda_decomposition} and the appropriate flow rules, we may write the incremental constitutive relationship under continued inelastic loading as
+	Using \eqref{lambda_decomposition} and the appropriate flow rules, we may write the incremental constitutive relationship under continued plastic loading as
 	\begin{equation}
 	\begin{bmatrix}
 	\dot{\tau}_{ij}\\\dot{\mu}_{ij}
@@ -343,7 +343,7 @@
 	\label{incremental_constitutive}
 	\end{align}
 	\section{Numerical method}
-	While the plastic multiplier is in-principle calculable, in practice it is quite onerous, and doing so renders implicit numerical methods unworkably slow. While for the linear elastic model, this is not a particular difficulty, as reliable implementations of higher-order explicit methods can be straightforwardly implemented through packages such as DifferentialEquations.jl \citep{Rackauckas2017}, the non-linear porosity-dependent model can only be solved explicitly under strain-control. In the event that some entries are under stress control, the model must strictly be solved implicitly, and as such, using the analytical value of $\lambda$ becomes unworkable. We thus make use of a predictor-corrector method, where the value of $\lambda$ is determined numerically to be that which best satisfies a minimisation problem.\notencc{There's a section giving proper details of the numerical method here, but in the interests of not delaying sending it to you any longer I've just commented it out rather than figure out the best way of re-writing it so it makes sense to anyone other than me. The gist is standard predictor-corrector, use the current state values to calculate the flow rules and then use a minimisation solver to find the value of $\lambda$ and the elastic strains in the stress-controlled entries that balance the problem out.}
+	While the plastic multiplier is in-principle calculable analytically, in practice it is quite onerous, and doing so renders implicit numerical methods unworkably slow. While for the linear elastic model, this is not a particular difficulty, as reliable implementations of higher-order explicit methods can be straightforwardly implemented through packages such as DifferentialEquations.jl \citep{Rackauckas2017}, the non-linear porosity-dependent model can only be solved explicitly under strain-control. In the event that some entries are under stress control, the model must strictly be solved implicitly, and as such, using the analytical value of $\lambda$ becomes unworkable. We thus make use of a predictor-corrector method, where the value of $\lambda$ is determined numerically to be that which best satisfies a minimisation problem.\notencc{There's a section giving proper details of the numerical method here, but in the interests of not delaying sending it to you any longer I've just commented it out rather than figure out the best way of re-writing it so it makes sense to anyone other than me. The gist is standard predictor-corrector, use the current state values to calculate the flow rules and then use a minimisation solver to find the value of $\lambda$ and the elastic strains in the stress-controlled entries that balance the problem out.}
 	\begin{comment}
 	\subsection{Elastic predictor}\label{Elastic_predictor}
 	The first step of the predictor-corrector system is to make an elastic prediction of the state variables. We first construct our generalised stress and strain vectors:
@@ -418,7 +418,7 @@
 	then those entries of the internal state vector corresponding to stress-controlled entries are replaced by the values of $\varepsilon^{e}_{\sigma,n+1}$ and $\kappa^{e}_{\sigma,n+1}$ from the guess vector.
 	\end{comment}
 	\section{Parameter values}\label{Parameter values}
-	For the time being, we use the parameters specified in \citet{Collins-Craft2020}. The additional parameters are related to the minimum and maximum porosity, specifically the values at zero breakage, and the indices describing the effect of grain breakage on the possible range of porosities. In this case we select some values used in \citet{Tengattini2016}. The ``free-to-fit'' parameter of our model changes from $\omega$ (the coupling angle) in \citet{Collins-Craft2020}, to $\zeta$, a measure of dilation potential. We select the middle value $\zeta=0.5$ as our calibrated value, and conduct a sensitivity analyses on its effects. The calibrated values for linear elasticity can be summarised in Table \ref{material_constants}:
+	For the time being, we use the parameters specified in \citet{Collins-Craft2020}. The additional parameters are related to the minimum and maximum porosity, specifically the values at zero breakage, and the indices describing the effect of grain breakage on the possible range of porosities. In this case we select some values used in \citet{Tengattini2016}. The ``free-to-fit'' parameter of our model changes from $\omega$ (the coupling angle) in \citet{Collins-Craft2020}, to $\zeta$, a measure of dilation potential. We select the middle value $\zeta=0.5$ as our calibrated value, and conduct a sensitivity analysis on its effects. The calibrated values for linear elasticity can be summarised in Table \ref{material_constants}:
 	\begin{table}[H]
 		\centering
 		\begin{tabular}{llllllll}
@@ -436,22 +436,20 @@
 		\caption{List of material constants for linear elasticity.}
 		\label{material_constants}
 	\end{table}
+	\notencc{These are just the values form the last paper.}\\
 	Unless otherwise stated, all integrations are performed from initial values of $B=0$ and $\chi=0.5$.\\\\
-	In the case of non-linear elasticity, we calibrate our reference stiffness so that the non-linear system has the same critical crushing pressure $p_{crit}$ as the linear system. The relevant values are summarised in Table \ref{non_linear_material_constants}
-	FOR THE TIME BEING 121596.36 SEEMS TO BE THE $\bar{K}$ VALUE, BUT WE WILL COME BACK AFTER WE HAVE CORRECTED THE MODEL CODES.
 	\begin{table}[H]
 		\centering
 		\begin{tabular}{llllllll}
 			\hline
 			\multicolumn{3}{c}{Mechanical Parameters} & \multicolumn{3}{c}{Granulometry Parameters} & \multicolumn{2}{c}{Porosity Parameters}\\ \hline
-			$K_{r}$ & 37.54 & MPa & $\theta_{\gamma}$ & 0.80 & & $\alpha_{l}$ & 0.4 \\
-			$G_{r}$ & 20.59 & MPa & $\theta_{\kappa}$ & 0.89 & & $\alpha_{u}$ & 0.6\\
-			${G_{c}}_{r}$ & 39.97 & MPa & $\theta_{I}$ & 0.91 & & $l_{\phi}$ & 0.3\\
-			$H_{r}$ & 23.98 & MPa & $d_{\textrm{Max}}$ & 0.105 & mm & $u_{\phi}$ & 0.3\\
-			${H_{c}}_{r}$& 39.97 & MPa & $\rho$ & $2.5\times10^{-3}$ & g/mm$^{3}$ & & \\
-			$p_{ref}$ & 0.001 & MPa & & & & &\\
-			$p_{t}$ & 10 & MPa & & & & & \\
-			$E_c$ & 4.65 & MPa & & & & & \\
+			$\bar{K}$ & 138330 & MPa & $\theta_{\gamma}$ & 0.80 & & $\alpha_{l}$ & 0.4 \\
+			$\bar{G}$ & 75880 & MPa & $\theta_{\kappa}$ & 0.89 & & $\alpha_{u}$ & 0.6\\
+			$\bar{G}_{c}$ & 15.081 & MPa & $\theta_{I}$ & 0.91 & & $l_{\phi}$ & 0.3\\
+			$\bar{H}$ & 9.485 & MPa & $d_{\textrm{Max}}$ & 0.105 & mm & $u_{\phi}$ & 0.3\\
+			$\bar{H}_{c}$& 15.081 & MPa & $\rho$ & $2.5\times10^{-3}$ & g/mm$^{3}$ & & \\
+			$\varepsilon_{\textrm{ref}}$ & 0.001 & & & & & &\\
+			$E_c$ & 7.5 & MPa & & & & & \\
 			$M$ & 1.7 & & & & & &\\
 			$\zeta$ & 0.5 & & & & & &\\ 
 			\hline
@@ -459,6 +457,65 @@
 		\caption{List of material constants for non-linear elasticity.}
 		\label{non_linear_material_constants}
 	\end{table}
+	\notencc{These values are mostly just derived from my experimenting and finding ones that I was able to get to integrate in a stable way, given the changes to the numerical schema made since I found them, other values may well work fine too. Also to note that because there's no localisation simulations the very small value of the Cosserat parameters doesn't matter at the moment (it's just a case of changing $\varepsilon_{\textrm{ref}}$) to make them come out larger.}
+	All simulations start from an initial value of $\chi=0.5$, unless that property is being varied. The initial values of $B=0$ and $\varepsilon_{11}=\varepsilon_{22}=\varepsilon_{33}=0.025$ are used for all simulations (so one should start on the compactive side of the yield surface).
+\section{Load paths}
+\subsection{Drained triaxial}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./Images/Drained_triaxial/zeta_sensitivity/nonlinear/zeta_sensitivity_nonlinear_drained_triaxial_integration_version_1.png}
+	\caption{Drained triaxial $\zeta$ sensitivity}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./Images/Drained_triaxial/chi_sensitivity/nonlinear/chi_sensitivity_nonlinear_drained_triaxial_integration_version_1.png}
+	\caption{Drained triaxial $\chi$ sensitivity}
+\end{figure}
+\subsection{Undrained triaxial}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./Images/Undrained_triaxial/zeta_sensitivity/nonlinear/zeta_sensitivity_nonlinear_undrained_triaxial_integration_version_1.png}
+	\caption{Undrained triaxial $\zeta$ sensitivity}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./Images/Undrained_triaxial/chi_sensitivity/nonlinear/chi_sensitivity_nonlinear_undrained_triaxial_integration_version_1.png}
+	\caption{Undrained triaxial $\chi$ sensitivity}
+\end{figure}
+\subsection{Constant volume shearing}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./Images/Constant_volume/zeta_sensitivity/nonlinear/zeta_sensitivity_nonlinear_constant_volume_shear_integration_version_1.png}
+	\caption{Constant volume shearing $\zeta$ sensitivity}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./Images/Constant_volume/chi_sensitivity/nonlinear/chi_sensitivity_nonlinear_constant_volume_shear_integration_version_1.png}
+	\caption{Constant volume shearing $\chi$ sensitivity}
+\end{figure}
+\subsection{Constant confining stress shearing}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./Images/Constant_confining_stress/zeta_sensitivity/nonlinear/zeta_sensitivity_nonlinear_constant_confining_stress_shear_integration_version_1.png}
+	\caption{Constant confining stress shearing $\zeta$ sensitivity}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./Images/Constant_confining_stress/chi_sensitivity/nonlinear/chi_sensitivity_nonlinear_constant_confining_stress_shear_integration_version_1.png}
+	\caption{Constant confining stress shearing $\chi$ sensitivity}
+\end{figure}
+\subsection{Biaxial}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./Images/Biaxial/zeta_sensitivity/nonlinear/zeta_sensitivity_nonlinear_biaxial_integration_version_1.png}
+	\caption{Biaxial $\zeta$ sensitivity}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./Images/Biaxial/chi_sensitivity/nonlinear/chi_sensitivity_nonlinear_biaxial_integration_version_1.png}
+	\caption{Biaxial $\chi$ sensitivity}
+\end{figure}
+\begin{comment}
 \subsection{Temporary storage of differential expressions}
 I'm just keeping these here so that I can refer to them in writing the code:
 \begin{align}
@@ -494,6 +551,7 @@ where $\bar{C}_{ij}=C_{ijkl}^{el}\delta_{kl}$. Now, let's write the incremental 
  &=\left[-\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\lambda_{mn}^{\gamma}\frac{\partial y_{\Phi}}{\partial\mu_{mn}}+\frac{\partial\mu_{ij}}{\partial B}\lambda_{kl}^{\gamma}\frac{\partial y_{\Phi}}{\partial E_{B}}\right]\dot{\gamma}_{kl}+\left[\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\left(1-\lambda^{\kappa}_{mn}\frac{\partial y_{\Phi}}{\partial\mu_{mn}}\right)+\frac{\partial\mu_{ij}}{\partial B}\lambda^{\kappa}_{kl}\frac{\partial y_{\Phi}}{\partial E_{B}}\right]\dot{\kappa}_{kl},\nonumber\\
  &=K^{\textrm{ep}}_{ijkl}\dot{\gamma}_{kl}+M^{\textrm{ep}}_{ijkl}\dot{\kappa}_{kl}.
 \end{align}
+\end{comment}
 \iffalse
 	\section{Linear stability analysis}\label{Linear_stability_analysis}
 	\subsection{Method}

@@ -65,7 +65,7 @@ const strain_rate = γ_target/t_max
 const h = 1
 
 tmax = 150.0
-h_step = 1.0
+h_step = 0.5
 n_timesteps_simple = Int(ceil(tmax/h_step))
 
 # Numerical parameter for getting stiffness tensors
@@ -89,7 +89,7 @@ const optimisation_iterations = 25
 const optimisation_x_tol = 0.0001
 
 # Set the save file for the data in julia's version of pickling
-save_folder = "/scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Data/drained_triaxial/zeta_0.0/"
+save_folder = "/scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Data/undrained_triaxial/chi_0.0/"
 yield_save_filename = save_folder * "yield_surfaces.jld2"
 integration_save_filename = save_folder * "integration_results.jld2"
 optimisation_save_filename = save_folder * "optimisation_results.jld2"

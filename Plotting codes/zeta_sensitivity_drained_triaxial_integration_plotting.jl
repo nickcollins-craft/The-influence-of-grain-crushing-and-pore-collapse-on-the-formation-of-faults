@@ -1,53 +1,83 @@
-#= This is a code to plot the outputs of the integrations and the bifurcation
-analysis and save the figure for sensitivity on the ζ variable which indicates
+#= This is a code to plot the outputs of the drained triaxial integrations and save the figure for sensitivity on the ζ parameter which indicates
 capacity to dilate =#
 
 using FileIO
 using Plots
 using LaTeXStrings
-include("dilation_material_parameters.jl")
 
 load_folder = "/scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Data/drained_triaxial/"
 load_filename_zeta_0_0 = load_folder * "zeta_0.0/integration_results.jld2"
 load_filename_calibrated = load_folder * "calibrated/integration_results.jld2"
 load_filename_zeta_1_0 = load_folder * "zeta_1.0/integration_results.jld2"
 
-save_folder = "scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Images/Drained_triaxial/zeta_sensitivity/noninear/"
-save_filename = save_folder * "zeta_sensitivity_nonlinear_drained_triaxial_integration_version_1.pdf"
+save_folder = "/scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Images/Drained_triaxial/zeta_sensitivity/nonlinear/"
+save_filename = save_folder * "zeta_sensitivity_nonlinear_drained_triaxial_integration_version_1.png"
 
 int_res_0_0 = load(load_filename_zeta_0_0)
 int_res_calibrated = load(load_filename_calibrated)
 int_res_1_0 = load(load_filename_zeta_1_0)
 
-#γtotres_0_0 = int_res_0_0["γtotres"]
-#pres_0_0 = int_res_0_0["pres"]
-
 gr()
-default(size=(1000, 650), tickfont=10, guidefont=10, legendfontsize=10)
+default(size=(1000, 650), tickfont=11, guidefont=11, legendfontsize=12, left_margin=2Plots.mm, top_margin=7Plots.mm, bottom_margin=1.5Plots.mm, dpi=300)
 custom_palette = palette(:plasma, 5)
 Plots.font("serif")
+annotations_x_factor = 0.09
+anotations_y_factor = 0.95
+
 p1 = plot([int_res_0_0["γtotres"][1, 1, :], int_res_calibrated["γtotres"][1, 1, :], int_res_1_0["γtotres"][1, 1, :]],
- [int_res_0_0["Bres"], int_res_calibrated["Bres"], int_res_1_0["Bres"]],
- palette = custom_palette, minorgrid=true, gridalpha=0.0, minorgridalpha=0.0,
- xlabel=L"$\Delta\gamma_{11}$", xlims=(0.0, 0.375), xticks=([0.0, 0.1, 0.2, 0.3], [L"0.0", L"0.1", L"0.2", L"0.3"]),
- ylabel=L"$B$", ylims=(0, 1), yticks=([0.0, 0.2, 0.4, 0.6, 0.8, 1.0], [L"0.0", L"0.2", L"0.4", L"0.6", L"0.8", L"1.0"]),
- label=[L"$\zeta=0.0$" L"$\zeta=0.5$" L"$\zeta=1.0$"], legend=:top, annotations=(0.01, 0.92, L"(a)"))
+    [int_res_0_0["Bres"], int_res_calibrated["Bres"], int_res_1_0["Bres"]],
+    palette = custom_palette, minorgrid=true, gridalpha=0.0, minorgridalpha=0.0,
+    xlabel=L"$\Delta\gamma_{11}$", xlims=(0.0, 0.375), xticks=([0.0, 0.1, 0.2, 0.3], [L"0.0", L"0.1", L"0.2", L"0.3"]),
+    ylabel=L"$B$", ylims=(0, 0.65), yticks=([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], [L"0.0", L"0.1", L"0.2", L"0.3", L"0.4", L"0.5", L"0.6"]),
+    label="", linestyle=:solid, linewidth=2)
+    plot!(annotations=(annotations_x_factor*xlims(p1)[2], anotations_y_factor*ylims(p1)[2], L"(a)"))
 
-p2 = plot([int_res_0_0["γtotres"][1, 1, :], int_res_calibrated["γtotres"][1, 1, :], int_res_1_0["γtotres"][1, 1, :]], [int_res_0_0["τres"][1, 1, :], int_res_calibrated["τres"][1, 1, :], int_res_1_0["τres"][1, 1, :]],
-palette = custom_palette, xlabel=L"$\Delta\gamma_{11}$", xlims=(0.0, 0.375), ylabel=L"$\tau_{11} \quad (MPa)$", ylims=(0, 400), label="", annotations=(0.01, 140, L"(b)"))
+p2 = plot([int_res_0_0["γtotres"][1, 1, :], int_res_calibrated["γtotres"][1, 1, :], int_res_1_0["γtotres"][1, 1, :]], 
+    [int_res_0_0["τres"][1, 1, :], int_res_calibrated["τres"][1, 1, :], int_res_1_0["τres"][1, 1, :]],
+    palette = custom_palette, minorgrid=true, gridalpha=0.0, minorgridalpha=0.0,
+    xlabel=L"$\Delta\gamma_{11}$", xlims=(0.0, 0.375), xticks=([0.0, 0.1, 0.2, 0.3], [L"0.0", L"0.1", L"0.2", L"0.3"]), 
+    ylabel=L"$\tau_{11} \quad (\textrm{MPa})$", ylims=(0, 400), yticks=([0, 100, 200, 300, 400], [L"0", L"100", L"200", L"300", L"400"]),
+    label="", linestyle=:solid, linewidth=2)
+    plot!(annotations=(annotations_x_factor*xlims(p2)[2], anotations_y_factor*ylims(p2)[2], L"(b)"))
 
-p3 = plot([int_res_0_0["γtotres"][1, 1, :], int_res_calibrated["γtotres"][1, 1, :], int_res_1_0["γtotres"][1, 1, :]], [int_res_0_0["φres"], int_res_calibrated["φres"], int_res_1_0["φres"]],
- palette = custom_palette, label="", xlabel=L"$\Delta\gamma_{11}$", xlims=(0.0, 0.375), ylabel=L"$\phi$", ylims=(0, α_u), annotations=(0.01, 0.55, L"(c)"))
+p3 = plot([int_res_0_0["γtotres"][1, 1, :], int_res_calibrated["γtotres"][1, 1, :], int_res_1_0["γtotres"][1, 1, :]], 
+    [int_res_0_0["φres"], int_res_calibrated["φres"], int_res_1_0["φres"]],
+    palette = custom_palette, minorgrid=true, gridalpha=0.0, minorgridalpha=0.0,
+    xlabel=L"$\Delta\gamma_{11}$", xlims=(0.0, 0.375), xticks=([0.0, 0.1, 0.2, 0.3], [L"0.0", L"0.1", L"0.2", L"0.3"]), 
+    ylabel=L"$\phi$", ylims=(0, 0.6), yticks=([0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], [L"0.0", L"0.1", L"0.2", L"0.3", L"0.4", L"0.5", L"0.6"]),
+    label="", linestyle=:solid, linewidth=2)
+    plot!(annotations=(annotations_x_factor*xlims(p3)[2], anotations_y_factor*ylims(p3)[2], L"(c)"))
 
- p4 = plot([int_res_0_0["γtotres"][1, 1, :], int_res_calibrated["γtotres"][1, 1, :], int_res_1_0["γtotres"][1, 1, :]], [int_res_0_0["χres"], int_res_calibrated["χres"], int_res_1_0["χres"]],
- palette = custom_palette, label="", xlabel=L"$\Delta\gamma_{11}$", xlims=(0.0, 0.375), ylabel=L"$\chi$", ylims=(0, 0.6), annotations=(0.01, 0.92, L"(d)"))
+p4 = plot([int_res_0_0["γtotres"][1, 1, :], int_res_calibrated["γtotres"][1, 1, :], int_res_1_0["γtotres"][1, 1, :]],
+    [int_res_0_0["χres"], int_res_calibrated["χres"], int_res_1_0["χres"]],
+    palette = custom_palette, minorgrid=true, gridalpha=0.0, minorgridalpha=0.0,
+    xlabel=L"$\Delta\gamma_{11}$", xlims=(0.0, 0.375), xticks=([0.0, 0.1, 0.2, 0.3], [L"0.0", L"0.1", L"0.2", L"0.3"]),
+    ylabel=L"$\chi$", ylims=(0, 0.6), yticks=([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], [L"0.0", L"0.1", L"0.2", L"0.3", L"0.4", L"0.5", L"0.6"]),
+    label="", linestyle=:solid, linewidth=2)
+    plot!(annotations=(annotations_x_factor*xlims(p4)[2], anotations_y_factor*ylims(p4)[2], L"(d)"))
 
- p5 = plot([int_res_0_0["γtotres"][1, 1, :], int_res_calibrated["γtotres"][1, 1, :], int_res_1_0["γtotres"][1, 1, :]], [int_res_0_0["qres"], int_res_calibrated["qres"], int_res_1_0["qres"]],
- palette = custom_palette, label="", xlabel=L"$\Delta\gamma_{11}$", xlims=(0.0, 0.375), ylabel=L"q \quad (MPa)", ylims=(0, 325), annotations=(0.01, 305, L"(e)"))
+p5 = plot([int_res_0_0["γtotres"][1, 1, :], int_res_calibrated["γtotres"][1, 1, :], int_res_1_0["γtotres"][1, 1, :]], 
+    [int_res_0_0["qres"], int_res_calibrated["qres"], int_res_1_0["qres"]],
+    palette = custom_palette, minorgrid=true, gridalpha=0.0, minorgridalpha=0.0,
+    xlabel=L"$\Delta\gamma_{11}$", xlims=(0.0, 0.375), xticks=([0.0, 0.1, 0.2, 0.3], [L"0.0", L"0.1", L"0.2", L"0.3"]),
+    ylabel=L"q \quad (\textrm{MPa})", ylims=(0, 325), yticks=([0, 100, 200, 300], [L"0", L"100", L"200", L"300"]),
+    label="", linestyle=:solid, linewidth=2)
+    plot!(annotations=(annotations_x_factor*xlims(p5)[2], anotations_y_factor*ylims(p5)[2], L"(e)"))
 
- p6 = plot([int_res_0_0["pres"], int_res_calibrated["pres"], int_res_1_0["pres"]], [int_res_0_0["qres"], int_res_calibrated["qres"], int_res_1_0["qres"]],
- palette = custom_palette, xlabel=L"p \quad (MPa)", label="", xlims=(0, 200), ylabel=L"q \quad (MPa)", ylims=(0, 325), annotations=(10, 280, L"(f)"))
+p6 = plot([int_res_0_0["pres"], int_res_calibrated["pres"], int_res_1_0["pres"]],
+    [int_res_0_0["qres"], int_res_calibrated["qres"], int_res_1_0["qres"]],
+    palette = custom_palette, minorgrid=true, gridalpha=0.0, minorgridalpha=0.0,
+    xlabel=L"p \quad (\textrm{MPa})", xlims=(0, 200), xticks=([0, 50, 100, 150, 200], [L"0", L"50", L"100", L"150", L"200"]),
+    ylabel=L"q \quad (\textrm{MPa})", ylims=(0, 325), yticks=([0, 100, 200, 300], [L"0", L"100", L"200", L"300"]),
+    label="", linestyle=:solid, linewidth=2)
+    plot!(annotations=(annotations_x_factor*xlims(p6)[2], anotations_y_factor*ylims(p6)[2], L"(f)"))
 
- plot(p1, p2, p3, p4, p5, p6, layout = (2, 3))
+plot(p1, p2, p3, p4, p5, p6, layout = (2, 3))
+plot!([int_res_0_0["γtotres"][1, 1, :], int_res_calibrated["γtotres"][1, 1, :], int_res_1_0["γtotres"][1, 1, :]],
+    [int_res_0_0["τres"][1, 1, :], int_res_calibrated["τres"][1, 1, :], int_res_1_0["τres"][1, 1, :]],
+    inset=(2, bbox(0.33, -0.4, 0.4, 0.4)), xlims=(-0.02, 0.01), ylims=(-0.02, -0.01),
+    palette=custom_palette, background_color=:transparent, subplot=7, framestyle=:none,
+    label=[L" $\zeta=0.0$   " L" $\zeta=0.5$   " L" $\zeta=1.0$   "], legend_column=3, legend=:bottom, foreground_color_legend=nothing)
+  
 # Save it
-#savefig(save_filename)
+savefig(save_filename)

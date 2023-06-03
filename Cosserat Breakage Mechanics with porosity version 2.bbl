@@ -61,20 +61,13 @@
       \field{journaltitle}{Journal of the Mechanics and Physics of Solids}
       \field{month}{6}
       \field{title}{A Hydrodynamic-Plastic Formulation for Modelling Sand Using a Minimal Set of Parameters}
-      \field{urlday}{25}
-      \field{urlmonth}{3}
-      \field{urlyear}{2021}
       \field{volume}{151}
       \field{year}{2021}
       \field{dateera}{ce}
-      \field{urldateera}{ce}
       \field{pages}{104388}
       \range{pages}{1}
       \verb{doi}
       \verb 10.1016/j.jmps.2021.104388
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/I3BPN64Z/full-text.pdf
       \endverb
       \verb{urlraw}
       \verb https://linkinghub.elsevier.com/retrieve/pii/S0022509621000764
@@ -108,7 +101,6 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{A complete thermodynamic theory is presented that is capable of explaining the dependence of yielding on the degree of saturation in brittle granular aggregates. Historically, constitutive models represented this coupling between mechanics and hydraulics only phenomenologically, by way of the incorporation of the loading collapse curve concept. This was done both for fine-grained and granular soils, and, for the latter case, without embodying the physical connection of yielding to elasticity, as motivated by fracture mechanics. Here, this connection is captured by the breakage mechanics theory, which underpins a grain-size scaling of the mechanical part of the Helmholtz free energy potential. In addition, an explicit reliance of this potential on hydraulic measures is explored, with another grain-size scaling inspired by the capillary theory. It is shown that through homogenisation these two scaling laws motivate a total macroscopic Helmholtz free energy that, together with the breakage dissipation, captures the salient couplings between mechanics and hydraulics properties, while showing a promising agreement with experiments.}
       \field{issn}{00168505}
       \field{journaltitle}{Geotechnique}
       \field{number}{2}
@@ -120,9 +112,6 @@
       \range{pages}{14}
       \verb{doi}
       \verb 10.1680/geot.10.P.118
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/EIX3E6WU/Buscarnera, Einav - 2012 - The yielding of brittle unsaturated granular soils.pdf
       \endverb
       \keyw{Gravels,Partial saturation,Particle crushing/ crushability,Theoretical analysis}
     \endentry
@@ -156,7 +145,6 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{A constitutive model is presented for brittle granular materials based on a recent reformulation of the breakage mechanics theory. The primary objective of the study is to capture peak strength with subsequent strain softening in dilatant specimens under shearing and the simultaneous evolution of breakage and dilation. The predictive performance of the model is assessed relative to two experimental datasets from the literature. The influence of the model parameters on the overall material response is described through a detailed calibration procedure based on a benchmark experimental dataset. Comparison of the results of drained triaxial compression experiments on two sands with the predictions of the model indicates that the enriched model can successfully capture the evolution of stress-strain behavior at different confinement levels. The predicted response of dilatant specimens exhibits stress- and density-dependent peak strength and strain softening toward the critical state, which is in agreement with experimental evidence. The simulations of Kurnell sand can reproduce the transition of the volumetric strain from -0.05 to 0.14 as the confining pressure increases from 760 to 7,800 kPa. The predicted breakage of specimens subjected to different confining pressures is slightly higher than experimental measurements, whereas they exhibit similar trends. The proposed framework is capable of qualitatively reproducing many aspects of the experimentally observed stress-dilatancy-breakage relationship in brittle granular materials.}
       \field{issn}{07339399}
       \field{journaltitle}{Journal of Engineering Mechanics}
       \field{number}{1}
@@ -168,9 +156,6 @@
       \range{pages}{12}
       \verb{doi}
       \verb 10.1061/(ASCE)EM.1943-7889.0001690
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/FEU2UEKF/Cil, Hurley, Graham-Brady - 2020 - Constitutive Model for Brittle Granular Materials Considering Competition between Breakage and Dilati.pdf
       \endverb
     \endentry
     \entry{Clayton2011}{article}{}
@@ -193,7 +178,6 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{This paper provides the background to the 50th Rankine Lecture. It considers the growth in emphasis of the prediction of ground displacements during design in the past two decades of the 20th century, as a result of the lessons learnt from field observations. The historical development of the theory of elasticity is then described, as are the constitutive frameworks within which it has been proposed that geotechnical predictions of deformation should be carried out. Factors affecting the stiffness of soils and weak rocks are reviewed, and the results of a numerical experiment, assessing the impact of a number of stiffness parameters on the displacements around a retaining structure, are described. Some field and laboratory methods of obtaining stiffness parameters are considered and critically discussed, and the paper concludes with a suggested strategy for the measurement and integration of stiffness data, and the developments necessary to improve the existing state of the art.}
       \field{issn}{00168505}
       \field{journaltitle}{Geotechnique}
       \field{number}{1}
@@ -205,9 +189,6 @@
       \range{pages}{33}
       \verb{doi}
       \verb 10.1680/geot.2011.61.1.5
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/3KMPE6HS/Clayton - 2011 - Stiffness at small strain Research and practice.pdf
       \endverb
       \keyw{Anisotropy,Deformation,Elasticity,Geophysics,Ground movements,In situ testing,Laboratory equipment,Laboratory tests,Stiffness}
     \endentry
@@ -246,7 +227,6 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{©{} 2020 Elsevier Ltd This paper introduces a Breakage Mechanics model formulated in the framework of Cosserat continuum theory. This formulation allows us to account for the interaction of grain size evolution with shear band formation in a physically motivated and thermodynamically consistent way. We provide an upscaling procedure that introduces material parameters accounting for the contribution of the Cosserat rotations, as well as the micro-inertia of the entire grain size distribution. A particular highlight of the new formulation is the capacity to describe an evolving internal Cosserat length that takes account of the complete grain size distribution and its evolution. In addition, we specify a particular model that requires no additional calibration relative to the same model in the classical continuum. We apply this model to the study of a layer sheared under constant volume which simulates the fast undrained deformation observed in seismogenic faults. Through linear stability analysis we use the model to examine the effect of grain size polydispersity on the thickness of shear bands. By implementing the model using the finite element method we provide an explanation for the geological formation of double cataclastic shear bands.}
       \field{issn}{00225096}
       \field{journaltitle}{Journal of the Mechanics and Physics of Solids}
       \field{month}{8}
@@ -258,9 +238,6 @@
       \range{pages}{1}
       \verb{doi}
       \verb 10.1016/j.jmps.2020.103975
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/ZT6CZWPH/Collins-Craft et al. - 2020 - A Cosserat Breakage Mechanics model for brittle granular media.pdf
       \endverb
       \verb{urlraw}
       \verb https://linkinghub.elsevier.com/retrieve/pii/S0022509620302106
@@ -291,7 +268,6 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{The compression of granular materials has been traditionally modelled with the limitations of classical elasto-plasticity. The energy was implicitly assumed to dissipate from the frictional interaction of particles. However, the fact that brittle granular materials crush suggests that energy must also be dissipated from the fracturing of the grains, as in fracture mechanics. The concept of breakage as a thermomechanical internal variable was introduced in Part I [Einav, I., 2006. Breakage mechanics-Part I: theory. J. Mech. Phys. Solids 00,000-000] to describe the fracturing mechanisms. The theory allows to treat ideal theoretical materials that undergo dissipation purely from breakage with no other mechanism allowed for the energy consumption. However, as accounted for in elasto-plasticity, dissipation must also occur from the frictional rearrangement of grains. The combination of the two dissipative mechanisms of breakage and plasticity must therefore be investigated, as we do in this paper. Those two mechanisms are generally coupled, in the sense that one inevitably appears when the other develops. Plastic dissipation emerges as a by-product of breakage dissipation because after grains crush, local rearrangement must occur. This scenario may be termed an 'active breakage mechanism', and typifies compression deformations. In shear the plastic dissipation is dominant but breakage appears inevitably from grains abrasion. This scenario may be called a 'passive breakage mechanism'. Based on the coupling assumption, models are developed for granular materials. In particular, we show that in compression isotropic hardening of sands may appear without involving plastic strains, i.e., independent of frictional dissipation. This interpretation of hardening is different from the one used in classical critical state soil mechanics. However, frictional dissipation leads to plastic straining that are necessary for the models to be predictive in unloading. ©{} 2006 Elsevier Ltd. All rights reserved.}
       \field{issn}{00225096}
       \field{journaltitle}{Journal of the Mechanics and Physics of Solids}
       \field{number}{6}
@@ -303,9 +279,6 @@
       \range{pages}{23}
       \verb{doi}
       \verb 10.1016/j.jmps.2006.11.004
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/TNE5IRL9/Einav - 2007 - Breakage mechanics-Part II Modelling granular materials.pdf
       \endverb
       \keyw{Breakage,Dissipation,Granular materials,Micromechanics,Plasticity}
     \endentry
@@ -330,7 +303,6 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{It is nearly a century since Alan Arnold Griffith developed his energy criterion for the fracture propagation of cracks in 'near-continuous' solids. Needless to say that his celebrated work has revolutionized the world of material science. In a very succinct way, Griffith connected between three important aspects of the fracture process: (i) the material, (ii) the stress level, and (iii) the geometry of the crack. Nothing similar was developed for brittle granular matter, although in these materials fracture propagates in the sense of comminution. Recently, I have developed an energy theory, called breakage mechanics, based on the concept of breakage. However, the analogy between the mechanics of breakage and fracture is missing. Here I establish this relation using energy principles and derive a critical comminution pressure for brittle granular materials. This critical pressure is surprisingly complementary to Griffith's critical tensile stress for near-continuous materials. This step enables for the first time to apply the principles of fracture mechanics to all disciplines dealing with confined particles comminution such as geophysics, geology, geotechnical engineering, mineral processing, agriculture and food industry, pharmaceutics and powder technology. ©{} 2007 The Royal Society.}
       \field{issn}{14712946}
       \field{journaltitle}{Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences}
       \field{number}{2087}
@@ -343,57 +315,7 @@
       \verb{doi}
       \verb 10.1098/rspa.2007.1898
       \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/TUQH4EZF/Einav - 2007 - Fracture propagation in brittle granular matter.pdf
-      \endverb
       \keyw{Breakage mechanics,Comminution,Fracture mechanics,Granular matter,Thermomechanics}
-    \endentry
-    \entry{Einav2012}{article}{}
-      \name{author}{1}{}{%
-        {{hash=75e722f453320f81649486191c39ef5b}{%
-           family={Einav},
-           familyi={E\bibinitperiod},
-           given={Itai},
-           giveni={I\bibinitperiod}}}%
-      }
-      \list{publisher}{1}{%
-        {Elsevier Ltd}%
-      }
-      \strng{namehash}{75e722f453320f81649486191c39ef5b}
-      \strng{fullhash}{75e722f453320f81649486191c39ef5b}
-      \strng{bibnamehash}{75e722f453320f81649486191c39ef5b}
-      \strng{authorbibnamehash}{75e722f453320f81649486191c39ef5b}
-      \strng{authornamehash}{75e722f453320f81649486191c39ef5b}
-      \strng{authorfullhash}{75e722f453320f81649486191c39ef5b}
-      \field{sortinit}{E}
-      \field{sortinithash}{f615fb9c6fba11c6f962fb3fd599810e}
-      \field{extradatescope}{labelyear}
-      \field{labeldatesource}{}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{abstract}{A unifying theory of plasticity is developed that allows deducing models with either hypo-plastic, elasto-plastic or hyper-plastic constitutive structures. Elasto-plasticity is shown to be a singular case of hypo-plasticity. It is further demonstrated that certain conditions can be imposed to generate a new hierarchy of thermodynamically consistent hypo-plastic models, with a hyper-plastic structure as a singular case. The unifying theory is powerfully bridging between the tools created specifically for advancing models under either of those previous formulations. ©{} 2012 Elsevier Ltd. All rights reserved.}
-      \field{issn}{00207683}
-      \field{journaltitle}{International Journal of Solids and Structures}
-      \field{number}{11-12}
-      \field{title}{The Unification of Hypo-Plastic and Elasto-Plastic Theories}
-      \field{volume}{49}
-      \field{year}{2012}
-      \field{dateera}{ce}
-      \field{pages}{1305\bibrangedash 1315}
-      \range{pages}{11}
-      \verb{doi}
-      \verb 10.1016/j.ijsolstr.2012.02.003
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/9A49UDLN/Einav - 2012 - The unification of hypo-plastic and elasto-plastic theories.pdf
-      \endverb
-      \verb{urlraw}
-      \verb http://dx.doi.org/10.1016/j.ijsolstr.2012.02.003
-      \endverb
-      \verb{url}
-      \verb http://dx.doi.org/10.1016/j.ijsolstr.2012.02.003
-      \endverb
-      \keyw{Constitutive equations,Elasto-plasticity,Hyper-plasticity,Hypo-plasticity,Thermodynamics}
     \endentry
     \entry{Germain1973}{article}{}
       \name{author}{1}{}{%
@@ -418,7 +340,6 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{The advantages of a systematic application of the method of virtual power are exemplified by the study of continuous media with microstructure. Results on micromorphic media of order one are easily found and the equations of motion for the general micromorphic medium are established for the first time. Various interesting special cases, which have been previously considered in the literature, may be derived upon imposing some convenient constraints. The paper ends with some comparisons with other related work.}
       \field{issn}{0036-1399}
       \field{journaltitle}{SIAM Journal on Applied Mathematics}
       \field{month}{11}
@@ -431,9 +352,6 @@
       \range{pages}{20}
       \verb{doi}
       \verb 10.1137/0125053
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/HSW3PB86/Germain - 1973 - The Method of Virtual Power in Continuum Mechanics - Part II Microstructure.pdf
       \endverb
       \verb{urlraw}
       \verb http://epubs.siam.org/doi/10.1137/0125053
@@ -463,7 +381,6 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{Following is an analysis of the small-strain nonlinear elasticity of granular media near states of zero stress, as it relates to the pressure-dependent incremental linear elasticity and wave speeds. The main object is elucidation of the p\$\^\{\textbackslash frac\{1\}\{2\}\}\$ dependence of incremental elastic moduli on pressure p, a dependence observed in numerous experiments but found to be at odds with the p\$\^\{\textbackslash frac\{1\}\{3\}\}\$ scaling predicted by various micromechanical models based on hertzian contact. After presenting a power-law continuum model for small-strain nonlinear elasticity, the present work develops micromechanical models based on two alternative mechanisms for the anomalous pressure scaling, namely: (1) departures at the single-contact level from the hertzian contact, due to point-like or conical asphericity; (2) variation in the number density of hertzian contacts, due to buckling of particle chains. Both mechanisms result in p\$\^\{\textbackslash frac\{1\}\{2\}\}\$ pressure scaling at low pressure and both exhibit a high-pressure transition to p\$\^\{\textbackslash frac\{1\}\{3\}\}\$ scaling at a characteristic transition pressure p\$\^\{\textbackslash ast\}\$. For assemblages of nearly equal spheres, a non-hertzian contact model for mechanism (1) and percolation-type model for (2) yield estimates of p\$\^\{\textbackslash ast\}\$ of the form p\$\^\{\textbackslash ast\}\$ = c\$\textbackslash hat\{\textbackslash mu\}\textbackslash alpha \^\{3\}\$. Here c is a non-dimensional coefficient depending only on granular-contact geometry, while \$\textbackslash alpha \textbackslash ll \$ 1 is a small parameter representing spherical imperfections and \$\textbackslash hat\{\textbackslash mu\}\$ is an appropriate elastic modulus of the particles. Then, with R representing particle radius and h a characteristic spherical tolerance or asperity height, it is found that \$\textbackslash alpha \$ = (h/R)\$\^\{\textbackslash frac\{1\}\{2\}\}\$ for mechanism (1) as opposed to \$\textbackslash alpha \$ = h/R for (2). Limited data from the classic experiments of Duffy \& Mindlin on sphere assemblages tend to support mechanism (1), but more exhaustive experiments are called for. In addition to the above analysis of reversible elastic effects, a percolation model of inelastic `shake-down' or consolidation is given. It serves to describe how prolonged mechanical vibration, leading to the replacement of point-like or inactive contacts by stiffer Hertz contacts may change the pressure-scaling behaviour of particulate media. The present analysis suggests that pressure-dependence of elasticity may provide a useful means of characterizing the state of consolidation and stability of dense particulate media.}
       \field{day}{31}
       \field{issn}{0962-8444}
       \field{journaltitle}{Proceedings of the Royal Society of London. Series A: Mathematical and Physical Sciences}
@@ -477,9 +394,6 @@
       \range{pages}{27}
       \verb{doi}
       \verb 10.1098/rspa.1990.0083
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/X6GV2PJU/Goddard - 1990 - Nonlinear elasticity and pressure-dependent wave speeds in granular media.pdf
       \endverb
       \verb{urlraw}
       \verb https://royalsocietypublishing.org/doi/10.1098/rspa.1990.0083
@@ -516,103 +430,6 @@
       \field{dateera}{ce}
       \field{pages}{710\bibrangedash 711}
       \range{pages}{2}
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/4JW894BR/Kendall - 1978 - The impossibility of comminuting small particles by compression.pdf
-      \endverb
-    \endentry
-    \entry{Levenberg1944}{article}{}
-      \name{author}{1}{}{%
-        {{hash=eba04bf6e5797c2dcec585717652eb5b}{%
-           family={Levenberg},
-           familyi={L\bibinitperiod},
-           given={Kenneth},
-           giveni={K\bibinitperiod}}}%
-      }
-      \strng{namehash}{eba04bf6e5797c2dcec585717652eb5b}
-      \strng{fullhash}{eba04bf6e5797c2dcec585717652eb5b}
-      \strng{bibnamehash}{eba04bf6e5797c2dcec585717652eb5b}
-      \strng{authorbibnamehash}{eba04bf6e5797c2dcec585717652eb5b}
-      \strng{authornamehash}{eba04bf6e5797c2dcec585717652eb5b}
-      \strng{authorfullhash}{eba04bf6e5797c2dcec585717652eb5b}
-      \field{sortinit}{L}
-      \field{sortinithash}{2c7981aaabc885868aba60f0c09ee20f}
-      \field{extradatescope}{labelyear}
-      \field{labeldatesource}{}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{abstract}{The standard method for solving least squares problems which lead to non-linear normal equations depends upon a reduction of the residuals to linear form by first order Taylor approximations taken about an initial or trial solution for the parameters .2 If the usual least squares procedure, performed with these linear approximations , yields new values for the parameters which are not sufficiently close to the initial values, the neglect of second and higher order terms may invalidate the process, and may actually give rise to a larger value of the sum of the squares of the residuals than that corresponding to the initial solution. This failure of the standard method to improve the initial solution has received some notice in statistical applications of least squares3 and has been encountered rather frequently in connection with certain engineering applications involving the approximate representation of one function by another. The purpose of this article is to show how the problem may be solved by an extension of the standard method which insures improvement of the initial solution.4 The process can also be used for solving non-linear simultaneous equations, in which case it may be considered an extension of Newton's method. Let the function to be approximated be h\{x, y, z, •{} •{} •), and let the approximating function be H\{oc, y, z, •{} •{} \ding{110} ; a, j3, y, \ding{110} •{} \ding{110}), where a, /3, 7, •{} \ding{110} \ding{110} are the unknown parameters. Then the residuals at the points, yit zit •{} •{} •), i = 1, 2, \ding{110} •{} •{} , n, are /,•(«, /3, 7, •{} •{} •) = H(xi, yit zit •{} •{} •{} ; a, /3, y, \ding{110} •{} •)-h(xit yit z,-, •{} •{} •), (1) and the least squares criterion requires the minimization of n s(a, 0, 7. and Sci. (Boston), 68, 285-382 (1933). 4 Another extension of the standard method, which requires the use of second partial derivatives, is given by Wilson and Puffer (I.e.). A different kind of approach, not based upon the standard method, is given by Cauchy, MSthode generate pour la resolution des systemes d'equations simultanees, C. R. Acad. Sci. Paris, 25, 536-538 (1847).\vphantom{\}\}}}
-      \field{issn}{0033-569X}
-      \field{journaltitle}{Quarterly of Applied Mathematics}
-      \field{number}{2}
-      \field{title}{A Method for the Solution of Certain Non-Linear Problems in Least Squares}
-      \field{urlday}{8}
-      \field{urlmonth}{5}
-      \field{urlyear}{2022}
-      \field{volume}{2}
-      \field{year}{1944}
-      \field{dateera}{ce}
-      \field{urldateera}{ce}
-      \field{pages}{164\bibrangedash 168}
-      \range{pages}{5}
-      \verb{doi}
-      \verb 10.1090/qam/10666
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/2FZ6ZEAQ/full-text.pdf
-      \endverb
-      \verb{urlraw}
-      \verb https://www.ams.org/qam/1944-02-02/S0033-569X-1944-10666-0/
-      \endverb
-      \verb{url}
-      \verb https://www.ams.org/qam/1944-02-02/S0033-569X-1944-10666-0/
-      \endverb
-    \endentry
-    \entry{Marquardt1963}{article}{}
-      \name{author}{1}{}{%
-        {{hash=fe3ebe44abc27d886fc5e28d1850bff9}{%
-           family={Marquardt},
-           familyi={M\bibinitperiod},
-           given={Donald\bibnamedelima W},
-           giveni={D\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
-      }
-      \strng{namehash}{fe3ebe44abc27d886fc5e28d1850bff9}
-      \strng{fullhash}{fe3ebe44abc27d886fc5e28d1850bff9}
-      \strng{bibnamehash}{fe3ebe44abc27d886fc5e28d1850bff9}
-      \strng{authorbibnamehash}{fe3ebe44abc27d886fc5e28d1850bff9}
-      \strng{authornamehash}{fe3ebe44abc27d886fc5e28d1850bff9}
-      \strng{authorfullhash}{fe3ebe44abc27d886fc5e28d1850bff9}
-      \field{sortinit}{M}
-      \field{sortinithash}{cfd219b90152c06204fab207bc6c7cab}
-      \field{extradatescope}{labelyear}
-      \field{labeldatesource}{}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{issn}{0368-4245}
-      \field{journaltitle}{Journal of the Society for Industrial and Applied Mathematics}
-      \field{month}{6}
-      \field{number}{2}
-      \field{title}{An {{Algorithm}} for {{Least-Squares Estimation}} of {{Nonlinear Parameters}}}
-      \field{urlday}{8}
-      \field{urlmonth}{5}
-      \field{urlyear}{2022}
-      \field{volume}{11}
-      \field{year}{1963}
-      \field{dateera}{ce}
-      \field{urldateera}{ce}
-      \field{pages}{431\bibrangedash 441}
-      \range{pages}{11}
-      \verb{doi}
-      \verb 10.1137/0111030
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/L759I57G/full-text.pdf
-      \endverb
-      \verb{urlraw}
-      \verb http://epubs.siam.org/doi/10.1137/0111030
-      \endverb
-      \verb{url}
-      \verb http://epubs.siam.org/doi/10.1137/0111030
-      \endverb
     \endentry
     \entry{Muhlhaus1987}{article}{}
       \name{author}{2}{}{%
@@ -647,59 +464,6 @@
       \field{dateera}{ce}
       \field{pages}{271\bibrangedash 283}
       \range{pages}{13}
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/PHXHYBS8/Mühlhaus, Vardoulakis - 1987 - The thickness of shear bands in granular materials.pdf
-      \endverb
-    \endentry
-    \entry{Nelder1965}{article}{}
-      \name{author}{2}{}{%
-        {{hash=f679d2c76561037caf851bc78e48e730}{%
-           family={Nelder},
-           familyi={N\bibinitperiod},
-           given={J.\bibnamedelimi A.},
-           giveni={J\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
-        {{hash=910a207c5358ae3442325672a3c22ade}{%
-           family={Mead},
-           familyi={M\bibinitperiod},
-           given={R.},
-           giveni={R\bibinitperiod}}}%
-      }
-      \strng{namehash}{84865b0f440e946ff4902ee3db0217ce}
-      \strng{fullhash}{84865b0f440e946ff4902ee3db0217ce}
-      \strng{bibnamehash}{84865b0f440e946ff4902ee3db0217ce}
-      \strng{authorbibnamehash}{84865b0f440e946ff4902ee3db0217ce}
-      \strng{authornamehash}{84865b0f440e946ff4902ee3db0217ce}
-      \strng{authorfullhash}{84865b0f440e946ff4902ee3db0217ce}
-      \field{sortinit}{N}
-      \field{sortinithash}{f7242c3ed3dc50029fca1be76c497c7c}
-      \field{extradatescope}{labelyear}
-      \field{labeldatesource}{}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{abstract}{A method is descipted for minimization of a function of n variables, which depends on the comparison of function values at the (n+1) vertices of the general simplex, followed by the replacement of the vertex with the highest value by another point. The simplex adapts itself to the local landscape, and contracts on the final minimum. The method is shown to be effective and computationally compact. A procedure is given for the estimation of the hessian matrix on the neighbourhood of the minimum, needed in statistical estimation problems.}
-      \field{day}{1}
-      \field{issn}{0010-4620}
-      \field{journaltitle}{The Computer Journal}
-      \field{month}{1}
-      \field{number}{4}
-      \field{title}{A {{Simplex Method}} for {{Function Minimization}}}
-      \field{volume}{7}
-      \field{year}{1965}
-      \field{dateera}{ce}
-      \field{pages}{308\bibrangedash 313}
-      \range{pages}{6}
-      \verb{doi}
-      \verb 10.1093/comjnl/7.4.308
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/YY4G9BJX/nelder1965.pdf
-      \endverb
-      \verb{urlraw}
-      \verb https://academic.oup.com/comjnl/article-lookup/doi/10.1093/comjnl/7.4.308
-      \endverb
-      \verb{url}
-      \verb https://academic.oup.com/comjnl/article-lookup/doi/10.1093/comjnl/7.4.308
-      \endverb
     \endentry
     \entry{Rackauckas2017}{article}{}
       \name{author}{2}{}{%
@@ -726,7 +490,6 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{DifferentialEquations.jl is a package for solving differential equations in Julia. It covers discrete equations (function maps, discrete stochastic (Gillespie/Markov) simulations), ordinary differential equations, stochastic differential equations, algebraic differential equations, delay differential equations, hybrid differential equations, jump diffusions, and (stochastic) partial differential equations. Through extensive use of multiple dispatch, metaprogramming, plot recipes, foreign function interfaces (FFI), and call-overloading, DifferentialEquations.jl offers a unified user interface to solve and analyze various forms of differential equations while not sacrificing features or performance. Many modern features are integrated into the solvers, such as allowing arbitrary user-defined number systems for high-precision and arithmetic with physical units, built-in multithreading and parallelism, and symbolic calculation of Jacobians. Integrated into the package is an algorithm testing and benchmarking suite to both ensure accuracy and serve as an easy way for researchers to develop and distribute their own methods. Together, these features build a highly extendable suite which is feature-rich and highly performant.}
       \field{issn}{2049-9647}
       \field{journaltitle}{Journal of Open Research Software}
       \field{title}{{{DifferentialEquations}}.Jl –{} {{A Performant}} and {{Feature-Rich Ecosystem}} for {{Solving Differential Equations}} in {{Julia}}}
@@ -735,9 +498,6 @@
       \field{dateera}{ce}
       \verb{doi}
       \verb 10.5334/jors.151
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/QLAGJJGS/Rackauckas, Nie - 2017 - DifferentialEquations.jl – A Performant and Feature-Rich Ecosystem for Solving Differential Equations in Juli.pdf
       \endverb
       \keyw{and dms1161621,and nsf grants dms1562176,equations,funding statement,high-precision,julia,metaprogramming,multiple dispatch,multithreading,ordinary differential equations,p50gm76516 and r01gm107264,partial differential,stochastic differential equations,supported by nih grants,the,this material is based,this work was partially,upon work supported by}
     \endentry
@@ -784,7 +544,6 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{A numerical model for thermo-hydro-mechanical strong couplings in an elasto-plastic Cosserat continuum is developed to explore the influence of frictional heating and thermal pore fluid pressurization on the strain localization phenomenon. This model allows specifically to study the complete stress–strain response of a rock specimen, as well as the size of the strain localization zone for a rock taking into account its microstructure. The numerical implementation in a finite element code is presented, matching adequately analytical solutions or results from other simulations found in the literature. Two different applications of the numerical model are also presented to highlight its capabilities. The first one is a biaxial test on a saturated weak sandstone, for which the influence on the stress–strain response of the characteristic size of the microstructure and of thermal pressurization is investigated. The second one is the rapid shearing of a mature fault zone in the brittle part of the lithosphere. In this example, the evolution of the thickness of the localized zone and the influence of the permeability change on the stress–strain response are studied.}
       \field{isbn}{0123456789}
       \field{issn}{07232632}
       \field{journaltitle}{Rock Mechanics and Rock Engineering}
@@ -797,9 +556,6 @@
       \range{pages}{17}
       \verb{doi}
       \verb 10.1007/s00603-018-1529-7
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/PJFMF57R/Rattez et al. - 2018 - Numerical Analysis of Strain Localization in Rocks with Thermo-hydro-mechanical Couplings Using Cosserat Continuu.pdf
       \endverb
       \verb{urlraw}
       \verb http://dx.doi.org/10.1007/s00603-018-1529-7
@@ -837,7 +593,6 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{A general constitutive model of crushable granular materials is developed within the context of large deformations. The time evolution equations for breakage, inelastic porous compaction and dilation, and distortional deformations are coupled by a yield surface and restrictions are imposed to ensure that these inelastic processes are dissipative. Some of the most salient mechanisms of such materials are described, including: (1) stiffness dependent on the breakage (a variable index of grading), porosity, and pressure; (2) critical comminution pressure and isotropic hardening, also dependent on the breakage and porosity; (3) jamming transition between solid and gaseous states; (4) a dilation law that embodies competition between porous compaction (due to the rate of breakage) and bulking (porous dilation at positive pressure due to the rate of inelastic distortional deformation); and finally, (5) the non-unique critical state relation between stress and porosity, in terms of the loading history and grading changes. ©{} 2011 Elsevier Ltd. All rights reserved.}
       \field{issn}{00207225}
       \field{journaltitle}{International Journal of Engineering Science}
       \field{number}{10}
@@ -849,9 +604,6 @@
       \range{pages}{19}
       \verb{doi}
       \verb 10.1016/j.ijengsci.2011.05.002
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/R3YHNM43/Rubin, Einav - 2011 - A large deformation breakage model of granular materials including porosity and inelastic distortional deformation.pdf
       \endverb
       \verb{urlraw}
       \verb http://dx.doi.org/10.1016/j.ijengsci.2011.05.002
@@ -891,7 +643,6 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{This paper explains why the critical state of sand is non-unique when expressed in terms of stress and void ratio only. For this purpose, a thermodynamically consistent, micromechanically inspired constitutive modelling framework with competing grain crushing and dilation is developed. While grain crushing is described through the theory of breakage mechanics, dilation is modelled in a novel way by acknowledging its negative contribution to the overall positive rate of dissipation. The competition between dilation and grain crushing underpinned by this framework yields a unique critical state in a space of stress, void ratio and breakage, in agreement with recent experiments. As an example, a simple constitutive model with only five mechanical parameters is proposed, which not only predicts the critical state but also quantitatively connects the full constitutive behaviour to key index properties related to grading- and breakage-dependent minimum and maximum densities.}
       \field{issn}{17517656}
       \field{journaltitle}{Geotechnique}
       \field{number}{9}
@@ -903,9 +654,6 @@
       \range{pages}{16}
       \verb{doi}
       \verb 10.1680/jgeot.14.P.164
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/8ZTUEY26/Tengattini, Das, Einav - 2016 - A constitutive modelling framework predicting critical state in sand undergoing crushing and dilation.pdf
       \endverb
       \keyw{Constitutive relations,Particle crushing/crushability,Sands}
     \endentry
@@ -926,7 +674,7 @@
         {Glasgow}%
       }
       \list{publisher}{1}{%
-        {Blackie Academic \textbackslash\& Professional}%
+        {Blackie Academic \& Professional}%
       }
       \strng{namehash}{49f59f449eeec36930e1676760a26985}
       \strng{fullhash}{49f59f449eeec36930e1676760a26985}
@@ -940,16 +688,12 @@
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{This book examines the experimental and theoretical aspects of the pre-failure and post-failure behavior of geomaterials within the frame of bifurcation theory. Coverage includes basic continuum mechanics for dry and fluid infiltrated porous media, bifurcation and stability analyses applied to layered geologic media and granular materials, and theories for generalized continua (Cosserat and gradient theories) as applied to materials with microstructure and in relation to strain localization phenomena.}
       \field{isbn}{0-7514-0214-1}
       \field{title}{Bifurcation Analysis in Geomechanics}
       \field{year}{1995}
       \field{dateera}{ce}
       \verb{doi}
       \verb 10.1201/9781482269383
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/X69UBFQX/Vardoulakis, Sulem - 1995 - Bifurcation analysis in geomechanics.pdf
       \endverb
     \endentry
     \entry{Yang2018}{article}{}
@@ -1008,9 +752,6 @@
       \range{pages}{4}
       \verb{doi}
       \verb 10.1680/jgeot.16.D.006
-      \endverb
-      \verb{file}
-      \verb /scratch/ncc/software/Zotero/storage/7WF4FAI5/Yang, Liu - 2016 - Shear wave velocity and stiffness of sand the role of non-plastic fines.pdf
       \endverb
       \keyw{dynamics,elasticity,laboratory tests,sands,stiffness}
     \endentry

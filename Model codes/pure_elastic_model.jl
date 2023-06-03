@@ -196,7 +196,7 @@ end
 
 @tensor function C_dash(#=γ_e::Array{Float64, 2}=#)::Array{Float64, 2}
     Cdash = zeros(Float64, (ndim, ndim))
-    #=# If statement for dealing with bad behaviour
+    #= If statement for dealing with bad behaviour
     if ε_v_e(γ_e) <= 0.0
         vol_strain = ε_v_e_ref
     else

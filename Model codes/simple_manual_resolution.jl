@@ -594,15 +594,15 @@ end
 
 stress_control = falses(3, 3)
 #stress_control[1, 1] = true
-stress_control[2, 2] = true
-stress_control[3, 3] = true
+#stress_control[2, 2] = true
+#stress_control[3, 3] = true
 couple_control = falses(3, 3)
 # Re-arrange to vector
 stress_control_vector = vcat(reshape(stress_control, (9)), reshape(couple_control, (9)))
 
 # Load rate
 γ_t_dot_applied = 0.0025
-γ_t_dot = transpose([γ_t_dot_applied 0. 0. 0. 0.0 0. 0. 0. 0.0])
+γ_t_dot = transpose([γ_t_dot_applied 0. 0. 0. -γ_t_dot_applied/2 0. 0. 0. -γ_t_dot_applied/2])
 κ_t_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
 ε_t_dot = vcat(γ_t_dot, κ_t_dot)
 τ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
