@@ -1,9 +1,0 @@
-[0] Config.pm:302> INFO - This is Biber 2.11
-[1] Config.pm:305> INFO - Logfile is 'Problem_description.blg'
-[49] biber:313> INFO - === Tue Sep 29, 2020, 17:04:39
-[92] Biber.pm:371> INFO - Reading 'Problem_description.bcf'
-[221] Biber.pm:857> INFO - Found 0 citekeys in bib section 0
-[235] Utils.pm:193> WARN - The file 'Problem_description.bcf' does not contain any citations!
-[249] bbl.pm:617> INFO - Writing 'Problem_description.bbl' with encoding 'UTF-8'
-[250] bbl.pm:720> INFO - Output to Problem_description.bbl
-[250] Biber.pm:110> INFO - WARNINGS: 1
