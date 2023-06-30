@@ -326,13 +326,27 @@ end
 # Now write some helper functions to make our life easier
 function dτdγ(B, φ, γ_e, dτdγ_val)
     γ_reshape = reshape(γ_e, (3, 3))
-    dτdγ_val[i, j, k, l] = ((1 - φ)^3)*(1 - θ_γ*B)*(ε_v_e(γ_e)*(φ_e_dot_prefactor(B, φ)*ε_v_e(γ_e) + 1)*Celastic_linear_part[i, j, k, l] + (2*φ_e_dot_prefactor(B, φ)*ε_v_e(γ_e) + 1)*C_bar[i, j]*γ_reshape[k, l])
+    for l in 1:3
+        for k in 1:3
+            for j in 1:3
+                for i in 1:3
+                    dτdγ_val[i, j, k, l] = ((1 - φ)^3)*(1 - θ_γ*B)*(ε_v_e(γ_e)*(φ_e_dot_prefactor(B, φ)*ε_v_e(γ_e) + 1)*Celastic_linear_part[i, j, k, l] + (2*φ_e_dot_prefactor(B, φ)*ε_v_e(γ_e) + 1)*C_bar[i, j]*γ_reshape[k, l])
+                end
+            end
+        end
+    end
     return dτdγ_val
 end
 
 
+function dcdφ(φ)
+    dcdφ_val = -(log(2*ν_g)*(2*ν_g)^(1/φ))/(φ^2)
+    return dcdφ_val
+end
+
+
 function dτdφ(B, φ, γ_e)
-    dτdφ_val = -3*((1 - φ)^2)*(1 - θ_γ*B)*(ε_v_e(γ_e)*C_matrix*γ_e + ((2*ν_g)^(1/φ))*(ε_v_e(γ_e)^2)*C_matrix*γ_e)
+    dτdφ_val = -((1 - φ)^2)*(1 - θ_γ*B)*(3*(1 + ((2*ν_g)^(1/φ))*ε_v_e(γ_e)) + (1 - φ)*(dcdφ(φ)*ε_v_e(γ_e)))*ε_v_e(γ_e)*C_matrix*γ_e 
     dτdφ_reshape = reshape(dτdφ_val, (3, 3))
     return dτdφ_reshape
 end

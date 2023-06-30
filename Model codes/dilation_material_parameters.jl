@@ -1,4 +1,4 @@
-# The configuration file that sets the material parameters
+#= The configuration file that sets the material parameters =#
 
 # Set the dimensionality
 const ndim = 3
@@ -36,7 +36,7 @@ const Gc = 3*G/(2*(h1 - h2))
 const L = 0.00001
 const H = 3*G/(2*(h3 + h4))
 const Hc = 3*G/(2*(h3 - h4))
-const ε_ref = 0.001
+const ε_ref = 0.1#0.001
 const φ_ref = 0.5
 const L_bar = 0.00001
 const Gc_bar = 3*ε_ref*((1 - φ_ref)^3)*G_bar/(2*(h1 - h2))
@@ -57,28 +57,10 @@ const p_frac = 0.8
 const B_nought = 0.0
 const φ_nought = (α_l + α_u)/2
 
-# Strain targets
-const γ_target = 0.02
-const t_max = 400
-const n_timesteps = t_max
-const strain_rate = γ_target/t_max
-const h = 1
-
+# Set the time integration parameters
 tmax = 150.0
 h_step = 0.5
-n_timesteps_simple = Int(ceil(tmax/h_step))
-
-# Numerical parameter for getting stiffness tensors
-const pet_factor = 1e-6
-
-# DEBUGGING MATERIAL PARAMETER, PERYZNA VISCOSITY
-const η = 7E-4
-
-# Numerical integration parameters (only dtmax and σ_res_tol useful for this model)
-const dt_max = t_max/100
-const σ_res_tol = 0.05
-const rate_independent = true
-const rate_norm_tol = 1e-6
+n_timesteps = Int(ceil(tmax/h_step))
 
 # Yield surface parameters
 const yield_surface_points = 200
@@ -89,7 +71,7 @@ const optimisation_iterations = 25
 const optimisation_x_tol = 0.0001
 
 # Set the save file for the data in julia's version of pickling
-save_folder = "/scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Data/undrained_triaxial/chi_0.0/"
+save_folder = "/scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Data/constant_volume_shear/experiment/"
 yield_save_filename = save_folder * "yield_surfaces.jld2"
 integration_save_filename = save_folder * "integration_results.jld2"
 optimisation_save_filename = save_folder * "optimisation_results.jld2"

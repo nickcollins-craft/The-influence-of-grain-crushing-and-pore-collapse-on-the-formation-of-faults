@@ -1,34 +1,35 @@
-#= This is a code to conduct the bifurcation analysis with one free n, and one n
-set to zero=#
+#= This is a code to conduct the bifurcation analysis with all n fixed, one to 1 and two to 0 =#
+
 using SymEngine
 using LinearAlgebra
 using PolynomialRoots
-#using Optim
-using NLopt
+using Optim
 using TensorOperations
 using FileIO
+using Plots
 include("dilation_material_parameters.jl")
 include("bifurcation_matrix.jl")
-#include("simple_manual_resolution.jl")
-load_results = load(integration_save_filename)
+load_folder = "/scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Data/constant_volume_shear/experiment/"
+load_results = load(load_folder * "integration_results.jld2")#load(integration_save_filename)
 Eepres = load_results["Eepres"]
 Fepres = load_results["Fepres"]
 Kepres = load_results["Kepres"]
 Mepres = load_results["Mepres"]
 Ires = load_results["Ires"]
 
+
 #= We start by simplifying and numericising the bifurcation matrix, and applying
 the rules constraining the normal vector=#
-b_m_s = [symbols("b_ms_s$i$j$t") for i in 1:6, j in 1:6, t in 1:n_timesteps_simple + 1]
-n_rules = [n[1], sqrt(1 - n[1]^2), 0]
-for t in 1:n_timesteps_simple + 1
+b_m_s = [symbols("b_ms_s$i$j$t") for i in 1:6, j in 1:6, t in 1:n_timesteps + 1]
+n_rules = [1, 0, 0]
+for t in 1:n_timesteps + 1
     b_m_s[:, :, t] = coefficient_matrix
-    for l in 1:3
-        for k in 1:3
-            for j in 1:3
-                for i in 1:3
-                    for bm_index2 in 1:6
-                        for bm_index1 in 1:6
+    for i in 1:3
+        for j in 1:3
+            for k in 1:3
+                for l in 1:3
+                    for bm_index1 in 1:6
+                        for bm_index2 in 1:6
                             b_m_s[bm_index1, bm_index2, t] = subs(b_m_s[bm_index1, bm_index2, t], n[i]=>n_rules[i])
                             b_m_s[bm_index1, bm_index2, t] = subs(b_m_s[bm_index1, bm_index2, t], Eepsym[i, j, k, l]=>Eepres[i, j, k, l, t], Fepsym[i, j, k, l]=>Fepres[i, j, k, l, t], Kepsym[i, j, k, l]=>Kepres[i, j, k, l, t], Mepsym[i, j, k, l]=>Mepres[i, j, k, l, t])
                             b_m_s[bm_index1, bm_index2, t] = subs(b_m_s[bm_index1, bm_index2, t], Irot=>Ires[t])
@@ -38,9 +39,10 @@ for t in 1:n_timesteps_simple + 1
             end
         end
     end
-    timer_percent = t/(n_timesteps_simple + 1)*100
+    timer_percent = t/(n_timesteps + 1)*100
     println("Numerical bifurcation matrix % complete: ", timer_percent)
 end
+
 
 
 # Define a general Levi-Civita function
@@ -57,7 +59,7 @@ end
 
 #= Get the characteristic polynomial as a function of the time, orientation,
 wavelength and value of sq =#
-num_mat = [symbols("nm_$t") for t in 1:n_timesteps_simple + 1]
+#num_mat = [symbols("nm_$t") for t in 1:n_timesteps + 1]
 fully_subbed = [symbols("fs$i$j") for i in 1:6, j in 1:6]
 L_mat = [symbols("lm$i$j") for i in 1:6, j in 1:6]
 U_mat = [symbols("um$i$j") for i in 1:6, j in 1:6]
@@ -75,7 +77,7 @@ r3_product = [symbols("r3") for l in 1:6, m in 1:6, o in 1:6]
 r4_product = [symbols("r4") for m in 1:6, o in 1:6]
 r5_product = [symbols("r5") for o in 1:6]
 polycoeff = [symbols("pc$i") for i in 1:7]
-function polynΛsq(t, b_m_s, fully_subbed, r1_product, r2_product, r3_product, r4_product, r5_product)
+function polyΛsq(t, r1_product, r2_product, r3_product, r4_product, r5_product)
     fully_subbed = b_m_s[:, :, t]
     #= We use the Levi-Civita tensor formulation of the Leibniz formula to get the
     determinant, but we help it out first by creating some auxiliaries =#
@@ -86,7 +88,7 @@ function polynΛsq(t, b_m_s, fully_subbed, r1_product, r2_product, r3_product, r
     row_5 = fully_subbed[5, :]
     row_6 = fully_subbed[6, :]
     @tensor begin
-        r1_product[j, k, l, m, o] = order_6_LC[i, j , k, l, m, o]*row_1[i]
+        r1_product[j, k, l, m, o] = order_6_LC[i, j, k, l, m, o]*row_1[i]
         r2_product[k, l, m, o] = r1_product[j, k, l, m, o]*row_2[j]
         r3_product[l, m, o] = r2_product[k, l, m, o]*row_3[k]
         r4_product[m, o] = r3_product[l, m, o]*row_4[l]
@@ -107,57 +109,35 @@ function polynΛsq(t, b_m_s, fully_subbed, r1_product, r2_product, r3_product, r
     return expanded_n_m_t
 end
 
+
 # Run a loop to get all the values of n_m_t
-n_m_t = [symbols("nm_$t") for t in 1:n_timesteps_simple +1]
-for t in 1:n_timesteps_simple + 1
-    n_m_t[t] = polynΛsq(t, b_m_s, fully_subbed, r1_product, r2_product, r3_product, r4_product, r5_product)
+n_m_t = [symbols("nm_$t") for t in 1:n_timesteps + 1]
+for t in 1:n_timesteps + 1
+    n_m_t[t] = polyΛsq(t, r1_product, r2_product, r3_product, r4_product, r5_product)
 end
 
+
 # Now write the function that returns the roots of the polynomial
-function srootfunc(t, n1res, Λres)
+function srootfunc(t, Λres)
     # Get the polynomial in clean powers of sq
-    subbed_poly = expand(subs(n_m_t[t], n[1]=>n1res, Λ=>Λres))
-    println("poly = ", subbed_poly)
+    subbed_poly = expand(subs(n_m_t[t], Λ=>Λres))
     # Get the polynomial coefficients, using an extremelly inelegant method
     for i in 1:7
         if i == 1
             # Get the s^0 entry
             polycoeff[i] = subs(subbed_poly, sq=>0)
-            #new_poly = subbed_poly
         else
-            # Construct a new polynomial that eliminates the previous power of s
-            println("i = ", i)
-            println("polycoeff[i - 1]*sq^(i - 2) = ", polycoeff[i - 1]*sq^(i - 2))
-            subbed_poly = expand(subbed_poly - polycoeff[i - 1]*sq^(i - 2))
-            println("new_poly = ", subbed_poly)
-            # Divide out the power that we are concerned with
-            polycoeff[i] = expand(subbed_poly/(sq^(i - 1)))
-            println("polycoeff[i] = ", polycoeff[i])
             # Start with all the powers of s
-            #polycoeff[i] = subbed_poly
-            polycoeff[i] = expand(subs(polycoeff[i], sq=>0))
-            println("polycoeff[i] = ", polycoeff[i])
-            #readline()
-            #println("polycoeff[i]_at_sub_in = ", polycoeff[i])
-            #=for j in 1:i
+            polycoeff[i] = subbed_poly
+            for j in 1:i
                 #= Get rid of the entries for the powers lower than what we are
                 concerned with =#
-                println("polycoeff[j]*sq^(j - 1) = ", expand(polycoeff[j]*sq^(j - 1)))
-                readline()
                 polycoeff[i] = expand(polycoeff[i] - polycoeff[j]*sq^(j - 1))
-                #polycoeff[i] = expand(polycoeff[i] - polycoeff[j]*sq^j)
-                #println("i = ", i)
-                #println("j = ", j)
-                #println("polycoeff[i]_at_elimination_of_j = ", polycoeff[i])
-                #readline()
-            end=#
+            end
             # Divide out the power that we are concerned with
-            #polycoeff[i] = expand(polycoeff[i]/(sq^(i - 1)))
-            #println("polycoeff[i]_at_division = ", polycoeff[i])
+            polycoeff[i] = expand(polycoeff[i]/(sq^(i - 1)))
             # Substitute in sq = 0 to kill the higher powers
-            #polycoeff[i] = subs(polycoeff[i], sq=>0)
-            #println("polycoeff[i]_at_substitution = ", polycoeff[i])
-            #readline()
+            polycoeff[i] = subs(polycoeff[i], sq=>0)
         end
     end
     #= Change the type of the polynomial coefficient from Basic to Complex so it
@@ -168,86 +148,62 @@ function srootfunc(t, n1res, Λres)
 end
 
 # Get the largest real part of the roots
-function srootmax(t, res_vec)
-    n1res = res_vec[1]
-    Λres = res_vec[2]
+function srootmax(t, Λres)
     #= Optim.jl only has minimisation methods, so we need to multiply the maximum
     value by -1 so that we find the minimum of -s, which I think is the same as
     maximising s =#
-    max_root = -1.0*maximum(real(srootfunc(t, n1res, Λres)))
-    println("max_root = ", max_root)
-    println("n1 = ", n1res)
-    println("Λ = ", Λres)
+    max_root = -1.0*maximum(real(srootfunc(t, Λres)))
     return max_root
 end
 
 
-#= Now find the values of Λ and n1 that maximise sq (we need to phrase as a
+#= Now find the value of Λ that maximises sq (we need to phrase as a
 minimisation problem because this is all that's in Optim) =#
-function smaxfunc(t, Λmax, n1guess, Λguess)
-    lower = [0.0, dmin]
-    upper = [1.0, Λmax]
-    initial_x = [n1guess, Λguess]
-    #inner_optimizer = NelderMead()
-    #results = optimize(res_vec -> srootmax(t, res_vec), lower, upper, initial_x, Fminbox(inner_optimizer), Optim.Options(x_tol=optimisation_x_tol, iterations=optimisation_iterations))
-    #minimiser = Optim.minimizer(results)
-    opt = Opt(:LN_NELDERMEAD, 2)
-    opt.min_objective = (res_vec, res_vec_grad) -> srootmax(t, res_vec)
-    opt.lower_bounds = lower
-    opt.upper_bounds = upper
-    #opt.ftol_abs = 1e-11
-    #opt.xtol_abs = optimisation_x_tol
-    #opt.maxeval = optimisation_iterations
-    (minf, minimiser, ret) = optimize(opt, initial_x)
+function smaxfunc(t, Λmax)
+    results = optimize(Λres -> srootmax(t, Λres), dmin, Λmax, Brent(); iterations=optimisation_iterations, abs_tol=optimisation_x_tol)
+    minimiser = Optim.minimizer(results)
     return minimiser
 end
 
 
 # Now get the values at each step
 function maximisation_run(Λmax)
-    Λmax_vec = zeros(Float64, (2, n_timesteps_simple + 1))
-    for t in 1:n_timesteps_simple + 1
+    Λmax_vec = zeros(Float64, (n_timesteps + 1))
+    for t in 1:n_timesteps + 1
         if t == 1
-            Λmax_vec[:, t] = smaxfunc(t, Λmax, 0.999, Λmax - 0.001)
+            Λmax_vec[t] = smaxfunc(t, Λmax)
         else
-            # Give it a bit of help to stop it getting stuck at the boundary
-            if Λmax_vec[2, t - 1] >= 0.9*Λmax
-                previous_n = 0.75
-                previous_Λ = 20.0
-            else
-                previous_n = Λmax_vec[1, t - 1]
-                previous_Λ = Λmax_vec[2, t - 1]
-            end
-            Λmax_vec[:, t] = smaxfunc(t, Λmax, previous_n, previous_Λ)
+            Λmax_vec[t] = smaxfunc(t, Λmax)
         end
     end
     return Λmax_vec
 end
 
-# Run it
-nΛvec = maximisation_run(Λmax_limit)
+Λvec = maximisation_run(Λmax_limit)
 
-#= Go back and work out if s is positive for the values we arrive at (i.e whether
-the localisation is active yet) =#
-function localisation_truth(res_vec)
-    truth_result = falses(n_timesteps_simple + 1)
-    for t in 1:n_timesteps_simple + 1
+
+# Calculate whether we actually have a localisation
+function localisation_truth(Λvec)
+    truth_result = falses(n_timesteps + 1)
+    for t in 1:n_timesteps + 1
         # Invert the sense because of how our optimisation works
-        if srootmax(t, res_vec[:, t]) < 0.0
+        if srootmax(t, Λvec[t]) < 0.0
             truth_result[t] = true
         end
     end
     return truth_result
 end
 
-localisation_truth_vec = localisation_truth(nΛvec)
+localisation_truth_vec = localisation_truth(Λvec)
 
 
-function imaginary_part(nΛvec)
-    imaginary = zeros(Complex, (n_timesteps_simple + 1))
-    for t in 1:n_timesteps_simple + 1
+#= Calculate whether we have an imaginary part (which might be contributing some
+oscillations that cause the band to move) =#
+function imaginary_part(Λvec)
+    imaginary = zeros(Complex, (n_timesteps + 1))
+    for t in 1:n_timesteps + 1
         # Load up all the roots once for efficiency
-        root_vector = srootfunc(t, nΛvec[1, t], nΛvec[2, t])
+        root_vector = srootfunc(t, Λvec[t])
         # Find the entry with the biggest real part
         max_index = findmax(real(root_vector))[2]
         # Get the complex part of that root
@@ -256,7 +212,19 @@ function imaginary_part(nΛvec)
     return imaginary
 end
 
-imaginary_vec = imaginary_part(nΛvec)
+imaginary_vec = imaginary_part(Λvec)
 
 # Save it
-save(optimisation_save_filename, Dict("nΛres"=>nΛvec, "loc_truth_res"=>localisation_truth_vec, "im_part_res"=>imaginary_vec))
+#save(optimisation_save_filename, Dict("nΛres"=>Λvec, "loc_truth_res"=>localisation_truth_vec, "im_part_res"=>imaginary_vec))
+
+Λ_vec = dmin:0.5:200
+sroot_values = zeros(Real, (length(Λ_vec), 6))
+for i in 1:length(Λ_vec)
+    sroot_values[i, :] = real(srootfunc(250, Λ_vec[i]))
+end
+gr()
+default(size=(1500, 1000), tickfont=10, guidefont=10, legendfontsize=10)
+Plots.font("serif")
+p1 = plot(Λ_vec,  sroot_values, label="")
+
+plot(p1)
