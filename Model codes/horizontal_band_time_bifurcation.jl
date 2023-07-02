@@ -16,6 +16,14 @@ Fepres = load_results["Fepres"]
 Kepres = load_results["Kepres"]
 Mepres = load_results["Mepres"]
 Ires = load_results["Ires"]
+for t in 1:n_timesteps + 1
+    println("Eepres[$t] = ", Eepres[:, :, :, :, t])
+    println("Fepres[$t] = ", Fepres[:, :, :, :, t])
+    println("Kepres[$t] = ", Kepres[:, :, :, :, t])
+    println("Mepres[$t] = ", Mepres[:, :, :, :, t])
+    readline()
+end
+
 
 
 #= We start by simplifying and numericising the bifurcation matrix, and applying

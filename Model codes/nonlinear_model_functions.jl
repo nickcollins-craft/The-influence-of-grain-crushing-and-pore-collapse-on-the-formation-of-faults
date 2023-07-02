@@ -74,7 +74,7 @@ end
 
 # Stress function
 function τ(B, φ, γ_e)
-    τ_val = ((1 - φ)^3)*(1 - θ_γ*B)*(ε_v_e(γ_e)*C_matrix*γ_e + ((2*ν_g)^(1/φ))*(ε_v_e(γ_e)^2)*C_matrix*γ_e)
+    τ_val = ((1 - φ)^3)*(1 - θ_γ*B)*ε_v_e(γ_e)*C_matrix*γ_e 
     return τ_val
 end
 
@@ -100,7 +100,7 @@ end
 
 # Couple stress function
 function μ(B, κ_e)
-    μ_val = (1 - θ_κ*B)*(dmax^2)*D_matrix*κ_e
+    μ_val = ((1 - φ)^3)*(1 - θ_κ*B)*(dmax^2)*D_matrix*κ_e
     return μ_val
 end
 
@@ -165,7 +165,7 @@ end
 # Porosity energy
 function Eφ(B, φ, γ_e)
     first_product = ε_v_e(γ_e)*C_matrix*γ_e
-    Eφ_val = -((p(B, φ, γ_e)/(1 - φ)) - 3*((1 - φ)^2)*((1/3)*(1 - θ_γ*B)*transpose(first_product)*γ_e))
+    Eφ_val = -(p(B, φ, γ_e)/(1 - φ)) + ((1 - φ)^2)*((1 - θ_γ*B)*transpose(first_product)*γ_e)
     return Eφ_val[1]
 end
 
@@ -325,12 +325,11 @@ end
 
 # Now write some helper functions to make our life easier
 function dτdγ(B, φ, γ_e, dτdγ_val)
-    γ_reshape = reshape(γ_e, (3, 3))
     for l in 1:3
         for k in 1:3
             for j in 1:3
                 for i in 1:3
-                    dτdγ_val[i, j, k, l] = ((1 - φ)^3)*(1 - θ_γ*B)*(ε_v_e(γ_e)*(φ_e_dot_prefactor(B, φ)*ε_v_e(γ_e) + 1)*Celastic_linear_part[i, j, k, l] + (2*φ_e_dot_prefactor(B, φ)*ε_v_e(γ_e) + 1)*C_bar[i, j]*γ_reshape[k, l])
+                    dτdγ_val[i, j, k, l] = 2*((1 - φ)^3)*(1 - θ_γ*B)*ε_v_e(γ_e)*Celastic_linear_part[i, j, k, l]
                 end
             end
         end
@@ -339,23 +338,152 @@ function dτdγ(B, φ, γ_e, dτdγ_val)
 end
 
 
-function dcdφ(φ)
-    dcdφ_val = -(log(2*ν_g)*(2*ν_g)^(1/φ))/(φ^2)
-    return dcdφ_val
-end
-
-
 function dτdφ(B, φ, γ_e)
-    dτdφ_val = -((1 - φ)^2)*(1 - θ_γ*B)*(3*(1 + ((2*ν_g)^(1/φ))*ε_v_e(γ_e)) + (1 - φ)*(dcdφ(φ)*ε_v_e(γ_e)))*ε_v_e(γ_e)*C_matrix*γ_e 
+    dτdφ_val = -3*((1 - φ)^2)*(1 - θ_γ*B)*ε_v_e(γ_e)*C_matrix*γ_e 
     dτdφ_reshape = reshape(dτdφ_val, (3, 3))
     return dτdφ_reshape
 end
 
 
 function dτdB(φ, γ_e)
-    dτdB_val = -θ_γ*((1 - φ)^3)*(ε_v_e(γ_e)*C_matrix*γ_e + ((2*ν_g)^(1/φ))*(ε_v_e(γ_e)^2)*C_matrix*γ_e)
+    dτdB_val = -θ_γ*((1 - φ)^3)*ε_v_e(γ_e)*C_matrix*γ_e
     dτdB_reshape = reshape(dτdB_val, (3, 3))
     return dτdB_reshape
+end
+
+
+function dμdκ(B, φ, dμdκ_val)
+    for l in 1:3
+        for k in 1:3
+            for j in 1:3
+                for i in 1:3
+                    dμdκ_val[i, j, k, l] = ((1 - φ)^3)*(1 - θ_κ*B)*(dmax^2)*Delastic_linear_part[i, j, k, l]
+                end
+            end
+        end
+    end
+    return dμdκ_val
+end
+
+
+function dμdB(φ, κ_e)
+    dμdB_val = -θ_κ*((1 - φ)^3)*(dmax^2)*D_matrix*κ_e
+    dμdB_reshape = reshape(dμdB_val, (3, 3))
+    return dμdB_reshape
+end
+
+
+function dμdφ(B, φ, κ_e)
+    dμdφ_val = -3*((1 - φ)^2)*(1 - θ_κ*B)*(dmax^2)*D_matrix*κ_e
+    dμdφ_reshape = reshape(dμdφ_val, (3, 3))
+    return dμdφ_reshape
+end
+
+
+# Now write some functions giving us the components of the bifurcation matrix
+function Eep_func(B, φ, γ_e, κ_e, λ_γ, dτdγ_val, Eep_val)
+    dτdγ_val = dτdγ(B, φ, γ_e, dτdγ_val)
+    dτdφ_val = dτdφ(B, φ, γ_e)
+    dτdB_val = dτdB(φ, γ_e)
+    dyΦdτ_val = reshape(dyΦdτ(B, φ, γ_e, κ_e), (3, 3))
+    plastic_strain_product = 0
+    for i in 1:3
+        for j in 1:3
+            plastic_strain_product = plastic_strain_product + λ_γ[i, j]*dyΦdτ_val[i, j]
+        end
+    end
+    τ_φ_and_B_product = dτdφ_val*dyΦdEφ(B, φ, γ_e, κ_e) + dτdB_val*dyΦdEB(B, φ, γ_e, κ_e)
+    for l in 1:3
+        for k in 1:3
+            for j in 1:3
+                for i in 1:3
+                    Eep_val[i, j, k, l] = (dτdγ_val[i, j, k, l] + dτdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*KroneckerDelta(k, l))*(1 - plastic_strain_product) + λ_γ[k, l]*τ_φ_and_B_product[i, j]
+                end
+            end
+        end
+    end
+    return Eep_val
+end
+
+
+function Fep_func(B, φ, γ_e, κ_e, λ_κ, dτdγ_val, Fep_val)
+    dτdγ_val = dτdγ(B, φ, γ_e, dτdγ_val)
+    dτdφ_val = dτdφ(B, φ, γ_e)
+    dτdB_val = dτdB(φ, γ_e)
+    dyΦdτ_val = reshape(dyΦdτ(B, φ, γ_e, κ_e), (3, 3))
+    plastic_strain_product = 0
+    for i in 1:3
+        for j in 1:3
+            plastic_strain_product = plastic_strain_product + λ_κ[i, j]*dyΦdτ_val[i, j]
+        end
+    end
+    τ_φ_and_B_product = dτdφ_val*dyΦdEφ(B, φ, γ_e, κ_e) + dτdB_val*dyΦdEB(B, φ, γ_e, κ_e)
+    for l in 1:3
+        for k in 1:3
+            for j in 1:3
+                for i in 1:3
+                    Fep_val[i, j, k, l] = -(dτdγ_val[i, j, k, l] + dτdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*KroneckerDelta(k, l))*plastic_strain_product + λ_κ[k, l]*(τ_φ_and_B_product[i, j])
+                end
+            end
+        end
+    end
+    return Fep_val
+end
+
+
+function Kep_func(B, φ, γ_e, κ_e, λ_γ, dμdκ_val, Kep_val)
+    dμdκ_val = dμdκ(B, φ, dμdκ_val)
+    dμdφ_val = dμdφ(B, φ, γ_e)
+    dμdB_val = dμdB(φ, γ_e)
+    dyΦdτ_val = reshape(dyΦdτ(B, φ, γ_e, κ_e), (3, 3))
+    dyΦdμ_val = reshape(dyΦdμ(B, φ, γ_e, κ_e), (3, 3))
+    plastic_strain_product = 0
+    plastic_curvature_product = 0
+    for i in 1:3
+        for j in 1:3
+            plastic_strain_product = plastic_strain_product + λ_γ[i, j]*dyΦdτ_val[i, j]
+            plastic_curvature_product = plastic_curvature_product + λ_γ[i, j]*dyΦdμ_val[i, j]
+        end
+    end
+    μ_φ_and_B_product = dμdφ_val*dyΦdEφ(B, φ, γ_e, κ_e) + dμdB_val*dyΦdEB(B, φ, γ_e, κ_e)
+    for l in 1:3
+        for k in 1:3
+            for j in 1:3
+                for i in 1:3
+                    Kep_val[i, j, k, l] = -dμdκ_val[i, j, k, l]*plastic_curvature_product + λ_γ[k, l]*μ_φ_and_B_product[i, j] + dμdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*KroneckerDelta(k, l)*(1 - plastic_strain_product)
+                end
+            end
+        end
+    end
+    return Kep_val
+end
+
+
+function Mep_func(B, φ, γ_e, κ_e, λ_κ, dμdκ_val, Mep_val)
+    dμdκ_val = dμdκ(B, φ, dμdκ_val)
+    dμdφ_val = dμdφ(B, φ, γ_e)
+    dμdB_val = dμdB(φ, γ_e)
+    dyΦdτ_val = reshape(dyΦdτ(B, φ, γ_e, κ_e), (3, 3))
+    dyΦdμ_val = reshape(dyΦdμ(B, φ, γ_e, κ_e), (3, 3))
+    plastic_strain_product = 0
+    plastic_curvature_product = 0
+    for i in 1:3
+        for j in 1:3
+            plastic_strain_product = plastic_strain_product + λ_κ[i, j]*dyΦdτ_val[i, j]
+            plastic_curvature_product = plastic_curvature_product + λ_κ[i, j]*dyΦdμ_val[i, j]
+        end
+    end
+    μ_φ_and_B_product = dμdφ_val*dyΦdEφ(B, φ, γ_e, κ_e) + dμdB_val*dyΦdEB(B, φ, γ_e, κ_e)
+    for l in 1:3
+        for k in 1:3
+            for j in 1:3
+                for i in 1:3
+                    Mep_val[i, j, k, l] = dμdκ_val[i, j, k, l]*(1 - plastic_curvature_product) + λ_κ[k, l]*μ_φ_and_B_product[i, j] - dμdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*KroneckerDelta(k, l)*plastic_strain_product
+                end
+            end
+        end
+    end
+    return Mep_val
 end
 
 

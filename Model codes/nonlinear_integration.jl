@@ -76,7 +76,13 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     κ_p_accumulated = zeros(Float64, (9))
     κ_t_accumulated = zeros(Float64, (9))
     # Declare holding values for the incremental stiffness calculations
-    dτdγ = zeros(Float64, (3, 3, 3, 3))
+    dτdγ_val = zeros(Float64, (3, 3, 3, 3))
+    dμdκ_val = zeros(Float64, (3, 3, 3, 3))
+    # Declare matrices for the instantaneous incremental stiffnesses
+    Eep = zeros(Float64, (3, 3, 3, 3))
+    Fep = zeros(Float64, (3, 3, 3, 3))
+    Kep = zeros(Float64, (3, 3, 3, 3))
+    Mep = zeros(Float64, (3, 3, 3, 3))
     # Declare storage matrices for the incremental stiffnesses
     Eep_vals = zeros(Float64, (3, 3, 3, 3, n_timesteps + 1))
     Fep_vals = zeros(Float64, (3, 3, 3, 3, n_timesteps + 1))
@@ -181,26 +187,11 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         λ_γ = λ*γ_t_dot_inv
         # We assume λ_κ is zero, as in the circumstances in which we need the tensors there are no curvatures present
         λ_κ = zeros(Float64, (3, 3))
-        # We calculate the partial derivative of the stress w.r.t. the elastic strain
-        γ_reshape = reshape(γ_e, (3, 3))
-        λ_sum = 0
-        plastic_reshape = reshape(dyΦdτ(B, φ, γ_e, κ_e), (3, 3))
-        dτdφ_val = dτdφ(B, φ, γ_e)
-        dτdB_val = dτdB(φ, γ_e)
-        for n_index in 1:3
-            for m_index in 1:3
-                λ_sum = λ_γ[m_index, n_index]*plastic_reshape[m_index, n_index]
-            end
-        end
-        for l in 1:3
-            for k in 1:3
-                for j in 1:3
-                    for i in 1:3
-                        Eep_vals[i, j, k, l, time_step] = (dτdγ[i, j, k, l] + dτdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*KroneckerDelta(k, l))*(1 - λ_sum) + λ_γ[k, l]*(dτdφ_val[i, j]*dyΦdEφ(B, φ, γ_e, κ_e) + dτdB_val[i, j]*dyΦdEB(B, φ, γ_e, κ_e))
-                    end
-                end
-            end
-        end
+        # Call the functions to calculate the incremental elasto-plastic stiffnesses
+        Eep = Eep_func(B, φ, γ_e, κ_e, λ_γ, dτdγ_val, Eep)
+        Fep = Fep_func(B, φ, γ_e, κ_e, λ_κ, dτdγ_val, Fep)
+        Kep = Kep_func(B, φ, γ_e, κ_e, λ_γ, dμdκ_val, Kep)
+        Mep = Mep_func(B, φ, γ_e, κ_e, λ_κ, dμdκ_val, Mep)
 
         # Save everything
         τ_vals[:, time_step] = τ(B, φ, γ_e)
@@ -233,8 +224,11 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         φ_e_dot_vals[time_step] = φ_e_dot_val
         φ_p_dot_vals[time_step] = φ_p_dot_val
         I_vals[time_step] = (π/60)*(1 - θ_I*B)*ρ*(dmax^5)
-        # We have saved Eep_vals above, Fep and Kep are zero when we don't have Cosserat effects active, so we save only Mep
-        Mep_vals[:, :, :, :, time_step] = (1 - θ_κ*B)*(dmax^2)*Delastic_linear_part
+        # Save all the incremental tensors as well (for completeness, even if Fep and Kep should be zero)
+        Eep_vals[:, :, :, :, time_step] = Eep
+        Fep_vals[:, :, :, :, time_step] = Fep
+        Kep_vals[:, :, :, :, time_step] = Kep
+        Mep_vals[:, :, :, :, time_step] = Mep
 
         # Print a tracking stress
         println("τ[1, 1] = ", τ_vals[1, time_step])
