@@ -39,9 +39,9 @@ const Hc = 3*G/(2*(h3 - h4))
 const ε_ref = 0.1#0.001
 const φ_ref = 0.5
 const L_bar = 0.00001
-const Gc_bar = 3*ε_ref*((1 - φ_ref)^3)*G_bar/(2*(h1 - h2))
-const H_bar = 3*ε_ref*((1 - φ_ref)^3)*G_bar/(2*(h3 + h4))
-const Hc_bar = 3*ε_ref*((1 - φ_ref)^3)*G_bar/(2*(h3 - h4))
+const Gc_bar = 3*ε_ref*G_bar/(2*(h1 - h2))#*((1 - φ_ref)^3)
+const H_bar = 3*ε_ref*G_bar/(2*(h3 + h4))#*((1 - φ_ref)^3)
+const Hc_bar = 3*ε_ref*G_bar/(2*(h3 - h4))#*((1 - φ_ref)^3)
 const θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 const θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
 const θ_I = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (dmin/dmax)^(3 - α)))
@@ -59,7 +59,7 @@ const φ_nought = (α_l + α_u)/2
 
 # Set the time integration parameters
 tmax = 150.0
-h_step = 0.5
+h_step = 5.0 #0.5  # Temporarily making this bigger so that when I'm experimenting with the bifurcation code that matrix recalculation is not too slow
 n_timesteps = Int(ceil(tmax/h_step))
 
 # Yield surface parameters

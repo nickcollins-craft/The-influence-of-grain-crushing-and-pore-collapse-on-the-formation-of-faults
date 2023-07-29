@@ -7,7 +7,7 @@ include("nonlinear_model_functions.jl")
 
 
 stress_control = falses(3, 3)
-#stress_control[1, 1] = true
+stress_control[1, 1] = true
 #stress_control[2, 2] = true
 #stress_control[3, 3] = true
 couple_control = falses(3, 3)

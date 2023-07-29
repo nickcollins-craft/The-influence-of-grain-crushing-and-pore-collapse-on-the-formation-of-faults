@@ -3,27 +3,20 @@
 using SymEngine
 using LinearAlgebra
 using PolynomialRoots
-using Optim
+using Optim#NLopt#
 using TensorOperations
 using FileIO
 using Plots
-include("dilation_material_parameters.jl")
+#include("dilation_material_parameters.jl")
+include("CBM_original_material_parameters.jl")
 include("bifurcation_matrix.jl")
 load_folder = "/scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Data/constant_volume_shear/experiment/"
-load_results = load(load_folder * "integration_results.jld2")#load(integration_save_filename)
+load_results = load(load_folder * "CBM_original_integration_results.jld2")#integration_results.jld2")#load(integration_save_filename)
 Eepres = load_results["Eepres"]
 Fepres = load_results["Fepres"]
 Kepres = load_results["Kepres"]
 Mepres = load_results["Mepres"]
 Ires = load_results["Ires"]
-for t in 1:n_timesteps + 1
-    println("Eepres[$t] = ", Eepres[:, :, :, :, t])
-    println("Fepres[$t] = ", Fepres[:, :, :, :, t])
-    println("Kepres[$t] = ", Kepres[:, :, :, :, t])
-    println("Mepres[$t] = ", Mepres[:, :, :, :, t])
-    readline()
-end
-
 
 
 #= We start by simplifying and numericising the bifurcation matrix, and applying
@@ -40,7 +33,7 @@ for t in 1:n_timesteps + 1
                         for bm_index2 in 1:6
                             b_m_s[bm_index1, bm_index2, t] = subs(b_m_s[bm_index1, bm_index2, t], n[i]=>n_rules[i])
                             b_m_s[bm_index1, bm_index2, t] = subs(b_m_s[bm_index1, bm_index2, t], Eepsym[i, j, k, l]=>Eepres[i, j, k, l, t], Fepsym[i, j, k, l]=>Fepres[i, j, k, l, t], Kepsym[i, j, k, l]=>Kepres[i, j, k, l, t], Mepsym[i, j, k, l]=>Mepres[i, j, k, l, t])
-                            b_m_s[bm_index1, bm_index2, t] = subs(b_m_s[bm_index1, bm_index2, t], Irot=>Ires[t])
+                            b_m_s[bm_index1, bm_index2, t] = subs(b_m_s[bm_index1, bm_index2, t], Irot=>Ires[t], ρval=>ρ)
                         end
                     end
                 end
@@ -50,7 +43,6 @@ for t in 1:n_timesteps + 1
     timer_percent = t/(n_timesteps + 1)*100
     println("Numerical bifurcation matrix % complete: ", timer_percent)
 end
-
 
 
 # Define a general Levi-Civita function
@@ -67,12 +59,8 @@ end
 
 #= Get the characteristic polynomial as a function of the time, orientation,
 wavelength and value of sq =#
-#num_mat = [symbols("nm_$t") for t in 1:n_timesteps + 1]
 fully_subbed = [symbols("fs$i$j") for i in 1:6, j in 1:6]
-L_mat = [symbols("lm$i$j") for i in 1:6, j in 1:6]
-U_mat = [symbols("um$i$j") for i in 1:6, j in 1:6]
-order_6_LC = [generalised_LeviCivita([i,j,k,l,m,o]) for i in 1:6, j in 1:6, k in 1:6, l in 1:6, m in 1:6, o in 1:6]
-#n_m_t = symbols(:n_m_t)
+order_6_LC = [generalised_LeviCivita([i, j, k, l, m, o]) for i in 1:6, j in 1:6, k in 1:6, l in 1:6, m in 1:6, o in 1:6]
 row_1 = [symbols("rw_$i") for i in 1:6]
 row_2 = [symbols("rw_$i") for i in 1:6]
 row_3 = [symbols("rw_$i") for i in 1:6]
@@ -85,6 +73,7 @@ r3_product = [symbols("r3") for l in 1:6, m in 1:6, o in 1:6]
 r4_product = [symbols("r4") for m in 1:6, o in 1:6]
 r5_product = [symbols("r5") for o in 1:6]
 polycoeff = [symbols("pc$i") for i in 1:7]
+polycoeff_aux = [symbols("pc$i") for i in 1:7]
 function polyΛsq(t, r1_product, r2_product, r3_product, r4_product, r5_product)
     fully_subbed = b_m_s[:, :, t]
     #= We use the Levi-Civita tensor formulation of the Leibniz formula to get the
@@ -118,10 +107,23 @@ function polyΛsq(t, r1_product, r2_product, r3_product, r4_product, r5_product)
 end
 
 
+# Try writing the polyΛsq function just using the determinant provided by Julia (why didn't I do this before???)
+function polyΛsq2(t)
+    """UNCLEAR IF I NEED THESE SEVERAL VARIABLES OR IF I CAN GET IT ONE HIT, JUST IMITATING THE STRUCTURE ABOVE"""
+    fully_subbed = b_m_s[:, :, t]
+    #n_m_t = symbols(:n_m_t)
+    n_m_t = det(fully_subbed)
+    expanded_n_m_t = expand(n_m_t)
+    return n_m_t#expanded_n_m_t
+end
+
+
 # Run a loop to get all the values of n_m_t
 n_m_t = [symbols("nm_$t") for t in 1:n_timesteps + 1]
+n_m_t_aux = [symbols("nm_$t") for t in 1:n_timesteps + 1]
 for t in 1:n_timesteps + 1
     n_m_t[t] = polyΛsq(t, r1_product, r2_product, r3_product, r4_product, r5_product)
+    n_m_t_aux[t] = polyΛsq2(t)
 end
 
 
@@ -155,6 +157,41 @@ function srootfunc(t, Λres)
     return root_vec
 end
 
+
+# Get the roots using the aux n_m_t
+function srootfunc2(t, Λres)
+    # Get the polynomial in clean powers of sq
+    subbed_poly_aux = expand(subs(n_m_t_aux[t], Λ=>Λres))
+    println("subbed_poly_aux = ", subbed_poly_aux)
+    # Get the polynomial coefficients, using an extremelly inelegant method
+    for i in 1:7
+        if i == 1
+            # Get the s^0 entry
+            polycoeff_aux[i] = subs(subbed_poly_aux, sq=>0)
+        else
+            # Start with all the powers of s
+            polycoeff_aux[i] = subbed_poly_aux
+            for j in 1:i
+                #= Get rid of the entries for the powers lower than what we are
+                concerned with =#
+                polycoeff_aux[i] = expand(polycoeff_aux[i] - polycoeff_aux[j]*sq^(j - 1))
+            end
+            # Divide out the power that we are concerned with
+            polycoeff_aux[i] = expand(polycoeff_aux[i]/(sq^(i - 1)))
+            # Substitute in sq = 0 to kill the higher powers
+            polycoeff_aux[i] = subs(polycoeff_aux[i], sq=>0)
+        end
+    end
+    println(polycoeff_aux)
+    readline()
+    #= Change the type of the polynomial coefficient from Basic to Complex so it
+    can play nicely with the optimisations which require proper numeric types =#
+    polycoeffN_aux = lambdify(polycoeff_aux)
+    root_vec_aux = roots(polycoeffN_aux)
+    return root_vec_aux
+end
+
+
 # Get the largest real part of the roots
 function srootmax(t, Λres)
     #= Optim.jl only has minimisation methods, so we need to multiply the maximum
@@ -165,12 +202,30 @@ function srootmax(t, Λres)
 end
 
 
+# Get the largest real part of the roots using the aux n_m_t
+function srootmax2(t, Λres)
+    max_root_aux = -1.0*maximum(real(srootfunc2(t, Λres)))
+    return max_root_aux
+end
+
+wooby = srootmax(5, 20.0)
+wooby2 = srootmax2(5, 20.0)
+println(wooby)
+println(wooby2)
+readline()
 #= Now find the value of Λ that maximises sq (we need to phrase as a
 minimisation problem because this is all that's in Optim) =#
 function smaxfunc(t, Λmax)
-    results = optimize(Λres -> srootmax(t, Λres), dmin, Λmax, Brent(); iterations=optimisation_iterations, abs_tol=optimisation_x_tol)
+    #opt = Opt(:LN_NELDERMEAD, 1)
+    #opt.min_objective = (Λres, grad) -> srootmax(t, Λres)
+    #opt.xtol_abs = optimisation_x_tol
+    #opt.lower_bounds = [dmin]
+    #opt.upper_bounds = [Λmax_limit]
+    #opt.ftol_abs = 1e-11
+    results = optimize(Λres -> srootmax(t, Λres), dmin, Λmax_limit, Brent(); iterations=optimisation_iterations, abs_tol=optimisation_x_tol)#Λmax, Brent(); iterations=optimisation_iterations, abs_tol=optimisation_x_tol)
     minimiser = Optim.minimizer(results)
-    return minimiser
+    #(minf, minimiser, ret) = optimize(opt, [Λmax])
+    return minimiser#[1]
 end
 
 
@@ -181,7 +236,7 @@ function maximisation_run(Λmax)
         if t == 1
             Λmax_vec[t] = smaxfunc(t, Λmax)
         else
-            Λmax_vec[t] = smaxfunc(t, Λmax)
+            Λmax_vec[t] = smaxfunc(t, Λmax_vec[t - 1])
         end
     end
     return Λmax_vec
@@ -222,17 +277,33 @@ end
 
 imaginary_vec = imaginary_part(Λvec)
 
+# Write the combination of the localisation truth and the maximisation to return only the wavelength when we have localisation
+localised_Λ = localisation_truth_vec.*Λvec
+
 # Save it
 #save(optimisation_save_filename, Dict("nΛres"=>Λvec, "loc_truth_res"=>localisation_truth_vec, "im_part_res"=>imaginary_vec))
 
-Λ_vec = dmin:0.5:200
-sroot_values = zeros(Real, (length(Λ_vec), 6))
-for i in 1:length(Λ_vec)
-    sroot_values[i, :] = real(srootfunc(250, Λ_vec[i]))
+Λ_range = dmin:0.5:20
+#sroot_values = zeros(Real, (n_timesteps + 1, length(Λ_range), 6))
+#for time_index in 1:n_timesteps + 1
+#    for Λ_index in 1:length(Λ_range)
+#        sroot_values[time_index, Λ_index, :] = real(srootfunc(time_index, Λ_range[Λ_index]))
+#    end
+#    for Λ_index in 1:length(Λ_range)
+#        sroot_values[time_index, Λ_index, :] = real(srootfunc(time_index, Λ_range[Λ_index]))
+#    end
+#    plot!(Λ_range, sroot_values[time_index, :, 1])
+#    readline()
+#end
+#tvec = 1:n_timesteps + 1
+pick_time = 100
+s_value = zeros(Real, (length(Λ_range), 6))
+for Λ_index in 1:length(Λ_range)
+    s_value[Λ_index, :] = real(srootfunc(pick_time, Λ_range[Λ_index]))
 end
 gr()
 default(size=(1500, 1000), tickfont=10, guidefont=10, legendfontsize=10)
 Plots.font("serif")
-p1 = plot(Λ_vec,  sroot_values, label="")
+p1 = plot(Λ_range, [s_value[:, 1], s_value[:, 2], s_value[:, 3], s_value[:, 4], s_value[:, 5], s_value[:, 6]], label="", ylims=(0.0, 1E6))#, xlim=(0, 20))
 
 plot(p1)
