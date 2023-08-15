@@ -18,23 +18,6 @@ Mepres = load_results["Mepres"]
 Ires = load_results["Ires"]
 
 
-#= First we declare a determinant function for a 6x6 matrix, because this is exactly the size where the built-in method starts experiencing problems
-(I think to do ) with the LU factorisation that it uses to calculate determinants. As a consequence there are s_bars in the denominator of the expression
-and we can't build the polynomial. =# 
-function my_det(six_by_six_matrix)
-    # This explicitly assemes the matrix is 6x6
-    det_val = 0
-    # Expand down the first column and use the built-in det function for the 5x5 minors
-    for i in 1:6
-        minor_truths = ones(Bool, 6)
-        minor_truths[i] = false
-        minor_matrix = six_by_six_matrix[minor_truths, minor_truths]
-        det_val = det_val + ((-1)^(i + 1))*six_by_six_matrix[i, 1]*det(minor_matrix)
-    end
-    return det_val
-end
-
-
 # We start the operations by simplifying and numericising the bifurcation matrix, and applying the rules constraining the normal vector
 b_m_s = zeros(Sym, (6, 6, n_timesteps + 1))
 n_rules = [1, 0, 0]
@@ -57,10 +40,22 @@ for t in 1:n_timesteps + 1
     println("Numerical bifurcation matrix % complete: ", timer_percent)
 end
 
+# In an extremely inelegant method, create a dummy matrix that we will find the determinant of
+@vars a_11 a_12 a_13 a_14 a_15 a_16 a_21 a_22 a_23 a_24 a_25 a_26 a_31 a_32 a_33 a_34 a_35 a_36 a_41 a_42 a_43 a_44 a_45 a_46 a_51 a_52 a_53 a_54 a_55 a_56 a_61 a_62 a_63 a_64 a_65 a_66
+my_matrix = [a_11 a_12 a_13 a_14 a_15 a_16; a_21 a_22 a_23 a_24 a_25 a_26; a_31 a_32 a_33 a_34 a_35 a_36; a_41 a_42 a_43 a_44 a_45 a_46; a_51 a_52 a_53 a_54 a_55 a_56; a_61 a_62 a_63 a_64 a_65 a_66]
+println("Start dummy matrix determinant")
+dummy_det = det(my_matrix)
+println("End dummy matrix determinant")
+
 # Now get the determinant of the bifurcation matrix as a function of time
 det_b_m_s = zeros(Sym, n_timesteps + 1)
 for t in 1:n_timesteps + 1
-    det_b_m_s[t] = my_det(b_m_s[:, :, t])
+    det_b_m_s[t] = dummy_det
+    for i in 1:6
+        for j in 1:6
+            det_b_m_s[t] = subs(det_b_m_s[t], "a_$i$j"=>b_m_s[i, j, t])
+        end
+    end
     timer_percent = t/(n_timesteps + 1)*100
     println("Determinant of bifurcation matrix % complete: ", timer_percent)
 end

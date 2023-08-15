@@ -99,24 +99,24 @@ end
 
 
 # Couple stress function
-function μ(B, κ_e)
+function μ(B, φ, κ_e)
     μ_val = ((1 - φ)^3)*(1 - θ_κ*B)*(dmax^2)*D_matrix*κ_e
     return μ_val
 end
 
 
-# Mean couple function
-function p_μ(B, κ_e)
-    μ_val = μ(B, κ_e)
+# Mean couple stress function
+function p_μ(B, φ, κ_e)
+    μ_val = μ(B, φ, κ_e)
     p_μ_val = (1/3)*(μ_val[1] + μ_val[5] + μ_val[9])
     return p_μ_val
 end
 
 
 # Deviatoric couple function
-function m_dev(B, κ_e)
-    μ_val = μ(B, κ_e)
-    p_μ_val = p_μ(B, κ_e)
+function m_dev(B, φ, κ_e)
+    μ_val = μ(B, φ, κ_e)
+    p_μ_val = p_μ(B, φ, κ_e)
     μ_val[1] = μ_val[1] - p_μ_val
     μ_val[5] = μ_val[5] - p_μ_val
     μ_val[9] = μ_val[9] - p_μ_val
@@ -131,10 +131,10 @@ function l_e(B)
 end
 
 
-# Deviatoric stress invariant
+# Second deviatoric stress invariant
 function q(B, φ, γ_e, κ_e)
     s_val = reshape(s_dev(B, φ, γ_e), (3, 3))
-    m_val = reshape(m_dev(B, κ_e), (3, 3))
+    m_val = reshape(m_dev(B, φ, κ_e), (3, 3))
     q_sum = 0
     for i in 1:3
         for j in 1:3
@@ -148,7 +148,7 @@ end
 
 # Total stress-like variables
 function σ(B, φ, ε_e)
-    σ_val = vcat(τ(B, φ, ε_e[1:9]), μ(B, ε_e[10:18]))
+    σ_val = vcat(τ(B, φ, ε_e[1:9]), μ(B, φ, ε_e[10:18]))
     return σ_val
 end
 
@@ -304,7 +304,7 @@ end
 
 function dyΦdμ(B, φ, γ_e, κ_e)
     # Maybe m should also just be (3, 3)?
-    m_val = reshape(m_dev(B, κ_e), (3, 3))
+    m_val = reshape(m_dev(B, φ, κ_e), (3, 3))
     m_val_T = transpose(m_val)
     κ_p_flow_val = reshape((2/((l_e(B)*M*p(B, φ, γ_e))^2))*(h3*m_val + h4*m_val_T), (9))
     return κ_p_flow_val
@@ -325,15 +325,7 @@ end
 
 # Now write some helper functions to make our life easier
 function dτdγ(B, φ, γ_e, dτdγ_val)
-    for l in 1:3
-        for k in 1:3
-            for j in 1:3
-                for i in 1:3
-                    dτdγ_val[i, j, k, l] = 2*((1 - φ)^3)*(1 - θ_γ*B)*ε_v_e(γ_e)*Celastic_linear_part[i, j, k, l]
-                end
-            end
-        end
-    end
+    dτdγ_val = 2*((1 - φ)^3)*(1 - θ_γ*B)*ε_v_e(γ_e)*Celastic_linear_part
     return dτdγ_val
 end
 
@@ -353,15 +345,7 @@ end
 
 
 function dμdκ(B, φ, dμdκ_val)
-    for l in 1:3
-        for k in 1:3
-            for j in 1:3
-                for i in 1:3
-                    dμdκ_val[i, j, k, l] = ((1 - φ)^3)*(1 - θ_κ*B)*(dmax^2)*Delastic_linear_part[i, j, k, l]
-                end
-            end
-        end
-    end
+    dμdκ_val = ((1 - φ)^3)*(1 - θ_κ*B)*(dmax^2)*Delastic_linear_part
     return dμdκ_val
 end
 
@@ -654,7 +638,7 @@ function scalar_plastic_corrector(trial_state, guess_state, current_state, γ_t_
 end
 
 
-# Write a smaller version of the scalar predictor-corrector that only uses λ and the stress-controlled entries)
+# Write a smaller version of the scalar predictor-corrector that only uses λ and the stress-controlled entries
 function minimal_scalar_residual(solver_variables, args_vec)
     # Get the components of the arguments out
     trial_state = args_vec[1]

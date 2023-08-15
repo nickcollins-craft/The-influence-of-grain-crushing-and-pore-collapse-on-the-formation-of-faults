@@ -130,7 +130,7 @@ in_terms_of = vcat(U, Ω_c)
 for i in 1:6
     for j in 1:6
         # Get the terms that give the U_jth item in the ith momentum equation and reduce the power of s
-        coefficient_matrix[i, j] = subs(solved_sans_exps[i], in_terms_of[j]=>1, s^2=>s_bar)
+        coefficient_matrix[i, j] = subs(solved_sans_exps[i], s^2=>s_bar)
         # Loop through and set all the other terms to zero so that we retrieve the coefficient of the term we want
         for k in 1:6
             if j != k
@@ -138,5 +138,6 @@ for i in 1:6
                 coefficient_matrix[i, j] = subs(coefficient_matrix[i, j], in_terms_of[k]=>0)
             end
         end
+        coefficient_matrix[i, j] = subs(coefficient_matrix[i, j], in_terms_of[j]=>1)
     end
 end

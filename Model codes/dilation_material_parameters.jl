@@ -59,7 +59,7 @@ const φ_nought = (α_l + α_u)/2
 
 # Set the time integration parameters
 tmax = 150.0
-h_step = 5.0 #0.5  # Temporarily making this bigger so that when I'm experimenting with the bifurcation code that matrix recalculation is not too slow
+h_step = 0.5 # 5.0 # Temporarily making this bigger so that when I'm experimenting with the bifurcation code that matrix recalculation is not too slow
 n_timesteps = Int(ceil(tmax/h_step))
 
 # Yield surface parameters

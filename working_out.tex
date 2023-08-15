@@ -1,0 +1,100 @@
+\documentclass[UKenglish, a4paper]{article}
+\usepackage{amsmath,graphicx,commath,authblk,subcaption,float,dsfont,amssymb,booktabs}
+\usepackage[utf8]{inputenc}
+\usepackage[UKenglish]{babel}
+\usepackage[a4paper,left=1.0cm,right=1.0cm,top=1.5cm,bottom=2cm]{geometry}
+\usepackage[textwidth=4.5cm,textsize=footnotesize]{todonotes}
+\usepackage[backend=biber,style=authoryear,bibstyle=authoryear,citestyle=authoryear-comp,natbib=true,maxcitenames=2,uniquelist=false,uniquename=false]{biblatex}
+% Temporarily add comment package to ignore big chuncks
+\usepackage{comment}
+\addbibresource{library.bib}
+\graphicspath{{Images/}{Images/Concept/}{Images/Constant_volume/Calibrated/}{Images/Constant_volume/Calibrated/Linear/}{Images/Constant_volume/Calibrated/Nonlinear/}{Images/Constant_volume/chi_sensitivity/Linear/}{Images/Constant_volume/zeta_sensitivity/Linear/}{Images/Constant_confining_stress/Calibrated/Linear/}{Images/Constant_confining_stress/chi_sensitivity/Linear/}{Images/Constant_confining_stress/zeta_sensitivity/Linear/}{Images/Drained_triaxial/Calibrated/Linear/}{Images/Drained_triaxial/chi_sensitivity/Linear/}{Images/Drained_triaxial/zeta_sensitivity/Linear/}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand\notencc[1]{\todo[author=NCC, fancyline, backgroundcolor=blue!20!white]{#1}}
+\newcommand{\EB}{E_{B}}
+\newcommand{\y}{y_{\textrm{mix}}}
+\newcommand{\stress}{\mathbf{\tau}}
+\newcommand{\couple}{\mathbf{\mu}}
+\newcommand{\strain}{\mathbf{\gamma}}
+\newcommand{\curvature}{\mathbf{\kappa}}
+\begin{document}
+	\title{Working out the original CBM with vectors and matrices rather than tensors}
+	\author{NCC}
+	\date{}
+	\maketitle
+	Start with breaking up the $\y$ expression until we hit $\lambda$:
+	\begin{align}
+	\dot{y}_{\textrm{mix}}&=0,\\
+	&=\frac{\partial\y}{\partial\stress}\dot{\stress}+\frac{\partial\y}{\partial\couple}\dot{\couple}+\frac{\partial\y}{\partial\EB}\dot{E}_{B}+\frac{\partial\y}{\partial B}\dot{B},\\
+	&=\frac{\partial\y}{\partial\stress}\left(\frac{\partial\stress}{\partial\strain^{e}}\dot{\strain}^{e}+\frac{\partial\stress}{\partial B}\dot{B}\right)+\frac{\partial\y}{\partial\couple}\left(\frac{\partial\couple}{\partial\curvature^{e}}\dot{\curvature}^{e}+\frac{\partial\couple}{\partial B}\dot{B}\right)+\frac{\partial\y}{\partial\EB}\left(\frac{\partial\EB}{\partial\strain^{e}}\dot{\strain}^{e}+\frac{\partial\EB}{\partial\curvature^{e}}\dot{\curvature}^{e}\right)+\frac{\partial\y}{\partial B}\dot{B},\\
+	&=\frac{\partial\y}{\partial\stress}\left(\frac{\partial\stress}{\partial\strain^{e}}\left(\dot{\strain}-\dot{\strain}^{p}\right)+\frac{\partial\stress}{\partial B}\dot{B}\right)+\frac{\partial\y}{\partial\couple}\left(\frac{\partial\couple}{\partial\curvature^{e}}\left(\dot{\curvature}-\dot{\curvature}^{p}\right)+\frac{\partial\couple}{\partial B}\dot{B}\right)+\frac{\partial\y}{\partial\EB}\left(\frac{\partial\EB}{\partial\strain^{e}}\left(\dot{\strain}-\dot{\strain}^{p}\right)+\frac{\partial\EB}{\partial\curvature^{e}}\left(\dot{\curvature}-\dot{\curvature}^{p}\right)\right)+\frac{\partial\y}{\partial B}\dot{B},\\
+	&=\frac{\partial\y}{\partial\stress}\left(\frac{\partial\stress}{\partial\strain^{e}}\left(\dot{\strain}-\lambda\frac{\partial y_{\Phi}}{\partial\stress}\right)+\frac{\partial\stress}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial\EB}\right)+\frac{\partial\y}{\partial\couple}\left(\frac{\partial\couple}{\partial\curvature^{e}}\left(\dot{\curvature}-\lambda\frac{\partial y_{\Phi}}{\partial\couple}\right)+\frac{\partial\couple}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial\EB}\right)\nonumber\\
+	 &\quad+\frac{\partial\y}{\partial\EB}\left(\frac{\partial\EB}{\partial\strain^{e}}\left(\dot{\strain}-\lambda\frac{\partial y_{\Phi}}{\partial\stress}\right)+\frac{\partial\EB}{\partial\curvature^{e}}\left(\dot{\curvature}-\lambda\frac{\partial y_{\Phi}}{\partial\couple}\right)\right)+\frac{\partial\y}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial\EB}.
+	\end{align}
+	Now we can re-arrange. The left hand side of the expression will be
+	\begin{equation}
+	\lambda\left[\frac{\partial\y}{\partial\stress}\left(\frac{\partial\stress}{\partial\strain^{e}}\frac{\partial y_{\Phi}}{\partial\stress}-\frac{\partial\stress}{\partial B}\frac{\partial y_{\Phi}}{\partial\EB}\right)+\frac{\partial\y}{\partial\couple}\left(\frac{\partial\couple}{\partial\curvature^{e}}\frac{\partial y_{\Phi}}{\partial\couple}-\frac{\partial\couple}{\partial B}\frac{\partial y_{\Phi}}{\partial\EB}\right)+\frac{\partial\y}{\partial\EB}\left(\frac{\partial\EB}{\partial\strain^{e}}\frac{\partial y_{\Phi}}{\partial\stress}+\frac{\partial\EB}{\partial\curvature^{e}}\frac{\partial y_{\Phi}}{\partial\couple}\right)-\frac{\partial\y}{\partial B}\frac{\partial y_{\Phi}}{\partial\EB}\right].
+	\end{equation}
+	The right hand side will be
+	\begin{equation}
+	\frac{\partial\y}{\partial\stress}\frac{\partial\stress}{\partial\strain^{e}}\dot{\strain}+\frac{\partial\y}{\partial\couple}\frac{\partial\couple}{\partial\curvature^{e}}\dot{\curvature}+\frac{\partial\y}{\partial\EB}\left(\frac{\partial\EB}{\partial\strain^{e}}\dot{\strain}+\frac{\partial\EB}{\partial\curvature^{e}}\dot{\curvature}\right).
+	\end{equation}
+	The right hand side re-arranges to the slightly more elegant
+	\begin{equation}
+	\left(\frac{\partial\y}{\partial\stress}\frac{\partial\stress}{\partial\strain^{e}}+\frac{\partial\y}{\partial\EB}\frac{\partial\EB}{\partial\strain^{e}}\right)\dot{\strain}+\left(\frac{\partial\y}{\partial\couple}\frac{\partial\couple}{\partial\curvature^{e}}+\frac{\partial\y}{\partial\EB}\frac{\partial\EB}{\partial\curvature^{e}}\right)\dot{\curvature}.
+	\end{equation}
+	$\lambda$ is given by RHS/LHS. It helps to organise the LHS (which will be the denominator) into groups:
+	\begin{align}
+	\textrm{stress part}&=\frac{\partial\y}{\partial\stress}\left(\frac{\partial\stress}{\partial\strain^{e}}\frac{\partial y_{\Phi}}{\partial\stress}-\frac{\partial\stress}{\partial B}\frac{\partial y_{\Phi}}{\partial\EB}\right),\\
+	\textrm{couple part}&=\frac{\partial\y}{\partial\couple}\left(\frac{\partial\couple}{\partial\curvature^{e}}\frac{\partial y_{\Phi}}{\partial\couple}-\frac{\partial\couple}{\partial B}\frac{\partial y_{\Phi}}{\partial\EB}\right),\\
+	\textrm{energy part}&=\frac{\partial\y}{\partial\EB}\left(\frac{\partial\EB}{\partial\strain^{e}}\frac{\partial y_{\Phi}}{\partial\stress}+\frac{\partial\EB}{\partial\curvature^{e}}\frac{\partial y_{\Phi}}{\partial\couple}\right),\\
+	\textrm{breakage part}&=\frac{\partial\y}{\partial B}\frac{\partial y_{\Phi}}{\partial\EB}.
+	\end{align}
+	We can also refer to the parts multiplying $\dot{\strain}$ and $\dot{\curvature}$:
+	\begin{align}
+	\lambda^{\strain}&=\left(\frac{\partial\y}{\partial\stress}\frac{\partial\stress}{\partial\strain^{e}}+\frac{\partial\y}{\partial\EB}\frac{\partial\EB}{\partial\strain^{e}}\right)/\textrm{LHS},\\
+	\lambda^{\curvature}&=\left(\frac{\partial\y}{\partial\couple}\frac{\partial\couple}{\partial\curvature^{e}}+\frac{\partial\y}{\partial\EB}\frac{\partial\EB}{\partial\curvature^{e}}\right)/\textrm{LHS}.
+	\end{align}
+	Now we can get the incremental stiffness tensors:
+	\begin{align}
+	\dot{\stress}&=\mathbf{E}^{ep}\dot{\strain}+\mathbf{F}^{ep}\dot{\curvature},\\
+	&=\frac{\partial\stress}{\partial\strain^{e}}\dot{\strain}^{e}+\frac{\partial\stress}{\partial B}\dot{B},\\
+	&=\frac{\partial\stress}{\partial\strain^{e}}\left(\dot{\strain}-\dot{\strain}^{p}\right)+\frac{\partial\stress}{\partial B}\dot{B},\\
+	&=\frac{\partial\stress}{\partial\strain^{e}}\left(\dot{\strain}-\lambda\frac{\partial y_{\Phi}}{\partial\stress}\right)+\frac{\partial\stress}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial\EB},\\
+	&=\frac{\partial\stress}{\partial\strain^{e}}\left(\dot{\strain}-\left(\lambda^{\strain}\dot{\strain}+\lambda^{\curvature}\dot{\curvature}\right)\frac{\partial y_{\Phi}}{\partial\stress}\right)+\frac{\partial\stress}{\partial B}\left(\lambda^{\strain}\dot{\strain}+\lambda^{\curvature}\dot{\curvature}\right)\frac{\partial y_{\Phi}}{\partial\EB},\\
+	&=\frac{\partial\stress}{\partial\strain^{e}}\left(1-\lambda^{\strain}\frac{\partial y_{\Phi}}{\partial\stress}\right)\dot{\strain}-\frac{\partial\stress}{\partial\strain^{e}}\lambda^{\curvature}\frac{\partial y_{\Phi}}{\partial\stress}\dot{\curvature}+\frac{\partial\stress}{\partial B}\lambda^{\strain}\frac{\partial y_{\Phi}}{\partial\EB}\dot{\strain}+\frac{\partial\stress}{\partial B}\lambda^{\curvature}\frac{\partial y_{\Phi}}{\partial\EB}\dot{\curvature},\\
+	\mathbf{E}^{ep}&=\frac{\partial\stress}{\partial\strain^{e}}\left(1-\lambda^{\strain}\frac{\partial y_{\Phi}}{\partial\stress}\right)+\frac{\partial\stress}{\partial B}\lambda^{\strain}\frac{\partial y_{\Phi}}{\partial\EB},\\
+	\mathbf{F}^{ep}&=-\frac{\partial\stress}{\partial\strain^{e}}\lambda^{\curvature}\frac{\partial y_{\Phi}}{\partial\stress}+\frac{\partial\stress}{\partial B}\lambda^{\curvature}\frac{\partial y_{\Phi}}{\partial\EB}.
+	\end{align}
+	\begin{align}
+	\dot{\couple}&=\mathbf{K}^{ep}\dot{\strain}+\mathbf{M}^{ep}\dot{\curvature},\\
+	&=\frac{\partial\couple}{\partial\curvature^{e}}\dot{\curvature}^{e}+\frac{\partial\couple}{\partial B}\dot{B},\\
+	&=\frac{\partial\couple}{\partial\curvature^{e}}\left(\dot{\curvature}-\dot{\curvature}^{p}\right)+\frac{\partial\couple}{\partial B}\dot{B},\\
+	&=\frac{\partial\couple}{\partial\curvature^{e}}\left(\dot{\curvature}-\lambda\frac{\partial y_{\Phi}}{\partial\couple}\right)+\frac{\partial\couple}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial\EB},\\
+	&=\frac{\partial\couple}{\partial\curvature^{e}}\left(\dot{\curvature}-\left(\lambda^{\strain}\dot{\strain}+\lambda^{\curvature}\dot{\curvature}\right)\frac{\partial y_{\Phi}}{\partial\couple}\right)+\frac{\partial\couple}{\partial B}\left(\lambda^{\strain}\dot{\strain}+\lambda^{\curvature}\dot{\curvature}\right)\frac{\partial y_{\Phi}}{\partial\EB},\\
+	&=-\frac{\partial\couple}{\partial\curvature^{e}}\lambda^{\strain}\frac{\partial y_{\Phi}}{\partial\couple}\dot{\strain}+\frac{\partial\couple}{\partial\curvature^{e}}\left(1-\lambda^{\curvature}\frac{\partial y_{\Phi}}{\partial\couple}\right)\dot{\curvature}+\frac{\partial\couple}{\partial B}\lambda^{\strain}\frac{\partial y_{\Phi}}{\partial\EB}\dot{\strain}+\frac{\partial\couple}{\partial B}\lambda^{\curvature}\frac{\partial y_{\Phi}}{\partial\EB}\dot{\curvature},\\
+	\mathbf{K}^{ep}&=-\frac{\partial\couple}{\partial\curvature^{e}}\lambda^{\strain}\frac{\partial y_{\Phi}}{\partial\couple}+\frac{\partial\couple}{\partial B}\lambda^{\strain}\frac{\partial y_{\Phi}}{\partial\EB},\\
+	\mathbf{M}^{ep}&=\frac{\partial\couple}{\partial\curvature^{e}}\left(1-\lambda^{\curvature}\frac{\partial y_{\Phi}}{\partial\couple}\right)+\frac{\partial\couple}{\partial B}\lambda^{\curvature}\frac{\partial y_{\Phi}}{\partial\EB}.
+	\end{align}
+	If we are in $h^{2}$-plasticity, then we have
+	\begin{align}
+	\mathbf{E}^{ep}&=\frac{\partial\stress}{\partial\strain^{e}}\left(1-(1+\y)^{\xi}\lambda^{\strain}\frac{\partial y_{\Phi}}{\partial\stress}\right)+(1+\y)^{\xi}\frac{\partial\stress}{\partial B}\lambda^{\strain}\frac{\partial y_{\Phi}}{\partial\EB},\\
+	\mathbf{F}^{ep}&=-(1+\y)^{\xi}\frac{\partial\stress}{\partial\strain^{e}}\lambda^{\curvature}\frac{\partial y_{\Phi}}{\partial\stress}+(1+\y)^{\xi}\frac{\partial\stress}{\partial B}\lambda^{\curvature}\frac{\partial y_{\Phi}}{\partial\EB},\\
+	\mathbf{K}^{ep}&=-(1+\y)^{\xi}\frac{\partial\couple}{\partial\curvature^{e}}\lambda^{\strain}\frac{\partial y_{\Phi}}{\partial\couple}+(1+\y)^{\xi}\frac{\partial\couple}{\partial B}\lambda^{\strain}\frac{\partial y_{\Phi}}{\partial\EB},\\
+	\mathbf{M}^{ep}&=\frac{\partial\couple}{\partial\curvature^{e}}\left(1-(1+\y)^{\xi}\lambda^{\curvature}\frac{\partial y_{\Phi}}{\partial\couple}\right)+(1+\y)^{\xi}\frac{\partial\couple}{\partial B}\lambda^{\curvature}\frac{\partial y_{\Phi}}{\partial\EB}.
+	\end{align}
+	However, normally we only really need to access these matrices for the LSA, where it's convenient to have them in their true fourth order tensor form. Thus,
+	\begin{align}
+	E^{ep}_{ijkl}&=\frac{\partial\stress_{ij}}{\partial\strain^{e}_{kl}}\left(1-\lambda^{\strain}_{mn}\frac{\partial y_{\Phi}}{\partial\stress_{mn}}\right)+\frac{\partial\stress_{ij}}{\partial B}\lambda^{\strain}_{kl}\frac{\partial y_{\Phi}}{\partial\EB},\\
+	F^{ep}_{ijkl}&=-\frac{\partial\stress_{ij}}{\partial\strain^{e}_{kl}}\lambda^{\curvature}_{mn}\frac{\partial y_{\Phi}}{\partial\stress_{mn}}+\frac{\partial\stress_{ij}}{\partial B}\lambda^{\curvature}_{kl}\frac{\partial y_{\Phi}}{\partial\EB},\\
+	K^{ep}_{ijkl}&=-\frac{\partial\couple_{ij}}{\partial\curvature^{e}_{kl}}\lambda^{\strain}_{mn}\frac{\partial y_{\Phi}}{\partial\couple_{mn}}+\frac{\partial\couple_{ij}}{\partial B}\lambda^{\strain}_{kl}\frac{\partial y_{\Phi}}{\partial\EB},\\
+	M^{ep}_{ijkl}&=\frac{\partial\couple_{ij}}{\partial\curvature^{e}_{kl}}\left(1-\lambda^{\curvature}_{mn}\frac{\partial y_{\Phi}}{\partial\couple_{mn}}\right)+\frac{\partial\couple_{ij}}{\partial B}\lambda^{\curvature}_{kl}\frac{\partial y_{\Phi}}{\partial\EB},
+	\end{align}
+	and in $h^{2}$:
+	\begin{align}
+	E^{ep}_{ijkl}&=\frac{\partial\stress_{ij}}{\partial\strain^{e}_{kl}}\left(1-(1+\y)^{\xi}\lambda^{\strain}_{mn}\frac{\partial y_{\Phi}}{\partial\stress_{mn}}\right)+(1+\y)^{\xi}\frac{\partial\stress_{ij}}{\partial B}\lambda^{\strain}_{kl}\frac{\partial y_{\Phi}}{\partial\EB},\\
+	F^{ep}_{ijkl}&=-(1+\y)^{\xi}\frac{\partial\stress_{ij}}{\partial\strain^{e}_{kl}}\lambda^{\curvature}_{mn}\frac{\partial y_{\Phi}}{\partial\stress_{mn}}+(1+\y)^{\xi}\frac{\partial\stress_{ij}}{\partial B}\lambda^{\curvature}_{kl}\frac{\partial y_{\Phi}}{\partial\EB},\\
+	K^{ep}_{ijkl}&=-(1+\y)^{\xi}\frac{\partial\couple_{ij}}{\partial\curvature^{e}_{kl}}\lambda^{\strain}_{mn}\frac{\partial y_{\Phi}}{\partial\couple_{mn}}+(1+\y)^{\xi}\frac{\partial\couple_{ij}}{\partial B}\lambda^{\strain}_{kl}\frac{\partial y_{\Phi}}{\partial\EB},\\
+	M^{ep}_{ijkl}&=\frac{\partial\couple_{ij}}{\partial\curvature^{e}_{kl}}\left(1-(1+\y)^{\xi}\lambda^{\curvature}_{mn}\frac{\partial y_{\Phi}}{\partial\couple_{mn}}\right)+(1+\y)^{\xi}\frac{\partial\couple_{ij}}{\partial B}\lambda^{\curvature}_{kl}\frac{\partial y_{\Phi}}{\partial\EB}.
+	\end{align}
+\end{document}

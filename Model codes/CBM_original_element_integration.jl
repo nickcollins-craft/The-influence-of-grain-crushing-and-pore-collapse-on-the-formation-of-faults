@@ -10,14 +10,14 @@ p_crit_zero = sqrt(2*K*Ec/θ_γ)
 
 #= Work out the initial confining elastic strain taking into account the
 possibility of non-zero breakage =#
-elastic_strain_initial = p_frac*p_crit_zero/(K*(1-θ_γ*B_nought))
+elastic_strain_initial = p_frac*p_crit_zero/(K*(1 - θ_γ*B_nought))
 
 # Stress control matrix. If 1, stress controlled entry, if 0 strain controlled
 stress_control = falses(ndim, ndim)
 couple_control = falses(ndim, ndim)
 # INSERT STRESS CONTROLS HERE IF NECESSARY
-stress_control[1, 1] = true
-#=couple_control[INDEX] = 1=#
+#stress_control[1, 1] = true
+#=couple_control[INDEX] = true=#
 
 # Weld together into general control vector
 control = [reshape(stress_control, ndim^2); reshape(couple_control, ndim^2)]
@@ -55,28 +55,28 @@ alg = Rodas5(autodiff=false)
 sol = solve(prob, alg, saveat=save_times, dtmax=0.5)
 # Get the state variables out and reshape them to their proper tensor form
 Bvals = sol[1, :]
-γ_e_vals = reshape(sol[2:10, :], (ndim, ndim, n_timesteps+1))
-κ_e_vals = reshape(sol[11:19, :], (ndim, ndim, n_timesteps+1))
-γdot_vals = reshape(sol[20:28, :], (ndim, ndim, n_timesteps+1))
-κdot_vals = reshape(sol[29:37, :], (ndim, ndim, n_timesteps+1))
-τdot_vals = reshape(sol[38:46, :], (ndim, ndim, n_timesteps+1))
-μdot_vals = reshape(sol[47:55, :], (ndim, ndim, n_timesteps+1))
+γ_e_vals = reshape(sol[2:10, :], (ndim, ndim, n_timesteps + 1))
+κ_e_vals = reshape(sol[11:19, :], (ndim, ndim, n_timesteps + 1))
+γdot_vals = reshape(sol[20:28, :], (ndim, ndim, n_timesteps + 1))
+κdot_vals = reshape(sol[29:37, :], (ndim, ndim, n_timesteps + 1))
+τdot_vals = reshape(sol[38:46, :], (ndim, ndim, n_timesteps + 1))
+μdot_vals = reshape(sol[47:55, :], (ndim, ndim, n_timesteps + 1))
 
 # Calculate the resultant stresses etc
 function associated_values()
-    stresses = zeros(Float64, (ndim, ndim, n_timesteps+1))
-    couples = zeros(Float64, (ndim, ndim, n_timesteps+1))
-    ps = zeros(Float64, (n_timesteps+1))
-    qs = zeros(Float64, (n_timesteps+1))
-    ymix_vals = zeros(Float64, (n_timesteps+1))
-    Eep_res = zeros(Float64, (ndim, ndim, ndim, ndim, n_timesteps+1))
-    Fep_res = zeros(Float64, (ndim, ndim, ndim, ndim, n_timesteps+1))
-    Kep_res = zeros(Float64, (ndim, ndim, ndim, ndim, n_timesteps+1))
-    Mep_res = zeros(Float64, (ndim, ndim, ndim, ndim, n_timesteps+1))
-    Ires = zeros(Float64, (n_timesteps+1))
-    total_strains = zeros(Float64, (ndim, ndim, n_timesteps+1))
-    total_curvatures = zeros(Float64, (ndim, ndim, n_timesteps+1))
-    for t in 1:n_timesteps+1
+    stresses = zeros(Float64, (ndim, ndim, n_timesteps + 1))
+    couples = zeros(Float64, (ndim, ndim, n_timesteps + 1))
+    ps = zeros(Float64, (n_timesteps + 1))
+    qs = zeros(Float64, (n_timesteps + 1))
+    ymix_vals = zeros(Float64, (n_timesteps + 1))
+    Eep_res = zeros(Float64, (ndim, ndim, ndim, ndim, n_timesteps + 1))
+    Fep_res = zeros(Float64, (ndim, ndim, ndim, ndim, n_timesteps + 1))
+    Kep_res = zeros(Float64, (ndim, ndim, ndim, ndim, n_timesteps + 1))
+    Mep_res = zeros(Float64, (ndim, ndim, ndim, ndim, n_timesteps + 1))
+    Ires = zeros(Float64, (n_timesteps + 1))
+    total_strains = zeros(Float64, (ndim, ndim, n_timesteps + 1))
+    total_curvatures = zeros(Float64, (ndim, ndim, n_timesteps + 1))
+    for t in 1:n_timesteps + 1
         stresses[:, :, t] = τ(Bvals[t], γ_e_vals[:, :, t])
         couples[:, :, t] = μ(Bvals[t], κ_e_vals[:, :, t])
         ps[t] = p(Bvals[t], γ_e_vals[:, :, t])
@@ -91,8 +91,8 @@ function associated_values()
             total_strains[:, :, t] = γ_e_vals[:, :, t]
             total_curvatures[:, :, t] = κ_e_vals[:, :, t]
         else
-            total_strains[:, :, t] = total_strains[:, :, t-1] + γdot_vals[:, :, t]
-            total_curvatures[:, :, t] = total_curvatures[:, :, t-1] + κdot_vals[:, :, t]
+            total_strains[:, :, t] = total_strains[:, :, t - 1] + γdot_vals[:, :, t]
+            total_curvatures[:, :, t] = total_curvatures[:, :, t - 1] + κdot_vals[:, :, t]
         end
     end
     return stresses, couples, ps, qs, ymix_vals, Eep_res, Fep_res, Kep_res, Mep_res, Ires, total_strains, total_curvatures

@@ -7,7 +7,7 @@ include("nonlinear_model_functions.jl")
 
 
 stress_control = falses(3, 3)
-stress_control[1, 1] = true
+#stress_control[1, 1] = true
 #stress_control[2, 2] = true
 #stress_control[3, 3] = true
 couple_control = falses(3, 3)
@@ -195,7 +195,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
 
         # Save everything
         τ_vals[:, time_step] = τ(B, φ, γ_e)
-        μ_vals[:, time_step] = μ(B, κ_e)
+        μ_vals[:, time_step] = μ(B, φ, κ_e)
         γ_e_vals[:, time_step] = γ_e
         γ_e_v_vals[time_step] = ε_v_e(γ_e)
         κ_e_vals[:, time_step] = κ_e
@@ -223,8 +223,8 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         φ_dot_vals[time_step] = φ_dot_val
         φ_e_dot_vals[time_step] = φ_e_dot_val
         φ_p_dot_vals[time_step] = φ_p_dot_val
-        I_vals[time_step] = (π/60)*(1 - θ_I*B)*ρ*(dmax^5)
-        # Save all the incremental tensors as well (for completeness, even if Fep and Kep should be zero)
+        I_vals[time_step] = (π/60)*(1 - φ)*(1 - θ_I*B)*ρ*(dmax^5)
+        # Save all the incremental tensors as well
         Eep_vals[:, :, :, :, time_step] = Eep
         Fep_vals[:, :, :, :, time_step] = Fep
         Kep_vals[:, :, :, :, time_step] = Kep
@@ -280,13 +280,13 @@ Ires = results[34]
 time_vec = 1:n_timesteps + 1
 
 # Now save them
-save(integration_save_filename, Dict("Bres"=>Bres, "φres"=>φres, "γeres"=>γeres,
+#=save(integration_save_filename, Dict("Bres"=>Bres, "φres"=>φres, "γeres"=>γeres,
 "εveres"=>εveres,"κeres"=>κeres, "τres"=>τres, "μres"=>μres, "pres"=>pres, "qres"=>qres,
 "yres"=>yres, "Fres"=>Fres, "EBres"=>EBres, "ωres"=>ωres, "Eepres"=>Eepres, "Fepres"=>Fepres,
 "Kepres"=>Kepres, "Mepres"=>Mepres, "γtotres"=>γtotres, "κtotres"=>κtotres, "χres"=>χres,
 "γpres"=>γpres, "κpres"=>κpres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres,
 "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "Bdotres"=>Bdotres,
-"φdotres"=>φdotres, "φedotres"=>φedotres, "φpdotres"=>φpdotres, "λres"=>λres, "Ires"=>Ires))
+"φdotres"=>φdotres, "φedotres"=>φedotres, "φpdotres"=>φpdotres, "λres"=>λres, "Ires"=>Ires))=#
 
 println("B_max = ", last(Bres))
 
