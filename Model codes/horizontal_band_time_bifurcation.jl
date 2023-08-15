@@ -7,10 +7,10 @@ using NLopt#Optim#
 using FileIO
 using Plots
 #include("dilation_material_parameters.jl")
-include("CBM_original_material_parameters.jl")
+include("CBM_new_material_parameters.jl")
 include("bifurcation_matrix.jl")
 load_folder = "/scratch/ncollins/Desktop/Cosserat Breakage Mechanics/Data/constant_volume_shear/experiment/"
-load_results = load(load_folder * "CBM_original_integration_results.jld2")#integration_results.jld2")#load(integration_save_filename)
+load_results = load(load_folder * "CBM_original_integration_results.jld2")
 Eepres = load_results["Eepres"]
 Fepres = load_results["Fepres"]
 Kepres = load_results["Kepres"]
