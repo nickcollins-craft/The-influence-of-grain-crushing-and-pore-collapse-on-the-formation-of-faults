@@ -1,5 +1,4 @@
-#= This is a code to integrate the Cosserat Breakage Mechanics model under
-arbitrary boundary conditions i.e. with stress, strain or mixed controls=#
+#= This is a code to integrate the Cosserat Breakage Mechanics model under arbitrary boundary conditions i.e. with stress, strain or mixed controls=#
 using Plots
 using LaTeXStrings
 using FileIO
@@ -222,7 +221,139 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
 end
 
 
+function loading_protocol_h_squared(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B)
+    τ_vals = zeros(Float64, (9, n_timesteps + 1))
+    μ_vals = zeros(Float64, (9, n_timesteps + 1))
+    γ_e_vals = zeros(Float64, (9, n_timesteps + 1))
+    κ_e_vals = zeros(Float64, (9, n_timesteps + 1))
+    y_vals = zeros(Float64, (n_timesteps + 1))
+    γ_e_dot_vals = zeros(Float64, (9, n_timesteps + 1))
+    γ_p_dot_vals = zeros(Float64, (9, n_timesteps + 1))
+    γ_t_dot_vals = zeros(Float64, (9, n_timesteps + 1))
+    γ_p_acc_vals = zeros(Float64, (9, n_timesteps + 1))
+    γ_t_acc_vals = zeros(Float64, (9, n_timesteps + 1))
+    κ_e_dot_vals = zeros(Float64, (9, n_timesteps + 1))
+    κ_p_dot_vals = zeros(Float64, (9, n_timesteps + 1))
+    κ_t_dot_vals = zeros(Float64, (9, n_timesteps + 1))
+    κ_p_acc_vals = zeros(Float64, (9, n_timesteps + 1))
+    κ_t_acc_vals = zeros(Float64, (9, n_timesteps + 1))
+    p_vals = zeros(Float64, (n_timesteps + 1))
+    q_vals = zeros(Float64, (n_timesteps + 1))
+    B_vals = zeros(Float64, (n_timesteps + 1))
+    B_dot_vals = zeros(Float64, (n_timesteps + 1))
+    EB_vals = zeros(Float64, (n_timesteps + 1))
+    λ_vals = zeros(Float64, (n_timesteps + 1))
+    I_vals = zeros(Float64, (n_timesteps + 1))
+    # Declare a holding value for the plastic and total strains and curvatures
+    γ_p_accumulated = zeros(Float64, (9))
+    γ_t_accumulated = zeros(Float64, (9))
+    κ_p_accumulated = zeros(Float64, (9))
+    κ_t_accumulated = zeros(Float64, (9))
+    # Declare storage matrices for the incremental stiffnesses
+    Eep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    Fep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    Kep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+
+    # If there is stress control, pre-allocate the stiffness matrices we will use to estimate the total strain rates
+    if sum(stress_control_vector) >= 1
+        # First allocate a big stiffness matrix
+        stiffness = zeros(Float64, (18, 18))
+        # Create a generic vector combining the stress and strain rates
+        ε_dot = vcat(γ_t_dot, κ_t_dot)
+    end
+
+    # Loop through time
+    for time_step in 1:n_timesteps + 1
+        # Do the required calculations if there is stress control to determine the strain and curvature rates to feed to the RK4 integrator
+        if sum(stress_control_vector) >= 1
+            stiffness[1:9, 1:9] = Eep_h_squared(B, γ_e, κ_e)
+            stiffness[1:9, 10:18] = Fep_h_squared(B, γ_e, κ_e)
+            stiffness[10:18, 1:9] = Kep_h_squared(B, γ_e, κ_e)
+            stiffness[10:18, 10:18] = Mep_h_squared(B, γ_e, κ_e)
+            # Then chop it up into the bits we need (we don't need all submatrices)
+            stiffness_KK = stiffness[stress_control_vector, .!stress_control_vector]
+            stiffness_KU = stiffness[stress_control_vector, stress_control_vector]
+            stiffness_KU_inv = inv(stiffness_KU)
+            # First calculate the unknown strain rates corresponding to known stress rates
+            ε_dot_u = stiffness_KU_inv*((σ_dot[stress_control_vector] - stiffness_KK*ε_t_dot[.!stress_control_vector]))
+            # Replace unknown strain rate with calculated result
+            j = 1
+            for i = 1:size(ε_dot)[1]
+                if stress_control_vector[i] == 1
+                    ε_dot[i] = ε_dot_u[j]
+                    j = j + 1
+                end
+            end
+            # Now get the strain and curvature rates back out
+            γ_t_dot = ε_dot[1:9]
+            κ_t_dot = ε_dot[10:18]
+        end
+        integration_results = RK4(B, γ_e, κ_e, γ_t_dot, κ_t_dot, h_step)
+        B_update = integration_results[1]
+        γ_e_update = integration_results[2]
+        κ_e_update = integration_results[3]
+        γ_e_dot = (γ_e_update - γ_e)/h_step
+        γ_p_dot_val = γ_t_dot - γ_e_dot
+        κ_e_dot = (κ_e_update - κ_e)/h_step
+        κ_p_dot_val = κ_t_dot - κ_e_dot
+        B_dot_val = (B_update - B)/h_step
+        B = B_update
+        γ_e = γ_e_update
+        κ_e = κ_e_update
+        
+        γ_p_accumulated = γ_p_accumulated + h_step*γ_p_dot_val
+        γ_t_accumulated = γ_t_accumulated + h_step*γ_t_dot
+        κ_p_accumulated = κ_p_accumulated + h_step*κ_p_dot_val
+        κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
+ 
+        # Call the functions to calculate the incremental elasto-plastic stiffnesses
+        Eep_val = Eep_h_squared(B, γ_e, κ_e)
+        Fep_val = Fep_h_squared(B, γ_e, κ_e)
+        Kep_val = Kep_h_squared(B, γ_e, κ_e)
+        Mep_val = Mep_h_squared(B, γ_e, κ_e)
+
+        # Save everything
+        τ_vals[:, time_step] = τ(B, γ_e)
+        μ_vals[:, time_step] = μ(B, κ_e)
+        γ_e_vals[:, time_step] = γ_e
+        κ_e_vals[:, time_step] = κ_e
+        y_vals[time_step] = ymix(B, γ_e, κ_e)
+        γ_e_dot_vals[:, time_step] = γ_e_dot
+        γ_p_dot_vals[:, time_step] = γ_p_dot_val
+        γ_t_dot_vals[:, time_step] = γ_t_dot
+        γ_p_acc_vals[:, time_step] = γ_p_accumulated
+        γ_t_acc_vals[:, time_step] = γ_t_accumulated
+        κ_e_dot_vals[:, time_step] = κ_e_dot
+        κ_p_dot_vals[:, time_step] = κ_p_dot_val
+        κ_t_dot_vals[:, time_step] = κ_t_dot
+        κ_p_acc_vals[:, time_step] = κ_p_accumulated
+        κ_t_acc_vals[:, time_step] = κ_t_accumulated
+        p_vals[time_step] = p(B, γ_e)
+        q_vals[time_step] = q(B, γ_e, κ_e)
+        B_vals[time_step] = B
+        B_dot_vals[time_step] = B_dot_val
+        EB_vals[time_step] = EB(γ_e, κ_e)
+        λ_vals[time_step] = λfunc(B, γ_e, κ_e, γtotdot, κtotdot)
+        I_vals[time_step] = (π/60)*(1 - θ_I*B)*ρ*(dmax^5)
+        # Save all the incremental tensors as well
+        Eep_vals[:, :, time_step] = Eep_val
+        Fep_vals[:, :, time_step] = Fep_val
+        Kep_vals[:, :, time_step] = Kep_val
+        Mep_vals[:, :, time_step] = Mep_val
+
+        # Print a tracking stress
+        println("τ[1, 1] = ", τ_vals[1, time_step])
+        println("τ[2, 2] = ", τ_vals[5, time_step])
+        println("τ[3, 3] = ", τ_vals[9, time_step])
+        println("y = ", y_vals[time_step])
+    end
+    return τ_vals, μ_vals, γ_e_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, EB_vals, λ_vals, I_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals
+end
+
+
 results = loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, λ)
+#results = loading_protocol_h_squared(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B)
 τres = reshape(results[1], (3, 3, n_timesteps + 1))
 μres = reshape(results[2], (3, 3, n_timesteps + 1))
 γeres = reshape(results[3], (3, 3, n_timesteps + 1))

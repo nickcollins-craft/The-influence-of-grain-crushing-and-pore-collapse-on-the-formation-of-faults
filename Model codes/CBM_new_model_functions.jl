@@ -302,7 +302,7 @@ end
 
 # Finally we function the plastic multiplier λ
 function λfunc(B, γ_e, κ_e, γtotdot, κtotdot)
-    λ_val = transpose(λγ(B, γ_e, κ_e))*γtotdot + transpose(λκ(B, γ_e, κ_e))*κtotdot
+    λ_val = dot(λγ(B, γ_e, κ_e), γtotdot) + dot(λκ(B, γ_e, κ_e), κtotdot)
     return λ_val[1]
 end
 
@@ -406,25 +406,37 @@ end
 
 # We can write them in in h²plasticity form too
 function Eep_h_squared(B, γ_e, κ_e)
-    Eep_val = dτdγ(B)*(1. - ((1 + ymix(B, γ_e, κ_e))^ξ)*λγ(B, γ_e, κ_e)*dyΦdτ(B, γ_e, κ_e)) + ((1. + ymix(B, γ_e, κ_e))^ξ)*dτdB(γ_e)*λγ(B, γ_e, κ_e)*dyΦdEB(B)
+    λ_γ_val = λγ(B, γ_e, κ_e)
+    first_product = transpose(λ_γ_val)*dyΦdτ(B, γ_e, κ_e)
+    second_product = dτdB(γ_e)*λ_γ_val'
+    Eep_val = dτdγ(B)*(1. - ((1 + ymix(B, γ_e, κ_e))^ξ)*first_product[1]) + ((1. + ymix(B, γ_e, κ_e))^ξ)*second_product*dyΦdEB(B)
     return Eep_val
 end
 
 
 function Fep_h_squared(B, γ_e, κ_e)
-    Fep_val = -((1 + ymix(B, γ_e, κ_e))^ξ)*dτdγ(B)*λκ(B, γ_e, κ_e)*dyΦdτ(B, γ_e, κ_e) + ((1. + ymix(B, γ_e, κ_e))^ξ)*dτdB(γ_e)*λκ(B, γ_e, κ_e)*dyΦdEB(B)
+    λ_κ_val = λκ(B, γ_e, κ_e)
+    first_product = transpose(λ_κ_val)*dyΦdτ(B, γ_e, κ_e)
+    second_product = dτdB(γ_e)*λ_κ_val'
+    Fep_val = -((1 + ymix(B, γ_e, κ_e))^ξ)*dτdγ(B)*first_product[1] + ((1. + ymix(B, γ_e, κ_e))^ξ)*second_product*dyΦdEB(B)
     return Fep_val
 end
 
 
 function Kep_h_squared(B, γ_e, κ_e)
-    Kep_val = -((1 + ymix(B, γ_e, κ_e))^ξ)*dμdκ(B)*λγ(B, γ_e, κ_e)*dyΦdμ(B, γ_e, κ_e) + ((1. + ymix(B, γ_e, κ_e))^ξ)*dμdB(γ_e)*λγ(B, γ_e, κ_e)*dyΦdEB(B)
+    λ_γ_val = λγ(B, γ_e, κ_e)
+    first_product = transpose(λ_γ_val)*dyΦdμ(B, γ_e, κ_e)
+    second_product = dμdB(γ_e)*λ_γ_val'
+    Kep_val = -((1 + ymix(B, γ_e, κ_e))^ξ)*dμdκ(B)*first_product[1] + ((1. + ymix(B, γ_e, κ_e))^ξ)*second_product*dyΦdEB(B)
     return Kep_val
 end
 
 
 function Mep_h_squared(B, γ_e, κ_e)
-    Mep_val = dμdκ(B)*(1 - ((1 + ymix(B, γ_e, κ_e))^ξ)*λκ(B, γ_e, κ_e)*dyΦdμ(B, γ_e, κ_e)) + ((1. + ymix(B, γ_e, κ_e))^ξ)*dμdB(γ_e)*λκ(B, γ_e, κ_e)*dyΦdEB(B)
+    λ_κ_val = λκ(B, γ_e, κ_e)
+    first_product = transpose(λ_κ_val)*dyΦdμ(B, γ_e, κ_e)
+    second_product = dμdB(γ_e)*λ_κ_val'
+    Mep_val = dμdκ(B)*(1 - ((1 + ymix(B, γ_e, κ_e))^ξ)*first_product[1]) + ((1. + ymix(B, γ_e, κ_e))^ξ)*second_product*dyΦdEB(B)
     return Mep_val
 end
 
@@ -495,7 +507,7 @@ function elastic_predictor(B, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         args_vec = [ε_e_new, ε_e, σ_dot, stress_control_vector, B]
         # Solve the function such that the γ_e of the dofs under stress rate control respect that stress rate
         # Declare the optimisation object, the algorithm and tolerance
-        opt = Opt(:LN_NELDERMEAD, 1 + sum(stress_control_vector))
+        opt = Opt(:LN_NELDERMEAD, sum(stress_control_vector))
         # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLOpt syntax)
         opt.min_objective = (x, grad) -> reduced_stress_rate_function(x, args_vec)
         opt.ftol_abs = 1e-11
