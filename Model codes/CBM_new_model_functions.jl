@@ -334,7 +334,9 @@ end
 
 
 function γpdot_h_squared(B, γ_e, κ_e, γtotdot, κtotdot)
+    println("start γpdot_h_squared")
     γpdot = mac(λfunc(B, γ_e, κ_e, γtotdot, κtotdot))*((1 + ymix(B, γ_e, κ_e))^ξ)*dyΦdτ(B, γ_e, κ_e)
+    println("end γpdot_h_squared")
     return γpdot
 end
 
@@ -360,7 +362,11 @@ end
 
 # We can write the h²plasticity form too 
 function γedot_h_squared(B, γ_e, κ_e, γtotdot, κtotdot)
+    println("start γedot_h_squared")
     γedot = γtotdot - γpdot_h_squared(B, γ_e, κ_e, γtotdot, κtotdot)
+    println("γpdot_h_squared = ", γpdot_h_squared(B, γ_e, κ_e, γtotdot, κtotdot))
+    println("γedot = ", γedot)
+    println("end γedot_h_squared")
     return γedot
 end
 
@@ -448,11 +454,15 @@ function I_rotational(B)
 end
 
 
-# Write a 4th order explicit Runge-Kutta function to do the integration in time
-function RK4(B, γ_e, κ_e, γ_dot, κ_dot, h_step)
+# Write a function to calculate the instantaneous state variable rates using a 4th order Runge-Kutta method
+function RK4_rate(B, γ_e, κ_e, γ_dot, κ_dot, h_step)
+    println("start_RK4_rate")
     B_1 = Bdot_h_squared(B, γ_e, κ_e, γ_dot, κ_dot)
+    println("B_1 = ", B_1)
     γ_e_1 = γedot_h_squared(B, γ_e, κ_e, γ_dot, κ_dot)
+    println("γ_e_1 = ", γ_e_1)
     κ_e_1 = κedot_h_squared(B, γ_e, κ_e, γ_dot, κ_dot)
+    println("κ_e_1 = ", κ_e_1)
     B_2 = Bdot_h_squared(B + 0.5*h_step*B_1, γ_e + 0.5*h_step*γ_e_1, κ_e + 0.5*h_step*κ_e_1, γ_dot, κ_dot)
     γ_e_2 = γedot_h_squared(B + 0.5*h_step*B_1, γ_e + 0.5*h_step*γ_e_1, κ_e + 0.5*h_step*κ_e_1, γ_dot, κ_dot)
     κ_e_2 = κedot_h_squared(B + 0.5*h_step*B_1, γ_e + 0.5*h_step*γ_e_1, κ_e + 0.5*h_step*κ_e_1, γ_dot, κ_dot)
@@ -462,10 +472,97 @@ function RK4(B, γ_e, κ_e, γ_dot, κ_dot, h_step)
     B_4 = Bdot_h_squared(B + h_step*B_3, γ_e + h_step*γ_e_3, κ_e + h_step*κ_e_3, γ_dot, κ_dot)
     γ_e_4 = γedot_h_squared(B + h_step*B_3, γ_e + h_step*γ_e_3, κ_e + h_step*κ_e_3, γ_dot, κ_dot)
     κ_e_4 = κedot_h_squared(B + h_step*B_3, γ_e + h_step*γ_e_3, κ_e + h_step*κ_e_3, γ_dot, κ_dot)
-    B = B + (h_step/6)*(B_1 + 2*B_2 + 2*B_3 + B_4)
-    γ_e = γ_e + (h_step/6)*(γ_e_1 + 2*γ_e_2 + 2*γ_e_3 + γ_e_4)
-    κ_e = κ_e + (h_step/6)*(κ_e_1 + 2*κ_e_2 + 2*κ_e_3 + κ_e_4)
+    B_rate = (1/6)*(B_1 + 2*B_2 + 2*B_3 + B_4)
+    γ_e_rate = (1/6)*(γ_e_1 + 2*γ_e_2 + 2*γ_e_3 + γ_e_4)
+    κ_e_rate = (1/6)*(κ_e_1 + 2*κ_e_2 + 2*κ_e_3 + κ_e_4)
+    println("B_rate = ", B_rate)
+    println("γ_e_rate = ", γ_e_rate)
+    println("κ_e_rate = ", κ_e_rate)
+    println("end_RK4_rate")
+    #return_vals = [B_rate, γ_e_rate, κ_e_rate]
+    #println("return_vals = ", return_vals)
+    return B_rate, γ_e_rate, κ_e_rate
+end
+
+
+# Write a 4th order explicit Runge-Kutta function to do the integration in time
+function RK4_explicit(B, γ_e, κ_e, γ_dot, κ_dot, h_step)
+    # Use the rate function to get the rates
+    B_rate, γ_e_rate, κ_e_rate = RK4_rate(B, γ_e, κ_e, γ_dot, κ_dot, h_step)
+    # Use the rates to get the increments
+    B = B + h_step*B_rate
+    γ_e = γ_e + h_step*γ_e_rate
+    κ_e = κ_e + h_step*κ_e_rate
     return B, γ_e, κ_e
+end
+
+
+
+# Write a residual function for the implicit method
+function RK4_residual(guess_state, args)
+    # Get the components of the guess state out
+    B_guess = guess_state[1]
+    γ_e_guess = guess_state[2:10]
+    κ_e_guess = guess_state[11:19]
+    # Get the other required information out of the args
+    residual_vector, current_state, h_step, σ_dot, stress_control_vector, residual_control_vector = args[1], args[2], args[3], args[4], args[5], args[6]
+    # Get the components of the current state out
+    B_current = current_state[1]
+    γ_e_current = current_state[2:10]
+    κ_e_current = current_state[11:19]
+    # The RK4 rate function gives us the rate of the state variables
+    #B_rate, γ_e_rate, κ_e_rate = RK4_rate(B_guess, γ_e_guess, κ_e_guess, γtotdot, κtotdot, h_step)
+    println("RK4_rate = ", RK4_rate(B_guess, γ_e_guess, κ_e_guess, γtotdot, κtotdot, h_step))
+    rates = RK4_rate(B_guess, γ_e_guess, κ_e_guess, γtotdot, κtotdot, h_step)
+    println("rates = ", rates)
+    B_rate, γ_e_rate, κ_e_rate = rates[1], rates[2], rates[3]
+    println("up to rates")
+    # Update the computed value of the state variables
+    B_computed = B_current + h_step*B_rate
+    γ_e_computed = γ_e_current + h_step*γ_e_rate
+    κ_e_computed = κ_e_current + h_step*κ_e_rate
+    # Now we can calculate the residual
+    residual_vector[1] = B_guess - B_computed
+    residual_vector[2:10] = γ_e_guess - γ_e_computed
+    residual_vector[11:19] = κ_e_guess - κ_e_computed
+    # If there are stress-controlled entries, we need to modify the residual
+    if sum(stress_control_vector) >= 1
+        # Get the residual from the point of view of the stress rates
+        stress_residual = ((σ(B_computed, vcat(γ_e_computed, κ_e_computed)) - σ(B_current, vcat(γ_e_current, κ_e_current)))/h_step) - σ_dot
+        println("stress_residual = ", stress_residual)
+        readline()
+        # Put the stress residual into the residual vector
+        residual_vector[residual_control_vector] = stress_residual[stress_control_vector]
+    end
+    # Get the 2-norm of the residual vector
+    norm_residual = norm(residual_vector)
+    return norm_residual
+end
+
+
+# Write a 4th order implicit Runge-Kutta function to do the integration in time
+function RK4_implicit(B, γ_e, κ_e, γ_dot, κ_dot, h_step, σ_dot, stress_control_vector, residual_control_vector, residual_vector)
+    # Make the first guess using the explicit method
+    B_guess, γ_e_guess, κ_e_guess = RK4_explicit(B, γ_e, κ_e, γ_dot, κ_dot, h_step)
+    # Make the current state vector
+    current_state = vcat(B, γ_e, κ_e)
+    args = [residual_vector, current_state, h_step, σ_dot, stress_control_vector, residual_control_vector]
+    # Make the guess state vector (slicing is because otherwise it's a 19x1 matrix)
+    guess_state = vcat(B_guess, γ_e_guess, κ_e_guess)[:, 1]
+    # Declare the optimisation object, the algorithm and tolerance
+    opt = Opt(:LN_NELDERMEAD, 19)
+    opt.ftol_abs = 1e-11
+    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLOpt syntax)
+    opt.min_objective = (x, grad) -> RK4_residual(x, args)
+    # Optimise and get the result
+    (minf, new_state, ret) = optimize(opt, guess_state)
+    println("ret = ", ret)
+    readline()
+    # Get the components of the result out
+    B_new = new_state[1]
+    γ_e_new = new_state[2:10]
+    κ_e_new = new_state[11:19]
+    return B_new, γ_e_new, κ_e_new
 end
 
 
@@ -473,11 +570,7 @@ end
 function reduced_stress_rate_function(state_new_u, args)
     # Small reduction in complexity for sake of predictor-corrector method, we
     # assume a fully-elastic step
-    ε_new = args[1]
-    ε_current = args[2]
-    σ_dot = args[3]
-    stress_control_vector = args[4]
-    B = args[5]
+    ε_new, ε_current, σ_dot, stress_control_vector, B = args[1], args[2], args[3], args[4], args[5]
     ε_new[stress_control_vector] = state_new_u
     # Calculate the stress residual
     residual_full = ((σ(B, ε_new) - σ(B, ε_current))/h_step) - σ_dot
@@ -530,12 +623,7 @@ end
 # Write a scalar predictor-corrector that only uses λ and the stress-controlled entries
 function scalar_residual(solver_variables, args_vec)
     # Get the components of the arguments out
-    trial_state = args_vec[1]
-    current_state = args_vec[2]
-    σ_dot = args_vec[3]
-    stress_control_vector = args_vec[4]
-    resi_vec = args_vec[5]
-    resi_control_vector = args_vec[6]
+    trial_state, current_state, σ_dot, stress_control_vector, resi_vec, resi_control_vector = args_vec[1], args_vec[2], args_vec[3], args_vec[4], args_vec[5], args_vec[6]
     # Start with the initial guess forward
     guess_state = trial_state - (solver_variables[end]*h_step)*flow_rates(current_state)
     # Insert the stress controlled entries

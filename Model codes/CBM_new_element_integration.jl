@@ -15,7 +15,7 @@ elastic_strain_initial = p_frac*p_crit_zero/(K*(1 - θ_γ*B_nought))
 stress_control = falses(9)
 couple_control = falses(9)
 # INSERT STRESS CONTROLS HERE IF NECESSARY
-#stress_control[1] = true
+stress_control[1] = true
 #=couple_control[INDEX] = true=#
 
 # Weld together into general control vector
@@ -25,8 +25,8 @@ strain_rate = 0.0025
 γtotdot = [0 strain_rate 0 strain_rate 0 0 0 0 0]
 κtotdot = [0. 0. 0. 0. 0. 0. 0. 0. 0.]
 # Stress and couple *rates*
-stressdot = [0 0 0 0 0 0 0 0 0]
-coupledot = [0 0 0 0 0 0 0 0 0]
+stressdot = [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+coupledot = [0. 0. 0. 0. 0. 0. 0. 0. 0.]
 
 
 γ_e = transpose([elastic_strain_initial 0 0 0 0 0 0 0 0])
@@ -221,7 +221,7 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
 end
 
 
-function loading_protocol_h_squared(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B)
+function loading_protocol_h_squared_explicit(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B)
     τ_vals = zeros(Float64, (9, n_timesteps + 1))
     μ_vals = zeros(Float64, (9, n_timesteps + 1))
     γ_e_vals = zeros(Float64, (9, n_timesteps + 1))
@@ -289,7 +289,7 @@ function loading_protocol_h_squared(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stre
             γ_t_dot = ε_dot[1:9]
             κ_t_dot = ε_dot[10:18]
         end
-        integration_results = RK4(B, γ_e, κ_e, γ_t_dot, κ_t_dot, h_step)
+        integration_results = RK4_explicit(B, γ_e, κ_e, γ_t_dot, κ_t_dot, h_step)
         B_update = integration_results[1]
         γ_e_update = integration_results[2]
         κ_e_update = integration_results[3]
@@ -352,8 +352,113 @@ function loading_protocol_h_squared(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stre
 end
 
 
-results = loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, λ)
-#results = loading_protocol_h_squared(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B)
+function loading_protocol_h_squared_implicit(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B)
+    τ_vals = zeros(Float64, (9, n_timesteps + 1))
+    μ_vals = zeros(Float64, (9, n_timesteps + 1))
+    γ_e_vals = zeros(Float64, (9, n_timesteps + 1))
+    κ_e_vals = zeros(Float64, (9, n_timesteps + 1))
+    y_vals = zeros(Float64, (n_timesteps + 1))
+    γ_e_dot_vals = zeros(Float64, (9, n_timesteps + 1))
+    γ_p_dot_vals = zeros(Float64, (9, n_timesteps + 1))
+    γ_t_dot_vals = zeros(Float64, (9, n_timesteps + 1))
+    γ_p_acc_vals = zeros(Float64, (9, n_timesteps + 1))
+    γ_t_acc_vals = zeros(Float64, (9, n_timesteps + 1))
+    κ_e_dot_vals = zeros(Float64, (9, n_timesteps + 1))
+    κ_p_dot_vals = zeros(Float64, (9, n_timesteps + 1))
+    κ_t_dot_vals = zeros(Float64, (9, n_timesteps + 1))
+    κ_p_acc_vals = zeros(Float64, (9, n_timesteps + 1))
+    κ_t_acc_vals = zeros(Float64, (9, n_timesteps + 1))
+    p_vals = zeros(Float64, (n_timesteps + 1))
+    q_vals = zeros(Float64, (n_timesteps + 1))
+    B_vals = zeros(Float64, (n_timesteps + 1))
+    B_dot_vals = zeros(Float64, (n_timesteps + 1))
+    EB_vals = zeros(Float64, (n_timesteps + 1))
+    λ_vals = zeros(Float64, (n_timesteps + 1))
+    I_vals = zeros(Float64, (n_timesteps + 1))
+    # Declare a holding value for the plastic and total strains and curvatures
+    γ_p_accumulated = zeros(Float64, (9))
+    γ_t_accumulated = zeros(Float64, (9))
+    κ_p_accumulated = zeros(Float64, (9))
+    κ_t_accumulated = zeros(Float64, (9))
+    # Declare storage matrices for the incremental stiffnesses
+    Eep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    Fep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    Kep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+
+    # Create the residual control vector
+    residual_control_vector = vcat([false], stress_control_vector)
+    # Create the residual vector
+    residual_vector = zeros(Float64, (19))
+
+    # Loop through time
+    for time_step in 1:n_timesteps + 1
+        integration_results = RK4_implicit(B, γ_e, κ_e, γ_t_dot, κ_t_dot, h_step, σ_dot, stress_control_vector, residual_control_vector, residual_vector)
+        B_update = integration_results[1]
+        γ_e_update = integration_results[2]
+        κ_e_update = integration_results[3]
+        γ_e_dot = (γ_e_update - γ_e)/h_step
+        γ_p_dot_val = γ_t_dot - γ_e_dot
+        κ_e_dot = (κ_e_update - κ_e)/h_step
+        κ_p_dot_val = κ_t_dot - κ_e_dot
+        B_dot_val = (B_update - B)/h_step
+        B = B_update
+        γ_e = γ_e_update
+        κ_e = κ_e_update
+        
+        γ_p_accumulated = γ_p_accumulated + h_step*γ_p_dot_val
+        γ_t_accumulated = γ_t_accumulated + h_step*γ_t_dot
+        κ_p_accumulated = κ_p_accumulated + h_step*κ_p_dot_val
+        κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
+ 
+        # Call the functions to calculate the incremental elasto-plastic stiffnesses
+        Eep_val = Eep_h_squared(B, γ_e, κ_e)
+        Fep_val = Fep_h_squared(B, γ_e, κ_e)
+        Kep_val = Kep_h_squared(B, γ_e, κ_e)
+        Mep_val = Mep_h_squared(B, γ_e, κ_e)
+
+        # Save everything
+        τ_vals[:, time_step] = τ(B, γ_e)
+        μ_vals[:, time_step] = μ(B, κ_e)
+        γ_e_vals[:, time_step] = γ_e
+        κ_e_vals[:, time_step] = κ_e
+        y_vals[time_step] = ymix(B, γ_e, κ_e)
+        γ_e_dot_vals[:, time_step] = γ_e_dot
+        γ_p_dot_vals[:, time_step] = γ_p_dot_val
+        γ_t_dot_vals[:, time_step] = γ_t_dot
+        γ_p_acc_vals[:, time_step] = γ_p_accumulated
+        γ_t_acc_vals[:, time_step] = γ_t_accumulated
+        κ_e_dot_vals[:, time_step] = κ_e_dot
+        κ_p_dot_vals[:, time_step] = κ_p_dot_val
+        κ_t_dot_vals[:, time_step] = κ_t_dot
+        κ_p_acc_vals[:, time_step] = κ_p_accumulated
+        κ_t_acc_vals[:, time_step] = κ_t_accumulated
+        p_vals[time_step] = p(B, γ_e)
+        q_vals[time_step] = q(B, γ_e, κ_e)
+        B_vals[time_step] = B
+        B_dot_vals[time_step] = B_dot_val
+        EB_vals[time_step] = EB(γ_e, κ_e)
+        λ_vals[time_step] = λfunc(B, γ_e, κ_e, γtotdot, κtotdot)
+        I_vals[time_step] = (π/60)*(1 - θ_I*B)*ρ*(dmax^5)
+        # Save all the incremental tensors as well
+        Eep_vals[:, :, time_step] = Eep_val
+        Fep_vals[:, :, time_step] = Fep_val
+        Kep_vals[:, :, time_step] = Kep_val
+        Mep_vals[:, :, time_step] = Mep_val
+
+        # Print a tracking stress
+        println("τ[1, 1] = ", τ_vals[1, time_step])
+        println("τ[2, 2] = ", τ_vals[5, time_step])
+        println("τ[3, 3] = ", τ_vals[9, time_step])
+        println("y = ", y_vals[time_step])
+    end
+    return τ_vals, μ_vals, γ_e_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, EB_vals, λ_vals, I_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals
+end
+
+
+#results = loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, λ)
+#results = loading_protocol_h_squared_explicit(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B)
+results = loading_protocol_h_squared_implicit(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B)
 τres = reshape(results[1], (3, 3, n_timesteps + 1))
 μres = reshape(results[2], (3, 3, n_timesteps + 1))
 γeres = reshape(results[3], (3, 3, n_timesteps + 1))
@@ -384,13 +489,13 @@ Mepres = reshape(results[26], (3, 3, 3, 3, n_timesteps + 1))
 time_vec = 1:n_timesteps + 1
 
 # Now save them
-save(save_filename, Dict("Bres"=>Bres, "γeres"=>γeres,"κeres"=>κeres, 
+#=save(save_filename, Dict("Bres"=>Bres, "γeres"=>γeres,"κeres"=>κeres, 
 "τres"=>τres, "μres"=>μres, "pres"=>pres, "qres"=>qres,"yres"=>yres, "EBres"=>EBres,
 "Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres,
 "γtotres"=>γtotres, "κtotres"=>κtotres, "γpres"=>γpres, "κpres"=>κpres,
 "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres,
 "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres,
-"Bdotres"=>Bdotres, "λres"=>λres, "Ires"=>Ires))
+"Bdotres"=>Bdotres, "λres"=>λres, "Ires"=>Ires))=#
 
 println("B_max = ", last(Bres))
 
