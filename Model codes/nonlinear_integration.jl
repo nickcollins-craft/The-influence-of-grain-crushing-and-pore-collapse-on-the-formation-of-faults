@@ -67,9 +67,8 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     φ_dot_vals = zeros(Float64, (n_timesteps + 1))
     φ_e_dot_vals = zeros(Float64, (n_timesteps + 1))
     φ_p_dot_vals = zeros(Float64, (n_timesteps + 1))
-    λ_γ_vals = zeros(Float64, (3, 3, n_timesteps + 1))
-    λ_κ_vals = zeros(Float64, (3, 3, n_timesteps + 1))
     I_vals = zeros(Float64, (n_timesteps + 1))
+    ρ_vals = zeros(Float64, (n_timesteps + 1))
     # Declare a holding value for the plastic and total strains and curvatures
     γ_p_accumulated = zeros(Float64, (9))
     γ_t_accumulated = zeros(Float64, (9))
@@ -223,7 +222,8 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         φ_dot_vals[time_step] = φ_dot_val
         φ_e_dot_vals[time_step] = φ_e_dot_val
         φ_p_dot_vals[time_step] = φ_p_dot_val
-        I_vals[time_step] = (π/60)*(1 - φ)*(1 - θ_I*B)*ρ*(dmax^5)
+        I_vals[time_step] = (π/60)*(1 - φ)*(1 - θ_I*B)*ρ_s*(dmax^5)
+        ρ_vals[time_step] = (1 - φ)*ρ_s
         # Save all the incremental tensors as well
         Eep_vals[:, :, :, :, time_step] = Eep
         Fep_vals[:, :, :, :, time_step] = Fep
@@ -238,7 +238,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         println("F = ", F_vals[time_step])
         println("λ = ",  λ)
     end
-    return τ_vals, μ_vals, γ_e_vals, γ_e_v_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, λ_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals, I_vals
+    return τ_vals, μ_vals, γ_e_vals, γ_e_v_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, λ_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals, I_vals, ρ_vals
 end
 
 
@@ -277,6 +277,7 @@ Fepres = results[31]
 Kepres = results[32]
 Mepres = results[33]
 Ires = results[34]
+ρres = results[35]
 time_vec = 1:n_timesteps + 1
 
 # Now save them
@@ -286,7 +287,7 @@ time_vec = 1:n_timesteps + 1
 "Kepres"=>Kepres, "Mepres"=>Mepres, "γtotres"=>γtotres, "κtotres"=>κtotres, "χres"=>χres,
 "γpres"=>γpres, "κpres"=>κpres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres,
 "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "Bdotres"=>Bdotres,
-"φdotres"=>φdotres, "φedotres"=>φedotres, "φpdotres"=>φpdotres, "λres"=>λres, "Ires"=>Ires))=#
+"φdotres"=>φdotres, "φedotres"=>φedotres, "φpdotres"=>φpdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres))=#
 
 println("B_max = ", last(Bres))
 

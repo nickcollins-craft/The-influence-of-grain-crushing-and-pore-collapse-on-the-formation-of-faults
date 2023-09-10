@@ -49,7 +49,7 @@ const Ec = 7.5
 const M = 1.7
 const ζ = 0.5
 const ξ = 50.0
-const ρ = 2.5*(10^(-3))
+const ρ_s = 2.5*(10^(-3))
 const ν_g = 0.17
 
 # Set the initial values that we care about

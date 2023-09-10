@@ -29,7 +29,7 @@
 	MORE EXTENSIVE CONTENT GOES HERE
 	\section{Definitions} \label{definitions}
 	All of the state variables and their dependent quantities depend on the spatial position $\mathbf{x}\in\mathbb{R}^{3}$ and the time $t\in[0, \infty)$. However, for the sake of notational simplicity we will not write this dependence, but it should be understood that unless otherwise noted, a variable $a$ is actually a real-valued function $a=a(\mathbf{x},t)$.\\\\
-	Further, we use index notation where $x_{i}$ represents the components of $\mathbf{x}$, and we take the indices denoted by subscripts $\{i,j,k,l,o,r\}\in\{1,2,3\}$. We follow the Einstein summation convention, where repeated indices represent a summation over the possible values of that index, and indices appearing after a comma represent a differentiation with respect to the spatial variable of that index i.e. $a_{i,j}=\frac{\partial a_{i}}{\partial x_{j}}$. An overdot represents a derivative with respect to time i.e. $\dot{a}_{i}=\frac{\partial\dot{a}_{i}}{\partial t}$.
+	Further, we use index notation where $x_{i}$ represents the components of $\mathbf{x}$, and we take the indices denoted by subscripts $\{i,j,k,l,o,r\}\in\{1,2,3\}$. We follow the Einstein summation convention, where repeated indices represent a summation over the possible values of that index, and indices appearing after a comma represent a differentiation with respect to the spatial variable of that index \textit{i.e.} $a_{i,j}=\frac{\partial a_{i}}{\partial x_{j}}$. An overdot represents a derivative with respect to time \textit{i.e.} $\dot{a}_{i}=\frac{\partial\dot{a}_{i}}{\partial t}$, with two overdots representing the second derivative.
 	\subsection{Strain and curvature rates} \label{strain_and_curvature_definitions}
 	For the sake of relative simplicity, we will make use of the small-strain assumption. We define the infinitesimal (nonsymmetric) strain rate tensor in the Cosserat continuum by
 	\begin{equation}
@@ -119,7 +119,7 @@
 	\phi_{\textrm{\textrm{Max}}}&=\alpha_{\textrm{upper}}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{phi_max}
 	\end{align}
 	where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are the lower and upper limiting porosities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally\notencc{They claim these expressions are better at high values of $B$ then those in \citet{Rubin2011}} .\\\\
-	In addition, we follow the methodology outlined in \citet{Tengattini2016} (specifically, the appendix) in specifying particular relationships between the porosity rates and those of the other state variables. We will advance two models. In the first, as is typically assumed for convenience in geomechanics, all changes to the porosity are assumed plastic (\textit{i.e.} $\dot{\phi}=\dot{\phi}^{p}$) and are related purely to the plastic volumetric strain rates. In the second, we adopt a more refined and physically realistic approach, where we recognise that elastic volumetric straining implies changes in the volume occupied by the grains, which in turn implies a change to the porosity, related to the elastic volumetric strain rates, and which thus must also be reversible (i.e. elastic). Thus, in the general case we decompose the rate of change of the porosity into elastic and plastic parts:
+	In addition, we follow the methodology outlined in \citet{Tengattini2016} (specifically, the appendix) in specifying particular relationships between the porosity rates and those of the other state variables. We will advance two models. In the first, as is typically assumed for convenience in geomechanics, all changes to the porosity are assumed plastic (\textit{i.e.} $\dot{\phi}=\dot{\phi}^{p}$) and are related purely to the plastic volumetric strain rates. In the second, we adopt a more refined and physically realistic approach, where we recognise that elastic volumetric straining implies changes in the volume occupied by the grains, which in turn implies a change to the porosity, related to the elastic volumetric strain rates, and which thus must also be reversible (\textit{i.e.} elastic). Thus, in the general case we decompose the rate of change of the porosity into elastic and plastic parts:
 	\begin{equation}
 	\dot{\phi}=\dot{\phi}^{e}+\dot{\phi}^{p}, \label{phi_decomposition}
 	\end{equation}
@@ -206,7 +206,7 @@
 	E_{\phi}&=-\left(\frac{p}{1-\phi}+\frac{\partial\Psi}{\partial\phi}\right).\label{nonlinear_E_phi_relation}
 	\end{align}
 	\subsection{Dissipation}\label{Dissipation}
-	The dissipative part of the model is common between the linear and nonlinear elastic models, however, the particular values that the quantities take and the expressions determining them may obviously vary. The total dissipation rate can be written as the product of the dissipative variables and their energetic conjugates, i.e.
+	The dissipative part of the model is common between the linear and nonlinear elastic models, however, the particular values that the quantities take and the expressions determining them may obviously vary. The total dissipation rate can be written as the product of the dissipative variables and their energetic conjugates, \textit{i.e.}
 	\begin{equation}
 	\Phi(\dot{B}, \dot{\phi}^{p}, \dot{\gamma}_{s}^{p}) =E_{B}\dot{B}+E_{\phi}\dot{\phi}^{p}+q\dot{\gamma}^{p}, \label{general_dissipation}
 	\end{equation}
@@ -291,7 +291,7 @@
 	C_{ijkl}^{el}&=\left(\bar{K}-\frac{2}{3}\bar{G}\right)\delta_{ij}\delta_{kl}+(\bar{G}+\bar{G}_{c})\delta_{ik}\delta_{jl}+(\bar{G}-\bar{G}_{c})\delta_{il}\delta_{jk}, \label{C_nonlinear}\\
 	D_{ijkl}^{el}&=\left(\bar{L}-\frac{2}{3}\bar{H}\right)\delta_{ij}\delta_{kl}+(\bar{H}+\bar{H}_{c})\delta_{ik}\delta_{jl}+(\bar{H}-\bar{H}_{c})\delta_{il}\delta_{jk}, \label{D_nonlinear}
 	\end{align}
-	where $\bar{K}$ and $\bar{G}$ are the classical bulk and shear moduli, and $\bar{G}_{c}$, $\bar{L}$, $\bar{H}$ and $\bar{H}_{c}$ are additional Cosserat moduli. It should be noted that these stiffness tensors have the same structure as those for the linear elasticity, but we label the stiffness parameters differently in order to highlight the distinction of the two models, and that the parameters are not necessarily measured in the same way.\\\\
+	where $\bar{K}$ and $\bar{G}$ are analogous to the classical bulk and shear moduli, and $\bar{G}_{c}$, $\bar{L}$, $\bar{H}$ and $\bar{H}_{c}$ are additional Cosserat moduli. It should be noted that these stiffness tensors have the same structure as those for linear elasticity, but we label the stiffness parameters differently in order to highlight the distinction of the two models, and that the parameters are not necessarily measured in the same way.\\\\
 	The potential given in \eqref{nonlinear_Helmholtz} allows us to use \eqref{nonlinear_stress_relation}, \eqref{nonlinear_couple_relation}, \eqref{nonlinear_E_B_relation} and \eqref{nonlinear_E_phi_relation} to obtain our kinetic variables:
 	\begin{align}
 	\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}=(1-\phi)^{3}(1-\theta_{\gamma}B)\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{kl}^{e},\label{nonlinear_tau}\\
@@ -315,9 +315,9 @@
 	\bar{H}&=\frac{3\varepsilon_{\textrm{ref}}(1-\phi_{\textrm{ref}})^{3}\bar{G}}{2(h_{3}^{*}+h_{4}^{*})}, \label{nonlinear_H}\\
 	\bar{H}_{c}&=\frac{3\varepsilon_{\textrm{ref}}(1-\phi_{\textrm{ref}})^{3}\bar{G}}{2(h_{3}^{*}-h_{4}^{*})}. \label{nonlinear_Hc}
 	\end{align}
-	\notencc{I'm not completely certain of these relationships, but they make conceptual sense i.e. I can't see why they wouldn't be right, but I'll only check them if you're happy with the model structure.}Once again, we set the value of the torsional stiffness $\bar{L}=0$.
+	\notencc{I'm not completely certain of these relationships, but they make conceptual sense \textit{i.e.} I can't see why they wouldn't be right, but I'll only check them if you're happy with the model structure.}Once again, we set the value of the torsional stiffness $\bar{L}=0$.
 	\subsection{Plastic multiplier}\label{Plastic_multiplier}
-	In order to close the model, the plastic multiplier $\lambda$ must be specified. This is achieved by enforcing the consistency condition i.e. $y=\dot{y}=0$ for continued inelastic loading. The appropriate substitutions of the evolution rules followed by rearrangement result in an expression for $\lambda$, that is too long to be written explicitly here.\notencc{I had a section on $h^{2}$plasticity here that I took out. I think I managed to develop a way to make it work with a predictor-corrector method, but then I realised that proving that its a legitimate thing to do is probably a very substantial computational mechanics paper in its own right (and maybe it isn't legitimate, I haven't proved anything!)}
+	In order to close the model, the plastic multiplier $\lambda$ must be specified. This is achieved by enforcing the consistency condition \textit{i.e.} $y=\dot{y}=0$ for continued inelastic loading. The appropriate substitutions of the evolution rules followed by rearrangement result in an expression for $\lambda$, that is too long to be written explicitly here.\notencc{I had a section on $h^{2}$plasticity here that I took out. I think I managed to develop a way to make it work with a predictor-corrector method, but then I realised that proving that its a legitimate thing to do is probably a very substantial computational mechanics paper in its own right (and maybe it isn't legitimate, I haven't proved anything!)}
 	\subsection{Incremental constitutive response}\label{Incremental_constitutive_response}
 	While the model is closed by calculating $\lambda$, it is convenient to write an expression for the incremental constitutive response, taking into account the appropriate cross-couplings between stresses and couple-stresses with the strain and curvature rates. We make a linear decomposition of $\lambda$:
 	\begin{equation}
@@ -419,7 +419,6 @@
 	then those entries of the internal state vector corresponding to stress-controlled entries are replaced by the values of $\varepsilon^{e}_{\sigma,n+1}$ and $\kappa^{e}_{\sigma,n+1}$ from the guess vector.
 	\end{comment}
 \section{Linear stability analysis}\label{Linear_stability_analysis}
-\subsection{Method}
 In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as
 \begin{align}
 u_{i}(x_{j}, t)&=u_{i}^{0}(x_{j}, t)+\tilde{u}_{i}(x_{j}, t), \label{u_perturbation}\\
@@ -428,26 +427,30 @@ u_{i}(x_{j}, t)&=u_{i}^{0}(x_{j}, t)+\tilde{u}_{i}(x_{j}, t), \label{u_perturbat
 where the 0 superscript indicates the homogeneous solution and tilde the perturbation of the fields. In order to linearise the system, we assume that the perturbations follow the incremental constitutive relationship in \eqref{incremental_constitutive_partial_tensors}.\\\\
 Recalling \eqref{linear_momentum_balance} and \eqref{angular_momentum_balance}, the momentum balance equations of the Cosserat continuum are given by
 \begin{align}
-\tau_{ij,j}-f_{i}-\rho\frac{\partial^{2} u_{i}}{\partial t^{2}}=0,\\
-\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-\pi_{i}-I\frac{\partial^{2}\omega^{c}_{i}}{\partial t^{2}}=0,
+\tau_{ij,j}-f_{i}-\rho\ddot{u}_{i}=0,\\
+\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-\pi_{i}-I\ddot{\omega}_{i}=0,
 \end{align}
-where $I$ is the rotational moment of inertia of the RVE, and we have assumed that it is the same about each axis. An expression for this quantity was derived via an inertial upscaling in \citet{Collins-Craft2020}, which we adopt (in the three dimensional case) here, while modifying it slightly to account for the porosity \citep{Vardoulakis1995}:
+where $\rho$ is the mass density and $I$ is the rotational moment of inertia of the RVE, which we have assumed is the same about each axis. As we assume the density of the grains remains constant, but the solid fraction of the RVE can change, the expression for the density is
 \begin{equation}
-I=\frac{\pi}{60}(1-\phi)(1-\theta_{I}B)\rho {d_{\textrm{Max}}}^{5}. \label{I_def}
+\rho=(1-\phi)\rho_{s},
+\end{equation}
+where $\rho_{s}$ is the mass density of the grains \citep{Vardoulakis1995}. We apply this expression for the density of the RVE to the expression for $I$ that was derived via an inertial upscaling in \citet{Collins-Craft2020}, which we adopt (in the three dimensional case) here:
+\begin{equation}
+I=\frac{\pi}{60}(1-\phi)(1-\theta_{I}B)\rho_{s}{d_{\textrm{Max}}}^{5}. \label{I_def}
 \end{equation}
 The governing equations \eqref{linear_momentum_balance} and \eqref{angular_momentum_balance} are satisfied by the full kinematic fields, as well as the homogeneous solution. Thus, by subtraction they must also be satisfied by the perturbation terms. We assume the body forces do not experience any perturbation and so do not appear in the perturbative part of the balance equations. \notencc{Is this a reasonable thing to say to remove these from consideration in the below equations?}\\ Hence, we may insert the incremental constitutive relationships \eqref{incremental_constitutive_partial_tensors} and the definitions of the strain and curvature rates \eqref{compact_strain_rate} and \eqref{compact_curvature_rate} into \eqref{linear_momentum_balance} and \eqref{angular_momentum_balance} to obtain
 \begin{align}
-E_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+F_{ijkl}^{ep}\tilde{\omega}^{c}_{k,lj}-\rho\frac{\partial^ {2}\tilde{u}_{i}}{\partial t^{2}}&=0,\label{unsolved_momentum}\\ 
-K_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+M_{ijkl}^{ep}\tilde{\omega}^{c}_{k, lj}-\epsilon_{ijk}\left(E_{jklo}^{ep}\left(\tilde{u}_{l,o}+\epsilon_{lor}\tilde{\omega}^{c}_{r}\right)+F_{jklo}^{ep}\tilde{\omega}^{c}_{l,o}\right)-I\frac{\partial^{2}\tilde{\omega}^{c}_{i}}{\partial t^{2}} &=0. \label{unsolved_rotation_momentum}
+E_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+F_{ijkl}^{ep}\tilde{\omega}^{c}_{k,lj}-\rho\ddot{\tilde{u}}_{i}&=0,\label{unsolved_momentum}\\ 
+K_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+M_{ijkl}^{ep}\tilde{\omega}^{c}_{k, lj}-\epsilon_{ijk}\left(E_{jklo}^{ep}\left(\tilde{u}_{l,o}+\epsilon_{lor}\tilde{\omega}^{c}_{r}\right)+F_{jklo}^{ep}\tilde{\omega}^{c}_{l,o}\right)-I\ddot{\tilde{\omega}}^{c}_{i}&=0. \label{unsolved_rotation_momentum}
 \end{align}
 This results in a set of 6 equations with 6 unknowns, $\tilde{u}_{j}$ and $\tilde{\omega}^{c}_{j}$. We assume that the solutions take the form corresponding to a single wave:
 \begin{align}
 U_{i}^{\star}(x_{j},t)&=\bar{U}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda} x_{j}n_{j}}, \label{solution_u_time_space}\\
 \Omega_{i}^{\star}(x_{j},t)&=\bar{\Omega}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda}x_{j}n_{j}}, \label{solution_omega_time_space}
 \end{align}
-where $\bar{U}_{i}\in\mathbb{R}$ and $\bar{\Omega}_{i}\in\mathbb{R}$ are the components of the vectors of coefficients, $\beta\in\mathbb{C}$ is the Lyapunov exponent, $\rm{i}^{2}=-1$ defines the imaginary unit, $\Lambda\in(0,\infty)$ is the perturbation wavelength, $n_{j}\in[0,1]$ the components of the polarisation vector and $U_{i}^{\star}(x_{j},t)$ and $\Omega_{i}^{\star}(x_{j},t)$ are the components of the vectors that contain the unknown perturbation fields.\\\\
-We may insert \eqref{solution_u_time_space} and \eqref{solution_omega_time_space} into \eqref{unsolved_momentum} and \eqref{unsolved_rotation_momentum} to obtain two sets of equations that may be re-written in terms of a matrix acting on the coefficient vectors $\bar{U}_{i}$ and $\bar{\Omega}_{i}$. We are concerned with when this matrix becomes singular, requiring us to calculate the determinant. Doing so results in a characteristic polynomial in $s$, with coefficients that vary with $\Lambda$ and $n_{j}$. The roots of the polynomial characterise the overall behaviour of the system. If the root of the polynomial in $s$ has negative real part, the homogeneous system is stable as the perturbation dissipates with time. If the root is complex with a positive real part, there is an oscillation, also known as a flutter instability. Typically we would expect the oscillation to cycle between loading and unloading, but as the model unloads into the stable elastic region, it is unclear if we may draw any strong conclusions from such a result \notencc{N.B. Maybe these oscillations are the basis for the wandering shear bands in the previous model. I will track the imaginary part to see if it does anything.}. If the root is real with positive real part, the perturbation grows in time as the homogeneous system is unstable. Hence, a bifurcation from the unstable homogeneous system to a stable perturbation-dominated system occurs. When the real part of the root is equal to zero, we cannot conclude anything.\\\\
-Given a particular set of state variables describing the system, we search over a range of wavelengths $\Lambda$ and orientations $n_{j}$ to find the largest value of real positive $s$, corresponding to the fastest growing perturbation. The wavelength at which this occurs is denoted $\Lambda_{\textrm{Max}}$, which we interpret as the width of the shear band.\notencc{Maybe the width of the shear band should be $\Lambda_{\textrm{Max}}/2$????}\\
+where $\bar{U}_{i}\in\mathbb{R}$ and $\bar{\Omega}_{i}\in\mathbb{R}$ are the components of the vectors of coefficients, $\beta\in\mathbb{C}$ is the Lyapunov exponent, $\rm{i}^{2}=-1$ defines the imaginary unit, $\Lambda\in(0,\infty)$ is the perturbation wavelength, $n_{j}\in[0,1]$ the components of the polarisation vector and $U_{i}^{\star}(x_{j},t)\in\mathbb{R}$ and $\Omega_{i}^{\star}(x_{j},t)\in\mathbb{R}$ are the components of the vectors that contain the unknown perturbation fields.\\\\
+We may insert \eqref{solution_u_time_space} and \eqref{solution_omega_time_space} into \eqref{unsolved_momentum} and \eqref{unsolved_rotation_momentum} to obtain two sets of equations that may be re-written in terms of a matrix acting on the coefficient vectors $\bar{U}_{i}$ and $\bar{\Omega}_{i}$. We are concerned with when this matrix becomes singular, requiring us to calculate the determinant. Doing so results in a characteristic polynomial in $\beta$, with coefficients that vary with $\Lambda$ and $n_{j}$. The roots of the polynomial characterise the overall behaviour of the system. If the root of the polynomial in $\beta$ has negative real part, the homogeneous system is stable as the perturbation dissipates with time. If the root is complex with a positive real part, there is an oscillation, also known as a flutter instability. Typically we would expect the oscillation to cycle between loading and unloading, but as the model unloads into the stable elastic region, it is unclear if we may draw any strong conclusions from such a result \notencc{N.B. Maybe these oscillations are the basis for the wandering shear bands in the previous model. I will track the imaginary part to see if it does anything.}. If the root is real with positive real part, the perturbation grows in time as the homogeneous system is unstable. Hence, a bifurcation from the unstable homogeneous system to a stable perturbation-dominated system occurs. When the real part of the root is equal to zero, we cannot conclude anything.\\\\
+Given a particular set of state variables describing the system, we search over a range of wavelengths $\Lambda$ and orientations $n_{j}$ to find the largest value of real positive $\beta$, corresponding to the fastest growing perturbation. The wavelength at which this occurs is denoted $\Lambda_{\textrm{Max}}$, which we interpret as the width of the shear band.\notencc{Maybe the width of the shear band should be $\Lambda_{\textrm{Max}}/2$????}\\
 \section{Parameter values}\label{Parameter values}
 For the time being, we use the parameters specified in \citet{Collins-Craft2020}. The additional parameters are related to the minimum and maximum porosity, specifically the values at zero breakage, and the indices describing the effect of grain breakage on the possible range of porosities. In this case we select some values used in \citet{Tengattini2016}. The ``free-to-fit'' parameter of our model changes from $\omega$ (the coupling angle) in \citet{Collins-Craft2020}, to $\zeta$, a measure of dilation potential. We select the middle value $\zeta=0.5$ as our calibrated value, and conduct a sensitivity analysis on its effects. The calibrated values for linear elasticity can be summarised in Table \ref{material_constants}:
 \begin{table}[H]
@@ -459,7 +462,7 @@ For the time being, we use the parameters specified in \citet{Collins-Craft2020}
 		$G$ & 7588 & MPa & $\theta_{\kappa}$ & 0.89 & & $\alpha_{\textrm{upper}}$ & 0.6\\
 		$G_{c}$ & 12646.7 & MPa & $\theta_{I}$ & 0.91 & & $l_{\phi}$ & 0.3\\
 		$H$ & 7588 & MPa & $d_{\textrm{Max}}$ & 0.105 & mm & $u_{\phi}$ & 0.3\\
-		$H_{c}$& 12646.7 & MPa & $\rho$ & $2.5\times10^{-3}$ & g/mm$^{3}$ & & \\
+		$H_{c}$& 12646.7 & MPa & $\rho_{s}$ & $2.5\times10^{-3}$ & g/mm$^{3}$ & & \\
 		$E_c$ & 4.65 & MPa & & & & & \\
 		$M$ & 1.7 & & & & & &\\
 		$\zeta$ & 0.5 & & & & & &\\ \hline
@@ -479,7 +482,7 @@ Unless otherwise stated, all integrations are performed from initial values of $
 		$\bar{G}$ & 75880 & MPa & $\theta_{\kappa}$ & 0.89 & & $\alpha_{\textrm{upper}}$ & 0.6\\
 		$\bar{G}_{c}$ & 15.081 & MPa & $\theta_{I}$ & 0.91 & & $l_{\phi}$ & 0.3\\
 		$\bar{H}$ & 9.485 & MPa & $d_{\textrm{Max}}$ & 0.105 & mm & $u_{\phi}$ & 0.3\\
-		$\bar{H}_{c}$& 15.081 & MPa & $\rho$ & $2.5\times10^{-3}$ & g/mm$^{3}$ & & \\
+		$\bar{H}_{c}$& 15.081 & MPa & $\rho_{s}$ & $2.5\times10^{-3}$ & g/mm$^{3}$ & & \\
 		$\varepsilon_{\textrm{ref}}$ & 0.001 & & & & & &\\
 		$E_c$ & 7.5 & MPa & & & & & \\
 		$M$ & 1.7 & & & & & &\\

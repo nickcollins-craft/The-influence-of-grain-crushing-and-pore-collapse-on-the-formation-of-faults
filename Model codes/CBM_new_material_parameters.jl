@@ -37,7 +37,7 @@ const B_nought = 0.0
 
 # Set the time integration parameters
 tmax = 80.0
-h_step = 0.01 #  # Temporarily making this bigger so that when I'm experimenting with the bifurcation code that matrix recalculation is not too slow
+h_step = 0.005 #  # Temporarily making this bigger so that when I'm experimenting with the bifurcation code that matrix recalculation is not too slow
 n_timesteps = Int(ceil(tmax/h_step))
 
 # Numerical integration parameters (only dtmax useful for this model)
