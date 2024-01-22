@@ -8,9 +8,9 @@ include("CBM_new_material_parameters.jl")
 x = [symbols("x_$i") for i in 1:ndim]
 n = [symbols("n_$i") for i in 1:ndim]
 t = symbols(:t)
-s = symbols(:s)
+β = symbols(:β)
 Λ = symbols(:Λ)
-fake_s = symbols(:fake_s)
+fake_β = symbols(:fake_β)
 fake_Λ = symbols(:fake_Λ)
 Irot = symbols(:Irot)
 U = [symbols("U_$i") for i in 1:ndim]
@@ -38,13 +38,13 @@ end
 
 # Solution rules with fake variables so we can cancel the exponentials
 function u(x, t)
-    u_sol = U*exp(s*t + (2*π*im/Λ)*sum(x.*n) + fake_s + fake_Λ)
+    u_sol = U*exp(β*t + (2*π*im/Λ)*sum(x.*n) + fake_β + fake_Λ)
     return u_sol
 end
 
 
 function ω_c(x, t)
-    ω_c_sol = Ω_c*exp(s*t + (2*π*im/Λ)*sum(x.*n) + fake_s + fake_Λ)
+    ω_c_sol = Ω_c*exp(β*t + (2*π*im/Λ)*sum(x.*n) + fake_β + fake_Λ)
     return ω_c_sol
 end
 
@@ -159,19 +159,19 @@ function balance_equations(x, t, first_product, second_product, mombalance, thir
     return balanced
 end
 for i in 1:2*ndim
-    solved_sans_exps[i] = subs(balance_equations(x, t, first_product, second_product, mombalance, third_product, fourth_product, fifth_product, sixth_product, first_sum, seventh_product, angmombalance)[i], fake_s=>-1*s*t, fake_Λ=>(-2*π*im/Λ)*sum(x.*n))
+    solved_sans_exps[i] = subs(balance_equations(x, t, first_product, second_product, mombalance, third_product, fourth_product, fifth_product, sixth_product, first_sum, seventh_product, angmombalance)[i], fake_β=>-1*β*t, fake_Λ=>(-2*π*im/Λ)*sum(x.*n))
 end
 
 
 # Get the coefficient matrix
 coefficient_matrix = [symbols("res$i$j") for i in 1:2*ndim, j in 1:2*ndim]
-sq = symbols(:sq)
+β_bar = symbols(:β_bar)
 in_terms_of = vcat(U, Ω_c)
 for i in 1:2*ndim
     for j in 1:2*ndim
         #= Get the terms that give the U_jth item in the ith momentum equation
         and reduce the power of s=#
-        coefficient_matrix[i, j] = subs(solved_sans_exps[i], in_terms_of[j]=>1, s^2=>sq)
+        coefficient_matrix[i, j] = subs(solved_sans_exps[i], in_terms_of[j]=>1, β^2=>β_bar)
         for k in 1:2*ndim
             if j != k
                 # Set to zero all the other ones

@@ -1,0 +1,957 @@
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[         0,          0]
+NotebookDataLength[     38216,        956]
+NotebookOptionsPosition[     35481,        905]
+NotebookOutlinePosition[     35815,        920]
+CellTagsIndexPosition[     35772,        917]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Bifurcation Matrix for Cosserat Breakage Model", "Title",
+ CellChangeTimes->{{3.727614715885251*^9, 3.727614761773197*^9}, {
+  3.7281295834599752`*^9, 
+  3.728129586026402*^9}},ExpressionUUID->"724ff0e1-47bc-43e9-9df4-\
+3285b8db20b7"],
+
+Cell["\<\
+We create the bifurcation matrix and carry out as much symbolic analysis as \
+possible in this file. We write everything in if statements to account for \
+the possibility of either 2 or 3 dimensions.\
+\>", "Text",
+ CellChangeTimes->{{3.727614766652972*^9, 3.7276148372763557`*^9}, {
+  3.72829584436805*^9, 
+  3.728295871896023*^9}},ExpressionUUID->"c36915c0-07d6-438b-8eab-\
+80f6e2c032b4"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"ClearGlobal", "[", "]"}], ":=", 
+   RowBox[{"(", 
+    RowBox[{
+     RowBox[{"ClearAll", "[", "\"\<Global`*\>\"", "]"}], ";", 
+     RowBox[{"Clear", "[", "Derivative", "]"}], ";"}], ")"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"RemoveGlobal", "[", "]"}], ":=", 
+   RowBox[{"(", 
+    RowBox[{
+     RowBox[{"ClearGlobal", "[", "]"}], ";", 
+     RowBox[{"Remove", "[", "\"\<Global`*\>\"", "]"}], ";"}], ")"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{"RemoveGlobal", "[", "]"}]}], "Input",
+ CellLabel->
+  "In[237]:=",ExpressionUUID->"395943f9-43de-4ce4-9a4d-7fc54fe25543"],
+
+Cell[CellGroupData[{
+
+Cell["System Parameters", "Section",
+ CellChangeTimes->{{3.728295189764243*^9, 
+  3.728295198575842*^9}},ExpressionUUID->"92cf03bc-6233-41bb-bfe4-\
+ce71a6899960"],
+
+Cell["\<\
+We load the system parameters from another file, so we can know if we are \
+working in 2 or 3 dimensions\
+\>", "Text",
+ CellChangeTimes->{{3.728295200248087*^9, 
+  3.728295223495575*^9}},ExpressionUUID->"efaae470-9217-4b67-9d2f-\
+398f7ee2db5c"],
+
+Cell[BoxData[
+ RowBox[{"<<", "SystemParameters.mx"}]], "Input",
+ CellChangeTimes->{{3.728295224848114*^9, 3.728295229783392*^9}, {
+  3.7304640153049498`*^9, 3.730464016456835*^9}, {3.730717106970395*^9, 
+  3.7307171082502327`*^9}},
+ CellLabel->
+  "In[240]:=",ExpressionUUID->"24a4acba-4603-4dec-aa33-7d9276feb709"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Bifurcation Analysis", "Section",
+ CellChangeTimes->{{3.727615786477644*^9, 
+  3.727615792422143*^9}},ExpressionUUID->"9e42a3cd-e41e-440e-956d-\
+d9399206744e"],
+
+Cell["\<\
+We define the Levi-CIvitta tensor in indicial form directly here\
+\>", "Text",
+ CellChangeTimes->{{3.728129649759655*^9, 
+  3.728129667410427*^9}},ExpressionUUID->"6be5e363-ed2d-4a84-aac1-\
+8621db57f4ba"],
+
+Cell[BoxData[
+ RowBox[{
+  SubscriptBox["\[Epsilon]", 
+   RowBox[{"i_", ",", "j_", ",", "k_"}]], ":=", 
+  RowBox[{"If", "[", 
+   RowBox[{
+    RowBox[{
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"i", ",", "j", ",", "k"}], "}"}], "\[Equal]", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", "2", ",", "3"}], "}"}]}], "||", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"i", ",", "j", ",", "k"}], "}"}], "\[Equal]", 
+      RowBox[{"{", 
+       RowBox[{"2", ",", "3", ",", "1"}], "}"}]}], "||", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"i", ",", "j", ",", "k"}], "}"}], "\[Equal]", 
+      RowBox[{"{", 
+       RowBox[{"3", ",", "1", ",", "2"}], "}"}]}]}], ",", "1", ",", 
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"i", ",", "j", ",", "k"}], "}"}], "\[Equal]", 
+        RowBox[{"{", 
+         RowBox[{"3", ",", "2", ",", "1"}], "}"}]}], "||", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"i", ",", "j", ",", "k"}], "}"}], "\[Equal]", 
+        RowBox[{"{", 
+         RowBox[{"1", ",", "3", ",", "2"}], "}"}]}], "||", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"i", ",", "j", ",", "k"}], "}"}], "\[Equal]", 
+        RowBox[{"{", 
+         RowBox[{"2", ",", "1", ",", "3"}], "}"}]}]}], ",", 
+      RowBox[{"-", "1"}], ",", "0"}], "]"}]}], "]"}]}]], "Input",
+ CellChangeTimes->{{3.728129672818796*^9, 3.728129673667416*^9}, {
+  3.728295632544235*^9, 3.728295720525609*^9}, {3.7301198583148518`*^9, 
+  3.7301198774573317`*^9}, {3.730120657802187*^9, 3.730120659425934*^9}, {
+  3.731056365280458*^9, 3.7310563658318253`*^9}},
+ CellLabel->
+  "In[241]:=",ExpressionUUID->"e9469d46-6acf-4329-a839-cf2cca9ec3d6"],
+
+Cell["Write the solution rules as exponentials", "Text",
+ CellChangeTimes->{{3.727615814349165*^9, 
+  3.727615828624608*^9}},ExpressionUUID->"dc73a92a-c60a-448d-8096-\
+63802ec1529e"],
+
+Cell[BoxData[{
+ RowBox[{"If", "[", 
+  RowBox[{
+   RowBox[{"ndim", "\[Equal]", "3"}], ",", 
+   RowBox[{
+    RowBox[{
+     SubscriptBox["u", "i_"], "[", 
+     RowBox[{
+      SubscriptBox["x", "1"], ",", 
+      SubscriptBox["x", "2"], ",", 
+      SubscriptBox["x", "3"], ",", "t"}], "]"}], ":=", 
+    RowBox[{
+     SubscriptBox["U", "i"], 
+     RowBox[{"Exp", "[", 
+      RowBox[{
+       RowBox[{"s", " ", "t"}], "+", 
+       RowBox[{
+        FractionBox[
+         RowBox[{"2", "\[Pi]", " ", "\[ImaginaryI]"}], "\[CapitalLambda]"], 
+        RowBox[{
+         UnderoverscriptBox["\[Sum]", 
+          RowBox[{"j", "=", "1"}], "ndim"], " ", 
+         RowBox[{
+          SubscriptBox["x", "j"], 
+          SubscriptBox["n", "j"]}]}]}]}], "]"}]}]}], ",", 
+   RowBox[{
+    RowBox[{
+     SubscriptBox["u", "i_"], "[", 
+     RowBox[{
+      SubscriptBox["x", "1"], ",", 
+      SubscriptBox["x", "2"], ",", "t"}], "]"}], ":=", 
+    RowBox[{
+     SubscriptBox["U", "i"], 
+     RowBox[{"Exp", "[", 
+      RowBox[{
+       RowBox[{"s", " ", "t"}], "+", 
+       RowBox[{
+        FractionBox[
+         RowBox[{"2", "\[Pi]", " ", "\[ImaginaryI]"}], "\[CapitalLambda]"], 
+        RowBox[{
+         UnderoverscriptBox["\[Sum]", 
+          RowBox[{"j", "=", "1"}], "ndim"], " ", 
+         RowBox[{
+          SubscriptBox["x", "j"], 
+          SubscriptBox["n", "j"]}]}]}]}], "]"}]}]}]}], 
+  "]"}], "\[IndentingNewLine]", 
+ RowBox[{"If", "[", 
+  RowBox[{
+   RowBox[{"ndim", "\[Equal]", "3"}], ",", 
+   RowBox[{
+    RowBox[{
+     SubscriptBox[
+      RowBox[{"(", 
+       SuperscriptBox["\[Omega]", "c"], ")"}], "i_"], "[", 
+     RowBox[{
+      SubscriptBox["x", "1"], ",", 
+      SubscriptBox["x", "2"], ",", 
+      SubscriptBox["x", "3"], ",", "t"}], "]"}], ":=", 
+    RowBox[{
+     SubscriptBox["\[CapitalOmega]", "i"], 
+     RowBox[{"Exp", "[", 
+      RowBox[{
+       RowBox[{"s", " ", "t"}], "+", 
+       RowBox[{
+        FractionBox[
+         RowBox[{"2", "\[Pi]", " ", "\[ImaginaryI]"}], "\[CapitalLambda]"], 
+        RowBox[{
+         UnderoverscriptBox["\[Sum]", 
+          RowBox[{"j", "=", "1"}], "ndim"], " ", 
+         RowBox[{
+          SubscriptBox["x", "j"], 
+          SubscriptBox["n", "j"]}]}]}]}], "]"}]}]}], ",", 
+   RowBox[{
+    RowBox[{
+     SubscriptBox[
+      RowBox[{"(", 
+       SuperscriptBox["\[Omega]", "c"], ")"}], "3"], "[", 
+     RowBox[{
+      SubscriptBox["x", "1"], ",", 
+      SubscriptBox["x", "2"], ",", "t"}], "]"}], ":=", 
+    RowBox[{
+     SubscriptBox[
+      RowBox[{"\[CapitalOmega]", " "}], "3"], 
+     RowBox[{"Exp", "[", 
+      RowBox[{
+       RowBox[{"s", " ", "t"}], "+", 
+       RowBox[{
+        FractionBox[
+         RowBox[{"2", "\[Pi]", " ", "\[ImaginaryI]"}], "\[CapitalLambda]"], 
+        RowBox[{
+         UnderoverscriptBox["\[Sum]", 
+          RowBox[{"j", "=", "1"}], "ndim"], " ", 
+         RowBox[{
+          SubscriptBox["x", "j"], 
+          SubscriptBox["n", "j"]}]}]}]}], "]"}]}]}]}], "]"}]}], "Input",
+ CellChangeTimes->{{3.727614863876525*^9, 3.727614878814898*^9}, {
+   3.727615452262154*^9, 3.727615465172831*^9}, {3.727615519241131*^9, 
+   3.727615553045395*^9}, {3.727615611266885*^9, 3.727615628758903*^9}, {
+   3.727615670845624*^9, 3.727615704261396*^9}, {3.727615747005624*^9, 
+   3.727615747981208*^9}, {3.7276158032222643`*^9, 3.727615805102119*^9}, {
+   3.727615841934433*^9, 3.727615866606578*^9}, {3.728129634498931*^9, 
+   3.728129634784181*^9}, {3.728295786648533*^9, 3.728295840946142*^9}, 
+   3.7282958823469677`*^9, 3.728296556660672*^9, {3.728296654000937*^9, 
+   3.7282966541444483`*^9}, {3.728300141131168*^9, 3.728300144578367*^9}, {
+   3.730118070949403*^9, 3.730118080199892*^9}, {3.730119201425949*^9, 
+   3.730119208488752*^9}},
+ CellLabel->
+  "In[242]:=",ExpressionUUID->"7d7f5308-c985-4beb-9063-b31907271390"],
+
+Cell["\<\
+We want the answers in terms of the constants for the displacements and \
+Cosserat rotations\
+\>", "Text",
+ CellChangeTimes->{{3.727615878679781*^9, 3.727615903373377*^9}, 
+   3.727616011817425*^9, {3.728129698404633*^9, 
+   3.728129704322637*^9}},ExpressionUUID->"ccf587ce-0a49-481f-b3ee-\
+6836b7b0a043"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"If", "[", 
+   RowBox[{
+    RowBox[{"ndim", "\[Equal]", "3"}], ",", 
+    RowBox[{"intermsof", "=", 
+     RowBox[{"{", 
+      RowBox[{
+       SubscriptBox["U", "1"], ",", 
+       SubscriptBox["U", "2"], ",", 
+       SubscriptBox["U", "3"], ",", 
+       SubscriptBox["\[CapitalOmega]", "1"], ",", 
+       SubscriptBox["\[CapitalOmega]", "2"], ",", 
+       SubscriptBox["\[CapitalOmega]", "3"]}], "}"}]}], ",", 
+    RowBox[{"intermsof", "=", 
+     RowBox[{"{", 
+      RowBox[{
+       SubscriptBox["U", "1"], ",", 
+       SubscriptBox["U", "2"], ",", 
+       SubscriptBox["\[CapitalOmega]", "3"]}], "}"}]}]}], "]"}], 
+  ";"}]], "Input",
+ CellChangeTimes->{{3.7276159085044947`*^9, 3.72761590931702*^9}, {
+  3.728129691186791*^9, 3.728129694477573*^9}, {3.728295886208982*^9, 
+  3.728295912672196*^9}, {3.728296569344419*^9, 3.728296572833321*^9}, {
+  3.728300135746461*^9, 3.728300136010869*^9}, {3.7301180894155893`*^9, 
+  3.730118090159749*^9}, {3.730119213705266*^9, 3.73011921393682*^9}},
+ CellLabel->
+  "In[244]:=",ExpressionUUID->"a896d5f2-6644-4870-a6d0-2cc46d0526e8"],
+
+Cell["We write the momentum balance equation", "Text",
+ CellChangeTimes->{{3.727615927502522*^9, 3.727615948124805*^9}, 
+   3.727616016643609*^9},ExpressionUUID->"5d7b1fa6-0fa4-412f-9c1b-\
+c6d5fad31b0a"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"If", "[", 
+    RowBox[{
+     RowBox[{"ndim", "\[Equal]", "3"}], ",", 
+     RowBox[{"Mombalance", "=", 
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          UnderoverscriptBox["\[Sum]", 
+           RowBox[{"j", "=", "1"}], "ndim"], 
+          RowBox[{
+           UnderoverscriptBox["\[Sum]", 
+            RowBox[{"k", "=", "1"}], "ndim"], 
+           RowBox[{
+            UnderoverscriptBox["\[Sum]", 
+             RowBox[{"l", "=", "1"}], "ndim"], 
+            RowBox[{"(", 
+             RowBox[{
+              SubscriptBox["Eep", 
+               RowBox[{"i", ",", "j", ",", "k", ",", "l"}]], 
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"D", "[", 
+                 RowBox[{
+                  RowBox[{
+                   SubscriptBox["u", "k"], "[", 
+                   RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", 
+                    SubscriptBox["x", "3"], ",", "t"}], "]"}], ",", 
+                  SubscriptBox["x", "l"], ",", 
+                  SubscriptBox["x", "j"]}], "]"}], "+", 
+                RowBox[{
+                 UnderoverscriptBox["\[Sum]", 
+                  RowBox[{"m", "=", "1"}], "ndim"], 
+                 RowBox[{"(", 
+                  RowBox[{
+                   SubscriptBox["\[Epsilon]", 
+                    RowBox[{"k", ",", "l", ",", "m"}]], 
+                   RowBox[{"D", "[", 
+                    RowBox[{
+                    RowBox[{
+                    SubscriptBox[
+                    RowBox[{"(", 
+                    SuperscriptBox["\[Omega]", "c"], ")"}], "m"], "[", 
+                    RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", 
+                    SubscriptBox["x", "3"], ",", "t"}], "]"}], ",", 
+                    SubscriptBox["x", "j"]}], "]"}]}], ")"}]}]}], ")"}]}], 
+             ")"}]}]}]}], "-", 
+         RowBox[{"\[Rho]", " ", 
+          RowBox[{"D", "[", 
+           RowBox[{
+            RowBox[{
+             SubscriptBox["u", "i"], "[", 
+             RowBox[{
+              SubscriptBox["x", "1"], ",", 
+              SubscriptBox["x", "2"], ",", 
+              SubscriptBox["x", "3"], ",", "t"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"t", ",", "2"}], "}"}]}], "]"}]}]}], ",", 
+        RowBox[{"{", 
+         RowBox[{"i", ",", "1", ",", "ndim"}], "}"}]}], "]"}]}], ",", 
+     RowBox[{"Mombalance", "=", 
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          UnderoverscriptBox["\[Sum]", 
+           RowBox[{"j", "=", "1"}], "ndim"], 
+          RowBox[{
+           UnderoverscriptBox["\[Sum]", 
+            RowBox[{"k", "=", "1"}], "ndim"], 
+           RowBox[{
+            UnderoverscriptBox["\[Sum]", 
+             RowBox[{"l", "=", "1"}], "ndim"], 
+            RowBox[{"(", 
+             RowBox[{
+              SubscriptBox["Eep", 
+               RowBox[{"i", ",", "j", ",", "k", ",", "l"}]], 
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"D", "[", 
+                 RowBox[{
+                  RowBox[{
+                   SubscriptBox["u", "k"], "[", 
+                   RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", "t"}], "]"}], ",", 
+                  SubscriptBox["x", "l"], ",", 
+                  SubscriptBox["x", "j"]}], "]"}], "+", 
+                RowBox[{
+                 UnderoverscriptBox["\[Sum]", 
+                  RowBox[{"m", "=", "1"}], "ndim"], 
+                 RowBox[{
+                  SubscriptBox["\[Epsilon]", 
+                   RowBox[{"k", ",", "l", ",", "m"}]], 
+                  RowBox[{"D", "[", 
+                   RowBox[{
+                    RowBox[{
+                    SubscriptBox[
+                    RowBox[{"(", 
+                    SuperscriptBox["\[Omega]", "c"], ")"}], "m"], "[", 
+                    RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", "t"}], "]"}], ",", 
+                    SubscriptBox["x", "j"]}], "]"}]}]}]}], ")"}]}], 
+             ")"}]}]}]}], "-", 
+         RowBox[{"\[Rho]", " ", 
+          RowBox[{"D", "[", 
+           RowBox[{
+            RowBox[{
+             SubscriptBox["u", "i"], "[", 
+             RowBox[{
+              SubscriptBox["x", "1"], ",", 
+              SubscriptBox["x", "2"], ",", "t"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"t", ",", "2"}], "}"}]}], "]"}]}]}], ",", 
+        RowBox[{"{", 
+         RowBox[{"i", ",", "1", ",", "ndim"}], "}"}]}], "]"}]}]}], "]"}], 
+   ";"}], "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"We", "'"}], "re", " ", "going", " ", "to", " ", "write", " ", 
+     "this", " ", "for", " ", "the", " ", "model", " ", "of", " ", "the", " ",
+      "shear", " ", "band", " ", "as", " ", "per", " ", "Sulem"}], ",", " ", 
+    "Stefanou", ",", " ", 
+    RowBox[{"Veveakis", " ", 
+     RowBox[{"(", "2011", ")"}], " ", 
+     RowBox[{"i", ".", "e", ".", " ", "we"}], " ", "will", " ", "kill", " ", 
+     "one", " ", "of", " ", "the", " ", "couple", " ", "terms"}]}], 
+   "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"If", "[", 
+    RowBox[{
+     RowBox[{"ndim", "\[Equal]", "3"}], ",", 
+     RowBox[{"RotationalMombalance", "=", 
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          UnderoverscriptBox["\[Sum]", 
+           RowBox[{"j", "=", "1"}], "ndim"], 
+          RowBox[{
+           UnderoverscriptBox["\[Sum]", 
+            RowBox[{"k", "=", "1"}], "ndim"], 
+           RowBox[{
+            UnderoverscriptBox["\[Sum]", 
+             RowBox[{"l", "=", "1"}], "ndim"], 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{
+               SubscriptBox["Kep", 
+                RowBox[{"i", ",", "j", ",", "k", ",", "l"}]], 
+               RowBox[{"(", 
+                RowBox[{
+                 RowBox[{"D", "[", 
+                  RowBox[{
+                   RowBox[{
+                    SubscriptBox["u", "k"], "[", 
+                    RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", 
+                    SubscriptBox["x", "3"], ",", "t"}], "]"}], ",", 
+                   SubscriptBox["x", "l"], ",", 
+                   SubscriptBox["x", "j"]}], "]"}], "+", 
+                 RowBox[{
+                  UnderoverscriptBox["\[Sum]", 
+                   RowBox[{"m", "=", "1"}], "ndim"], 
+                  RowBox[{"(", 
+                   RowBox[{
+                    SubscriptBox["\[Epsilon]", 
+                    RowBox[{"k", ",", "l", ",", "m"}]], 
+                    RowBox[{"D", "[", 
+                    RowBox[{
+                    RowBox[{
+                    SubscriptBox[
+                    RowBox[{"(", 
+                    SuperscriptBox["\[Omega]", "c"], ")"}], "m"], "[", 
+                    RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", 
+                    SubscriptBox["x", "3"], ",", "t"}], "]"}], ",", 
+                    SubscriptBox["x", "j"]}], "]"}]}], ")"}]}]}], ")"}]}], 
+              "+", 
+              RowBox[{
+               SubscriptBox["Mep", 
+                RowBox[{"i", ",", "j", ",", "k", ",", "l"}]], 
+               RowBox[{"D", "[", 
+                RowBox[{
+                 RowBox[{
+                  SubscriptBox[
+                   RowBox[{"(", 
+                    SuperscriptBox["\[Omega]", "c"], ")"}], "k"], "[", 
+                  RowBox[{
+                   SubscriptBox["x", "1"], ",", 
+                   SubscriptBox["x", "2"], ",", 
+                   SubscriptBox["x", "3"], ",", "t"}], "]"}], ",", 
+                 SubscriptBox["x", "l"], ",", 
+                 SubscriptBox["x", "j"]}], "]"}]}], "-", 
+              RowBox[{
+               SubscriptBox["\[Epsilon]", 
+                RowBox[{"i", ",", "j", ",", "k"}]], 
+               RowBox[{
+                UnderoverscriptBox["\[Sum]", 
+                 RowBox[{"m", "=", "1"}], "ndim"], 
+                RowBox[{"(", 
+                 RowBox[{
+                  RowBox[{
+                   SubscriptBox["Eep", 
+                    RowBox[{"j", ",", "k", ",", "l", ",", "m"}]], 
+                   RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"D", "[", 
+                    RowBox[{
+                    RowBox[{
+                    SubscriptBox["u", "l"], "[", 
+                    RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", 
+                    SubscriptBox["x", "3"], ",", "t"}], "]"}], ",", 
+                    SubscriptBox["x", "m"]}], "]"}], "+", 
+                    RowBox[{
+                    UnderoverscriptBox["\[Sum]", 
+                    RowBox[{"o", "=", "1"}], "ndim"], 
+                    RowBox[{
+                    SubscriptBox["\[Epsilon]", 
+                    RowBox[{"l", ",", "m", ",", "o"}]], 
+                    RowBox[{
+                    SubscriptBox[
+                    RowBox[{"(", 
+                    SuperscriptBox["\[Omega]", "c"], ")"}], "o"], "[", 
+                    RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", 
+                    SubscriptBox["x", "3"], ",", "t"}], "]"}]}]}]}], ")"}]}], 
+                  "+", 
+                  RowBox[{
+                   SubscriptBox["Fep", 
+                    RowBox[{"j", ",", "k", ",", "l", ",", "m"}]], 
+                   RowBox[{"D", "[", 
+                    RowBox[{
+                    RowBox[{
+                    SubscriptBox[
+                    RowBox[{"(", 
+                    SuperscriptBox["\[Omega]", "c"], ")"}], "l"], "[", 
+                    RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", 
+                    SubscriptBox["x", "3"], ",", "t"}], "]"}], ",", 
+                    SubscriptBox["x", "m"]}], "]"}]}]}], ")"}]}]}]}], 
+             ")"}]}]}]}], "-", 
+         RowBox[{"\[CapitalIota]rot", " ", 
+          RowBox[{"D", "[", 
+           RowBox[{
+            RowBox[{
+             SubscriptBox[
+              RowBox[{"(", 
+               SuperscriptBox["\[Omega]", "c"], ")"}], "i"], "[", 
+             RowBox[{
+              SubscriptBox["x", "1"], ",", 
+              SubscriptBox["x", "2"], ",", 
+              SubscriptBox["x", "3"], ",", "t"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"t", ",", "2"}], "}"}]}], "]"}]}]}], ",", 
+        RowBox[{"{", 
+         RowBox[{"i", ",", "1", ",", "ndim"}], "}"}]}], "]"}]}], ",", 
+     RowBox[{"RotationalMombalance", "=", 
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          UnderoverscriptBox["\[Sum]", 
+           RowBox[{"j", "=", "1"}], "ndim"], 
+          RowBox[{
+           UnderoverscriptBox["\[Sum]", 
+            RowBox[{"k", "=", "1"}], "ndim"], 
+           RowBox[{
+            UnderoverscriptBox["\[Sum]", 
+             RowBox[{"l", "=", "1"}], "ndim"], 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{
+               SubscriptBox["Kep", 
+                RowBox[{"i", ",", "j", ",", "k", ",", "l"}]], 
+               RowBox[{"(", 
+                RowBox[{
+                 RowBox[{"D", "[", 
+                  RowBox[{
+                   RowBox[{
+                    SubscriptBox["u", "k"], "[", 
+                    RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", "t"}], "]"}], ",", 
+                   SubscriptBox["x", "l"], ",", 
+                   SubscriptBox["x", "j"]}], "]"}], "+", 
+                 RowBox[{
+                  UnderoverscriptBox["\[Sum]", 
+                   RowBox[{"m", "=", "1"}], "ndim"], 
+                  RowBox[{
+                   SubscriptBox["\[Epsilon]", 
+                    RowBox[{"k", ",", "l", ",", "m"}]], 
+                   RowBox[{"D", "[", 
+                    RowBox[{
+                    RowBox[{
+                    SubscriptBox[
+                    RowBox[{"(", 
+                    SuperscriptBox["\[Omega]", "c"], ")"}], "m"], "[", 
+                    RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", "t"}], "]"}], ",", 
+                    SubscriptBox["x", "j"]}], "]"}]}]}]}], ")"}]}], "+", 
+              RowBox[{
+               SubscriptBox["Mep", 
+                RowBox[{"i", ",", "j", ",", "k", ",", "l"}]], 
+               RowBox[{"D", "[", 
+                RowBox[{
+                 RowBox[{
+                  SubscriptBox[
+                   RowBox[{"(", 
+                    SuperscriptBox["\[Omega]", "c"], ")"}], "k"], "[", 
+                  RowBox[{
+                   SubscriptBox["x", "1"], ",", 
+                   SubscriptBox["x", "2"], ",", "t"}], "]"}], ",", 
+                 SubscriptBox["x", "l"], ",", 
+                 SubscriptBox["x", "j"]}], "]"}]}], "-", 
+              RowBox[{
+               SubscriptBox["\[Epsilon]", 
+                RowBox[{"i", ",", "j", ",", "k"}]], 
+               RowBox[{
+                UnderoverscriptBox["\[Sum]", 
+                 RowBox[{"m", "=", "1"}], "ndim"], 
+                RowBox[{"(", 
+                 RowBox[{
+                  RowBox[{
+                   SubscriptBox["Eep", 
+                    RowBox[{"j", ",", "k", ",", "l", ",", "m"}]], 
+                   RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"D", "[", 
+                    RowBox[{
+                    RowBox[{
+                    SubscriptBox["u", "l"], "[", 
+                    RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", "t"}], "]"}], ",", 
+                    SubscriptBox["x", "m"]}], "]"}], "+", 
+                    RowBox[{
+                    UnderoverscriptBox["\[Sum]", 
+                    RowBox[{"o", "=", "1"}], "ndim"], 
+                    RowBox[{
+                    SubscriptBox["\[Epsilon]", 
+                    RowBox[{"l", ",", "m", ",", "o"}]], 
+                    RowBox[{
+                    SubscriptBox[
+                    RowBox[{"(", 
+                    SuperscriptBox["\[Omega]", "c"], ")"}], "o"], "[", 
+                    RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", "t"}], "]"}]}]}]}], ")"}]}], 
+                  "+", 
+                  RowBox[{
+                   SubscriptBox["Fep", 
+                    RowBox[{"j", ",", "k", ",", "l", ",", "m"}]], 
+                   RowBox[{"D", "[", 
+                    RowBox[{
+                    RowBox[{
+                    SubscriptBox[
+                    RowBox[{"(", 
+                    SuperscriptBox["\[Omega]", "c"], ")"}], "3"], "[", 
+                    RowBox[{
+                    SubscriptBox["x", "1"], ",", 
+                    SubscriptBox["x", "2"], ",", "t"}], "]"}], ",", 
+                    SubscriptBox["x", "m"]}], "]"}]}]}], ")"}]}]}]}], 
+             ")"}]}]}]}], "-", 
+         RowBox[{"\[CapitalIota]rot", " ", 
+          RowBox[{"D", "[", 
+           RowBox[{
+            RowBox[{
+             SubscriptBox[
+              RowBox[{"(", 
+               SuperscriptBox["\[Omega]", "c"], ")"}], "3"], "[", 
+             RowBox[{
+              SubscriptBox["x", "1"], ",", 
+              SubscriptBox["x", "2"], ",", "t"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"t", ",", "2"}], "}"}]}], "]"}]}]}], ",", 
+        RowBox[{"{", 
+         RowBox[{"i", ",", "1", ",", "ndim"}], "}"}]}], "]"}]}]}], "]"}], 
+   ";"}], 
+  RowBox[{"(*", 
+   RowBox[{
+   "Just", " ", "restrict", " ", "it", " ", "to", " ", "the", " ", "third", 
+    " ", "term", " ", "for", " ", "2", "D", " ", "I", " ", 
+    RowBox[{"HAVEN", "'"}], "T", " ", "DONE", " ", "THIS", " ", "YET"}], 
+   "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"BalanceEquations", "=", 
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{"Mombalance", ",", "RotationalMombalance"}], "}"}], "//", 
+    "Flatten"}]}], ";"}]}], "Input",
+ CellChangeTimes->{{3.728129921707477*^9, 3.728129921945437*^9}, {
+   3.728225813221011*^9, 3.728225813658552*^9}, {3.7282959276649847`*^9, 
+   3.72829602341074*^9}, {3.728297659275416*^9, 3.72829767374994*^9}, 
+   3.728297727843609*^9, {3.728300109629941*^9, 3.728300113734676*^9}, {
+   3.728300174123149*^9, 3.7283001746675653`*^9}, 3.728908765717029*^9, {
+   3.7295960414600563`*^9, 3.729596044915346*^9}, 3.73011825773072*^9, 
+   3.730118291331931*^9, 3.730119326602808*^9, {3.730119404931979*^9, 
+   3.730119433505847*^9}, {3.730120496397286*^9, 3.730120545469185*^9}, {
+   3.730120824581085*^9, 3.730120845533678*^9}, {3.7301210303175507`*^9, 
+   3.730121061170866*^9}, {3.730123911875301*^9, 3.730123933680138*^9}, {
+   3.730125849562799*^9, 3.7301258520421953`*^9}, {3.734175979809054*^9, 
+   3.734176148108757*^9}, 3.734176198364313*^9, {3.73417624884359*^9, 
+   3.7341762593470907`*^9}, {3.7341773552839613`*^9, 
+   3.7341773662320223`*^9}, {3.734268198547064*^9, 3.734268261548839*^9}, {
+   3.734268352396508*^9, 3.734268477299954*^9}, {3.734270185234333*^9, 
+   3.734270186222739*^9}, {3.7342706027032757`*^9, 3.734270603340645*^9}, {
+   3.737846326380804*^9, 3.737846334004849*^9}, {3.746271372204118*^9, 
+   3.7462713808164473`*^9}, 3.7463522460883093`*^9, {3.7463523119754143`*^9, 
+   3.7463523124581614`*^9}, {3.746352585212483*^9, 3.746352602220025*^9}, {
+   3.748924272226171*^9, 3.7489242979468718`*^9}},
+ CellLabel->
+  "In[245]:=",ExpressionUUID->"3573ee2a-c931-49da-9042-43f4ae29fa16"],
+
+Cell["Clean the equations of the exponentials", "Text",
+ CellChangeTimes->{{3.727615952974102*^9, 3.727615953748811*^9}, 
+   3.727616022419236*^9, {3.728129926739764*^9, 
+   3.728129928586686*^9}},ExpressionUUID->"d58ad121-789d-4c76-8b3e-\
+8173786eef80"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"SolvedSansExps", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"Collect", "[", 
+     RowBox[{"BalanceEquations", ",", 
+      RowBox[{"Exp", "[", 
+       RowBox[{
+        RowBox[{"s", " ", "t"}], "+", 
+        RowBox[{
+         FractionBox[
+          RowBox[{"2", "\[Pi]", " ", "\[ImaginaryI]"}], "\[CapitalLambda]"], 
+         RowBox[{
+          UnderoverscriptBox["\[Sum]", 
+           RowBox[{"j", "=", "1"}], "ndim"], " ", 
+          RowBox[{
+           SubscriptBox["x", "j"], 
+           SubscriptBox["n", "j"]}]}]}]}], "]"}]}], "]"}], "/", 
+    RowBox[{"Exp", "[", 
+     RowBox[{
+      RowBox[{"s", " ", "t"}], "+", 
+      RowBox[{
+       FractionBox[
+        RowBox[{"2", "\[Pi]", " ", "\[ImaginaryI]"}], "\[CapitalLambda]"], 
+       RowBox[{
+        UnderoverscriptBox["\[Sum]", 
+         RowBox[{"j", "=", "1"}], "ndim"], " ", 
+        RowBox[{
+         SubscriptBox["x", "j"], 
+         SubscriptBox["n", "j"]}]}]}]}], "]"}]}]}], ";"}]], "Input",
+ CellChangeTimes->{{3.7276159681818333`*^9, 3.7276159688857107`*^9}, {
+   3.728909326090575*^9, 3.72890933057828*^9}, {3.730034498701408*^9, 
+   3.73003451742962*^9}, {3.730120830426653*^9, 3.730120832306034*^9}, 
+   3.731056413201276*^9, 3.731056649784729*^9},
+ CellLabel->
+  "In[248]:=",ExpressionUUID->"da52e741-c9e9-42e2-b5f2-3d2918f5ec3a"],
+
+Cell[TextData[{
+ "Find the bifurcation matrix and replace ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    SuperscriptBox["s", "2"], " "}], TraditionalForm]],ExpressionUUID->
+  "94a85af2-8bd8-4bbf-a189-e6d1e31950ad"],
+ " with sq to eliminate spurious roots"
+}], "Text",
+ CellChangeTimes->{{3.727615975030343*^9, 3.727615975868709*^9}, 
+   3.7276160305732203`*^9, {3.7276163520624113`*^9, 
+   3.72761637272519*^9}},ExpressionUUID->"63cb788e-6698-4f12-889a-\
+d3099932c106"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"res", "=", 
+   RowBox[{"CoefficientArrays", "[", 
+    RowBox[{"SolvedSansExps", ",", "intermsof"}], "]"}]}], 
+  ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"BifurcationMatrix", "=", 
+   RowBox[{
+    RowBox[{"Simplify", "[", 
+     RowBox[{"res", "\[LeftDoubleBracket]", "2", "\[RightDoubleBracket]"}], 
+     "]"}], "//", "Normal"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"BifurcationMatrixfunc", "=", 
+   RowBox[{"BifurcationMatrix", "/.", 
+    RowBox[{
+     SuperscriptBox["s", "2"], "\[Rule]", "sq"}]}]}], ";"}]}], "Input",
+ CellChangeTimes->{{3.72761598006292*^9, 3.7276159810690536`*^9}, {
+   3.728225763339127*^9, 3.728225767826632*^9}, {3.72822583508654*^9, 
+   3.728225835330757*^9}, 3.730034529005118*^9, 3.7300349036777143`*^9, {
+   3.7307283771203737`*^9, 3.730728385930626*^9}, {3.730814951566224*^9, 
+   3.7308149519345713`*^9}, 3.731056678872225*^9, {3.731058020761093*^9, 
+   3.731058048072613*^9}, {3.731066764076985*^9, 3.731066775613017*^9}, {
+   3.73106688338892*^9, 3.731066899621376*^9}, 3.734178642170339*^9, 
+   3.734178876290224*^9, {3.734266542794633*^9, 3.734266545610736*^9}, {
+   3.734270585316264*^9, 3.734270586324051*^9}, {3.734956305167672*^9, 
+   3.734956308316073*^9}, 3.7349592776241293`*^9, {3.748924053264493*^9, 
+   3.748924054463846*^9}},
+ CellLabel->
+  "In[249]:=",ExpressionUUID->"824b113a-b839-43d0-acd4-b140efbee62d"],
+
+Cell["\<\
+Extract the submatrix in the top left-hand corner. This is the pure Cauchy \
+part, which we want for debugging purposes. We can't collapse onto it by \
+turning off the Cosserat terms because we will have a matrix with zero \
+determinant, so we need to extract it directly.\
+\>", "Text",
+ CellChangeTimes->{{3.7281308318285646`*^9, 
+  3.7281309219230833`*^9}},ExpressionUUID->"8fcb5c2d-cfa4-4e76-b2cd-\
+c49201da07b2"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"If", "[", 
+   RowBox[{
+    RowBox[{"ndim", "\[Equal]", "3"}], ",", 
+    RowBox[{"CauchySubMatrix", "=", 
+     RowBox[{"Take", "[", 
+      RowBox[{"BifurcationMatrixfunc", ",", 
+       RowBox[{"{", 
+        RowBox[{"1", ",", "3"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"1", ",", "3"}], "}"}]}], "]"}]}], ",", 
+    RowBox[{"CauchySubMatrix", "=", 
+     RowBox[{"Take", "[", 
+      RowBox[{"BifurcationMatrixfunc", ",", 
+       RowBox[{"{", 
+        RowBox[{"1", ",", "2"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"1", ",", "2"}], "}"}]}], "]"}]}]}], "]"}], ";"}]], "Input",
+ CellChangeTimes->{{3.728131050531538*^9, 3.728131058315304*^9}, {
+   3.7281979033561583`*^9, 3.728197903700238*^9}, {3.7282257725626507`*^9, 
+   3.728225776546959*^9}, {3.7282960424401197`*^9, 3.728296047288166*^9}, {
+   3.728296085616602*^9, 3.728296095400072*^9}, 3.7289055745967007`*^9},
+ CellLabel->
+  "In[252]:=",ExpressionUUID->"f80fc25d-a3aa-40ce-bc90-93b5d8cddefa"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Save the Matrices", "Section",
+ CellChangeTimes->{{3.727616067293996*^9, 3.727616073708714*^9}, {
+  3.728197875948304*^9, 
+  3.728197877836162*^9}},ExpressionUUID->"89f7f762-d22c-435c-bf8b-\
+999815ed93a0"],
+
+Cell["\<\
+In this code we save the matrices and not the polynomial. Calculating the \
+determinant of the full 6x6 matrix with multiple terms in each entry is too \
+heavy and causes Mathematica to functionally crash by freezing the computer. \
+The matrix needs to be treated with the appropriate simplifying assumptions \
+based on the state (i.e. no moments or curvatures present at the moment of \
+bifurcation) and the load conditions as far as possible, but it is more \
+appropriate to do this in the analysis code. \
+\>", "Text",
+ CellChangeTimes->{{3.7281979070290537`*^9, 3.728197981428886*^9}, {
+  3.728198020692334*^9, 3.728198070220131*^9}, {3.728198152005643*^9, 
+  3.728198191916793*^9}, {3.728198258132658*^9, 3.728198261388442*^9}, {
+  3.728198316372414*^9, 3.7281983259804907`*^9}, {3.728198449373293*^9, 
+  3.728198459636963*^9}},ExpressionUUID->"41bc3b2b-2bdc-4f31-b076-\
+4693e26c3aa1"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+  "SetDirectory", "[", 
+   "\"\</home/nick/Dropbox/University/Postgraduate/Codes/Breakage \
+Code/Mathematica Codes/Cosserat Breakage Model/Bifurcation Analysis\>\"", 
+   "]"}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"DumpSave", "[", 
+   RowBox[{"\"\<BifurcationMatrix.mx\>\"", ",", 
+    RowBox[{"{", 
+     RowBox[{"BifurcationMatrixfunc", ",", "CauchySubMatrix"}], "}"}]}], 
+   "]"}], ";"}]}], "Input",
+ CellChangeTimes->{{3.7166264958994827`*^9, 3.716626516994191*^9}, {
+   3.716626548116886*^9, 3.716626578393694*^9}, {3.7166266543935013`*^9, 
+   3.7166266545773706`*^9}, {3.716626695642803*^9, 3.716626709801399*^9}, 
+   3.716626798529421*^9, {3.716627733033893*^9, 3.716627733217779*^9}, {
+   3.7166284028823223`*^9, 3.716628419314233*^9}, {3.7166322028726892`*^9, 
+   3.716632203128016*^9}, {3.716632730280733*^9, 3.716632757888671*^9}, {
+   3.716634868474451*^9, 3.7166348709214487`*^9}, 3.727616121741349*^9, {
+   3.7276161750532427`*^9, 3.7276162135890017`*^9}, {3.7276163272135887`*^9, 
+   3.727616327797319*^9}, {3.7281309610994177`*^9, 3.728130965220928*^9}, {
+   3.728131023739421*^9, 3.728131068499379*^9}, {3.728197888956359*^9, 
+   3.728197892412221*^9}, {3.728198686021394*^9, 3.728198717804905*^9}, {
+   3.728221427632729*^9, 3.7282214301286373`*^9}, 3.746264829979416*^9},
+ CellLabel->
+  "In[253]:=",ExpressionUUID->"7c790b8d-70d9-4858-b1b2-3cc6283189df"]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{1853, 1025},
+WindowMargins->{{Automatic, 0}, {0, Automatic}},
+FrontEndVersion->"11.3 for Linux x86 (64-bit) (March 6, 2018)",
+StyleDefinitions->"Default.nb"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[422, 15, 240, 4, 98, "Title",ExpressionUUID->"724ff0e1-47bc-43e9-9df4-3285b8db20b7"],
+Cell[665, 21, 399, 8, 35, "Text",ExpressionUUID->"c36915c0-07d6-438b-8eab-80f6e2c032b4"],
+Cell[1067, 31, 650, 19, 78, "Input",ExpressionUUID->"395943f9-43de-4ce4-9a4d-7fc54fe25543"],
+Cell[CellGroupData[{
+Cell[1742, 54, 162, 3, 68, "Section",ExpressionUUID->"92cf03bc-6233-41bb-bfe4-ce71a6899960"],
+Cell[1907, 59, 254, 6, 35, "Text",ExpressionUUID->"efaae470-9217-4b67-9d2f-398f7ee2db5c"],
+Cell[2164, 67, 314, 6, 31, "Input",ExpressionUUID->"24a4acba-4603-4dec-aa33-7d9276feb709"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[2515, 78, 165, 3, 68, "Section",ExpressionUUID->"9e42a3cd-e41e-440e-956d-d9399206744e"],
+Cell[2683, 83, 214, 5, 35, "Text",ExpressionUUID->"6be5e363-ed2d-4a84-aac1-8621db57f4ba"],
+Cell[2900, 90, 1702, 46, 34, "Input",ExpressionUUID->"e9469d46-6acf-4329-a839-cf2cca9ec3d6"],
+Cell[4605, 138, 182, 3, 35, "Text",ExpressionUUID->"dc73a92a-c60a-448d-8096-63802ec1529e"],
+Cell[4790, 143, 3778, 107, 126, "Input",ExpressionUUID->"7d7f5308-c985-4beb-9063-b31907271390"],
+Cell[8571, 252, 315, 7, 35, "Text",ExpressionUUID->"ccf587ce-0a49-481f-b3ee-6836b7b0a043"],
+Cell[8889, 261, 1105, 27, 31, "Input",ExpressionUUID->"a896d5f2-6644-4870-a6d0-2cc46d0526e8"],
+Cell[9997, 290, 203, 3, 35, "Text",ExpressionUUID->"5d7b1fa6-0fa4-412f-9c1b-c6d5fad31b0a"],
+Cell[10203, 295, 17759, 429, 580, "Input",ExpressionUUID->"3573ee2a-c931-49da-9042-43f4ae29fa16"],
+Cell[27965, 726, 254, 4, 35, "Text",ExpressionUUID->"d58ad121-789d-4c76-8b3e-8173786eef80"],
+Cell[28222, 732, 1330, 35, 64, "Input",ExpressionUUID->"da52e741-c9e9-42e2-b5f2-3d2918f5ec3a"],
+Cell[29555, 769, 467, 12, 35, "Text",ExpressionUUID->"63cb788e-6698-4f12-889a-d3099932c106"],
+Cell[30025, 783, 1416, 29, 79, "Input",ExpressionUUID->"824b113a-b839-43d0-acd4-b140efbee62d"],
+Cell[31444, 814, 426, 8, 58, "Text",ExpressionUUID->"8fcb5c2d-cfa4-4e76-b2cd-c49201da07b2"],
+Cell[31873, 824, 1005, 24, 31, "Input",ExpressionUUID->"f80fc25d-a3aa-40ce-bc90-93b5d8cddefa"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[32915, 853, 211, 4, 68, "Section",ExpressionUUID->"89f7f762-d22c-435c-bf8b-999815ed93a0"],
+Cell[33129, 859, 900, 14, 58, "Text",ExpressionUUID->"41bc3b2b-2bdc-4f31-b076-4693e26c3aa1"],
+Cell[34032, 875, 1421, 26, 112, "Input",ExpressionUUID->"7c790b8d-70d9-4858-b1b2-3cc6283189df"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+

@@ -27,7 +27,6 @@ const Ec = 4.65
 const M = 1.7
 const ω = 70.
 const x_r = dmax
-const β = 1.
 const ξ = 100.
 const ρ = 2.5*10^(-3)
 

@@ -96,12 +96,12 @@
 	\notencc{This is a note to me to change this figure, see dmin and dmax, maybe also change the colour to purple or something.} The maximum grain size $d_{\textrm{\textrm{Max}}}$ remains constant between the initial and ultimate distributions, and $d_{\textrm{min}}$ is the smallest grain size in the distribution. We take this to be the smallest grain that it is possible to obtain due to comminution, typically understood to be one micron \citep{Kendall1978}.\\\\
 	As it is mathematically favourable, we make use of the universal initial distribution from \citet{Buscarnera2012}, that entails the selection of a Heaviside step function about $d_{\textrm{\textrm{Max}}}$ to express the cumulative initial distribution. Following directly from this, the corresponding probability density function of the initial distribution is given by
 	\begin{equation}
-	p_{0}(x)=\delta(x-d_{\textrm{\textrm{Max}}}), \label{Dirac_delta}
+	\hat{p}_{0}(x)=\delta(x-d_{\textrm{\textrm{Max}}}), \label{Dirac_delta}
 	\end{equation}
 	where $\delta$ represents the Dirac delta function.\\\\
 	The probability density function for the current GSD can be expressed as a linear function of $B$, that expresses the current GSD in relation to the initial and ultimate GSDs:
 	\begin{equation}
-	p(x,B)=p_{0}(x)(1-B)+p_{u}(x)B. \label{p(x,B)}
+	\hat{p}(x,B)=\hat{p}_{0}(x)(1-B)+\hat{p}_{u}(x)B. \label{p(x,B)}
 	\end{equation}
 	As $B$ plays the role of a thermodynamic internal variable, there is also a corresponding thermodynamic conjugate, the breakage energy $E_{B}$, per \citet{Einav2007a,Einav2007b}.
 	\subsection{Porosity state variable}\label{Porosity_state_variable}
@@ -130,14 +130,18 @@
 	\end{align}
 	where $c$ is an expansion coefficient that depends on the elastic properties of the grains, as well as how much of the volume those grains occupy. In the case where we only allow plastic changes to the porosity, $c=0$. In the case where we allow elastic changes as well, we follow \citet{Tengattini2016} and take the approximation that $c\approx(2\nu_{g})^{\frac{1}{\phi}}$, where $\nu_{g}$ is the Poisson's ratio of the granular material. \notencc{Maybe I come back to the one in \citet{Alaei2021}, where we take the simple approximation that $c\approx1-\chi$. At the moment I am using Alessandro one because the curves seem to be smoother, but this can be fiddled with.} We also note that using the porosity as a thermodynamic state variable implies that we must also consider an energetic conjugate, $E_{\phi}$, in a similar fashion to $E_{B}$.
 	\subsection{Equilibrium and boundary conditions}\label{Equilibrium_and_boundary_conditions}
-	We consider a body $V\in\mathbb{R}^{3}$, with a boundary $\partial V$, a density $\rho$, and a moment of rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial V_{D}$, with prescribed velocities $\dot{u}_{i}$ and rotation rates $\dot{\omega}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial V_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. These parts of the boundary fulfil the conditions $\partial V_{D}\cup\partial V_{N}=\partial V$ and $\partial V_{D}\cap\partial V_{N}=\varnothing$. Body forces $f_{i}$ and body couples $\pi_{i}$ apply everywhere in $V$.\\\\
-	By means of the principle of virtual power for the Cosserat continuum, applied on $V$, we arrive at the equations of motion and equilibrium equations, per \citet{Germain1973}:
-	\begin{align}
-	\tau_{ij,j}-f_{i}&=\rho\ddot{u}_{i},\label{linear_momentum_balance}\\
-	\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-\pi_{i}&=I_{ij}\ddot{\omega}_{j}^{c},\label{angular_momentum_balance}\\
-	\bar{\tau}_{i}&=\tau_{ij}\bar{n}_{j},\label{stress_BC}\\
-	\bar{\mu}_{i}&=\mu_{ij}\bar{n}_{j},\label{couple_BC}
-	\end{align}
+	We consider a body $\mathcal{V}\in\mathbb{R}^{3}$, with a boundary $\partial\mathcal{V}$, a density $\rho$, and a moment of rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial\mathcal{V}_{D}$, with prescribed velocities $\dot{\bar{u}}_{i}$ and rotation rates $\dot{\bar{\omega}}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial\mathcal{V}_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. Body forces $f_{i}$ and body couples $\pi_{i}$ apply everywhere in $\mathcal{V}$.\\\\
+	By means of the principle of virtual power for the Cosserat continuum, applied on $V$, we arrive at the equations of motion and equilibrium equations on $\mathcal{V}$, per \citet{Germain1973}:
+	\begin{equation}
+	\begin{cases}
+	\tau_{ij,j}-f_{i}=\rho\ddot{u}_{i},\\
+	\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-\pi_{i}=I_{ij}\ddot{\omega}_{j}^{c},\\
+	\partial\mathcal{V}_{D}\cup\partial\mathcal{V}_{N}=\partial\mathcal{V},\\
+	\partial\mathcal{V}_{D}\cap\partial\mathcal{V}_{N}=\varnothing,\\
+	\bar{\tau}_{i}=\tau_{ij}\bar{n}_{j}\text{ and }\bar{\mu}_{i}=\mu_{ij}\bar{n}_{j}\text{ on }\partial\mathcal{V}_{N},\\
+	\dot{u}_{i}=\dot{\bar{u}}_{i}\text{ and }\dot{\omega}^{c}_{i}=\dot{\bar{\omega}}^{c}_{i}\text{ on }\partial\mathcal{V}_{D}
+	\end{cases}\label{momentum_balance_and_boundary_conditions}
+	\end{equation}
 	where $\bar{n}_{j}\in\mathbb{R}$ are the components of the outward normal vectors on $\partial V$.\notencc{I think I've interpreted \citet{Germain1973} correctly, although I find the dynamics part difficult to parse! To be returned to.}
 	\section{Constitutive models}\label{Constitutive Model}
 	As the upscaling outlined in \citet{Collins-Craft2020} is valid for all Cosserat Breakage mechanics models, we may proceed directly to specifying an appropriate constitutive model, based on that proposed in \citet{Tengattini2016}. We propose two variations of this model. In the first, all changes in porosity are assumed to be plastic, and an energy potential that allows us to recover elasticity that is linear in the elastic strains is specified. In the second, changes in the porosity are taken to have both an elastic and plastic component, and an energy potential is specified that is nonlinear in the elastic strains, and has a nonlinear dependence on the porosity. We start the specification of our models by making a statement of the first and second laws of thermodynamics that is valid for both:
@@ -425,7 +429,7 @@ u_{i}(x_{j}, t)&=u_{i}^{0}(x_{j}, t)+\tilde{u}_{i}(x_{j}, t), \label{u_perturbat
 \omega^{c}_{i}(x_{j}, t)&={\omega^{c}}^{0}_{i}(x_{j}, t)+\tilde{\omega}^{c}_{i}(x_{j}, t), \label{omega_perturbation}
 \end{align}
 where the 0 superscript indicates the homogeneous solution and tilde the perturbation of the fields. In order to linearise the system, we assume that the perturbations follow the incremental constitutive relationship in \eqref{incremental_constitutive_partial_tensors}.\\\\
-Recalling \eqref{linear_momentum_balance} and \eqref{angular_momentum_balance}, the momentum balance equations of the Cosserat continuum are given by
+Recalling \eqref{momentum_balance_and_boundary_conditions}, the momentum balance equations of the Cosserat continuum are given by
 \begin{align}
 \tau_{ij,j}-f_{i}-\rho\ddot{u}_{i}=0,\\
 \mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-\pi_{i}-I\ddot{\omega}_{i}=0,

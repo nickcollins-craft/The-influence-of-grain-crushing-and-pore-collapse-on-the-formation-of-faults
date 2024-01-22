@@ -15,21 +15,23 @@ Eepres = load_results["Eepres"]
 Fepres = load_results["Fepres"]
 Kepres = load_results["Kepres"]
 Mepres = load_results["Mepres"]
+ρres = load_results["ρres"]
 Ires = load_results["Ires"]
 
 
 # We start the operations by simplifying and numericising the bifurcation matrix, and applying the rules constraining the normal vector
 b_m_s = zeros(Sym, (6, 6, n_timesteps + 1))
 n_rules = [1, 0, 0]
+coefficient_matrix_with_n_rules = subs(coefficient_matrix, n1=>n_rules[1], n2=>n_rules[2], n3=>n_rules[3])
 for t in 1:n_timesteps + 1
     for bm_index1 in 1:6
         for bm_index2 in 1:6
-            b_m_s[bm_index1, bm_index2, t] = subs(coefficient_matrix[bm_index1, bm_index2], n1=>n_rules[1], n2=>n_rules[2], n3=>n_rules[3])
+            b_m_s[bm_index1, bm_index2, t] = coefficient_matrix_with_n_rules
             for i in 1:3
                 for j in 1:3
                     for k in 1:3
                         for l in 1:3
-                            b_m_s[bm_index1, bm_index2, t] = subs(b_m_s[bm_index1, bm_index2, t], "Eepsym_$i$j$k$l"=>Eepres[i, j, k, l, t], "Fepsym_$i$j$k$l"=>Fepres[i, j, k, l, t], "Kepsym_$i$j$k$l"=>Kepres[i, j, k, l, t], "Mepsym_$i$j$k$l"=>Mepres[i, j, k, l, t], Irot=>Ires[t], ρval=>ρ)
+                            b_m_s[bm_index1, bm_index2, t] = subs(b_m_s[bm_index1, bm_index2, t], "Eepsym_$i$j$k$l"=>Eepres[i, j, k, l, t], "Fepsym_$i$j$k$l"=>Fepres[i, j, k, l, t], "Kepsym_$i$j$k$l"=>Kepres[i, j, k, l, t], "Mepsym_$i$j$k$l"=>Mepres[i, j, k, l, t], Irot=>Ires[t], ρval=>ρres[t])
                         end
                     end
                 end
