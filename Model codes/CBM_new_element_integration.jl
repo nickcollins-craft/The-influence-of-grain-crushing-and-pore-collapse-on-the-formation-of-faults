@@ -190,7 +190,7 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
         B_dot_vals[time_step] = B_dot_val
         EB_vals[time_step] = EB(γ_e, κ_e)
         λ_vals[time_step] = λ
-        I_vals[time_step] = (π/60)*(1 - θ_I*B)*ρ*(dmax^5)
+        I_vals[time_step] = (π/60)*(1 - θ_I*B)*ρ_s*(dmax^5)
         # Save all the incremental tensors as well
         Eep_vals[:, :, time_step] = Eep_val
         Fep_vals[:, :, time_step] = Fep_val
@@ -339,8 +339,8 @@ function loading_protocol_h_squared_explicit(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_
 end
 
 
-#results = loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, λ)
-results = loading_protocol_h_squared_explicit(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B)
+results = loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, λ)
+#results = loading_protocol_h_squared_explicit(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B)
 τres = reshape(results[1], (3, 3, n_timesteps + 1))
 μres = reshape(results[2], (3, 3, n_timesteps + 1))
 γeres = reshape(results[3], (3, 3, n_timesteps + 1))
@@ -368,16 +368,16 @@ Fepres = reshape(results[24], (3, 3, 3, 3, n_timesteps + 1))
 Kepres = reshape(results[25], (3, 3, 3, 3, n_timesteps + 1))
 Mepres = reshape(results[26], (3, 3, 3, 3, n_timesteps + 1))
 # Create a vector of densities (which don't change in this model, but can in general)
-ρres = ones(Float64, (n_timesteps + 1))*ρ
+ρres = ones(Float64, (n_timesteps + 1))*ρ_s
 
 # Now save them
-#=save(save_filename, Dict("Bres"=>Bres, "γeres"=>γeres,"κeres"=>κeres, 
+save(save_filename, Dict("Bres"=>Bres, "γeres"=>γeres,"κeres"=>κeres, 
 "τres"=>τres, "μres"=>μres, "pres"=>pres, "qres"=>qres,"yres"=>yres, "EBres"=>EBres,
 "Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres,
 "γtotres"=>γtotres, "κtotres"=>κtotres, "γpres"=>γpres, "κpres"=>κpres,
 "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres,
 "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres,
-"Bdotres"=>Bdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres))=#
+"Bdotres"=>Bdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres))
 
 println("B_max = ", last(Bres))
 # Create a vector of time steps for plotting purposes

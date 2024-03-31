@@ -7,7 +7,7 @@
 \usepackage[backend=biber,style=authoryear,bibstyle=authoryear,citestyle=authoryear-comp,natbib=true,maxcitenames=2,uniquelist=false,uniquename=false]{biblatex}
 % Temporarily add comment package to ignore big chuncks
 \usepackage{comment}
-\addbibresource{library.bib}
+\addbibresource{CBM_library.bib}
 \graphicspath{{Images/}{Images/Concept/}{Images/Constant_volume/Calibrated/}{Images/Constant_volume/Calibrated/Linear/}{Images/Constant_volume/Calibrated/Nonlinear/}{Images/Constant_volume/chi_sensitivity/Linear/}{Images/Constant_volume/zeta_sensitivity/Linear/}{Images/Constant_confining_stress/Calibrated/Linear/}{Images/Constant_confining_stress/chi_sensitivity/Linear/}{Images/Constant_confining_stress/zeta_sensitivity/Linear/}{Images/Drained_triaxial/Calibrated/Linear/}{Images/Drained_triaxial/chi_sensitivity/Linear/}{Images/Drained_triaxial/zeta_sensitivity/Linear/}}
 \DeclareMathOperator*{\argmax}{arg\,max}
 \newcommand\notencc[1]{\todo[author=NCC, fancyline, backgroundcolor=blue!20!white]{#1}}
@@ -130,8 +130,8 @@
 	\end{align}
 	where $c$ is an expansion coefficient that depends on the elastic properties of the grains, as well as how much of the volume those grains occupy. In the case where we only allow plastic changes to the porosity, $c=0$. In the case where we allow elastic changes as well, we follow \citet{Tengattini2016} and take the approximation that $c\approx(2\nu_{g})^{\frac{1}{\phi}}$, where $\nu_{g}$ is the Poisson's ratio of the granular material. \notencc{Maybe I come back to the one in \citet{Alaei2021}, where we take the simple approximation that $c\approx1-\chi$. At the moment I am using Alessandro one because the curves seem to be smoother, but this can be fiddled with.} We also note that using the porosity as a thermodynamic state variable implies that we must also consider an energetic conjugate, $E_{\phi}$, in a similar fashion to $E_{B}$.
 	\subsection{Equilibrium and boundary conditions}\label{Equilibrium_and_boundary_conditions}
-	We consider a body $\mathcal{V}\in\mathbb{R}^{3}$, with a boundary $\partial\mathcal{V}$, a density $\rho$, and a moment of rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial\mathcal{V}_{D}$, with prescribed velocities $\dot{\bar{u}}_{i}$ and rotation rates $\dot{\bar{\omega}}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial\mathcal{V}_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. Body forces $f_{i}$ and body couples $\pi_{i}$ apply everywhere in $\mathcal{V}$.\\\\
-	By means of the principle of virtual power for the Cosserat continuum, applied on $V$, we arrive at the equations of motion and equilibrium equations on $\mathcal{V}$, per \citet{Germain1973}:
+	We consider a body $\mathcal{V}\in\mathbb{R}^{3}$, with a boundary $\partial\mathcal{V}$, a density $\rho$, and a moment of rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial\mathcal{V}_{D}$, with prescribed velocities $\bar{\dot{u}}_{i}$ and rotation rates $\bar{\dot{\omega}}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial\mathcal{V}_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. Body forces $f_{i}$ and body couples $\pi_{i}$ apply everywhere in $\mathcal{V}$.\\\\
+	By means of the principle of virtual power for the Cosserat continuum, applied on $\mathcal{V}$, we arrive at the equations of motion and equilibrium equations on $\mathcal{V}$, per \citet{Germain1973}:
 	\begin{equation}
 	\begin{cases}
 	\tau_{ij,j}-f_{i}=\rho\ddot{u}_{i},\\
@@ -139,10 +139,10 @@
 	\partial\mathcal{V}_{D}\cup\partial\mathcal{V}_{N}=\partial\mathcal{V},\\
 	\partial\mathcal{V}_{D}\cap\partial\mathcal{V}_{N}=\varnothing,\\
 	\bar{\tau}_{i}=\tau_{ij}\bar{n}_{j}\text{ and }\bar{\mu}_{i}=\mu_{ij}\bar{n}_{j}\text{ on }\partial\mathcal{V}_{N},\\
-	\dot{u}_{i}=\dot{\bar{u}}_{i}\text{ and }\dot{\omega}^{c}_{i}=\dot{\bar{\omega}}^{c}_{i}\text{ on }\partial\mathcal{V}_{D}
+	\dot{u}_{i}=\bar{\dot{u}}_{i}\text{ and }\dot{\omega}^{c}_{i}=\bar{\dot{\omega}}^{c}_{i}\text{ on }\partial\mathcal{V}_{D}
 	\end{cases}\label{momentum_balance_and_boundary_conditions}
 	\end{equation}
-	where $\bar{n}_{j}\in\mathbb{R}$ are the components of the outward normal vectors on $\partial V$.\notencc{I think I've interpreted \citet{Germain1973} correctly, although I find the dynamics part difficult to parse! To be returned to.}
+	where $\bar{n}_{j}\in\mathbb{R}$ are the components of the outward normal vectors on $\partial\mathcal{V}$.\notencc{I think I've interpreted \citet{Germain1973} correctly, although I find the dynamics part difficult to parse! To be returned to.}
 	\section{Constitutive models}\label{Constitutive Model}
 	As the upscaling outlined in \citet{Collins-Craft2020} is valid for all Cosserat Breakage mechanics models, we may proceed directly to specifying an appropriate constitutive model, based on that proposed in \citet{Tengattini2016}. We propose two variations of this model. In the first, all changes in porosity are assumed to be plastic, and an energy potential that allows us to recover elasticity that is linear in the elastic strains is specified. In the second, changes in the porosity are taken to have both an elastic and plastic component, and an energy potential is specified that is nonlinear in the elastic strains, and has a nonlinear dependence on the porosity. We start the specification of our models by making a statement of the first and second laws of thermodynamics that is valid for both:
 	\begin{equation}
@@ -431,8 +431,8 @@ u_{i}(x_{j}, t)&=u_{i}^{0}(x_{j}, t)+\tilde{u}_{i}(x_{j}, t), \label{u_perturbat
 where the 0 superscript indicates the homogeneous solution and tilde the perturbation of the fields. In order to linearise the system, we assume that the perturbations follow the incremental constitutive relationship in \eqref{incremental_constitutive_partial_tensors}.\\\\
 Recalling \eqref{momentum_balance_and_boundary_conditions}, the momentum balance equations of the Cosserat continuum are given by
 \begin{align}
-\tau_{ij,j}-f_{i}-\rho\ddot{u}_{i}=0,\\
-\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-\pi_{i}-I\ddot{\omega}_{i}=0,
+\tau_{ij,j}-f_{i}-\rho\ddot{u}_{i}=0,\label{linear_momentum_balance}\\
+\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-\pi_{i}-I\ddot{\omega}_{i}=0\label{angular_momentum_balance},
 \end{align}
 where $\rho$ is the mass density and $I$ is the rotational moment of inertia of the RVE, which we have assumed is the same about each axis. As we assume the density of the grains remains constant, but the solid fraction of the RVE can change, the expression for the density is
 \begin{equation}
@@ -474,8 +474,8 @@ For the time being, we use the parameters specified in \citet{Collins-Craft2020}
 	\caption{List of material constants for linear elasticity.}
 	\label{material_constants}
 \end{table}
-\notencc{These are just the values from the last paper.}\\
-\notencc{I should change the value of $\rho$ to be $\rho_{s}$, with different numerical value, as the density now depends on the porosity value as well.}\\
+\notencc{These are just the values from the last paper.}
+\notencc{I should change the value of $\rho$ to be $\rho_{s}$, with different numerical value, as the density now depends on the porosity value as well.}
 Unless otherwise stated, all integrations are performed from initial values of $B=0$ and $\chi=0.5$.\\\\
 \begin{table}[H]
 	\centering

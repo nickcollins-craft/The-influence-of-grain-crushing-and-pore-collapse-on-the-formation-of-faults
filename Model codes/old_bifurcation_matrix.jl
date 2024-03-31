@@ -1,6 +1,6 @@
 #This is a code to create the bifurcation matrix
 
-using TensorOperations
+#using TensorOperations
 using SymEngine
 include("CBM_new_material_parameters.jl")
 
