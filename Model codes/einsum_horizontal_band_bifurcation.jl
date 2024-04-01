@@ -16,6 +16,8 @@ Kep_res = load_results["Kepres"]
 Mep_res = load_results["Mepres"]
 ρ_res = load_results["ρres"]
 I_res = load_results["Ires"]
+# Set stop step for debugging
+#stop_step = 1000
 
 # We start by simplifying and numericising the bifurcation matrix, and applying the rules constraining the normal vector
 b_m_s = [symbols("b_ms_s$i$j$t") for i in 1:6, j in 1:6, t in 1:n_timesteps + 1]
@@ -44,6 +46,10 @@ for t in 1:n_timesteps + 1
     timer_percent = t/(n_timesteps + 1)*100
     println("Numerical bifurcation matrix % complete: ", timer_percent)
 end
+
+println("h*(n_timesteps + 1) = ", h_step*(n_timesteps))
+println("b_m_s[:, :, n_timesteps + 1] = ", b_m_s[:, :, n_timesteps])
+readline()
 
 
 # Define a general Levi-Civita function

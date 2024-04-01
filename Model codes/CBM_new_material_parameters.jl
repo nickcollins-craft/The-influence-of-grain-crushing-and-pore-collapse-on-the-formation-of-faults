@@ -34,7 +34,7 @@ const B_nought = 0.0  # Initial breakage value
 
 # Set the time integration parameters
 tmax = 80.0  # Maximum integration time
-h_step = 0.5  # Time step size # Temporarily making this bigger so that when I'm experimenting with the bifurcation code that matrix recalculation is not too slow
+h_step = 0.005  # Time step size # Temporarily making this bigger so that when I'm experimenting with the bifurcation code that matrix recalculation is not too slow
 n_timesteps = Int(ceil(tmax/h_step))  # Number of time steps
 
 # Optimisation parameters for finding the values of n and Λ

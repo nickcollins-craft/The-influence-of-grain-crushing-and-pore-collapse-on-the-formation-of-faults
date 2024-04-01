@@ -321,8 +321,8 @@ function loading_protocol_h_squared_explicit(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_
         B_vals[time_step] = B
         B_dot_vals[time_step] = B_dot_val
         EB_vals[time_step] = EB(γ_e, κ_e)
-        λ_vals[time_step] = λfunc(B, γ_e, κ_e, γtotdot, κtotdot)
-        I_vals[time_step] = (π/60)*(1 - θ_I*B)*ρ*(dmax^5)
+        λ_vals[time_step] = λfunc(B, γ_e, κ_e, γ_t_dot, κ_t_dot)
+        I_vals[time_step] = (π/60)*(1 - θ_I*B)*ρ_s*(dmax^5)
         # Save all the incremental tensors as well
         Eep_vals[:, :, time_step] = Eep_val
         Fep_vals[:, :, time_step] = Fep_val
@@ -339,8 +339,8 @@ function loading_protocol_h_squared_explicit(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_
 end
 
 
-results = loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, λ)
-#results = loading_protocol_h_squared_explicit(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B)
+#results = loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, λ)
+results = loading_protocol_h_squared_explicit(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B)
 τres = reshape(results[1], (3, 3, n_timesteps + 1))
 μres = reshape(results[2], (3, 3, n_timesteps + 1))
 γeres = reshape(results[3], (3, 3, n_timesteps + 1))

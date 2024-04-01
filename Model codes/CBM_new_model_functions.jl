@@ -381,35 +381,55 @@ function κedot_h_squared(B, γ_e, κ_e, γtotdot, κtotdot)
 end
 
 
+# We write some helper functions that ease the calculation of the incremental tensors
+function A_ij(B, γ_e, κ_e)
+    A_val = dτdγ(B)*dyΦdτ(B, γ_e, κ_e)
+    return A_val
+end
+
+
+function B_ij(B, γ_e)
+    B_val = dτdB(γ_e)*dyΦdEB(B)
+    return B_val
+end
+
+
+function C_ij(B, γ_e, κ_e)
+    C_val = dμdκ(B)*dyΦdμ(B, γ_e, κ_e)
+    return C_val
+end
+
+
+function D_ij(B, κ_e)
+    D_val = dμdB(κ_e)*dyΦdEB(B)
+    return D_val
+end
+
+
 # Now we write the incremental tensors (these take λ_γ and λ_κ as arguments because λ is evaluated numerically)
+# NOTA BENE THESE HAVE NOT BEEN TESTED AGAINST MATHEMATICA YET, ONLY H^2 ONES HAVE BEEN
 function Eep(B, γ_e, κ_e, λ_γ)
-    first_product = transpose(λ_γ)*dyΦdτ(B, γ_e, κ_e)
-    second_product = dτdB(γ_e)*λ_γ'
-    Eep_val = dτdγ(B)*(1. - first_product[1]) + second_product*dyΦdEB(B)
+    first_product = (A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_γ'
+    Eep_val = dτdγ(B) - first_product
     return Eep_val
 end
 
 
 function Fep(B, γ_e, κ_e, λ_κ)
-    first_product = transpose(λ_κ)*dyΦdτ(B, γ_e, κ_e)
-    second_product = dτdB(γ_e)*λ_κ'
-    Fep_val = -dτdγ(B)*first_product[1] + second_product*dyΦdEB(B)
+    Fep_val = -(A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_κ'
     return Fep_val
 end
 
 
 function Kep(B, γ_e, κ_e, λ_γ)
-    first_product = transpose(λ_γ)*dyΦdμ(B, γ_e, κ_e)
-    second_product = dμdB(γ_e)*λ_γ'
-    Kep_val = -dμdκ(B)*first_product[1] + second_product*dyΦdEB(B)
+    Kep_val = -(C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_γ'
     return Kep_val
 end
 
 
 function Mep(B, γ_e, κ_e, λ_κ)
-    first_product = transpose(λ_κ)*dyΦdμ(B, γ_e, κ_e)
-    second_product = dμdB(γ_e)*λ_κ'
-    Mep_val = dμdκ(B)*(1. - first_product[1]) + second_product*dyΦdEB(B)
+    first_product = (C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_κ'
+    Mep_val = dμdκ(B) - first_product
     return Mep_val
 end
 
@@ -417,36 +437,30 @@ end
 # We can write them in in h²plasticity form too
 function Eep_h_squared(B, γ_e, κ_e)
     λ_γ_val = λγ(B, γ_e, κ_e)
-    first_product = transpose(λ_γ_val)*dyΦdτ(B, γ_e, κ_e)
-    second_product = dτdB(γ_e)*λ_γ_val'
-    Eep_val = dτdγ(B)*(1. - ((1 + ymix(B, γ_e, κ_e))^ξ)*first_product[1]) + ((1. + ymix(B, γ_e, κ_e))^ξ)*second_product*dyΦdEB(B)
+    first_product = ((1 + ymix(B, γ_e, κ_e))^ξ)*(A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_γ_val'
+    Eep_val = dτdγ(B) - first_product
     return Eep_val
 end
 
 
 function Fep_h_squared(B, γ_e, κ_e)
     λ_κ_val = λκ(B, γ_e, κ_e)
-    first_product = transpose(λ_κ_val)*dyΦdτ(B, γ_e, κ_e)
-    second_product = dτdB(γ_e)*λ_κ_val'
-    Fep_val = -((1 + ymix(B, γ_e, κ_e))^ξ)*dτdγ(B)*first_product[1] + ((1. + ymix(B, γ_e, κ_e))^ξ)*second_product*dyΦdEB(B)
+    Fep_val = -((1 + ymix(B, γ_e, κ_e))^ξ)*(A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_κ_val'
     return Fep_val
 end
 
 
 function Kep_h_squared(B, γ_e, κ_e)
     λ_γ_val = λγ(B, γ_e, κ_e)
-    first_product = transpose(λ_γ_val)*dyΦdμ(B, γ_e, κ_e)
-    second_product = dμdB(γ_e)*λ_γ_val'
-    Kep_val = -((1 + ymix(B, γ_e, κ_e))^ξ)*dμdκ(B)*first_product[1] + ((1. + ymix(B, γ_e, κ_e))^ξ)*second_product*dyΦdEB(B)
+    Kep_val = -((1 + ymix(B, γ_e, κ_e))^ξ)*(C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_γ_val'
     return Kep_val
 end
 
 
 function Mep_h_squared(B, γ_e, κ_e)
     λ_κ_val = λκ(B, γ_e, κ_e)
-    first_product = transpose(λ_κ_val)*dyΦdμ(B, γ_e, κ_e)
-    second_product = dμdB(γ_e)*λ_κ_val'
-    Mep_val = dμdκ(B)*(1 - ((1 + ymix(B, γ_e, κ_e))^ξ)*first_product[1]) + ((1. + ymix(B, γ_e, κ_e))^ξ)*second_product*dyΦdEB(B)
+    first_product = ((1 + ymix(B, γ_e, κ_e))^ξ)*(C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_κ_val'
+    Mep_val = dμdκ(B) - first_product
     return Mep_val
 end
 
