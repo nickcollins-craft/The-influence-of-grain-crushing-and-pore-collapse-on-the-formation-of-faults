@@ -3,10 +3,10 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[         0,          0]
-NotebookDataLength[     42560,       1068]
-NotebookOptionsPosition[     39543,       1012]
-NotebookOutlinePosition[     39934,       1028]
-CellTagsIndexPosition[     39891,       1025]
+NotebookDataLength[     42582,       1068]
+NotebookOptionsPosition[     39565,       1012]
+NotebookOutlinePosition[     39956,       1028]
+CellTagsIndexPosition[     39913,       1025]
 WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
@@ -48,7 +48,7 @@ Cell[BoxData[{
   ";"}], "\[IndentingNewLine]", 
  RowBox[{"RemoveGlobal", "[", "]"}]}], "Input",
  CellLabel->
-  "In[423]:=",ExpressionUUID->"395943f9-43de-4ce4-9a4d-7fc54fe25543"],
+  "In[126]:=",ExpressionUUID->"395943f9-43de-4ce4-9a4d-7fc54fe25543"],
 
 Cell[CellGroupData[{
 
@@ -74,7 +74,7 @@ Mathematica_results/SystemParameters.mx\>\"", "]"}]], "Input",
   3.7307171082502327`*^9}, {3.916846131729535*^9, 3.9168461497973948`*^9}, {
   3.916846208691916*^9, 3.9168462281889353`*^9}},
  CellLabel->
-  "In[426]:=",ExpressionUUID->"24a4acba-4603-4dec-aa33-7d9276feb709"]
+  "In[129]:=",ExpressionUUID->"24a4acba-4603-4dec-aa33-7d9276feb709"]
 }, Open  ]],
 
 Cell[CellGroupData[{
@@ -137,7 +137,7 @@ Cell[BoxData[
   3.7301198774573317`*^9}, {3.730120657802187*^9, 3.730120659425934*^9}, {
   3.731056365280458*^9, 3.7310563658318253`*^9}},
  CellLabel->
-  "In[427]:=",ExpressionUUID->"e9469d46-6acf-4329-a839-cf2cca9ec3d6"],
+  "In[130]:=",ExpressionUUID->"e9469d46-6acf-4329-a839-cf2cca9ec3d6"],
 
 Cell["Write the solution rules as exponentials", "Text",
  CellChangeTimes->{{3.727615814349165*^9, 
@@ -251,7 +251,7 @@ Cell[BoxData[{
    3.730118070949403*^9, 3.730118080199892*^9}, {3.730119201425949*^9, 
    3.730119208488752*^9}},
  CellLabel->
-  "In[428]:=",ExpressionUUID->"7d7f5308-c985-4beb-9063-b31907271390"],
+  "In[131]:=",ExpressionUUID->"7d7f5308-c985-4beb-9063-b31907271390"],
 
 Cell["\<\
 We want the answers in terms of the constants for the displacements and \
@@ -289,7 +289,7 @@ Cell[BoxData[
   3.728300135746461*^9, 3.728300136010869*^9}, {3.7301180894155893`*^9, 
   3.730118090159749*^9}, {3.730119213705266*^9, 3.73011921393682*^9}},
  CellLabel->
-  "In[430]:=",ExpressionUUID->"a896d5f2-6644-4870-a6d0-2cc46d0526e8"],
+  "In[133]:=",ExpressionUUID->"a896d5f2-6644-4870-a6d0-2cc46d0526e8"],
 
 Cell["We write the momentum balance equation", "Text",
  CellChangeTimes->{{3.727615927502522*^9, 3.727615948124805*^9}, 
@@ -725,7 +725,7 @@ Cell[BoxData[{
    3.7463523124581614`*^9}, {3.746352585212483*^9, 3.746352602220025*^9}, {
    3.748924272226171*^9, 3.7489242979468718`*^9}},
  CellLabel->
-  "In[431]:=",ExpressionUUID->"3573ee2a-c931-49da-9042-43f4ae29fa16"],
+  "In[134]:=",ExpressionUUID->"3573ee2a-c931-49da-9042-43f4ae29fa16"],
 
 Cell["Clean the equations of the exponentials", "Text",
  CellChangeTimes->{{3.727615952974102*^9, 3.727615953748811*^9}, 
@@ -768,7 +768,7 @@ Cell[BoxData[
    3.73003451742962*^9}, {3.730120830426653*^9, 3.730120832306034*^9}, 
    3.731056413201276*^9, 3.731056649784729*^9},
  CellLabel->
-  "In[434]:=",ExpressionUUID->"da52e741-c9e9-42e2-b5f2-3d2918f5ec3a"],
+  "In[137]:=",ExpressionUUID->"da52e741-c9e9-42e2-b5f2-3d2918f5ec3a"],
 
 Cell[TextData[{
  "Find the bifurcation matrix and replace ",
@@ -813,7 +813,7 @@ Cell[BoxData[{
    3.734956308316073*^9}, 3.7349592776241293`*^9, {3.748924053264493*^9, 
    3.748924054463846*^9}},
  CellLabel->
-  "In[435]:=",ExpressionUUID->"824b113a-b839-43d0-acd4-b140efbee62d"],
+  "In[138]:=",ExpressionUUID->"824b113a-b839-43d0-acd4-b140efbee62d"],
 
 Cell["\<\
 Extract the submatrix in the top left-hand corner. This is the pure Cauchy \
@@ -849,7 +849,7 @@ Cell[BoxData[
    3.728225776546959*^9}, {3.7282960424401197`*^9, 3.728296047288166*^9}, {
    3.728296085616602*^9, 3.728296095400072*^9}, 3.7289055745967007`*^9},
  CellLabel->
-  "In[438]:=",ExpressionUUID->"f80fc25d-a3aa-40ce-bc90-93b5d8cddefa"]
+  "In[141]:=",ExpressionUUID->"f80fc25d-a3aa-40ce-bc90-93b5d8cddefa"]
 }, Open  ]],
 
 Cell[CellGroupData[{
@@ -902,7 +902,7 @@ Mathematica_results/\>\"", "]"}], ";"}], "\[IndentingNewLine]",
    3.728221427632729*^9, 3.7282214301286373`*^9}, 3.746264829979416*^9, {
    3.916846093512439*^9, 3.9168460976601458`*^9}},
  CellLabel->
-  "In[439]:=",ExpressionUUID->"7c790b8d-70d9-4858-b1b2-3cc6283189df"],
+  "In[142]:=",ExpressionUUID->"7c790b8d-70d9-4858-b1b2-3cc6283189df"],
 
 Cell[CellGroupData[{
 
@@ -919,7 +919,7 @@ AKZ3qmudBdF8v3XBdMdHx1sgmmdHKJh+ffzwPRD91foEmHa6OPcFiHbbfwhM
 d/HtewOiK5Kfg2mtYyXWEWZvHXslKsA0ABvMvbs=
   "],
  CellLabel->
-  "In[441]:=",ExpressionUUID->"e17fb674-12bb-4aa3-8e07-fe4f28ce42df"],
+  "In[144]:=",ExpressionUUID->"e17fb674-12bb-4aa3-8e07-fe4f28ce42df"],
 
 Cell[BoxData[
  RowBox[{
@@ -1003,9 +1003,9 @@ Cell[BoxData[
   3.916932819318672*^9, 3.916932855114743*^9, 3.916932934646512*^9, 
   3.916932967903777*^9, 3.920805148948269*^9, 3.920806364055163*^9, 
   3.92096830641251*^9, 3.9209695375177193`*^9, 3.920985582440586*^9, 
-  3.920986382160186*^9},
+  3.920986382160186*^9, 3.921072570276636*^9},
  CellLabel->
-  "Out[441]=",ExpressionUUID->"7b679f4e-df1b-4e28-abd2-0f5408c5b01a"]
+  "Out[144]=",ExpressionUUID->"b233bea4-2f42-4486-bbb8-4c6dd89ec1e9"]
 }, Open  ]]
 }, Open  ]]
 }, Open  ]]
@@ -1059,7 +1059,7 @@ Cell[33337, 862, 900, 14, 81, "Text",ExpressionUUID->"41bc3b2b-2bdc-4f31-b076-46
 Cell[34240, 878, 1426, 26, 50, "Input",ExpressionUUID->"7c790b8d-70d9-4858-b1b2-3cc6283189df"],
 Cell[CellGroupData[{
 Cell[35691, 908, 593, 13, 29, "Input",ExpressionUUID->"e17fb674-12bb-4aa3-8e07-fe4f28ce42df"],
-Cell[36287, 923, 3216, 84, 54, "Output",ExpressionUUID->"7b679f4e-df1b-4e28-abd2-0f5408c5b01a"]
+Cell[36287, 923, 3238, 84, 54, "Output",ExpressionUUID->"b233bea4-2f42-4486-bbb8-4c6dd89ec1e9"]
 }, Open  ]]
 }, Open  ]]
 }, Open  ]]

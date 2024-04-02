@@ -1,4 +1,4 @@
-#= This is a code to conduct the bifurcation analysis with all n fixed, one to 1 and two to 0. It is replacing the previously called TensorOperations with einsum to carry out the Einstein summation =#
+#= This is a code to conduct the bifurcation analysis with all n fixed, one to 1 and two to 0. It is replacing the previously called TensorOperations with Einsum to carry out the Einstein summation =#
 
 using SymEngine
 using LinearAlgebra
@@ -16,8 +16,6 @@ Kep_res = load_results["Kepres"]
 Mep_res = load_results["Mepres"]
 ρ_res = load_results["ρres"]
 I_res = load_results["Ires"]
-# Set stop step for debugging
-#stop_step = 1000
 
 # We start by simplifying and numericising the bifurcation matrix, and applying the rules constraining the normal vector
 b_m_s = [symbols("b_ms_s$i$j$t") for i in 1:6, j in 1:6, t in 1:n_timesteps + 1]
@@ -36,7 +34,7 @@ for t in 1:n_timesteps + 1
                 for l in 1:3
                     for bm_index1 in 1:6
                         for bm_index2 in 1:6
-                            b_m_s[bm_index1, bm_index2, t] = subs(b_m_s[bm_index1, bm_index2, t], Eepsym[i, j, k, l]=>Eep_res[i, j, k, l, t], Fepsym[i, j, k, l]=>Fep_res[i, j, k, l, t], Kepsym[i, j, k, l]=>Kep_res[i, j, k, l, t], Mepsym[i, j, k, l]=>Mep_res[i, j, k, l, t], ρ=>ρ_res[t], Irot=>I_res[t])
+                            b_m_s[bm_index1, bm_index2, t] = subs(b_m_s[bm_index1, bm_index2, t], Eepsym[i, j, k, l]=>Eep_res[i, j, k, l, t], Fepsym[i, j, k, l]=>Fep_res[i, j, k, l, t], Kepsym[i, j, k, l]=>Kep_res[i, j, k, l, t], Mepsym[i, j, k, l]=>Mep_res[i, j, k, l, t], ρ=>ρ_res[t], Irot[i, j]=>I_res[i, j, t])
                         end
                     end
                 end
@@ -46,10 +44,6 @@ for t in 1:n_timesteps + 1
     timer_percent = t/(n_timesteps + 1)*100
     println("Numerical bifurcation matrix % complete: ", timer_percent)
 end
-
-println("h*(n_timesteps + 1) = ", h_step*(n_timesteps))
-println("b_m_s[:, :, n_timesteps + 1] = ", b_m_s[:, :, n_timesteps])
-readline()
 
 
 # Define a general Levi-Civita function
@@ -64,25 +58,18 @@ function generalised_LC(index_vector)::Int64
 end
 
 
-#= Get the characteristic polynomial as a function of the time, orientation,
-wavelength and value of β_bar =#
-num_mat = [symbols("nm_$t") for t in 1:n_timesteps+1]
+# Get the characteristic polynomial as a function of the time, orientation, wavelength and value of β_bar
+num_mat = [symbols("nm_$t") for t in 1:n_timesteps + 1]
 fully_subbed = [symbols("fs$i$j") for i in 1:6, j in 1:6]
 L_mat = [symbols("lm$i$j") for i in 1:6, j in 1:6]
 U_mat = [symbols("um$i$j") for i in 1:6, j in 1:6]
 order_6_LC = [generalised_LC([i, j, k, l, m, o]) for i in 1:6, j in 1:6, k in 1:6, l in 1:6, m in 1:6, o in 1:6]
-#n_m_t = symbols(:n_m_t)
 row_1 = [symbols("rw_$i") for i in 1:6]
 row_2 = [symbols("rw_$i") for i in 1:6]
 row_3 = [symbols("rw_$i") for i in 1:6]
 row_4 = [symbols("rw_$i") for i in 1:6]
 row_5 = [symbols("rw_$i") for i in 1:6]
 row_6 = [symbols("rw_$i") for i in 1:6]
-#=r1_product = [symbols("r1") for j in 1:6, k in 1:6, l in 1:6, m in 1:6, o in 1:6]
-r2_product = [symbols("r2") for k in 1:6, l in 1:6, m in 1:6, o in 1:6]
-r3_product = [symbols("r3") for l in 1:6, m in 1:6, o in 1:6]
-r4_product = [symbols("r4") for m in 1:6, o in 1:6]
-r5_product = [symbols("r5") for o in 1:6]=#
 polycoeff = [symbols("pc$i") for i in 1:7]
 function polyΛβ_bar(t)
     fully_subbed = b_m_s[:, :, t]
@@ -98,33 +85,26 @@ function polyΛβ_bar(t)
     @einsum r3_product[l, m, o] := r2_product[k, l, m, o]*row_3[k]
     @einsum r4_product[m, o] := r3_product[l, m, o]*row_4[l]
     @einsum r5_product[o] := r4_product[m, o]*row_5[m]
-    # Wrap it up with a loop because TensorOperations doesn't want to give me a scalar
-    n_m_t = symbols(:n_m_t)
-    #=for o = 1:6
-        if o == 1
-            n_m_t = r5_product[o]*row_6[o]
-        else
-            n_m_t = n_m_t + r5_product[o]*row_6[o]
-        end
-    end=#
-    @einsum n_m_t = r5_product[o]*row_6[o]
+    @einsum n_m_t := r5_product[o]*row_6[o]
     # Expand it so it's in the form of a + b*s + c*s^2 ...
     expanded_n_m_t = expand(n_m_t)
     return expanded_n_m_t
 end
 
+
 # Run a loop to get all the values of n_m_t
 n_m_t = [symbols("nm_$t") for t in 1:n_timesteps + 1]
-for t in 1:n_timesteps+1
+for t in 1:n_timesteps + 1
     n_m_t[t] = polyΛβ_bar(t)
 end
+
 
 # Now write the function that returns the roots of the polynomial
 function srootfunc(t, Λres)
     # Get the polynomial in clean powers of β_bar
     subbed_poly = expand(subs(n_m_t[t], Λ=>Λres))
     # Get the polynomial coefficients, using an extremelly inelegant method
-    for i in 1:6+1
+    for i in 1:7
         if i == 1
             # Get the s^0 entry
             polycoeff[i] = subs(subbed_poly, β_bar=>0)
@@ -132,8 +112,7 @@ function srootfunc(t, Λres)
             # Start with all the powers of s
             polycoeff[i] = subbed_poly
             for j in 1:i
-                #= Get rid of the entries for the powers lower than what we are
-                concerned with =#
+                # Get rid of the entries for the powers lower than what we are concerned with
                 polycoeff[i] = expand(polycoeff[i] - polycoeff[j]*β_bar^(j - 1))
             end
             # Divide out the power that we are concerned with
@@ -144,9 +123,21 @@ function srootfunc(t, Λres)
     end
     # Change the type of the polynomial coefficient from Basic to Complex so it can play nicely with the optimisations which require proper numeric types
     polycoeffN = lambdify(polycoeff)
-    root_vec = roots(polycoeffN)
+    # Enforce a type check so that it doesn't try and get the roots of a symbolic variable
+    if typeof(polycoeffN) == Vector{ComplexF64}
+        #println("polycoeffN = ", polycoeffN)
+        #println(size(polycoeffN))
+        root_vec = roots(polycoeffN)
+        #println("root_vec = ", root_vec)
+    else
+        #println("type was silly")
+        root_vec = -1E30*ones(ComplexF64, 7)
+        #println(size(root_vec))
+        #readline()
+    end
     return root_vec
 end
+
 
 # Get the largest real part of the roots
 function srootmax(t, Λres)
@@ -155,8 +146,8 @@ function srootmax(t, Λres)
     return max_root
 end
 
-#= Now find the value of Λ that maximises β_bar (we need to phrase as a
-minimisation problem because this is all that's in Optim) =#
+
+# Now find the value of Λ that maximises β_bar (we need to phrase as a minimisation problem because this is all that's in Optim)
 function smaxfunc(t, Λmax)
     results = optimize(Λres -> srootmax(t, Λres), dmin, Λmax, Brent(); iterations=optimisation_iterations, abs_tol=optimisation_x_tol)
     minimiser = Optim.minimizer(results)
@@ -192,6 +183,8 @@ function localisation_truth(Λvec)
 end
 
 localisation_truth_vec = localisation_truth(Λvec)
+
+println("Localisation truth vector: ", localisation_truth_vec)
 
 # Save it
 #=save_filenameΛ = save_folder * "Λ_results.jld2"

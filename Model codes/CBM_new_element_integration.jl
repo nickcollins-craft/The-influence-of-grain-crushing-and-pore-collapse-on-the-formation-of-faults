@@ -67,7 +67,7 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
     B_dot_vals = zeros(Float64, (n_timesteps + 1))
     EB_vals = zeros(Float64, (n_timesteps + 1))
     λ_vals = zeros(Float64, (n_timesteps + 1))
-    I_vals = zeros(Float64, (n_timesteps + 1))
+    I_vals = zeros(Float64, (3, 3, n_timesteps + 1))
     # Declare a holding value for the plastic and total strains and curvatures
     γ_p_accumulated = zeros(Float64, (9))
     γ_t_accumulated = zeros(Float64, (9))
@@ -141,32 +141,11 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
             κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
         end
 
-        # Now calculate the secondary quantities that we will use in our LSA
-        # We need to reshape and manually allocate because inv has trouble when the array is accessed as a view
-        γ_t_dot_reshaped = zeros(Float64, (3, 3))
-        κ_t_dot_reshaped = zeros(Float64, (3, 3))
-        for i in 1:9
-            row_index = ceil(Int64, i/3)
-            col_index = (i - 1) % 3 + 1
-            γ_t_dot_reshaped[row_index, col_index] = γ_t_dot[i]
-            κ_t_dot_reshaped[row_index, col_index] = κ_t_dot[i]
-        end
-        γ_t_dot_inv = pinv(γ_t_dot_reshaped)
-        # Stop a zero κ_dot from blowing it up
-        if sum(κ_t_dot_reshaped) > 0.0
-            κ_t_dot_inv = pinv(κ_t_dot_reshaped)
-        else
-            κ_t_dot_inv = zeros(Float64, (3, 3))
-        end
-        # Find λ_γ by right multiplication
-        λ_γ = reshape(λ*γ_t_dot_inv, (9, 1))
-        # We assume λ_κ is zero, as in the circumstances in which we need the tensors there are no curvatures present
-        λ_κ = zeros(Float64, (9, 1))
-        # Call the functions to calculate the incremental elasto-plastic stiffnesses
-        Eep_val = Eep(B, γ_e, κ_e, λ_γ)
-        Fep_val = Fep(B, γ_e, κ_e, λ_κ)
-        Kep_val = Kep(B, γ_e, κ_e, λ_γ)
-        Mep_val = Mep(B, γ_e, κ_e, λ_κ)
+        # Now calculate the secondary quantities that we will use in our LSA, namely the incremental elasto-plastic stiffnesses
+        Eep_val = Eep(B, γ_e, κ_e)
+        Fep_val = Fep(B, γ_e, κ_e)
+        Kep_val = Kep(B, γ_e, κ_e)
+        Mep_val = Mep(B, γ_e, κ_e)
 
         # Save everything
         τ_vals[:, time_step] = τ(B, γ_e)
@@ -190,7 +169,7 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
         B_dot_vals[time_step] = B_dot_val
         EB_vals[time_step] = EB(γ_e, κ_e)
         λ_vals[time_step] = λ
-        I_vals[time_step] = (π/60)*(1 - θ_I*B)*ρ_s*(dmax^5)
+        I_vals[:, :, time_step] = (π/60)*(1 - θ_I*B)*ρ_s*(dmax^5)*I(3)
         # Save all the incremental tensors as well
         Eep_vals[:, :, time_step] = Eep_val
         Fep_vals[:, :, time_step] = Fep_val
@@ -230,7 +209,7 @@ function loading_protocol_h_squared_explicit(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_
     B_dot_vals = zeros(Float64, (n_timesteps + 1))
     EB_vals = zeros(Float64, (n_timesteps + 1))
     λ_vals = zeros(Float64, (n_timesteps + 1))
-    I_vals = zeros(Float64, (n_timesteps + 1))
+    I_vals = zeros(Float64, (3, 3, n_timesteps + 1))
     # Declare a holding value for the plastic and total strains and curvatures
     γ_p_accumulated = zeros(Float64, (9))
     γ_t_accumulated = zeros(Float64, (9))
@@ -322,7 +301,7 @@ function loading_protocol_h_squared_explicit(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_
         B_dot_vals[time_step] = B_dot_val
         EB_vals[time_step] = EB(γ_e, κ_e)
         λ_vals[time_step] = λfunc(B, γ_e, κ_e, γ_t_dot, κ_t_dot)
-        I_vals[time_step] = (π/60)*(1 - θ_I*B)*ρ_s*(dmax^5)
+        I_vals[:, :, time_step] = (π/60)*(1 - θ_I*B)*ρ_s*(dmax^5)*I(3)
         # Save all the incremental tensors as well
         Eep_vals[:, :, time_step] = Eep_val
         Fep_vals[:, :, time_step] = Fep_val

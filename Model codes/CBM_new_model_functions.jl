@@ -406,29 +406,32 @@ function D_ij(B, κ_e)
 end
 
 
-# Now we write the incremental tensors (these take λ_γ and λ_κ as arguments because λ is evaluated numerically)
-# NOTA BENE THESE HAVE NOT BEEN TESTED AGAINST MATHEMATICA YET, ONLY H^2 ONES HAVE BEEN
-function Eep(B, γ_e, κ_e, λ_γ)
-    first_product = (A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_γ'
+# Now we write the incremental tensors
+function Eep(B, γ_e, κ_e)
+    λ_γ_val = λγ(B, γ_e, κ_e)
+    first_product = (A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_γ_val'
     Eep_val = dτdγ(B) - first_product
     return Eep_val
 end
 
 
-function Fep(B, γ_e, κ_e, λ_κ)
-    Fep_val = -(A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_κ'
+function Fep(B, γ_e, κ_e)
+    λ_κ_val = λκ(B, γ_e, κ_e)
+    Fep_val = -(A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_κ_val'
     return Fep_val
 end
 
 
-function Kep(B, γ_e, κ_e, λ_γ)
-    Kep_val = -(C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_γ'
+function Kep(B, γ_e, κ_e)
+    λ_γ_val = λγ(B, γ_e, κ_e)
+    Kep_val = -(C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_γ_val'
     return Kep_val
 end
 
 
-function Mep(B, γ_e, κ_e, λ_κ)
-    first_product = (C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_κ'
+function Mep(B, γ_e, κ_e)
+    λ_κ_val = λκ(B, γ_e, κ_e)
+    first_product = (C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_κ_val'
     Mep_val = dμdκ(B) - first_product
     return Mep_val
 end
