@@ -1,13 +1,19 @@
-#= This is a code to conduct the bifurcation analysis with all n fixed, one to 1 and two to 0. It is replacing the previously called TensorOperations with Einsum to carry out the Einstein summation =#
+#= This is a code to conduct the bifurcation analysis of a small-strain Cosserat material with all n fixed, n1 to 1, and n2 and n3 to 0. This represents localisation into a horizontal band. =#
 
+# Import the necessary packages
 using SymEngine
-using LinearAlgebra
 using PolynomialRoots
-using Optim
+using NLopt
 using FileIO
 using Einsum
+using ProgressBars
+
+
+# Import the material parameters and the bifurcation matrix
 include("CBM_new_material_parameters.jl")
 include("try_einsum.jl")
+
+# Import the results of the original integration
 load_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/experiment/"
 load_results = load(load_folder * "CBM_original_integration_results.jld2")
 Eep_res = load_results["Eepres"]
@@ -26,7 +32,8 @@ for i in 1:6
         coefficient_matrix_with_n_rules[i, j] = subs(coefficient_matrix[i, j], n[1]=>n_rules[1], n[2]=>n_rules[2], n[3]=>n_rules[3])
     end
 end
-for t in 1:n_timesteps + 1
+println("Constructing the numerical bifurcation matrix:")
+for t in ProgressBar(1:n_timesteps + 1)
     b_m_s[:, :, t] = coefficient_matrix_with_n_rules
     for i in 1:3
         for j in 1:3
@@ -41,9 +48,8 @@ for t in 1:n_timesteps + 1
             end
         end
     end
-    timer_percent = t/(n_timesteps + 1)*100
-    println("Numerical bifurcation matrix % complete: ", timer_percent)
 end
+println("Finished constructing the numerical bifurcation matrix, calculating the characteristic polynomial:")
 
 
 # Define a general Levi-Civita function
@@ -94,9 +100,10 @@ end
 
 # Run a loop to get all the values of n_m_t
 n_m_t = [symbols("nm_$t") for t in 1:n_timesteps + 1]
-for t in 1:n_timesteps + 1
+for t in ProgressBar(1:n_timesteps + 1)
     n_m_t[t] = polyΛβ_bar(t)
 end
+println("Finished calculating the characteristic polynomial, now finding the fastest growing wavelength and saving:")
 
 
 # Now write the function that returns the roots of the polynomial
@@ -125,44 +132,50 @@ function srootfunc(t, Λres)
     polycoeffN = lambdify(polycoeff)
     # Enforce a type check so that it doesn't try and get the roots of a symbolic variable
     if typeof(polycoeffN) == Vector{ComplexF64}
-        #println("polycoeffN = ", polycoeffN)
-        #println(size(polycoeffN))
         root_vec = roots(polycoeffN)
-        #println("root_vec = ", root_vec)
     else
-        #println("type was silly")
+        # In this case, enforce a very negative value so that the optimisation doesn't get confused
         root_vec = -1E30*ones(ComplexF64, 7)
-        #println(size(root_vec))
-        #readline()
     end
     return root_vec
 end
 
 
 # Get the largest real part of the roots
-function srootmax(t, Λres)
+function srootmax(t, Λres_vec)
+    # Extract the wavelength, which has to be given as a vector by the optimisation solver
+    Λres = Λres_vec[1]
     # NLopt only has minimisation methods, so we need to multiply the maximum value by -1 so that we find the minimum of -s
     max_root = -1.0*maximum(real(srootfunc(t, Λres)))
     return max_root
 end
 
 
-# Now find the value of Λ that maximises β_bar (we need to phrase as a minimisation problem because this is all that's in Optim)
-function smaxfunc(t, Λmax)
-    results = optimize(Λres -> srootmax(t, Λres), dmin, Λmax, Brent(); iterations=optimisation_iterations, abs_tol=optimisation_x_tol)
-    minimiser = Optim.minimizer(results)
-    return minimiser
+# Now find the value of Λ that maximises β_bar (we need to phrase as a minimisation problem because that's how NLopt works)
+function smaxfunc(t, Λmax, Λguess)
+    # Declare the optimisation object, the algorithm and tolerance
+    opt = Opt(:LN_NELDERMEAD, 1)
+    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLopt syntax)
+    opt.min_objective = (Λres, grad) -> srootmax(t, Λres)
+    opt.ftol_abs = 1e-11
+    opt.xtol_abs = optimisation_x_tol
+    opt.maxeval = optimisation_iterations
+    opt.lower_bounds = [dmin]
+    opt.upper_bounds = [Λmax]
+    # Optimise and get the result (returning just the first entry in the minimiser, which is returned as a vector)
+    (minf, minimiser, ret) = optimize(opt, [Λguess])
+    return minimiser[1]
 end
 
 
 # Now get the values at each step
 function maximisation_run(Λmax)
     Λmax_vec = zeros(Float64, (n_timesteps + 1))
-    for t in 1:n_timesteps + 1
+    for t in ProgressBar(1:n_timesteps + 1)
         if t == 1
-            Λmax_vec[t] = smaxfunc(t, Λmax)
+            Λmax_vec[t] = smaxfunc(t, Λmax, Λmax)
         else
-            Λmax_vec[t] = smaxfunc(t, Λmax)
+            Λmax_vec[t] = smaxfunc(t, Λmax, Λmax_vec[t - 1])
         end
     end
     return Λmax_vec
@@ -171,7 +184,7 @@ end
 Λvec = maximisation_run(Λmax_limit)
 
 # Calculate whether we actually have a localisation
-function localisation_truth(Λvec)
+function localisation_truth_func(Λvec)
     truth_result = falses(n_timesteps + 1)
     for t in 1:n_timesteps + 1
         # Invert the sense because of how our optimisation works
@@ -182,10 +195,8 @@ function localisation_truth(Λvec)
     return truth_result
 end
 
-localisation_truth_vec = localisation_truth(Λvec)
-
-println("Localisation truth vector: ", localisation_truth_vec)
+localisation_truth_vec = localisation_truth_func(Λvec)
 
 # Save it
-#=save_filenameΛ = save_folder * "Λ_results.jld2"
-save(save_filenameΛ, Dict("nΛres"=>nΛvec, "loc_truth_res"=>localisation_truth))=#
+save_filename_Λ = save_folder * "Λ_results.jld2"
+save(save_filename_Λ, Dict("Λres"=>Λvec, "loc_truth_res"=>localisation_truth_vec))
