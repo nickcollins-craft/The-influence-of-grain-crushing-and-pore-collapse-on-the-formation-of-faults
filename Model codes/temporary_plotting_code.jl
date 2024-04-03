@@ -1,6 +1,7 @@
 #= This is just a code to check that the files that I create for Zenodo are working. =#
 using Plots
 using LaTeXStrings
+using FileIO
 
 # Get the material parameters
 include("CBM_new_material_parameters.jl")
@@ -9,8 +10,8 @@ include("CBM_new_material_parameters.jl")
 time_vec = range(0, tmax, step=h_step)
 
 # Load the data
-load_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/experiment/"
-load_results = load(load_folder * "CBM_original_integration_results.jld2")
+load_folder = "/home/ncollins/julia_constitutive_model_integration/replication/hyperplastic_constant_confining_stress/"
+load_results = load(load_folder * "hyperplastic_constant_confining_stress_integration_results.jld2")
 τres = load_results["τres"]
 pres = load_results["pres"]
 qres = load_results["qres"]
@@ -19,7 +20,7 @@ yres = load_results["yres"]
 λres = load_results["λres"]
 γeres = load_results["γeres"]
 # Load the localisation data
-load_localisation = load(load_folder * "Λ_results.jld2")
+load_localisation = load(load_folder * "hyperplastic_constant_confining_stress_localisation_results.jld2")
 Λres = load_localisation["Λres"]
 localisation_truth = load_localisation["loc_truth_res"]
 
