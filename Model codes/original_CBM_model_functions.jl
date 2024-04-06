@@ -9,7 +9,7 @@ using LinearAlgebra
 
 
 # Get the material parameters
-include("CBM_new_material_parameters.jl")
+include("original_CBM_material_parameters.jl")
 
 
 # Kronecker delta function

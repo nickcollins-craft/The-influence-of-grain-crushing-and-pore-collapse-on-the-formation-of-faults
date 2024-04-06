@@ -10,8 +10,8 @@ using ProgressBars
 
 
 # Import the necessary functions and parameters
-include("CBM_new_material_parameters.jl")
-include("CBM_new_model_functions.jl")
+include("original_CBM_material_parameters.jl")
+include("original_CBM_model_functions.jl")
 
 # Calculate the critical confining pressure at which breakage occurs (assuming B=0)
 p_crit_zero = sqrt(2*K*Ec/θ_γ)

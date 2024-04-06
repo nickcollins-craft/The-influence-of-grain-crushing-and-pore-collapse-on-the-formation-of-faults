@@ -103,7 +103,7 @@ n_m_t = [symbols("nm_$t") for t in 1:n_timesteps + 1]
 for t in ProgressBar(1:n_timesteps + 1)
     n_m_t[t] = polyΛβ_bar(t)
 end
-println("Finished calculating the characteristic polynomial, now finding the fastest growing wavelength and saving:")
+println("Finished calculating the characteristic polynomial, now finding the fastest growing wavelength:")
 
 
 # Now write the function that returns the roots of the polynomial
@@ -153,12 +153,20 @@ function srootmax(t, Λ_n_res_vec)
 end
 
 
+# Write the constraint function for the normal vector
+function normal_constraint(Λ_n_guess)
+    1 - Λ_n_guess[2]^2 - Λ_n_guess[3]^2
+end
+
+
 # Now find the value of Λ and n1 that maximises β_bar (we need to phrase as a minimisation problem because that's how NLopt works)
 function smaxfunc(t, Λmax, Λ_n_guess)
     # Declare the optimisation object, the algorithm and tolerance
-    opt = Opt(:LN_NELDERMEAD, 3)
+    opt = Opt(:LN_COBYLA, 3)
     # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLopt syntax)
     opt.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
+    # Set the constraints on the normal vector
+    inequality_constraint!(opt, (Λ_n_res, grad) -> normal_constraint(Λ_n_res), 0)
     opt.ftol_abs = 1e-11
     opt.xtol_abs = optimisation_x_tol
     opt.maxeval = optimisation_iterations
@@ -177,33 +185,82 @@ function maximisation_run(Λmax)
     for t in ProgressBar(1:n_timesteps + 1)
         if t == 1
             # Take the largest wavelength and the (1,0,0) vector as the initial guess
-            Λ_n_max_vec[1:3, t] = smaxfunc(t, Λmax, Λmax)
+            Λ_n_max_vec[1:3, t] = smaxfunc(t, Λmax, [Λmax, 1, 0])
         else
             # Use the previous values as the guess
             Λ_n_max_vec[1:3, t] = smaxfunc(t, Λmax, Λ_n_max_vec[1:3, t - 1])
         end
+        # Fill in the values of the normal vector
+        if 1 - Λ_n_max_vec[2, t]^2 - Λ_n_max_vec[3, t]^2 < 0
+            # If the calculated normal vector has a small bounds violation, just set it to the closest point on the sphere
+            Λ_n_max_vec[2, t] = Λ_n_max_vec[2, t]/sqrt(Λ_n_max_vec[2, t]^2 + Λ_n_max_vec[3, t]^2)
+            Λ_n_max_vec[3, t] = Λ_n_max_vec[3, t]/sqrt(Λ_n_max_vec[2, t]^2 + Λ_n_max_vec[3, t]^2)
+            Λ_n_max_vec[4, t] = 0.0
+        else
+            Λ_n_max_vec[4, t] = sqrt(1 - Λ_n_max_vec[2, t]^2 - Λ_n_max_vec[3, t]^2)
+        end
+        
     end
-    # Fill in the values of the normal vector
-    Λ_n_max_vec[4, :] = sqrt(1 - Λ_n_max_vec[2, :].^2 - Λ_n_max_vec[3, :].^2)
     return Λ_n_max_vec
 end
 
+
+# Make the maximisation run
 Λ_n_vec = maximisation_run(Λmax_limit)
+
 
 # Calculate whether we actually have a localisation
 function localisation_truth_func(Λ_n_vec)
     truth_result = falses(n_timesteps + 1)
-    for t in 1:n_timesteps + 1
+    println("Checking whether localisation has occurred:")
+    for t in ProgressBar(1:n_timesteps + 1)
         # Invert the sense because of how our optimisation works
-        if srootmax(t, Λ_n_vec[1:2, t]) < 0.0
+        if srootmax(t, Λ_n_vec[1:3, t]) < 0.0
             truth_result[t] = true
         end
     end
     return truth_result
 end
 
+
+# Make the localisation truth vector
 localisation_truth_vec = localisation_truth_func(Λ_n_vec)
 
-# Save it
-save_filename_Λ = save_folder * "Λ_n_results.jld2"
-save(save_filename_Λ, Dict("Λres"=>Λ_n_vec, "loc_truth_res"=>localisation_truth_vec))
+
+# Go back to the maximum root, and get the value of the real and imaginary parts
+function srootmax_real_imag(t, Λ_n_res_vec)
+    # Extract the wavelength and the n1 componenet of the normal vector
+    Λres = Λ_n_res_vec[1]
+    n1res = Λ_n_res_vec[2]
+    n2res = Λ_n_res_vec[3]
+    # Get the roots
+    root_vec = srootfunc(t, Λres, n1res, n2res)
+    # Get the *index* of the maximum root
+    max_root_position = argmax(real(root_vec))
+    # Get the real and imaginary parts of the maximum root
+    real_part = real(root_vec[max_root_position])
+    imag_part = imag(root_vec[max_root_position])
+    return real_part, imag_part
+end
+
+
+# Get the real and imaginary parts of the roots at each time step
+function srootmax_real_imag_all(Λ_n_vec)
+    real_part_vec = zeros(Float64, n_timesteps + 1)
+    imaginary_part_vec = zeros(Float64, n_timesteps + 1)
+    println("Localisation check finished, now getting the real and imaginary parts of the largest root:")
+    for t in ProgressBar(1:n_timesteps + 1)
+        real_part_vec[t], imaginary_part_vec[t] = srootmax_real_imag(t, Λ_n_vec[1:3, t])
+    end
+    return real_part_vec, imaginary_part_vec
+end
+
+
+# Get the real and imaginary parts of the roots at all time steps
+real_part_vec, imaginary_part_vec = srootmax_real_imag_all(Λ_n_vec)
+
+
+# Save what we have calculated
+save_filename_Λ = save_folder * "Lambda_n_results.jld2"
+save(save_filename_Λ, Dict("Λres"=>Λ_n_vec, "loc_truth_res"=>localisation_truth_vec, "real_part_res"=>real_part_vec, "imaginary_part_res"=>imaginary_part_vec))
+println("Analysis finished, results saved")
