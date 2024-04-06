@@ -67,7 +67,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     φ_dot_vals = zeros(Float64, (n_timesteps + 1))
     φ_e_dot_vals = zeros(Float64, (n_timesteps + 1))
     φ_p_dot_vals = zeros(Float64, (n_timesteps + 1))
-    I_vals = zeros(Float64, (n_timesteps + 1))
+    I_vals = zeros(Float64, (3, 3, n_timesteps + 1))
     ρ_vals = zeros(Float64, (n_timesteps + 1))
     # Declare a holding value for the plastic and total strains and curvatures
     γ_p_accumulated = zeros(Float64, (9))
@@ -222,7 +222,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         φ_dot_vals[time_step] = φ_dot_val
         φ_e_dot_vals[time_step] = φ_e_dot_val
         φ_p_dot_vals[time_step] = φ_p_dot_val
-        I_vals[time_step] = (π/60)*(1 - φ)*(1 - θ_I*B)*ρ_s*(dmax^5)
+        I_vals[:, :, time_step] = (π/60)*(1 - φ)*(1 - θ_I*B)*ρ_s*(dmax^5)*eye(3)
         ρ_vals[time_step] = (1 - φ)*ρ_s
         # Save all the incremental tensors as well
         Eep_vals[:, :, :, :, time_step] = Eep

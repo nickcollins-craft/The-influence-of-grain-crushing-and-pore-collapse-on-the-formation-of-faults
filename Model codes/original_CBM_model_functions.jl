@@ -342,25 +342,6 @@ function κpdot(B, γ_e, κ_e, γtotdot, κtotdot)
 end
 
 
-# We can n also write the flow rules in in h²plasticity form
-function Bdot_h_squared(B, γ_e, κ_e, γtotdot, κtotdot)
-    bdot = mac(λfunc(B, γ_e, κ_e, γtotdot, κtotdot))*((1 + ymix(B, γ_e, κ_e))^ξ)*dyΦdEB(B)
-    return bdot
-end
-
-
-function γpdot_h_squared(B, γ_e, κ_e, γtotdot, κtotdot)
-    γpdot = mac(λfunc(B, γ_e, κ_e, γtotdot, κtotdot))*((1 + ymix(B, γ_e, κ_e))^ξ)*dyΦdτ(B, γ_e, κ_e)
-    return γpdot
-end
-
-
-function κpdot_h_squared(B, γ_e, κ_e, γtotdot, κtotdot)
-    κpdot = mac(λfunc(B, γ_e, κ_e, γtotdot, κtotdot))*((1 + ymix(B, γ_e, κ_e))^ξ)*dyΦdμ(B, γ_e, κ_e)
-    return κpdot
-end
-
-
 # It is convenient to write the evolution laws for the state variables other than B
 function γ_e_dot_func(B, γ_e, κ_e, γtotdot, κtotdot)
     γedot = γtotdot - γpdot(B, γ_e, κ_e, γtotdot, κtotdot)
@@ -370,19 +351,6 @@ end
 
 function κ_e_dot_func(B, γ_e, κ_e, γtotdot, κtotdot)
     κedot = κtotdot - κpdot(B, γ_e, κ_e, γtotdot, κtotdot)
-    return κedot
-end
-
-
-# We can write the h²plasticity form too 
-function γedot_h_squared(B, γ_e, κ_e, γtotdot, κtotdot)
-    γedot = γtotdot - γpdot_h_squared(B, γ_e, κ_e, γtotdot, κtotdot)
-    return γedot
-end
-
-
-function κedot_h_squared(B, γ_e, κ_e, γtotdot, κtotdot)
-    κedot = κtotdot - κpdot_h_squared(B, γ_e, κ_e, γtotdot, κtotdot)
     return κedot
 end
 
@@ -443,62 +411,10 @@ function Mep(B, γ_e, κ_e)
 end
 
 
-# We can write them in in h²plasticity form too
-function Eep_h_squared(B, γ_e, κ_e)
-    λ_γ_val = λγ(B, γ_e, κ_e)
-    first_product = ((1 + ymix(B, γ_e, κ_e))^ξ)*(A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_γ_val'
-    Eep_val = dτdγ(B) - first_product
-    return Eep_val
-end
-
-
-function Fep_h_squared(B, γ_e, κ_e)
-    λ_κ_val = λκ(B, γ_e, κ_e)
-    Fep_val = -((1 + ymix(B, γ_e, κ_e))^ξ)*(A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_κ_val'
-    return Fep_val
-end
-
-
-function Kep_h_squared(B, γ_e, κ_e)
-    λ_γ_val = λγ(B, γ_e, κ_e)
-    Kep_val = -((1 + ymix(B, γ_e, κ_e))^ξ)*(C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_γ_val'
-    return Kep_val
-end
-
-
-function Mep_h_squared(B, γ_e, κ_e)
-    λ_κ_val = λκ(B, γ_e, κ_e)
-    first_product = ((1 + ymix(B, γ_e, κ_e))^ξ)*(C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_κ_val'
-    Mep_val = dμdκ(B) - first_product
-    return Mep_val
-end
-
-
 # We write a function returning the rotational moment of inertia
 function I_rotational(B)
     I_val = (π/60)*(1 - θ_I*B)*ρ*(x_r^5)
     return I_val
-end
-
-
-# Write a function to calculate the instantaneous state variable rates using a 4th order Runge-Kutta method
-function RK4_rate(B, γ_e, κ_e, γ_dot, κ_dot, h_step)
-    B_1 = Bdot_h_squared(B, γ_e, κ_e, γ_dot, κ_dot)
-    γ_e_1 = γedot_h_squared(B, γ_e, κ_e, γ_dot, κ_dot)
-    κ_e_1 = κedot_h_squared(B, γ_e, κ_e, γ_dot, κ_dot)
-    B_2 = Bdot_h_squared(B + 0.5*h_step*B_1, γ_e + 0.5*h_step*γ_e_1, κ_e + 0.5*h_step*κ_e_1, γ_dot, κ_dot)
-    γ_e_2 = γedot_h_squared(B + 0.5*h_step*B_1, γ_e + 0.5*h_step*γ_e_1, κ_e + 0.5*h_step*κ_e_1, γ_dot, κ_dot)
-    κ_e_2 = κedot_h_squared(B + 0.5*h_step*B_1, γ_e + 0.5*h_step*γ_e_1, κ_e + 0.5*h_step*κ_e_1, γ_dot, κ_dot)
-    B_3 = Bdot_h_squared(B + 0.5*h_step*B_2, γ_e + 0.5*h_step*γ_e_2, κ_e + 0.5*h_step*κ_e_2, γ_dot, κ_dot)
-    γ_e_3 = γedot_h_squared(B + 0.5*h_step*B_2, γ_e + 0.5*h_step*γ_e_2, κ_e + 0.5*h_step*κ_e_2, γ_dot, κ_dot)
-    κ_e_3 = κedot_h_squared(B + 0.5*h_step*B_2, γ_e + 0.5*h_step*γ_e_2, κ_e + 0.5*h_step*κ_e_2, γ_dot, κ_dot)
-    B_4 = Bdot_h_squared(B + h_step*B_3, γ_e + h_step*γ_e_3, κ_e + h_step*κ_e_3, γ_dot, κ_dot)
-    γ_e_4 = γedot_h_squared(B + h_step*B_3, γ_e + h_step*γ_e_3, κ_e + h_step*κ_e_3, γ_dot, κ_dot)
-    κ_e_4 = κedot_h_squared(B + h_step*B_3, γ_e + h_step*γ_e_3, κ_e + h_step*κ_e_3, γ_dot, κ_dot)
-    B_rate = (1/6)*(B_1 + 2*B_2 + 2*B_3 + B_4)
-    γ_e_rate = (1/6)*(γ_e_1 + 2*γ_e_2 + 2*γ_e_3 + γ_e_4)
-    κ_e_rate = (1/6)*(κ_e_1 + 2*κ_e_2 + 2*κ_e_3 + κ_e_4)
-    return B_rate, γ_e_rate, κ_e_rate
 end
 
 
@@ -514,7 +430,7 @@ function RK4_explicit(B, γ_e, κ_e, γ_dot, κ_dot, h_step)
 end
 
 
-# Write a function to calculate the stress rate residual (for use in the predictor-corrector method)
+# Write a function to calculate the stress rate residual
 function reduced_stress_rate_function(state_new_u, args)
     # Small reduction in complexity for sake of predictor-corrector method, we
     # assume a fully-elastic step

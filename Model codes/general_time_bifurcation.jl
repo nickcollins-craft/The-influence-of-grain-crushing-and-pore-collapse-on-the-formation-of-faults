@@ -1,4 +1,4 @@
-#= This is a code to conduct the bifurcation analysis of a small-strain Cosserat material with all n fixed, n1 to 1, and n2 and n3 to 0. This represents localisation into a horizontal band. =#
+#= This is a code to conduct the bifurcation analysis of a small-strain Cosserat material with n1 and n2 varying, and n3 equal to sqrt(1 - n1^2 - n2^2). This represents localisation in the most general case, with arbitrary loading conditions. =#
 
 # Import the necessary packages
 using SymEngine
@@ -10,8 +10,8 @@ using ProgressBars
 
 
 # Import the material parameters and the bifurcation matrix
-include("CBM_new_material_parameters.jl")
-include("try_einsum.jl")
+include("original_CBM_material_parameters.jl")
+include("bifurcation_matrix.jl")
 
 # Import the results of the original integration
 load_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/experiment/"
@@ -25,11 +25,11 @@ I_res = load_results["Ires"]
 
 # We start by simplifying and numericising the bifurcation matrix, and applying the rules constraining the normal vector
 b_m_s = [symbols("b_ms_s$i$j$t") for i in 1:6, j in 1:6, t in 1:n_timesteps + 1]
-n_rules = [1, 0, 0]
+n_rules = [n[1], n[2], sqrt(1 - n[1]^2 - n[2]^2)]
 coefficient_matrix_with_n_rules = coefficient_matrix
 for i in 1:6
     for j in 1:6
-        coefficient_matrix_with_n_rules[i, j] = subs(coefficient_matrix[i, j], n[1]=>n_rules[1], n[2]=>n_rules[2], n[3]=>n_rules[3])
+        coefficient_matrix_with_n_rules[i, j] = subs(coefficient_matrix[i, j], n[3]=>n_rules[3])
     end
 end
 println("Constructing the numerical bifurcation matrix:")
@@ -107,9 +107,9 @@ println("Finished calculating the characteristic polynomial, now finding the fas
 
 
 # Now write the function that returns the roots of the polynomial
-function srootfunc(t, Λres)
+function srootfunc(t, Λres, n1res, n2res)
     # Get the polynomial in clean powers of β_bar
-    subbed_poly = expand(subs(n_m_t[t], Λ=>Λres))
+    subbed_poly = expand(subs(n_m_t[t], Λ=>Λres, n[1]=>n1res, n[2]=>n2res))
     # Get the polynomial coefficients, using an extremelly inelegant method
     for i in 1:7
         if i == 1
@@ -142,61 +142,68 @@ end
 
 
 # Get the largest real part of the roots
-function srootmax(t, Λres_vec)
-    # Extract the wavelength, which has to be given as a vector by the optimisation solver
-    Λres = Λres_vec[1]
+function srootmax(t, Λ_n_res_vec)
+    # Extract the wavelength and the n1 componenet of the normal vector
+    Λres = Λ_n_res_vec[1]
+    n1res = Λ_n_res_vec[2]
+    n2res = Λ_n_res_vec[3]
     # NLopt only has minimisation methods, so we need to multiply the maximum value by -1 so that we find the minimum of -s
-    max_root = -1.0*maximum(real(srootfunc(t, Λres)))
+    max_root = -1.0*maximum(real(srootfunc(t, Λres, n1res, n2res)))
     return max_root
 end
 
 
-# Now find the value of Λ that maximises β_bar (we need to phrase as a minimisation problem because that's how NLopt works)
-function smaxfunc(t, Λmax, Λguess)
+# Now find the value of Λ and n1 that maximises β_bar (we need to phrase as a minimisation problem because that's how NLopt works)
+function smaxfunc(t, Λmax, Λ_n_guess)
     # Declare the optimisation object, the algorithm and tolerance
-    opt = Opt(:LN_NELDERMEAD, 1)
+    opt = Opt(:LN_NELDERMEAD, 3)
     # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLopt syntax)
-    opt.min_objective = (Λres, grad) -> srootmax(t, Λres)
+    opt.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
     opt.ftol_abs = 1e-11
     opt.xtol_abs = optimisation_x_tol
     opt.maxeval = optimisation_iterations
-    opt.lower_bounds = [dmin]
-    opt.upper_bounds = [Λmax]
+    opt.lower_bounds = [dmin, 0, 0]
+    opt.upper_bounds = [Λmax, 1, 1]
     # Optimise and get the result (returning just the first entry in the minimiser, which is returned as a vector)
-    (minf, minimiser, ret) = optimize(opt, [Λguess])
-    return minimiser[1]
+    (minf, minimiser, ret) = optimize(opt, Λ_n_guess)
+    return minimiser
 end
 
 
 # Now get the values at each step
 function maximisation_run(Λmax)
-    Λmax_vec = zeros(Float64, (n_timesteps + 1))
+    # Declare a vector that stores the wavelength and the normal vector at each time step
+    Λ_n_max_vec = zeros(Float64, (4, n_timesteps + 1))
     for t in ProgressBar(1:n_timesteps + 1)
         if t == 1
-            Λmax_vec[t] = smaxfunc(t, Λmax, Λmax)
+            # Take the largest wavelength and the (1,0,0) vector as the initial guess
+            Λ_n_max_vec[1:3, t] = smaxfunc(t, Λmax, Λmax)
         else
-            Λmax_vec[t] = smaxfunc(t, Λmax, Λmax_vec[t - 1])
+            # Use the previous values as the guess
+            Λ_n_max_vec[1:3, t] = smaxfunc(t, Λmax, Λ_n_max_vec[1:3, t - 1])
         end
     end
-    return Λmax_vec
+    # Fill in the values of the normal vector
+    Λ_n_max_vec[4, :] = sqrt(1 - Λ_n_max_vec[2, :].^2 - Λ_n_max_vec[3, :].^2)
+    return Λ_n_max_vec
 end
 
-Λvec = maximisation_run(Λmax_limit)
+Λ_n_vec = maximisation_run(Λmax_limit)
 
 # Calculate whether we actually have a localisation
-function localisation_truth_func(Λvec)
+function localisation_truth_func(Λ_n_vec)
     truth_result = falses(n_timesteps + 1)
     for t in 1:n_timesteps + 1
         # Invert the sense because of how our optimisation works
-        if srootmax(t, Λvec[t]) < 0.0
+        if srootmax(t, Λ_n_vec[1:2, t]) < 0.0
             truth_result[t] = true
         end
     end
     return truth_result
 end
 
-localisation_truth_vec = localisation_truth_func(Λvec)
+localisation_truth_vec = localisation_truth_func(Λ_n_vec)
 
 # Save it
-save_filename_Λ = save_folder * "Λ_results.jld2"
-save(save_filename_Λ, Dict("Λres"=>Λvec, "loc_truth_res"=>localisation_truth_vec))
+save_filename_Λ = save_folder * "Λ_n_results.jld2"
+save(save_filename_Λ, Dict("Λres"=>Λ_n_vec, "loc_truth_res"=>localisation_truth_vec))
