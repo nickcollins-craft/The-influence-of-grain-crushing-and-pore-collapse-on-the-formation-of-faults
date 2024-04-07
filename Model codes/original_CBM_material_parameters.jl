@@ -31,8 +31,8 @@ const ξ::Float64 = 100.  # Power exponent for h^2 plasticity
 const ρ_s::Float64 = 2.5*10^(-3)  # Solid grain density (g/mm^3), which will be treated as the material density in this model
 
 # Set the initial values that we care about
-const p_frac::Float64 = 0.3  # Initial confining pressure
-const B_nought::Float64 = 0.0  # Initial breakage value
+p_frac::Float64 = 0.3  # Initial confining pressure
+B_nought::Float64 = 0.0  # Initial breakage value
 
 # Set the time integration parameters
 tmax::Float64 = 80.0  # Maximum integration time
@@ -42,8 +42,8 @@ n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
 # Optimisation parameters for finding the value of Λ
 const Λmax_limit::Float64 = 200.0  # Largest wavelength to consider for localisation
 const optimisation_iterations::Int = 20  # Number of iterations for the optimisation solver
-const optimisation_x_tol::Float64 = 0.001  # Tolerance of the optimisation solver in the x direction (Λ)
+const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation solver in the x direction (Λ)
 
 # Set the save file for the data in Julia's version of pickling
 save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/experiment/"
-save_filename = save_folder * "CBM_original_integration_results.jld2"
+save_filename = save_folder * "original_CBM_integration_results.jld2"

@@ -1,11 +1,11 @@
 #= This file holds the nonlinear model functions=#
 using NLopt
 using LinearAlgebra
-include("dilation_material_parameters.jl")
+include("nonlinear_porosity_material_parameters.jl")
 
 
 # Kronecker delta function
-function KroneckerDelta(i::Int, j::Int)::Int
+function Kronecker_δ(i::Int, j::Int)::Int
     if i == j
         kron = 1
     else
@@ -35,17 +35,15 @@ function Heaviside(x)
 end
 
 
-# Write the unmodified stiffness tensors and the C_bar tensor
+# Write the unmodified stiffness tensors
 Celastic_linear_part = zeros(Float64, (3, 3, 3, 3))
 Delastic_linear_part = zeros(Float64, (3, 3, 3, 3))
-C_bar = zeros(Float64, (3, 3))
 for l in 1:3
     for k in 1:3
         for j in 1:3
             for i in 1:3
-                Celastic_linear_part[i, j, k, l] = (K_bar - 2*G_bar/3)*KroneckerDelta(i, j)*KroneckerDelta(k, l) + (G_bar + Gc_bar)*KroneckerDelta(i, k)*KroneckerDelta(j, l) + (G_bar - Gc_bar)*KroneckerDelta(i, l)*KroneckerDelta(j, k)
-                Delastic_linear_part[i, j, k, l] = (L_bar - 2*H/3)*KroneckerDelta(i, j)*KroneckerDelta(k, l) + (H_bar + Hc_bar)*KroneckerDelta(i, k)*KroneckerDelta(j, l) + (H_bar - Hc_bar)*KroneckerDelta(i, l)*KroneckerDelta(j, k)
-                C_bar[i, j] = C_bar[i, j] + Celastic_linear_part[i, j, k, l]*KroneckerDelta(k, l)
+                Celastic_linear_part[i, j, k, l] = (K_bar - 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
+                Delastic_linear_part[i, j, k, l] = (L_bar - 2*H_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (H_bar + Hc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (H_bar - Hc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
             end
         end
     end
@@ -324,49 +322,121 @@ end
 
 
 # Now write some helper functions to make our life easier
-function dτdγ(B, φ, γ_e, dτdγ_val)
-    dτdγ_val = 2*((1 - φ)^3)*(1 - θ_γ*B)*ε_v_e(γ_e)*Celastic_linear_part
+function dτdγ(B, φ, γ_e)
+    dτdγ_val = 2*((1 - φ)^3)*(1 - θ_γ*B)*ε_v_e(γ_e)*C_matrix
     return dτdγ_val
 end
 
 
 function dτdφ(B, φ, γ_e)
-    dτdφ_val = -3*((1 - φ)^2)*(1 - θ_γ*B)*ε_v_e(γ_e)*C_matrix*γ_e 
-    dτdφ_reshape = reshape(dτdφ_val, (3, 3))
-    return dτdφ_reshape
+    dτdφ_val = -3*((1 - φ)^2)*(1 - θ_γ*B)*ε_v_e(γ_e)*C_matrix*γ_e
+    return dτdφ_val
 end
 
 
 function dτdB(φ, γ_e)
     dτdB_val = -θ_γ*((1 - φ)^3)*ε_v_e(γ_e)*C_matrix*γ_e
-    dτdB_reshape = reshape(dτdB_val, (3, 3))
-    return dτdB_reshape
+    return dτdB_val
 end
 
 
-function dμdκ(B, φ, dμdκ_val)
-    dμdκ_val = ((1 - φ)^3)*(1 - θ_κ*B)*(dmax^2)*Delastic_linear_part
+function dμdκ(B, φ)
+    dμdκ_val = ((1 - φ)^3)*(1 - θ_κ*B)*(dmax^2)*D_matrix
     return dμdκ_val
 end
 
 
 function dμdB(φ, κ_e)
     dμdB_val = -θ_κ*((1 - φ)^3)*(dmax^2)*D_matrix*κ_e
-    dμdB_reshape = reshape(dμdB_val, (3, 3))
-    return dμdB_reshape
+    return dμdB_val
 end
 
 
 function dμdφ(B, φ, κ_e)
     dμdφ_val = -3*((1 - φ)^2)*(1 - θ_κ*B)*(dmax^2)*D_matrix*κ_e
-    dμdφ_reshape = reshape(dμdφ_val, (3, 3))
-    return dμdφ_reshape
+    return dμdφ_val
+end
+
+
+function vectorised_I()
+    return [1 0 0 0 1 0 0 0 1]
+end
+
+
+function Eel_func(B, φ, γ_e)
+    # Get the two dimensional matrix of dτdγ and add to it the outer product of dτdφ (vector, but theoretically a 2 dimensional tensor with indices i,j) and the vectorised I (representing theoretically the Kronecker δ with indices k,l)
+    Eel_val = dτdγ(B, φ, γ_e) + dτdφ(B, φ, γ_e)*φ_e_dot_prefactor(B, φ).*vectorised_I()
+    return Eel_val
+end
+
+
+function A_ij(B, φ, γ_e, κ_e)
+    # First, sum the k,l indices of the dτdγ tensor and the dyΦdτ tensor (returning a 9x1 vector), then do the same for the k,l indices of the dyΦdτ tensor and the Kronecker δ (to produce a scalar, although Julia will return a 1x1 vector)
+    first_product = dτdγ(B, φ, γ_e)*dyΦdτ(B, φ, γ_e, κ_e)
+    second_product = vectorised_I()*dyΦdτ(B, φ, γ_e, κ_e)
+    # Now combine the two products with the φ_e_dot_prefactor and the dτdφ tensor, to get a 9x1 vector (representing the 3x3 tensor A_ij)
+    A_val = first_product + dτdφ(B, φ, γ_e)*φ_e_dot_prefactor(B, φ)*second_product[1]
+    return A_val
+end
+
+
+function B_ij(B, φ, γ_e, κ_e)
+    # B_ij should straightforwardly be a 9x1 vector, representing a 3x3 tensor
+    B_val = dτdB(φ, γ_e)*dyΦdEB(B, φ, γ_e, κ_e)
+    return B_val
+end
+
+
+function C_ij(B, φ, γ_e, κ_e)
+    # C_ij should straightforwardly be a 9x1 vector, representing a 3x3 tensor
+    C_val = dτdφ(B, φ, γ_e)*dyΦdEφ(B, φ, γ_e, κ_e)
+    return C_val
+end
+
+
+function Kel_func(B, φ, κ_e)
+    # Get the outer product of dμdφ (vector, but theoretically a 2 dimensional tensor with indices i,j) and the vectorised I (representing theoretically the Kronecker δ with indices k,l)
+    Kel_val = dμdφ(B, φ, κ_e)*φ_e_dot_prefactor(B, φ).*vectorised_I()
+    return Kel_val
+end
+
+
+function D_ij(B, φ, γ_e, κ_e)
+    # D_ij represents a contraction of the dμdκ tensor with the dyΦdμ tensor along the k,l indices, so should be a 9x1 vector, representing a 3x3 tensor
+    D_val = dμdκ(B, φ)*dyΦdμ(B, φ, γ_e, κ_e)
+    return D_val
+end
+
+
+function E_ij(B, φ, γ_e, κ_e)
+    # E_ij requires summing the k,l indices of the Kronecker δ with the dyΦdτ tensor (to produce a scalar, although Julia will return a 1x1 vector), then multiplying this with the dμdφ tensor to produce a 9x1 vector, representing a 3x3 tensor
+    first_product = vectorised_I()*dyΦdτ(B, φ, γ_e, κ_e)
+    E_val = dμdφ(B, φ, κ_e)*φ_e_dot_prefactor(B, φ)*first_product[1]
+    return E_val
+end
+
+
+function F_ij(B, φ, γ_e, κ_e)
+    # F_ij should straightforwardly be a 9x1 vector, representing a 3x3 tensor
+    F_val = dμdB(φ, κ_e)*dyΦdEB(B, φ, γ_e, κ_e)
+    println("F_ij: ", F_val)
+    readline()
+    return F_val
+end
+
+
+function G_ij(B, φ, γ_e, κ_e)
+    # G_ij should straightforwardly be a 9x1 vector, representing a 3x3 tensor
+    G_val = dμdφ(B, φ, κ_e)*dyΦdEφ(B, φ, γ_e, κ_e)
+    println("G_ij: ", G_val)
+    readline()
+    return G_val
 end
 
 
 # Now write some functions giving us the components of the bifurcation matrix
 function Eep_func(B, φ, γ_e, κ_e, λ_γ, dτdγ_val, Eep_val)
-    dτdγ_val = dτdγ(B, φ, γ_e, dτdγ_val)
+    dτdγ_val = dτdγ(B, φ, γ_e)
     dτdφ_val = dτdφ(B, φ, γ_e)
     dτdB_val = dτdB(φ, γ_e)
     dyΦdτ_val = reshape(dyΦdτ(B, φ, γ_e, κ_e), (3, 3))
@@ -381,7 +451,7 @@ function Eep_func(B, φ, γ_e, κ_e, λ_γ, dτdγ_val, Eep_val)
         for k in 1:3
             for j in 1:3
                 for i in 1:3
-                    Eep_val[i, j, k, l] = (dτdγ_val[i, j, k, l] + dτdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*KroneckerDelta(k, l))*(1 - plastic_strain_product) + λ_γ[k, l]*τ_φ_and_B_product[i, j]
+                    Eep_val[i, j, k, l] = (dτdγ_val[i, j, k, l] + dτdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*Kronecker_δ(k, l))*(1 - plastic_strain_product) + λ_γ[k, l]*τ_φ_and_B_product[i, j]
                 end
             end
         end
@@ -391,7 +461,7 @@ end
 
 
 function Fep_func(B, φ, γ_e, κ_e, λ_κ, dτdγ_val, Fep_val)
-    dτdγ_val = dτdγ(B, φ, γ_e, dτdγ_val)
+    dτdγ_val = dτdγ(B, φ, γ_e)
     dτdφ_val = dτdφ(B, φ, γ_e)
     dτdB_val = dτdB(φ, γ_e)
     dyΦdτ_val = reshape(dyΦdτ(B, φ, γ_e, κ_e), (3, 3))
@@ -406,7 +476,7 @@ function Fep_func(B, φ, γ_e, κ_e, λ_κ, dτdγ_val, Fep_val)
         for k in 1:3
             for j in 1:3
                 for i in 1:3
-                    Fep_val[i, j, k, l] = -(dτdγ_val[i, j, k, l] + dτdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*KroneckerDelta(k, l))*plastic_strain_product + λ_κ[k, l]*(τ_φ_and_B_product[i, j])
+                    Fep_val[i, j, k, l] = -(dτdγ_val[i, j, k, l] + dτdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*Kronecker_δ(k, l))*plastic_strain_product + λ_κ[k, l]*(τ_φ_and_B_product[i, j])
                 end
             end
         end
@@ -416,7 +486,7 @@ end
 
 
 function Kep_func(B, φ, γ_e, κ_e, λ_γ, dμdκ_val, Kep_val)
-    dμdκ_val = dμdκ(B, φ, dμdκ_val)
+    dμdκ_val = dμdκ(B, φ)
     dμdφ_val = dμdφ(B, φ, γ_e)
     dμdB_val = dμdB(φ, γ_e)
     dyΦdτ_val = reshape(dyΦdτ(B, φ, γ_e, κ_e), (3, 3))
@@ -434,7 +504,7 @@ function Kep_func(B, φ, γ_e, κ_e, λ_γ, dμdκ_val, Kep_val)
         for k in 1:3
             for j in 1:3
                 for i in 1:3
-                    Kep_val[i, j, k, l] = -dμdκ_val[i, j, k, l]*plastic_curvature_product + λ_γ[k, l]*μ_φ_and_B_product[i, j] + dμdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*KroneckerDelta(k, l)*(1 - plastic_strain_product)
+                    Kep_val[i, j, k, l] = -dμdκ_val[i, j, k, l]*plastic_curvature_product + λ_γ[k, l]*μ_φ_and_B_product[i, j] + dμdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*Kronecker_δ(k, l)*(1 - plastic_strain_product)
                 end
             end
         end
@@ -444,7 +514,7 @@ end
 
 
 function Mep_func(B, φ, γ_e, κ_e, λ_κ, dμdκ_val, Mep_val)
-    dμdκ_val = dμdκ(B, φ, dμdκ_val)
+    dμdκ_val = dμdκ(B, φ)
     dμdφ_val = dμdφ(B, φ, γ_e)
     dμdB_val = dμdB(φ, γ_e)
     dyΦdτ_val = reshape(dyΦdτ(B, φ, γ_e, κ_e), (3, 3))
@@ -462,7 +532,7 @@ function Mep_func(B, φ, γ_e, κ_e, λ_κ, dμdκ_val, Mep_val)
         for k in 1:3
             for j in 1:3
                 for i in 1:3
-                    Mep_val[i, j, k, l] = dμdκ_val[i, j, k, l]*(1 - plastic_curvature_product) + λ_κ[k, l]*μ_φ_and_B_product[i, j] - dμdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*KroneckerDelta(k, l)*plastic_strain_product
+                    Mep_val[i, j, k, l] = dμdκ_val[i, j, k, l]*(1 - plastic_curvature_product) + λ_κ[k, l]*μ_φ_and_B_product[i, j] - dμdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*Kronecker_δ(k, l)*plastic_strain_product
                 end
             end
         end
@@ -502,7 +572,7 @@ function elastic_porosity_rate_function(φ_new, args)
     B = args[4]
     ε_v_e_inc = ε_v_e(ε_new) - ε_v_e(ε_old)
     φ_residual = φ_new[1] - φ_old - φ_e_dot_prefactor(B, φ_new[1])*ε_v_e_inc
-    residual = [sqrt(φ_residual^2)]
+    residual = abs(φ_residual)
     return residual
 end
 

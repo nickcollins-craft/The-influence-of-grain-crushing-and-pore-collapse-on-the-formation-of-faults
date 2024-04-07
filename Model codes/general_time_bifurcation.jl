@@ -15,7 +15,7 @@ include("bifurcation_matrix.jl")
 
 # Import the results of the original integration
 load_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/experiment/"
-load_results = load(load_folder * "CBM_original_integration_results.jld2")
+load_results = load(load_folder * "original_CBM_integration_results.jld2")
 Eep_res = load_results["Eepres"]
 Fep_res = load_results["Fepres"]
 Kep_res = load_results["Kepres"]
@@ -262,5 +262,5 @@ real_part_vec, imaginary_part_vec = srootmax_real_imag_all(Λ_n_vec)
 
 # Save what we have calculated
 save_filename_Λ = save_folder * "Lambda_n_results.jld2"
-save(save_filename_Λ, Dict("Λres"=>Λ_n_vec, "loc_truth_res"=>localisation_truth_vec, "real_part_res"=>real_part_vec, "imaginary_part_res"=>imaginary_part_vec))
+save(save_filename_Λ, Dict("Λ_n_res"=>Λ_n_vec, "loc_truth_res"=>localisation_truth_vec, "real_part_res"=>real_part_vec, "imaginary_part_res"=>imaginary_part_vec))
 println("Analysis finished, results saved")

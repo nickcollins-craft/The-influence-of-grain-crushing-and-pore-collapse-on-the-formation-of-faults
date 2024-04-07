@@ -2,8 +2,9 @@
 using Plots
 using LaTeXStrings
 using FileIO
-include("dilation_material_parameters.jl")
-include("nonlinear_model_functions.jl")
+using LinearAlgebra
+include("nonlinear_porosity_material_parameters.jl")
+include("nonlinear_porosity_model_functions.jl")
 
 
 stress_control = falses(3, 3)
@@ -187,10 +188,14 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         # We assume λ_κ is zero, as in the circumstances in which we need the tensors there are no curvatures present
         λ_κ = zeros(Float64, (3, 3))
         # Call the functions to calculate the incremental elasto-plastic stiffnesses
-        Eep = Eep_func(B, φ, γ_e, κ_e, λ_γ, dτdγ_val, Eep)
-        Fep = Fep_func(B, φ, γ_e, κ_e, λ_κ, dτdγ_val, Fep)
-        Kep = Kep_func(B, φ, γ_e, κ_e, λ_γ, dμdκ_val, Kep)
-        Mep = Mep_func(B, φ, γ_e, κ_e, λ_κ, dμdκ_val, Mep)
+        #Eep = Eep_func(B, φ, γ_e, κ_e, λ_γ, dτdγ_val, Eep)
+        #Fep = Fep_func(B, φ, γ_e, κ_e, λ_κ, dτdγ_val, Fep)
+        #Kep = Kep_func(B, φ, γ_e, κ_e, λ_γ, dμdκ_val, Kep)
+        #Mep = Mep_func(B, φ, γ_e, κ_e, λ_κ, dμdκ_val, Mep)
+
+        #println("Eel = ", Eel_func(B, φ, γ_e))
+        #readline()
+        wooby = G_ij(B, φ, γ_e, κ_e)
 
         # Save everything
         τ_vals[:, time_step] = τ(B, φ, γ_e)
@@ -222,13 +227,13 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         φ_dot_vals[time_step] = φ_dot_val
         φ_e_dot_vals[time_step] = φ_e_dot_val
         φ_p_dot_vals[time_step] = φ_p_dot_val
-        I_vals[:, :, time_step] = (π/60)*(1 - φ)*(1 - θ_I*B)*ρ_s*(dmax^5)*eye(3)
+        I_vals[:, :, time_step] = (π/60)*(1 - φ)*(1 - θ_I*B)*ρ_s*(dmax^5)*Matrix(1.0I, 3, 3)
         ρ_vals[time_step] = (1 - φ)*ρ_s
         # Save all the incremental tensors as well
-        Eep_vals[:, :, :, :, time_step] = Eep
-        Fep_vals[:, :, :, :, time_step] = Fep
-        Kep_vals[:, :, :, :, time_step] = Kep
-        Mep_vals[:, :, :, :, time_step] = Mep
+        #Eep_vals[:, :, :, :, time_step] = Eep
+        #Fep_vals[:, :, :, :, time_step] = Fep
+        #Kep_vals[:, :, :, :, time_step] = Kep
+        #Mep_vals[:, :, :, :, time_step] = Mep
 
         # Print a tracking stress
         println("τ[1, 1] = ", τ_vals[1, time_step])
