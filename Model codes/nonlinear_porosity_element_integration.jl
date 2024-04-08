@@ -28,12 +28,17 @@ stress_control_vector = vcat(reshape(stress_control, (9)), reshape(couple_contro
 γ_e_dot = γ_t_dot
 γ_p_dot_val = zeros(Float64, (9))
 
-γ_e = transpose([0.025 0. 0. 0. 0.025 0. 0. 0. 0.025])
+# Get the initial volumetric strain
+γ_e_11 = (1/3)*((((1 + ζ*χ_nought)/(1 - B_nought))^2)*(Ec/K_bar))^(1/3)
+
+# Initialise the state values
+γ_e = transpose([γ_e_11 0. 0. 0. γ_e_11 0. 0. 0. γ_e_11])
 κ_e = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
-B = 0.0
-φ = 0.5
+B = B_nought
+φ = φ_nought
 λ = 0.0
 println("y = ", y(B, φ, γ_e, κ_e))
+println("F = ", F(B, φ, γ_e, κ_e))
 println("target strain = ", γ_t_dot_applied*tmax)
 
 
@@ -75,19 +80,16 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     γ_t_accumulated = zeros(Float64, (9))
     κ_p_accumulated = zeros(Float64, (9))
     κ_t_accumulated = zeros(Float64, (9))
-    # Declare holding values for the incremental stiffness calculations
-    dτdγ_val = zeros(Float64, (3, 3, 3, 3))
-    dμdκ_val = zeros(Float64, (3, 3, 3, 3))
     # Declare matrices for the instantaneous incremental stiffnesses
-    Eep = zeros(Float64, (3, 3, 3, 3))
-    Fep = zeros(Float64, (3, 3, 3, 3))
-    Kep = zeros(Float64, (3, 3, 3, 3))
-    Mep = zeros(Float64, (3, 3, 3, 3))
+    Eep = zeros(Float64, (9, 9))
+    Fep = zeros(Float64, (9, 9))
+    Kep = zeros(Float64, (9, 9))
+    Mep = zeros(Float64, (9, 9))
     # Declare storage matrices for the incremental stiffnesses
-    Eep_vals = zeros(Float64, (3, 3, 3, 3, n_timesteps + 1))
-    Fep_vals = zeros(Float64, (3, 3, 3, 3, n_timesteps + 1))
-    Kep_vals = zeros(Float64, (3, 3, 3, 3, n_timesteps + 1))
-    Mep_vals = zeros(Float64, (3, 3, 3, 3, n_timesteps + 1))
+    Eep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    Fep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    Kep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 
     # Create the residual vector we will use to hold the residual of the solves
     resi_vec = zeros(Float64, (21))
@@ -105,7 +107,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         γ_e_trial = elastic_trial_state[3:11]
         κ_e_trial = elastic_trial_state[12:20]
         # Then check if correction required, and do it if necessary
-        if y(B_trial, φ_trial, γ_e_trial, κ_e_trial) <= 0.0
+        if y(B_trial, φ_trial, γ_e_trial, κ_e_trial) < 0.0
             # Successful elastic prediction
             println("elastic trial success")
             B = B_trial
@@ -128,6 +130,12 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             γ_t_accumulated = γ_t_accumulated + h_step*γ_t_dot
             κ_p_accumulated = κ_p_accumulated + h_step*κ_p_dot_val
             κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
+
+            # The value of the the secondary quantities that we will use in our LSA depends on whether plasticity has occurred, so here we calculate the purely elastic values
+            Eep = Eel_func(B, φ, γ_e)
+            Fep = zeros(Float64, (9, 9))
+            Kep = Kel_func(B, φ, κ_e)
+            Mep = dμdκ(B, φ)
         else
             # Plastic correction required
             println("elastic trial fail, plastic corrector activated")
@@ -164,38 +172,18 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             γ_t_accumulated = γ_t_accumulated + h_step*γ_t_dot
             κ_p_accumulated = κ_p_accumulated + h_step*κ_p_dot_val
             κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
+
+            # Now calculate the the incremental elasto-plastic stiffnesses when plasticity has occurred
+            Eep = Eep_func(B, φ, γ_e, κ_e)
+            Fep = Fep_func(B, φ, γ_e, κ_e)
+            Kep = Kep_func(B, φ, γ_e, κ_e)
+            Mep = Mep_func(B, φ, γ_e, κ_e)
         end
 
-        # Now calculate the secondary quantities that we will use in our LSA
-        # We need to reshape and manually allocate because inv has trouble when the array is accessed as a view
-        γ_t_dot_reshaped = zeros(Float64, (3, 3))
-        κ_t_dot_reshaped = zeros(Float64, (3, 3))
-        for i in 1:9
-            row_index = ceil(Int64, i/3)
-            col_index = (i - 1) % 3 + 1
-            γ_t_dot_reshaped[row_index, col_index] = γ_t_dot[i]
-            κ_t_dot_reshaped[row_index, col_index] = κ_t_dot[i]
-        end
-        γ_t_dot_inv = pinv(γ_t_dot_reshaped)
-        # Stop a zero κ_dot from blowing it up
-        if sum(κ_t_dot_reshaped) > 0.0
-            κ_t_dot_inv = pinv(κ_t_dot_reshaped)
-        else
-            κ_t_dot_inv = zeros(Float64, (3, 3))
-        end
-        # Find λ_γ by right multiplication
-        λ_γ = λ*γ_t_dot_inv
-        # We assume λ_κ is zero, as in the circumstances in which we need the tensors there are no curvatures present
-        λ_κ = zeros(Float64, (3, 3))
-        # Call the functions to calculate the incremental elasto-plastic stiffnesses
-        #Eep = Eep_func(B, φ, γ_e, κ_e, λ_γ, dτdγ_val, Eep)
-        #Fep = Fep_func(B, φ, γ_e, κ_e, λ_κ, dτdγ_val, Fep)
-        #Kep = Kep_func(B, φ, γ_e, κ_e, λ_γ, dμdκ_val, Kep)
-        #Mep = Mep_func(B, φ, γ_e, κ_e, λ_κ, dμdκ_val, Mep)
-
-        #println("Eel = ", Eel_func(B, φ, γ_e))
+        #println("Eep = ", Eep)
+        #println("Mep = ", Mep)
         #readline()
-        wooby = G_ij(B, φ, γ_e, κ_e)
+
 
         # Save everything
         τ_vals[:, time_step] = τ(B, φ, γ_e)
@@ -227,13 +215,12 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         φ_dot_vals[time_step] = φ_dot_val
         φ_e_dot_vals[time_step] = φ_e_dot_val
         φ_p_dot_vals[time_step] = φ_p_dot_val
-        I_vals[:, :, time_step] = (π/60)*(1 - φ)*(1 - θ_I*B)*ρ_s*(dmax^5)*Matrix(1.0I, 3, 3)
+        I_vals[:, :, time_step] = (π/60)*(1 - φ)*(1 - θ_I*B)*ρ_s*(dmax^5)*I(3)
         ρ_vals[time_step] = (1 - φ)*ρ_s
-        # Save all the incremental tensors as well
-        #Eep_vals[:, :, :, :, time_step] = Eep
-        #Fep_vals[:, :, :, :, time_step] = Fep
-        #Kep_vals[:, :, :, :, time_step] = Kep
-        #Mep_vals[:, :, :, :, time_step] = Mep
+        Eep_vals[:, :, time_step] = Eep
+        Fep_vals[:, :, time_step] = Fep
+        Kep_vals[:, :, time_step] = Kep
+        Mep_vals[:, :, time_step] = Mep
 
         # Print a tracking stress
         println("τ[1, 1] = ", τ_vals[1, time_step])
@@ -248,6 +235,7 @@ end
 
 
 results = loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
+# Unpack the results and reshape them to the tensor form
 τres = reshape(results[1], (3, 3, n_timesteps + 1))
 μres = reshape(results[2], (3, 3, n_timesteps + 1))
 γeres = reshape(results[3], (3, 3, n_timesteps + 1))
@@ -277,22 +265,22 @@ EBres = results[24]
 φedotres = results[27]
 φpdotres = results[28]
 λres = results[29]
-Eepres = results[30]
-Fepres = results[31]
-Kepres = results[32]
-Mepres = results[33]
+Eepres = reshape(results[30], (3, 3, 3, 3, n_timesteps + 1))
+Fepres = reshape(results[31], (3, 3, 3, 3, n_timesteps + 1))
+Kepres = reshape(results[32], (3, 3, 3, 3, n_timesteps + 1))
+Mepres = reshape(results[33], (3, 3, 3, 3, n_timesteps + 1))
 Ires = results[34]
 ρres = results[35]
 time_vec = 1:n_timesteps + 1
 
 # Now save them
-#=save(integration_save_filename, Dict("Bres"=>Bres, "φres"=>φres, "γeres"=>γeres,
+save(integration_save_filename, Dict("Bres"=>Bres, "φres"=>φres, "γeres"=>γeres,
 "εveres"=>εveres,"κeres"=>κeres, "τres"=>τres, "μres"=>μres, "pres"=>pres, "qres"=>qres,
 "yres"=>yres, "Fres"=>Fres, "EBres"=>EBres, "ωres"=>ωres, "Eepres"=>Eepres, "Fepres"=>Fepres,
 "Kepres"=>Kepres, "Mepres"=>Mepres, "γtotres"=>γtotres, "κtotres"=>κtotres, "χres"=>χres,
 "γpres"=>γpres, "κpres"=>κpres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres,
 "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "Bdotres"=>Bdotres,
-"φdotres"=>φdotres, "φedotres"=>φedotres, "φpdotres"=>φpdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres))=#
+"φdotres"=>φdotres, "φedotres"=>φedotres, "φpdotres"=>φpdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres))
 
 println("B_max = ", last(Bres))
 

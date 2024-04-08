@@ -30,6 +30,25 @@
 	\section{Definitions} \label{definitions}
 	All of the state variables and their dependent quantities depend on the spatial position $\mathbf{x}\in\mathbb{R}^{3}$ and the time $t\in[0, \infty)$. However, for the sake of notational simplicity we will not write this dependence, but it should be understood that unless otherwise noted, a variable $a$ is actually a real-valued function $a=a(\mathbf{x},t)$.\\\\
 	Further, we use index notation where $x_{i}$ represents the components of $\mathbf{x}$, and we take the indices denoted by subscripts $\{i,j,k,l,o,r\}\in\{1,2,3\}$. We follow the Einstein summation convention, where repeated indices represent a summation over the possible values of that index, and indices appearing after a comma represent a differentiation with respect to the spatial variable of that index \textit{i.e.} $a_{i,j}=\frac{\partial a_{i}}{\partial x_{j}}$. An overdot represents a derivative with respect to time \textit{i.e.} $\dot{a}_{i}=\frac{\partial\dot{a}_{i}}{\partial t}$, with two overdots representing the second derivative.
+	\subsection{Breakage state variable}\label{Breakage_state_variable}
+	\notencc{I moved this section first because $B$ should be defined before $q$, but I also think it makes sense to have the stresses directly after the strains because we are doing similar things in both, e.g. taking volumetric parts, deviatoric parts etc} In order to express the evolution of the grain size distribution under loading, we make use of the breakage state variable $B$, which is defined by the ratio of the area between the current grain size distribution (GSD), and the initial GSD to the area between the ultimate and initial cumulative GSDs. The concept is illustrated in \figref{Breakage_plot}.
+	\begin{figure}[H]
+		\centering
+		\includegraphics{breakage_definition_version_4.pdf}
+		\caption{The ratio of two grading areas is used to define the internal breakage variable $B$, as per \citet{Einav2007a,Buscarnera2012}. $F_{0}(x), F_{u}(x)$ and $F(x)$ are the initial, ultimate and current cumulative GSDs respectively for a given grain size $x$. $d_{\textrm{min}}$ and $d_{\textrm{\textrm{Max}}}$ are the minimum and maximum grain sizes present in the GSDs.}
+		\label{Breakage_plot}
+	\end{figure}
+	\notencc{This is a note to me to change this figure, see dmin and dmax, maybe also change the colour to purple or something.} The maximum grain size $d_{\textrm{\textrm{Max}}}$ remains constant between the initial and ultimate distributions, and $d_{\textrm{min}}$ is the smallest grain size in the distribution. We take this to be the smallest grain that it is possible to obtain due to comminution, typically understood to be one micron \citep{Kendall1978}.\\\\
+	As it is mathematically favourable, we make use of the universal initial distribution from \citet{Buscarnera2012}, that entails the selection of a Heaviside step function about $d_{\textrm{\textrm{Max}}}$ to express the cumulative initial distribution. Following directly from this, the corresponding probability density function of the initial distribution is given by
+	\begin{equation}
+		\hat{p}_{0}(x)=\delta(x-d_{\textrm{\textrm{Max}}}), \label{Dirac_delta}
+	\end{equation}
+	where $\delta$ represents the Dirac delta function.\\\\
+	The probability density function for the current GSD can be expressed as a linear function of $B$, that expresses the current GSD in relation to the initial and ultimate GSDs:
+	\begin{equation}
+		\hat{p}(x,B)=\hat{p}_{0}(x)(1-B)+\hat{p}_{u}(x)B. \label{p(x,B)}
+	\end{equation}
+	As $B$ plays the role of a thermodynamic internal variable, there is also a corresponding thermodynamic conjugate, the breakage energy $E_{B}$, per \citet{Einav2007a,Einav2007b}.
 	\subsection{Strain and curvature rates} \label{strain_and_curvature_definitions}
 	For the sake of relative simplicity, we will make use of the small-strain assumption. We define the infinitesimal (nonsymmetric) strain rate tensor in the Cosserat continuum by
 	\begin{equation}
@@ -70,7 +89,7 @@
 	\begin{equation}
 	\ell^{e}=d_{\textrm{\textrm{Max}}}\sqrt{1-\theta_{\kappa}B}, \label{ell^e}
 	\end{equation}
-	where $B$ is defined below in \secref{Breakage_state_variable}. The values of the weighting factors are given in Table \ref{weighting_factors}:
+	where $B$ is as defined in \secref{Breakage_state_variable}. The values of the weighting factors are given in Table \ref{weighting_factors}:
 	\begin{table}[H]
 		\centering
 		\begin{tabular}{lll}
@@ -85,25 +104,6 @@
 		\label{weighting_factors}
 	\end{table}
 	In this work we adopt the kinematic model in three dimensions.
-	\subsection{Breakage state variable}\label{Breakage_state_variable}
-	In order to express the evolution of the grain size distribution under loading, we make use of the breakage state variable $B$, which is defined by the ratio of the area between the current grain size distribution (GSD), and the initial GSD to the area between the ultimate and initial cumulative GSDs. The concept is illustrated in \figref{Breakage_plot}.
-	\begin{figure}[H]
-		\centering
-		\includegraphics{breakage_definition_version_4.pdf}
-		\caption{The ratio of two grading areas is used to define the internal breakage variable $B$, as per \citet{Einav2007a,Buscarnera2012}. $F_{0}(x), F_{u}(x)$ and $F(x)$ are the initial, ultimate and current cumulative GSDs respectively for a given grain size $x$. $d_{\textrm{min}}$ and $d_{\textrm{\textrm{Max}}}$ are the minimum and maximum grain sizes present in the GSDs.}
-		\label{Breakage_plot}
-	\end{figure}
-	\notencc{This is a note to me to change this figure, see dmin and dmax, maybe also change the colour to purple or something.} The maximum grain size $d_{\textrm{\textrm{Max}}}$ remains constant between the initial and ultimate distributions, and $d_{\textrm{min}}$ is the smallest grain size in the distribution. We take this to be the smallest grain that it is possible to obtain due to comminution, typically understood to be one micron \citep{Kendall1978}.\\\\
-	As it is mathematically favourable, we make use of the universal initial distribution from \citet{Buscarnera2012}, that entails the selection of a Heaviside step function about $d_{\textrm{\textrm{Max}}}$ to express the cumulative initial distribution. Following directly from this, the corresponding probability density function of the initial distribution is given by
-	\begin{equation}
-	\hat{p}_{0}(x)=\delta(x-d_{\textrm{\textrm{Max}}}), \label{Dirac_delta}
-	\end{equation}
-	where $\delta$ represents the Dirac delta function.\\\\
-	The probability density function for the current GSD can be expressed as a linear function of $B$, that expresses the current GSD in relation to the initial and ultimate GSDs:
-	\begin{equation}
-	\hat{p}(x,B)=\hat{p}_{0}(x)(1-B)+\hat{p}_{u}(x)B. \label{p(x,B)}
-	\end{equation}
-	As $B$ plays the role of a thermodynamic internal variable, there is also a corresponding thermodynamic conjugate, the breakage energy $E_{B}$, per \citet{Einav2007a,Einav2007b}.
 	\subsection{Porosity state variable}\label{Porosity_state_variable}
 	In addition to the above variables, we adopt also the porosity $\phi$ as a state variable, defined by
 	\begin{equation}
@@ -315,11 +315,11 @@
 	\subsubsection{Nonlinear porosity-dependent elasticity}\label{Nonlinear_calibration}
 	The calibration of the nonlinear porosity-dependent model is rather more delicate, needing to be performed at a reference volumetric elastic strain and porosity:
 	\begin{align}
-	\bar{G}_{c}&=\frac{3\varepsilon_{\textrm{ref}}(1-\phi_{\textrm{ref}})^{3}\bar{G}}{2(h_{1}^{*}-h_{2}^{*})}, \label{nonlinear_Gc}\\
-	\bar{H}&=\frac{3\varepsilon_{\textrm{ref}}(1-\phi_{\textrm{ref}})^{3}\bar{G}}{2(h_{3}^{*}+h_{4}^{*})}, \label{nonlinear_H}\\
-	\bar{H}_{c}&=\frac{3\varepsilon_{\textrm{ref}}(1-\phi_{\textrm{ref}})^{3}\bar{G}}{2(h_{3}^{*}-h_{4}^{*})}. \label{nonlinear_Hc}
+	\bar{G}_{c}&=\frac{3\varepsilon_{\textrm{ref}}\bar{G}}{2(h_{1}^{*}-h_{2}^{*})}, \label{nonlinear_Gc}\\
+	\bar{H}&=\frac{3\varepsilon_{\textrm{ref}}\bar{G}}{2(h_{3}^{*}+h_{4}^{*})}, \label{nonlinear_H}\\
+	\bar{H}_{c}&=\frac{3\varepsilon_{\textrm{ref}}\bar{G}}{2(h_{3}^{*}-h_{4}^{*})}. \label{nonlinear_Hc}
 	\end{align}
-	\notencc{I'm not completely certain of these relationships, but they make conceptual sense \textit{i.e.} I can't see why they wouldn't be right, but I'll only check them if you're happy with the model structure.}Once again, we set the value of the torsional stiffness $\bar{L}=0$.
+	\notencc{Still haven't checked in detail to confirm these, but may change model, per next note. I have removed the $\phi$ terms because I think once the whole thing depends on $\phi$ they should go.} Once again, we set the value of the torsional stiffness $\bar{L}=0$.\notencc{Having said that, this structure does seem to act against physically sensible localisation occurring. If I set $\varepsilon_{\textrm{ref}}$ too low (say 0.001), it wants to localise at $\Lambda=d_{min}$ (which is as small as I let my wavelength search go). If I set it at 0.1 (which is what I currently have), then it seems to produce alright results, but it is a very large strain to be calibrating at, and normally would be in plasticity! To eliminate it, I think I have to make the Cosserat terms depend on the volumetric strain too, which seems acceptable at one level but also leads to odd things such as $p$ depending on $\kappa^{e}$ (at least in principal). The final option is to just assert convenient values for these constants, without worrying about the calibration procedure we defined in the previous paper. Obviously this is a bit inelegant.}
 	\subsection{Plastic multiplier}\label{Plastic_multiplier}
 	In order to close the model, the plastic multiplier $\lambda$ must be specified. This is achieved by enforcing the consistency condition \textit{i.e.} $y=\dot{y}=0$ for continued inelastic loading. The appropriate substitutions of the evolution rules followed by rearrangement result in an expression for $\lambda$, that is too long to be written explicitly here.\notencc{I had a section on $h^{2}$plasticity here that I took out. I think I managed to develop a way to make it work with a predictor-corrector method, but then I realised that proving that its a legitimate thing to do is probably a very substantial computational mechanics paper in its own right (and maybe it isn't legitimate, I haven't proved anything!)}
 	\subsection{Incremental constitutive response}\label{Incremental_constitutive_response}

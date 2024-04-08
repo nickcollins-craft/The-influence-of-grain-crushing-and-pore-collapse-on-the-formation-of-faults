@@ -164,7 +164,7 @@ function dyΦdτ(B, γ_e, κ_e)
     sbit = reshape(s_dev(B, γ_e), (3, 3))
     sbit_T = transpose(sbit)
     deviatorpart = 2*(h1*sbit + h2*sbit_T)/((M*p(B, γ_e))^2)
-    tracepart = ((2*EB(γ_e, κ_e)*((1 - B)^2)*(sind(ω))^2)/(3*p(B, γ_e)*Ec))*Matrix(1.0I, 3, 3)
+    tracepart = ((2*EB(γ_e, κ_e)*((1 - B)^2)*(sind(ω))^2)/(3*p(B, γ_e)*Ec))*I(3)
     dyΦdτ_val = tracepart + deviatorpart
     return reshape(dyΦdτ_val, (9, 1))
 end
@@ -200,7 +200,7 @@ function dydτ(B, γ_e, κ_e)
     sbit = reshape(s_dev(B, γ_e), (3, 3))
     sbit_T = transpose(sbit)
     deviatorpart = 2*(h1*sbit + h2*sbit_T)/((M*p(B, γ_e))^2)
-    tracepart = ((-2*(q(B, γ_e, κ_e)^2))/(3*(M^2)*(p(B, γ_e)^3)))*Matrix(1.0I, 3, 3)
+    tracepart = ((-2*(q(B, γ_e, κ_e)^2))/(3*(M^2)*(p(B, γ_e)^3)))*I(3)
     dydτ_val = tracepart + deviatorpart
     return reshape(dydτ_val, (9, 1))
 end

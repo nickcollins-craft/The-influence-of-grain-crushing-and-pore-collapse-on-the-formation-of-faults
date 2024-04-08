@@ -1,6 +1,5 @@
 #= This file holds the nonlinear model functions=#
 using NLopt
-using LinearAlgebra
 include("nonlinear_porosity_material_parameters.jl")
 
 
@@ -155,7 +154,7 @@ end
 function EB(φ, γ_e, κ_e)
     first_product = θ_γ*ε_v_e(γ_e)*C_matrix*γ_e
     second_product = θ_κ*D_matrix*κ_e
-    EB_val = ((1 - φ)^3)*(1/3)*transpose(first_product)*γ_e + (1/2)*((dmax)^2)*transpose(second_product)*κ_e
+    EB_val = ((1 - φ)^3)*((1/3)*transpose(first_product)*γ_e + (1/2)*((dmax)^2)*transpose(second_product)*κ_e)
     return EB_val[1]
 end
 
@@ -185,7 +184,7 @@ end
 
 
 # Maximum porosity
-function φmax(B)
+function φMax(B)
     if B < 0.0
         B_use = 0.0
     elseif B > 1.0
@@ -202,7 +201,7 @@ end
 
 # Relative porosity
 function χ(B, φ)
-    χ_val = (φmax(B) - φ)/(φmax(B) - φmin(B))
+    χ_val = (φMax(B) - φ)/(φMax(B) - φmin(B))
     return χ_val
 end
 
@@ -321,7 +320,7 @@ function flow_rates(state_vec)
 end
 
 
-# Now write some helper functions to make our life easier
+# Now write some helper functions to make our life easier, starting with the derivatives of the stress and couple stress
 function dτdγ(B, φ, γ_e)
     dτdγ_val = 2*((1 - φ)^3)*(1 - θ_γ*B)*ε_v_e(γ_e)*C_matrix
     return dτdγ_val
@@ -358,11 +357,13 @@ function dμdφ(B, φ, κ_e)
 end
 
 
+# Create the vectorised Kronecker delta function for multiplication purposes
 function vectorised_I()
     return [1 0 0 0 1 0 0 0 1]
 end
 
 
+# Write the elastic part of the incremental stress-strain tensor
 function Eel_func(B, φ, γ_e)
     # Get the two dimensional matrix of dτdγ and add to it the outer product of dτdφ (vector, but theoretically a 2 dimensional tensor with indices i,j) and the vectorised I (representing theoretically the Kronecker δ with indices k,l)
     Eel_val = dτdγ(B, φ, γ_e) + dτdφ(B, φ, γ_e)*φ_e_dot_prefactor(B, φ).*vectorised_I()
@@ -370,6 +371,7 @@ function Eel_func(B, φ, γ_e)
 end
 
 
+# Now some helper functions that will be used for the elasto-plastic incremental stress-strain and stress-curvature tensors, as well as λ_γ and λ_κ
 function A_ij(B, φ, γ_e, κ_e)
     # First, sum the k,l indices of the dτdγ tensor and the dyΦdτ tensor (returning a 9x1 vector), then do the same for the k,l indices of the dyΦdτ tensor and the Kronecker δ (to produce a scalar, although Julia will return a 1x1 vector)
     first_product = dτdγ(B, φ, γ_e)*dyΦdτ(B, φ, γ_e, κ_e)
@@ -394,6 +396,7 @@ function C_ij(B, φ, γ_e, κ_e)
 end
 
 
+# Write the elastic part of the incremental couple-stress-strain tensor
 function Kel_func(B, φ, κ_e)
     # Get the outer product of dμdφ (vector, but theoretically a 2 dimensional tensor with indices i,j) and the vectorised I (representing theoretically the Kronecker δ with indices k,l)
     Kel_val = dμdφ(B, φ, κ_e)*φ_e_dot_prefactor(B, φ).*vectorised_I()
@@ -401,6 +404,7 @@ function Kel_func(B, φ, κ_e)
 end
 
 
+# Now some helper functions that will be used for the elasto-plastic incremental couple-stress-strain and couple-stress-curvature tensors, as well as λ_γ and λ_κ
 function D_ij(B, φ, γ_e, κ_e)
     # D_ij represents a contraction of the dμdκ tensor with the dyΦdμ tensor along the k,l indices, so should be a 9x1 vector, representing a 3x3 tensor
     D_val = dμdκ(B, φ)*dyΦdμ(B, φ, γ_e, κ_e)
@@ -419,8 +423,6 @@ end
 function F_ij(B, φ, γ_e, κ_e)
     # F_ij should straightforwardly be a 9x1 vector, representing a 3x3 tensor
     F_val = dμdB(φ, κ_e)*dyΦdEB(B, φ, γ_e, κ_e)
-    println("F_ij: ", F_val)
-    readline()
     return F_val
 end
 
@@ -428,115 +430,228 @@ end
 function G_ij(B, φ, γ_e, κ_e)
     # G_ij should straightforwardly be a 9x1 vector, representing a 3x3 tensor
     G_val = dμdφ(B, φ, κ_e)*dyΦdEφ(B, φ, γ_e, κ_e)
-    println("G_ij: ", G_val)
-    readline()
     return G_val
 end
 
 
+# Now we write the derivatives with respect to the yield surface in mixed space
+function dymixdEB(B, φ, γ_e, κ_e)
+    dymixdEB_val = (1/sqrt(Ec*EB(φ, γ_e, κ_e)))*F(B, φ, γ_e, κ_e)
+    return dymixdEB_val
+end
+
+
+function dymixdB(B, φ, γ_e, κ_e)
+    dymixdB_val = -sqrt(EB(φ, γ_e, κ_e)/Ec)*F(B, φ, γ_e, κ_e)
+    return dymixdB_val
+end
+
+
+function dymixdχ(B, φ, γ_e, κ_e)
+    dymixdχ_val = -ζ*F(B, φ, γ_e, κ_e)
+    return dymixdχ_val
+end
+
+
+function dymixdτ(B, γ_e, κ_e)
+    sbit = reshape(s_dev(B, φ, γ_e), (3, 3))
+    sbit_T = transpose(sbit)
+    deviatorpart = 2*(h1*sbit + h2*sbit_T)/((M*p(B, φ, γ_e))^2)
+    tracepart = ((-2*(q(B, φ, γ_e, κ_e)^2))/(3*(M^2)*(p(B, φ, γ_e)^3)))*I(3)
+    dydτ_val = tracepart + deviatorpart
+    return reshape(dydτ_val, (9, 1))
+end
+
+
+function dymixdμ(B, γ_e, κ_e)
+    mbit = reshape(m_dev(B, φ, κ_e), (3, 3))
+    mbit_T = transpose(mbit)
+    dydμ_val = (2/((l_e(B)*M*p(B, φ, γ_e))^2))*(h3*mbit + h4*mbit_T)
+    return reshape(dydμ_val, (9, 1))
+end
+
+
+# Now we need the derivatives that we don't already have (EB and χ)
+function dEBdγ(φ, γ_e)
+    dEBdγ_val = θ_γ*((1 - φ)^3)*ε_v_e(γ_e)*C_matrix*γ_e
+    return dEBdγ_val
+end
+
+
+function dEBdκ(φ, κ_e)
+    dEBdκ_val = θ_κ*((1 - φ)^3)*(dmax^2)*D_matrix*κ_e
+    return dEBdκ_val
+end
+
+
+function dEBdφ(φ, γ_e, κ_e)
+    first_product = θ_γ*ε_v_e(γ_e)*C_matrix*γ_e
+    second_product = θ_κ*D_matrix*κ_e
+    dEBdφ_val = -3*((1 - φ)^2)*((1/3)*transpose(first_product)*γ_e + (1/2)*((dmax)^2)*transpose(second_product)*κ_e)
+    return dEBdφ_val
+end
+
+
+# Get some helper functions for the derivatives of χ
+function dφMaxdB(B)
+    dφMaxdB_val = -α_u*u_index*exp(-u_index*B)*(((1 - B)^u_index) + ((1 - B)^(u_index - 1)))
+    return dφMaxdB_val
+end
+
+
+function dφmindB(B)
+    dφMindB_val = -α_l*l_index*exp(-l_index*B)*(((1 - B)^l_index) + ((1 - B)^(l_index - 1)))
+    return dφMindB_val
+end
+
+
+function dχdB(B, φ)
+    dχdφ_val = (dφMaxdB(B)*(φMax(B) - φmin(B)) - (φMax(B) - φ)*(dφMaxdB(B) - dφmindB(B)))/((φMax(B) - φmin(B))^2)
+    return dχdφ_val
+end
+
+
+function dχdφ(B)
+    dχdB_val = -1/(φMax(B) - φmin(B))
+    return dχdB_val
+end
+
+
+# Now write helper terms for the denominator of λ
+function λ_denom_EB_part(B, φ, γ_e, κ_e)
+    first_product = transpose(dEBdγ(φ, γ_e))*dyΦdτ(B, φ, γ_e, κ_e)
+    second_product = transpose(dEBdκ(φ, κ_e))*dyΦdμ(B, φ, γ_e, κ_e)
+    third_product = vectorised_I()*dyΦdτ(B, φ, γ_e, κ_e)
+    λ_denom_EB_val = dymixdEB(B, φ, γ_e, κ_e)*(first_product + second_product + dEBdφ(φ, γ_e, κ_e)*φ_e_dot_prefactor(B, φ)*third_product[1] - dEBdφ(φ, γ_e, κ_e)*dyΦdEφ(B, φ, γ_e, κ_e))
+    return λ_denom_EB_val
+end
+
+
+function λ_denom_B_part(B, φ, γ_e, κ_e)
+    λ_denom_B_val = dymixdB(B, φ, γ_e, κ_e)*dyΦdEB(B, φ, γ_e, κ_e)
+    return λ_denom_B_val
+end
+
+
+function λ_denom_χ_part(B, φ, γ_e, κ_e)
+    first_product = vectorised_I()*dyΦdτ(B, φ, γ_e, κ_e)
+    λ_denom_χ_val = dymixdχ(B, φ, γ_e, κ_e)*(-dχdB(B, φ)*dyΦdEB(B, φ, γ_e, κ_e) + dχdφ(B)*(φ_e_dot_prefactor(B, φ)*first_product[1] - dyΦdEφ(B, φ, γ_e, κ_e)))
+    return λ_denom_χ_val
+end
+
+
+function λ_denom_τ_part(B, φ, γ_e, κ_e)
+    λ_denom_τ_val = transpose(dymixdτ(B, γ_e, κ_e))*(A_ij(B, φ, γ_e, κ_e) - B_ij(B, φ, γ_e, κ_e) - C_ij(B, φ, γ_e, κ_e))
+    return λ_denom_τ_val[1]
+end
+
+
+function λ_denom_μ_part(B, φ, γ_e, κ_e)
+    λ_denom_μ_val = transpose(dymixdμ(B, γ_e, κ_e))*(D_ij(B, φ, γ_e, κ_e) + E_ij(B, φ, γ_e, κ_e) - F_ij(B, φ, γ_e, κ_e) - G_ij(B, φ, γ_e, κ_e))
+    return λ_denom_μ_val[1]
+end
+
+
+# Now we can get the denominator of λ
+function λ_denom(B, φ, γ_e, κ_e)
+    λ_denom_val = λ_denom_EB_part(B, φ, γ_e, κ_e) - λ_denom_B_part(B, φ, γ_e, κ_e) + λ_denom_χ_part(B, φ, γ_e, κ_e) + λ_denom_τ_part(B, φ, γ_e, κ_e) + λ_denom_μ_part(B, φ, γ_e, κ_e)
+    return λ_denom_val
+end
+
+
+# Now we write some helper functions to help with the numerator of λ
+function λ_γ_EB_part(B, φ, γ_e, κ_e)
+    λ_γ_EB_val = dymixdEB(B, φ, γ_e, κ_e)*(transpose(dEBdγ(φ, γ_e)) + dEBdφ(φ, γ_e, κ_e)*φ_e_dot_prefactor(B, φ)*vectorised_I())
+    return λ_γ_EB_val
+end
+
+
+function λ_γ_χ_part(B, φ, γ_e, κ_e)
+    λ_γ_χ_val = dymixdχ(B, φ, γ_e, κ_e)*dχdφ(B)*φ_e_dot_prefactor(B, φ)*vectorised_I()
+    return λ_γ_χ_val
+end
+
+
+function λ_γ_τ_part(B, φ, γ_e, κ_e)
+    λ_γ_τ_val = transpose(dymixdτ(B, γ_e, κ_e))*Eel_func(B, φ, γ_e)
+    return λ_γ_τ_val
+end
+
+
+function λ_γ_μ_part(B, φ, γ_e, κ_e)
+    λ_γ_μ_val = transpose(dymixdμ(B, γ_e, κ_e))*Kel_func(B, φ, κ_e)
+    return λ_γ_μ_val
+end
+
+
+function λ_κ_EB_part(B, φ, γ_e, κ_e)
+    λ_κ_EB_val = dymixdEB(B, φ, γ_e, κ_e)*transpose(dEBdκ(φ, κ_e))
+    return λ_κ_EB_val
+end
+
+
+function λ_κ_μ_part(B, φ, γ_e, κ_e)
+    λ_κ_μ_val = transpose(dymixdμ(B, γ_e, κ_e))*dμdκ(B, φ)
+    return λ_κ_μ_val
+end
+
+
+# Now get the λ_γ and λ_κ tensors
+function λ_γ_numerator(B, φ, γ_e, κ_e)
+    λ_γ_val = λ_γ_EB_part(B, φ, γ_e, κ_e) + λ_γ_χ_part(B, φ, γ_e, κ_e) + λ_γ_τ_part(B, φ, γ_e, κ_e) + λ_γ_μ_part(B, φ, γ_e, κ_e)
+    return λ_γ_val
+end
+
+
+function λ_κ_numerator(B, φ, γ_e, κ_e)
+    λ_κ_val = λ_κ_EB_part(B, φ, γ_e, κ_e) + λ_κ_μ_part(B, φ, γ_e, κ_e)
+    return λ_κ_val
+end
+
+
+function λ_γ(B, φ, γ_e, κ_e)
+    λ_γ_val = λ_γ_numerator(B, φ, γ_e, κ_e)/λ_denom(B, φ, γ_e, κ_e)
+    return λ_γ_val
+end
+
+
+function λ_κ(B, φ, γ_e, κ_e)
+    λ_κ_val = λ_κ_numerator(B, φ, γ_e, κ_e)/λ_denom(B, φ, γ_e, κ_e)
+    return λ_κ_val
+end
+
+
+# Get λ for the sake of completeness
+function λ_func(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot)
+    λ_val = (λ_γ_numerator(B, φ, γ_e, κ_e)*γ_t_dot + λ_κ_numerator(B, φ, γ_e, κ_e)*κ_t_dot)/λ_denom(B, φ, γ_e, κ_e)
+    return λ_val[1]
+end
+
+
 # Now write some functions giving us the components of the bifurcation matrix
-function Eep_func(B, φ, γ_e, κ_e, λ_γ, dτdγ_val, Eep_val)
-    dτdγ_val = dτdγ(B, φ, γ_e)
-    dτdφ_val = dτdφ(B, φ, γ_e)
-    dτdB_val = dτdB(φ, γ_e)
-    dyΦdτ_val = reshape(dyΦdτ(B, φ, γ_e, κ_e), (3, 3))
-    plastic_strain_product = 0
-    for i in 1:3
-        for j in 1:3
-            plastic_strain_product = plastic_strain_product + λ_γ[i, j]*dyΦdτ_val[i, j]
-        end
-    end
-    τ_φ_and_B_product = dτdφ_val*dyΦdEφ(B, φ, γ_e, κ_e) + dτdB_val*dyΦdEB(B, φ, γ_e, κ_e)
-    for l in 1:3
-        for k in 1:3
-            for j in 1:3
-                for i in 1:3
-                    Eep_val[i, j, k, l] = (dτdγ_val[i, j, k, l] + dτdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*Kronecker_δ(k, l))*(1 - plastic_strain_product) + λ_γ[k, l]*τ_φ_and_B_product[i, j]
-                end
-            end
-        end
-    end
+function Eep_func(B, φ, γ_e, κ_e)
+    first_product = (A_ij(B, φ, γ_e, κ_e) - B_ij(B, φ, γ_e, κ_e) - C_ij(B, φ, γ_e, κ_e))*λ_γ(B, φ, γ_e, κ_e)
+    Eep_val = Eel_func(B, φ, γ_e) - first_product
     return Eep_val
 end
 
 
-function Fep_func(B, φ, γ_e, κ_e, λ_κ, dτdγ_val, Fep_val)
-    dτdγ_val = dτdγ(B, φ, γ_e)
-    dτdφ_val = dτdφ(B, φ, γ_e)
-    dτdB_val = dτdB(φ, γ_e)
-    dyΦdτ_val = reshape(dyΦdτ(B, φ, γ_e, κ_e), (3, 3))
-    plastic_strain_product = 0
-    for i in 1:3
-        for j in 1:3
-            plastic_strain_product = plastic_strain_product + λ_κ[i, j]*dyΦdτ_val[i, j]
-        end
-    end
-    τ_φ_and_B_product = dτdφ_val*dyΦdEφ(B, φ, γ_e, κ_e) + dτdB_val*dyΦdEB(B, φ, γ_e, κ_e)
-    for l in 1:3
-        for k in 1:3
-            for j in 1:3
-                for i in 1:3
-                    Fep_val[i, j, k, l] = -(dτdγ_val[i, j, k, l] + dτdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*Kronecker_δ(k, l))*plastic_strain_product + λ_κ[k, l]*(τ_φ_and_B_product[i, j])
-                end
-            end
-        end
-    end
+function Fep_func(B, φ, γ_e, κ_e)
+    Fep_val = -(A_ij(B, φ, γ_e, κ_e) - B_ij(B, φ, γ_e, κ_e) - C_ij(B, φ, γ_e, κ_e))*λ_κ(B, φ, γ_e, κ_e)
     return Fep_val
 end
 
 
-function Kep_func(B, φ, γ_e, κ_e, λ_γ, dμdκ_val, Kep_val)
-    dμdκ_val = dμdκ(B, φ)
-    dμdφ_val = dμdφ(B, φ, γ_e)
-    dμdB_val = dμdB(φ, γ_e)
-    dyΦdτ_val = reshape(dyΦdτ(B, φ, γ_e, κ_e), (3, 3))
-    dyΦdμ_val = reshape(dyΦdμ(B, φ, γ_e, κ_e), (3, 3))
-    plastic_strain_product = 0
-    plastic_curvature_product = 0
-    for i in 1:3
-        for j in 1:3
-            plastic_strain_product = plastic_strain_product + λ_γ[i, j]*dyΦdτ_val[i, j]
-            plastic_curvature_product = plastic_curvature_product + λ_γ[i, j]*dyΦdμ_val[i, j]
-        end
-    end
-    μ_φ_and_B_product = dμdφ_val*dyΦdEφ(B, φ, γ_e, κ_e) + dμdB_val*dyΦdEB(B, φ, γ_e, κ_e)
-    for l in 1:3
-        for k in 1:3
-            for j in 1:3
-                for i in 1:3
-                    Kep_val[i, j, k, l] = -dμdκ_val[i, j, k, l]*plastic_curvature_product + λ_γ[k, l]*μ_φ_and_B_product[i, j] + dμdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*Kronecker_δ(k, l)*(1 - plastic_strain_product)
-                end
-            end
-        end
-    end
+function Kep_func(B, φ, γ_e, κ_e)
+    first_product = (D_ij(B, φ, γ_e, κ_e) + E_ij(B, φ, γ_e, κ_e) - F_ij(B, φ, γ_e, κ_e) - G_ij(B, φ, γ_e, κ_e))*λ_γ(B, φ, γ_e, κ_e)
+    Kep_val = Kel_func(B, φ, κ_e) - first_product
     return Kep_val
 end
 
 
-function Mep_func(B, φ, γ_e, κ_e, λ_κ, dμdκ_val, Mep_val)
-    dμdκ_val = dμdκ(B, φ)
-    dμdφ_val = dμdφ(B, φ, γ_e)
-    dμdB_val = dμdB(φ, γ_e)
-    dyΦdτ_val = reshape(dyΦdτ(B, φ, γ_e, κ_e), (3, 3))
-    dyΦdμ_val = reshape(dyΦdμ(B, φ, γ_e, κ_e), (3, 3))
-    plastic_strain_product = 0
-    plastic_curvature_product = 0
-    for i in 1:3
-        for j in 1:3
-            plastic_strain_product = plastic_strain_product + λ_κ[i, j]*dyΦdτ_val[i, j]
-            plastic_curvature_product = plastic_curvature_product + λ_κ[i, j]*dyΦdμ_val[i, j]
-        end
-    end
-    μ_φ_and_B_product = dμdφ_val*dyΦdEφ(B, φ, γ_e, κ_e) + dμdB_val*dyΦdEB(B, φ, γ_e, κ_e)
-    for l in 1:3
-        for k in 1:3
-            for j in 1:3
-                for i in 1:3
-                    Mep_val[i, j, k, l] = dμdκ_val[i, j, k, l]*(1 - plastic_curvature_product) + λ_κ[k, l]*μ_φ_and_B_product[i, j] - dμdφ_val[i, j]*φ_e_dot_prefactor(B, φ)*Kronecker_δ(k, l)*plastic_strain_product
-                end
-            end
-        end
-    end
+function Mep_func(B, φ, γ_e, κ_e)
+    first_product = (D_ij(B, φ, γ_e, κ_e) + E_ij(B, φ, γ_e, κ_e) - F_ij(B, φ, γ_e, κ_e) - G_ij(B, φ, γ_e, κ_e))*λ_κ(B, φ, γ_e, κ_e)
+    Mep_val = dμdκ(B, φ) - first_product
     return Mep_val
 end
 
@@ -674,7 +789,7 @@ function scalar_plastic_corrector(trial_state, guess_state, current_state, γ_t_
     κ_e = current_state[12:20]
     # Create the bounds on the guess vector. We include B_dot_val in the lower B bound to give slightly more room if it's dense
     left_bound = vcat(B, φmin(B + h_step*B_dot_val), γ_e, κ_e, 0.0)
-    right_bound = reshape(vcat(1.0, φmax(B), γ_e + h_step*γ_t_dot, κ_e + h_step*κ_t_dot, Inf), (21))
+    right_bound = reshape(vcat(1.0, φMax(B), γ_e + h_step*γ_t_dot, κ_e + h_step*κ_t_dot, Inf), (21))
     # Loop through and check that the left bound is less than the right bound, and swap if this is the case
     for bound_index in 1:length(left_bound)
         if left_bound[bound_index] > right_bound[bound_index]
