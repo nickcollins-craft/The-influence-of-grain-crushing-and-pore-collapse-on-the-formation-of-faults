@@ -235,7 +235,7 @@ end
 
 
 # Elastic rate for φ_dot
-function φ_e_dot_prefactor(B, φ)
+function φ_e_dot_prefactor(φ)
     φ_e_dot_prefac = -((2*ν_g)^(1/φ))*(1 - φ)
     return φ_e_dot_prefac
 end
@@ -366,8 +366,16 @@ end
 # Write the elastic part of the incremental stress-strain tensor
 function Eel_func(B, φ, γ_e)
     # Get the two dimensional matrix of dτdγ and add to it the outer product of dτdφ (vector, but theoretically a 2 dimensional tensor with indices i,j) and the vectorised I (representing theoretically the Kronecker δ with indices k,l)
-    Eel_val = dτdγ(B, φ, γ_e) + dτdφ(B, φ, γ_e)*φ_e_dot_prefactor(B, φ).*vectorised_I()
+    Eel_val = dτdγ(B, φ, γ_e) + dτdφ(B, φ, γ_e)*φ_e_dot_prefactor(φ).*vectorised_I()
     return Eel_val
+end
+
+
+# Write the elastic part of the incremental couple-stress-strain tensor
+function Kel_func(B, φ, κ_e)
+    # Get the outer product of dμdφ (vector, but theoretically a 2 dimensional tensor with indices i,j) and the vectorised I (representing theoretically the Kronecker δ with indices k,l)
+    Kel_val = dμdφ(B, φ, κ_e)*φ_e_dot_prefactor(φ).*vectorised_I()
+    return Kel_val
 end
 
 
@@ -377,7 +385,7 @@ function A_ij(B, φ, γ_e, κ_e)
     first_product = dτdγ(B, φ, γ_e)*dyΦdτ(B, φ, γ_e, κ_e)
     second_product = vectorised_I()*dyΦdτ(B, φ, γ_e, κ_e)
     # Now combine the two products with the φ_e_dot_prefactor and the dτdφ tensor, to get a 9x1 vector (representing the 3x3 tensor A_ij)
-    A_val = first_product + dτdφ(B, φ, γ_e)*φ_e_dot_prefactor(B, φ)*second_product[1]
+    A_val = first_product + dτdφ(B, φ, γ_e)*φ_e_dot_prefactor(φ)*second_product[1]
     return A_val
 end
 
@@ -396,15 +404,6 @@ function C_ij(B, φ, γ_e, κ_e)
 end
 
 
-# Write the elastic part of the incremental couple-stress-strain tensor
-function Kel_func(B, φ, κ_e)
-    # Get the outer product of dμdφ (vector, but theoretically a 2 dimensional tensor with indices i,j) and the vectorised I (representing theoretically the Kronecker δ with indices k,l)
-    Kel_val = dμdφ(B, φ, κ_e)*φ_e_dot_prefactor(B, φ).*vectorised_I()
-    return Kel_val
-end
-
-
-# Now some helper functions that will be used for the elasto-plastic incremental couple-stress-strain and couple-stress-curvature tensors, as well as λ_γ and λ_κ
 function D_ij(B, φ, γ_e, κ_e)
     # D_ij represents a contraction of the dμdκ tensor with the dyΦdμ tensor along the k,l indices, so should be a 9x1 vector, representing a 3x3 tensor
     D_val = dμdκ(B, φ)*dyΦdμ(B, φ, γ_e, κ_e)
@@ -415,7 +414,7 @@ end
 function E_ij(B, φ, γ_e, κ_e)
     # E_ij requires summing the k,l indices of the Kronecker δ with the dyΦdτ tensor (to produce a scalar, although Julia will return a 1x1 vector), then multiplying this with the dμdφ tensor to produce a 9x1 vector, representing a 3x3 tensor
     first_product = vectorised_I()*dyΦdτ(B, φ, γ_e, κ_e)
-    E_val = dμdφ(B, φ, κ_e)*φ_e_dot_prefactor(B, φ)*first_product[1]
+    E_val = dμdφ(B, φ, κ_e)*φ_e_dot_prefactor(φ)*first_product[1]
     return E_val
 end
 
@@ -536,7 +535,7 @@ function λ_denom_EB_part(B, φ, γ_e, κ_e)
     first_product = transpose(dEBdγ(φ, γ_e))*dyΦdτ(B, φ, γ_e, κ_e)
     second_product = transpose(dEBdκ(φ, κ_e))*dyΦdμ(B, φ, γ_e, κ_e)
     third_product = vectorised_I()*dyΦdτ(B, φ, γ_e, κ_e)
-    λ_denom_EB_val = dymixdEB(B, φ, γ_e, κ_e)*(first_product + second_product + dEBdφ(φ, γ_e, κ_e)*φ_e_dot_prefactor(B, φ)*third_product[1] - dEBdφ(φ, γ_e, κ_e)*dyΦdEφ(B, φ, γ_e, κ_e))
+    λ_denom_EB_val = dymixdEB(B, φ, γ_e, κ_e)*(first_product + second_product + dEBdφ(φ, γ_e, κ_e)*φ_e_dot_prefactor(φ)*third_product[1] - dEBdφ(φ, γ_e, κ_e)*dyΦdEφ(B, φ, γ_e, κ_e))
     return λ_denom_EB_val
 end
 
@@ -549,7 +548,7 @@ end
 
 function λ_denom_χ_part(B, φ, γ_e, κ_e)
     first_product = vectorised_I()*dyΦdτ(B, φ, γ_e, κ_e)
-    λ_denom_χ_val = dymixdχ(B, φ, γ_e, κ_e)*(-dχdB(B, φ)*dyΦdEB(B, φ, γ_e, κ_e) + dχdφ(B)*(φ_e_dot_prefactor(B, φ)*first_product[1] - dyΦdEφ(B, φ, γ_e, κ_e)))
+    λ_denom_χ_val = dymixdχ(B, φ, γ_e, κ_e)*(-dχdB(B, φ)*dyΦdEB(B, φ, γ_e, κ_e) + dχdφ(B)*(φ_e_dot_prefactor(φ)*first_product[1] - dyΦdEφ(B, φ, γ_e, κ_e)))
     return λ_denom_χ_val
 end
 
@@ -582,13 +581,13 @@ end
 
 # Now we write some helper functions to help with the numerator of λ
 function λ_γ_EB_part(B, φ, γ_e, κ_e)
-    λ_γ_EB_val = dymixdEB(B, φ, γ_e, κ_e)*(transpose(dEBdγ(φ, γ_e)) + dEBdφ(φ, γ_e, κ_e)*φ_e_dot_prefactor(B, φ)*vectorised_I())
+    λ_γ_EB_val = dymixdEB(B, φ, γ_e, κ_e)*(transpose(dEBdγ(φ, γ_e)) + dEBdφ(φ, γ_e, κ_e)*φ_e_dot_prefactor(φ)*vectorised_I())
     return λ_γ_EB_val
 end
 
 
 function λ_γ_χ_part(B, φ, γ_e, κ_e)
-    λ_γ_χ_val = dymixdχ(B, φ, γ_e, κ_e)*dχdφ(B)*φ_e_dot_prefactor(B, φ)*vectorised_I()
+    λ_γ_χ_val = dymixdχ(B, φ, γ_e, κ_e)*dχdφ(B)*φ_e_dot_prefactor(φ)*vectorised_I()
     return λ_γ_χ_val
 end
 
@@ -707,7 +706,7 @@ function elastic_porosity_rate_function(φ_new, args)
     φ_old = args[3]
     B = args[4]
     ε_v_e_inc = ε_v_e(ε_new) - ε_v_e(ε_old)
-    φ_residual = φ_new[1] - φ_old - φ_e_dot_prefactor(B, φ_new[1])*ε_v_e_inc
+    φ_residual = φ_new[1] - φ_old - φ_e_dot_prefactor(φ_new[1])*ε_v_e_inc
     residual = abs(φ_residual)
     return residual
 end
@@ -721,7 +720,7 @@ function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress
     ε_e_new = vcat(γ_e_new, κ_e_new)
     # Make a guess of φ
     ε_v_e_inc = ε_v_e(γ_e_new) - ε_v_e(γ_e)
-    φ_e_inc = φ_e_dot_prefactor(B, φ)*ε_v_e_inc
+    φ_e_inc = φ_e_dot_prefactor(φ)*ε_v_e_inc
     φ_guess = φ + φ_e_inc
     # Check if stress-controlled entries
     if sum(stress_control_vector) >= 1
@@ -775,7 +774,7 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
     #resi_vec = vcat(resi_vec, -guess_state[12:20] + trial_state[12:20])
     # Now calculate and insert the elastic porosity rate into the appropriate residual entry
     ε_v_e_inc = ((guess_state[3] + guess_state[7] + guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
-    φ_e_inc = φ_e_dot_prefactor(guess_state[1], guess_state[2])*ε_v_e_inc
+    φ_e_inc = φ_e_dot_prefactor(guess_state[2])*ε_v_e_inc
     resi_vec[2] = resi_vec[2] + φ_e_inc # Plus to give it the same effective sign as the porosity flow rate (we included a negative in the flow rate function)
     # Append the yield surface to the residual vector
     resi_vec = vcat(resi_vec, 10*y(guess_state[1], guess_state[2], guess_state[3:11], guess_state[12:20]))
@@ -865,7 +864,7 @@ function minimal_scalar_residual(solver_variables, args_vec)
     end
     # Update the initial guess of φ with the elastic part (Δ calculated relative to current state)
     ε_v_e_inc = ((guess_state[3] + guess_state[7] + guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
-    φ_e_inc = φ_e_dot_prefactor(guess_state[1], guess_state[2])*ε_v_e_inc
+    φ_e_inc = φ_e_dot_prefactor(guess_state[2])*ε_v_e_inc
     guess_state[2] = guess_state[2] + φ_e_inc
     # Now, construct the residual vector
     resi_vec[1:20] = trial_state - guess_state - (solver_variables[end]*h_step)*flow_rates(guess_state)
@@ -908,15 +907,15 @@ function minimal_scalar_plastic_corrector(trial_state, guess_state, current_stat
     opt.ftol_abs = 1e-11
     (minf, minimising_state, ret) = optimize(opt, guess_state)
     # Make the first correction step from the calculated minimiser
-    corrected_state[1:20] = trial_state - (minimising_state[end]*h_step)*flow_rates(current_state)#first_correction = trial_state - (minimising_state[end]*h_step)*flow_rates(current_state)
+    corrected_state[1:20] = trial_state - (minimising_state[end]*h_step)*flow_rates(current_state)
     # Insert the stress-controlled entries (if they exist)
     if sum(stress_control_vector) > 0
-        corrected_state[resi_control_vector] = minimising_state[1:end - 1]#first_correction[augmented_stress_control_vector] = minimising_state[1:end - 1]
+        corrected_state[resi_control_vector] = minimising_state[1:end - 1]
     end
     # Make the elastic porosity rate correction
-    first_ε_v_e_inc = ((corrected_state[3] + corrected_state[7] + corrected_state[11]) - (current_state[3] + current_state[7] + current_state[11]))#((first_correction[3] + first_correction[7] + first_correction[11]) - (current_state[3] + current_state[7] + current_state[11]))
-    first_φ_e_inc = φ_e_dot_prefactor(corrected_state[1], corrected_state[2])*first_ε_v_e_inc#φ_e_dot_prefactor(first_correction[1], first_correction[2])*first_ε_v_e_inc
-    corrected_state[2] = corrected_state[2] + first_φ_e_inc#first_correction[2] = first_correction[2] + first_φ_e_inc
-    corrected_state[21] = minimising_state[end]#vcat(first_correction, minimising_state[end])
+    first_ε_v_e_inc = ((corrected_state[3] + corrected_state[7] + corrected_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
+    first_φ_e_inc = φ_e_dot_prefactor(corrected_state[2])*first_ε_v_e_inc
+    corrected_state[2] = corrected_state[2] + first_φ_e_inc
+    corrected_state[21] = minimising_state[end]
     return corrected_state
 end

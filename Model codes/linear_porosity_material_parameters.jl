@@ -1,0 +1,51 @@
+#= The configuration file that sets the material parameters =#
+
+# Set the the grain size distribution parameters
+const dmin::Float64 = 0.001  # Minimum grain size
+const α::Float64 = 2.6  # Power law term (between 2 and 3)
+const dmax::Float64 = 0.105  # Maximum grain size
+
+# Set the quantities we require to calculate the minimum and maximum porosities
+const α_u::Float64 = 0.6  # Upper bound of the porosity
+const α_l::Float64 = 0.4  # Lower bound of the porosity
+const u_index::Float64 = 0.3  # Index for the upper bound of the porosity
+const l_index::Float64 = 0.3  # Index for the lower bound of the porosity
+
+# Set the material values
+const K::Float64 = 138330.0  # Bulk stiffness (MPa)
+const G::Float64 = 75880.0  # Shear stiffness (MPa)
+const h1::Float64 = 6/5.  # First 3D Cosserat kinematic model parameter
+const h2::Float64 = 3/10.  # Second 3D Cosserat kinematic model parameter
+const h3::Float64 = 6/5.  # Third 3D Cosserat kinematic model parameter
+const h4::Float64 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
+const L::Float64 = 0.00001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
+const Gc::Float64 = 3*ε_ref*G/(2*(h1 - h2))  # First Cosserat shear stiffness (MPa)
+const H::Float64 = 3*ε_ref*G/(2*(h3 + h4)) # Second Cosserat shear stiffness (MPa)
+const Hc::Float64 = 3*ε_ref*G/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
+const θ_γ::Float64 = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the strains
+const θ_κ::Float64 = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the curvatures
+const θ_I::Float64 = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the inertias
+const Ec::Float64 = 4.65  # Grain crushing strength (MPa)
+const M::Float64 = 1.7  # Critical state line slope in the p-q plane
+const ζ::Float64 = 0.0  # Dilaton parameter
+const ρ_s::Float64 = 2.5*(10^(-3))  # Solid grain density (g/mm^3)
+
+# Set the initial values that we care about
+p_frac::Float64 = 0.8  # Initial confining pressure
+B_nought::Float64 = 0.0  # Initial breakage value
+χ_nought::Float64 = 0.0  # Initial relative porosity value
+φ_nought::Float64 = (α_u*(1 - B_nought)^u_index)*(exp(-u_index*B_nought)) - χ_nought*((α_u*(1 - B_nought)^u_index)*(exp(-u_index*B_nought)) - (α_l*(1 - B_nought)^l_index)*(exp(-l_index*B_nought)))  # Initial porosity value
+
+# Set the time integration parameters
+tmax::Float64 = 80.0  # Maximum integration time
+h_step::Float64 = 0.05  # Time step size
+n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
+
+# Optimisation parameters for finding the values of n and Λ
+const Λmax_limit::Float64 = 200.0  # Largest wavelength to consider for localisation
+const optimisation_iterations::Int = 25  # Number of iterations for the optimisation solver
+const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation solver in the x direction (Λ)
+
+# Set the save file for the data in julia's version of pickling
+save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/experiment/"
+integration_save_filename = save_folder * "linear_porosity_integration_results.jld2"
