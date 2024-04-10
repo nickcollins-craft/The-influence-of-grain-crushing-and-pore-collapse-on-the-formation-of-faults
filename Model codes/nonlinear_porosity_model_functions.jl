@@ -517,6 +517,20 @@ function dχdφ(B)
 end
 
 
+# Get the derivative of q w.r.t. B
+function dqdB(B, φ, γ_e, κ_e)
+    m_val = reshape(m_dev(B, φ, κ_e), (3, 3))
+    q_mom_sum = 0
+    for i in 1:3
+        for j in 1:3
+            q_mom_sum = q_mom_sum + h3*m_val[i, j]*m_val[i, j] + h4*m_val[i, j]*m_val[j, i]
+        end
+    end
+    dqdB_val = (-θ_κ*q_mom_sum)/(q(B, φ, γ_e, κ_e)*(dmax^2)*(l_e(B)^2))
+    return dqdB_val
+end
+
+
 # Now write helper terms for the denominator of λ
 function λ_denom_EB_part(B, φ, γ_e, κ_e)
     first_product = transpose(dEBdγ(φ, γ_e))*dyΦdτ(B, φ, γ_e, κ_e)
@@ -552,9 +566,16 @@ function λ_denom_μ_part(B, φ, γ_e, κ_e)
 end
 
 
+# There is also a small part that goes with dqdB that is not accounted for in the above functions
+function λ_denom_q_B_part(B, φ, γ_e, κ_e)
+    λ_denom_q_B_val = dydq(B, φ, γ_e, κ_e)*dqdB(B, φ, γ_e, κ_e)*dyΦdEB(B, φ, γ_e, κ_e)
+    return λ_denom_q_B_val
+end
+
+
 # Now we can get the denominator of λ
 function λ_denom(B, φ, γ_e, κ_e)
-    λ_denom_val = λ_denom_EB_part(B, φ, γ_e, κ_e) - λ_denom_B_part(B, φ, γ_e, κ_e) + λ_denom_χ_part(B, φ, γ_e, κ_e) + λ_denom_τ_part(B, φ, γ_e, κ_e) + λ_denom_μ_part(B, φ, γ_e, κ_e)
+    λ_denom_val = λ_denom_EB_part(B, φ, γ_e, κ_e) - λ_denom_B_part(B, φ, γ_e, κ_e) + λ_denom_χ_part(B, φ, γ_e, κ_e) + λ_denom_τ_part(B, φ, γ_e, κ_e) + λ_denom_μ_part(B, φ, γ_e, κ_e) - λ_denom_q_B_part(B, φ, γ_e, κ_e)
     return λ_denom_val
 end
 
