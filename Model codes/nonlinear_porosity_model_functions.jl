@@ -71,7 +71,7 @@ end
 
 # Stress function
 function τ(B, φ, γ_e)
-    τ_val = ((1 - φ)^3)*(1 - θ_γ*B)*ε_v_e(γ_e)*C_matrix*γ_e 
+    τ_val = ((1 - φ)^3)*(1 - θ_γ*B)*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e 
     return τ_val
 end
 
@@ -152,7 +152,7 @@ end
 
 # Breakage energy
 function EB(φ, γ_e, κ_e)
-    first_product = θ_γ*ε_v_e(γ_e)*C_matrix*γ_e
+    first_product = θ_γ*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e
     second_product = θ_κ*D_matrix*κ_e
     EB_val = ((1 - φ)^3)*((1/3)*transpose(first_product)*γ_e + (1/2)*((dmax)^2)*transpose(second_product)*κ_e)
     return EB_val[1]
@@ -160,9 +160,10 @@ end
 
 
 # Porosity energy
-function Eφ(B, φ, γ_e)
-    first_product = ε_v_e(γ_e)*C_matrix*γ_e
-    Eφ_val = -(p(B, φ, γ_e)/(1 - φ)) + ((1 - φ)^2)*((1 - θ_γ*B)*transpose(first_product)*γ_e)
+function Eφ(B, φ, γ_e,κ_e)
+    first_product = (ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e
+    second_product = (dmax^2)*D_matrix*κ_e
+    Eφ_val = -(p(B, φ, γ_e)/(1 - φ)) + ((1 - φ)^2)*((1 - θ_γ*B)*transpose(first_product)*γ_e + (1 - θ_κ*B)*transpose(second_product)*κ_e)
     return Eφ_val[1]
 end
 
@@ -281,7 +282,7 @@ function dyΦdEφ(B, φ, γ_e, κ_e)
     else
         sin_omega_use = sin(ω(B, φ, γ_e, κ_e))
     end
-    φ_flow_val = (F(B, φ, γ_e, κ_e)*(EB(φ, γ_e, κ_e)/Eφ(B, φ, γ_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec))
+    φ_flow_val = (F(B, φ, γ_e, κ_e)*(EB(φ, γ_e, κ_e)/Eφ(B, φ, γ_e,κ_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec))
     return φ_flow_val
 end
 
@@ -322,19 +323,19 @@ end
 
 # Now write some helper functions to make our life easier, starting with the derivatives of the stress and couple stress
 function dτdγ(B, φ, γ_e)
-    dτdγ_val = 2*((1 - φ)^3)*(1 - θ_γ*B)*ε_v_e(γ_e)*C_matrix
+    dτdγ_val = 2*((1 - φ)^3)*(1 - θ_γ*B)*(ε_v_e(γ_e)/ε_ref)*C_matrix
     return dτdγ_val
 end
 
 
 function dτdφ(B, φ, γ_e)
-    dτdφ_val = -3*((1 - φ)^2)*(1 - θ_γ*B)*ε_v_e(γ_e)*C_matrix*γ_e
+    dτdφ_val = -3*((1 - φ)^2)*(1 - θ_γ*B)*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e
     return dτdφ_val
 end
 
 
 function dτdB(φ, γ_e)
-    dτdB_val = -θ_γ*((1 - φ)^3)*ε_v_e(γ_e)*C_matrix*γ_e
+    dτdB_val = -θ_γ*((1 - φ)^3)*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e
     return dτdB_val
 end
 
@@ -470,9 +471,15 @@ function dymixdμ(B, γ_e, κ_e)
 end
 
 
+function dymixdq(B, φ, γ_e, κ_e)
+    dydq_val = 2*q(B, φ, γ_e, κ_e)/((M*p(B, φ, γ_e))^2)
+    return dydq_val
+end
+
+
 # Now we need the derivatives that we don't already have (EB and χ)
 function dEBdγ(φ, γ_e)
-    dEBdγ_val = θ_γ*((1 - φ)^3)*ε_v_e(γ_e)*C_matrix*γ_e
+    dEBdγ_val = θ_γ*((1 - φ)^3)*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e
     return dEBdγ_val
 end
 
@@ -484,7 +491,7 @@ end
 
 
 function dEBdφ(φ, γ_e, κ_e)
-    first_product = θ_γ*ε_v_e(γ_e)*C_matrix*γ_e
+    first_product = θ_γ*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e
     second_product = θ_κ*D_matrix*κ_e
     dEBdφ_val = -3*((1 - φ)^2)*((1/3)*transpose(first_product)*γ_e + (1/2)*((dmax)^2)*transpose(second_product)*κ_e)
     return dEBdφ_val
@@ -567,7 +574,7 @@ end
 
 # There is also a small part that goes with dqdB that is not accounted for in the above functions
 function λ_denom_q_B_part(B, φ, γ_e, κ_e)
-    λ_denom_q_B_val = dydq(B, φ, γ_e, κ_e)*dqdB(B, φ, γ_e, κ_e)*dyΦdEB(B, φ, γ_e, κ_e)
+    λ_denom_q_B_val = dymixdq(B, φ, γ_e, κ_e)*dqdB(B, φ, γ_e, κ_e)*dyΦdEB(B, φ, γ_e, κ_e)
     return λ_denom_q_B_val
 end
 

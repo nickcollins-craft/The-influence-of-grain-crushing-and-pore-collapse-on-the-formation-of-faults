@@ -8,7 +8,7 @@
 % Temporarily add comment package to ignore big chuncks
 \usepackage{comment}
 \usepackage{software-biblatex}
-\ExecuteBibliographyOptions{halid=false,swhid=true,shortswhid=false,swlabels=true,vcs=true,license=true}
+%\ExecuteBibliographyOptions{halid=false,swhid=true,shortswhid=false,swlabels=true,vcs=true,license=true}
 \addbibresource{CBM_library.bib}
 \graphicspath{{Images/}{Images/Concept/}{Images/Constant_volume/Calibrated/}{Images/Constant_volume/Calibrated/Linear/}{Images/Constant_volume/Calibrated/Nonlinear/}{Images/Constant_volume/chi_sensitivity/Linear/}{Images/Constant_volume/zeta_sensitivity/Linear/}{Images/Constant_confining_stress/Calibrated/Linear/}{Images/Constant_confining_stress/chi_sensitivity/Linear/}{Images/Constant_confining_stress/zeta_sensitivity/Linear/}{Images/Drained_triaxial/Calibrated/Linear/}{Images/Drained_triaxial/chi_sensitivity/Linear/}{Images/Drained_triaxial/zeta_sensitivity/Linear/}}
 \DeclareMathOperator*{\argmax}{arg\,max}
@@ -84,8 +84,8 @@
 	In addition to the mean stress $p$, which retains the same definition as in the classical continuum, we also have the deviatoric stress invariant $q$, and its corresponding deviatoric plastic strain rate invariant $\dot{\gamma}^{p}$.
 	We make use of the formulation given in \citet{Muhlhaus1987, Vardoulakis1995, Rattez2018a} with the appropriate modifications for Breakage mechanics outlined in \citet{Collins-Craft2020}:
 	\begin{align}
-	\dot{\gamma}^{p}&=\sqrt{g_{1}^{*}\dot{e}_{ij}^{p}\dot{e}_{ij}^{p}+g_{2}^{*}\dot{e}_{ij}^{p}\dot{e}_{ji}^{p}+{\ell^{e}}^{2}(g_{3}^{*}\dot{z}_{ij}^{p}\dot{z}_{ij}^{p}+g_{4}^{*}\dot{z}_{ij}^{p}\dot{z}_{ji}^{p})}, \label{gamma_inv}\\
-	q&=\sqrt{h_{1}^{*}s_{ij}s_{ij}+h_{2}^{*}s_{ij}s_{ji}+\frac{1}{{\ell^{e}}^{2}}(h_{3}^{*}m_{ij}m_{ij}+h_{4}^{*}m_{ij}m_{ji})}, \label{q_inv}
+	\dot{\gamma}^{p}&=\sqrt{g_{1}^{\star}\dot{e}_{ij}^{p}\dot{e}_{ij}^{p}+g_{2}^{\star}\dot{e}_{ij}^{p}\dot{e}_{ji}^{p}+{\ell^{e}}^{2}(g_{3}^{\star}\dot{z}_{ij}^{p}\dot{z}_{ij}^{p}+g_{4}^{\star}\dot{z}_{ij}^{p}\dot{z}_{ji}^{p})}, \label{gamma_inv}\\
+	q&=\sqrt{h_{1}^{\star}s_{ij}s_{ij}+h_{2}^{\star}s_{ij}s_{ji}+\frac{1}{{\ell^{e}}^{2}}(h_{3}^{\star}m_{ij}m_{ij}+h_{4}^{\star}m_{ij}m_{ji})}, \label{q_inv}
 	\end{align}
 	where $g_{i}^{*}$ and $h_{i}^{*}$ are weighting factors. The expression $\ell^{e}$ is the energetic length scale defined in \citet{Collins-Craft2020} and given by
 	\begin{equation}
@@ -242,12 +242,12 @@
 	\begin{align}
 	\dot{B} &= \lambda\frac{\partial y_{\Phi}}{\partial E_{B}} = \lambda\left\langle\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right\rangle\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\cos^{2}(\omega), \label{B_dot}\\
 	\dot{\phi}^{p} &= \lambda\frac{\partial y_{\Phi}}{\partial E_{\phi}}  = \lambda\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\frac{E_{B}}{E_{\phi}}\sin^{2}(\omega), \label{phi_p_dot}\\
-	\dot{e}_{ij}^{p} &= \lambda\frac{\partial y_{\Phi}}{\partial s_{ij}} = \lambda\left[\frac{2}{(Mp)^{2}}\left(h_{1}^{*}s_{ij}+h_{2}^{*}s_{ji}\right)\right], \label{e_p_dot}\\
-	\dot{\kappa}_{ij}^{p} &= \lambda\frac{\partial y_{\Phi}}{\partial \mu_{ij}} = \lambda\left[ \frac{2}{(\ell^{e}Mp)^{2}}\left(h_{3}^{*}m_{ij}+h_{4}^{*}m_{ji}\right)\right], \label{kappa_p_dot}
+	\dot{e}_{ij}^{p} &= \lambda\frac{\partial y_{\Phi}}{\partial s_{ij}} = \lambda\left[\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right], \label{e_p_dot}\\
+	\dot{\kappa}_{ij}^{p} &= \lambda\frac{\partial y_{\Phi}}{\partial \mu_{ij}} = \lambda\left[ \frac{2}{(\ell^{e}Mp)^{2}}\left(h_{3}^{\star}m_{ij}+h_{4}^{\star}m_{ji}\right)\right], \label{kappa_p_dot}
 	\end{align}
 	where $\lambda$ is the nonnegative plastic multiplier. The expressions for \eqref{phi_p_dot} and \eqref{e_p_dot} can be readily combined to give an expression for the full plastic strain rate tensor:
 	\begin{equation}
-	\dot{\gamma}_{ij}^{p}=\lambda\left[-\frac{1}{1-\phi}\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\frac{E_{B}}{E_{\phi}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}\left(h_{1}^{*}s_{ij}+h_{2}^{*}s_{ji}\right)\right]. \label{gamma_p_dot}
+	\dot{\gamma}_{ij}^{p}=\lambda\left[-\frac{1}{1-\phi}\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\frac{E_{B}}{E_{\phi}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right]. \label{gamma_p_dot}
 	\end{equation}
 	The substitution of the dissipation functions \eqref{B_dissipation}, \eqref{phi_dissipation}, \eqref{shear_dissipation} and the modifying functions \eqref{r_B}, \eqref{r_phi} and \eqref{r_s} into the yield surface in dissipative stress space \eqref{generalised_yield_surface} gives the yield surface in mixed stress-energy-porosity-breakage space:
 	\begin{equation}
@@ -289,9 +289,9 @@
 	Similarly, it is also a very basic principle that energy should in general depend on density (if we had a material with $\rho=0$, there would be no physical matter in the material which could store energy), and general thermodynamic treatments developed by physicists recognise this \citep{Jiang2009}. Nevertheless, it is typically ignored by solid mechanicians as variations in density of solids are typically negligible. We follow this tradition to some extent by ignoring the changes in density of the solid grains themselves, but given the homogenised material we are modelling also includes porosity, and our model allows for very substantial changes in the porosity, we can no longer claim that changes in the density of our material are negligible. As such, our energetic potential should have a dependence on density, but given our choice of state variables we find it convenient to express this dependence in (mathematically equivalent) terms of the porosity.\\\\
 	While we are free to propose different mathematical forms for this dependence (\textit{e.g.} we could use the linear dependence in \citet{Riley2022}), in this case we propose a Helmholtz free energy potential that is doubly-nonlinear (nonlinear in both the porosity and elastic strains), inspired by that from \citet{Alaei2021}, and modified appropriately for Cosserat Breakage Mechanics:
 	\begin{equation}
-	\Psi=(1-\phi)^{3}\left(\frac{1}{3}(1-\theta_{\gamma}B)\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right).\label{nonlinear_Helmholtz}
+	\Psi=(1-\phi)^{3}\left(\frac{1}{3}(1-\theta_{\gamma}B)\left(\frac{\varepsilon_{v}^{e}}{\varepsilon^{\textrm{ref}}}\right)C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\label{nonlinear_Helmholtz}
 	\end{equation}
-	While it would seem justifiable to make the curvatures also have a pressure-dependence (by multiplying them by the elastic volumetric strain), this would induce a two-way coupling, and the stresses would also be dependent on the elastic curvatures. As we are not aware of any experimental evidence suggestive of this dependence, we opt for (relative) simplicity, and keep the elastic curvature part of the energy potential independent of the strains.\\\\
+	where $\varepsilon^{\textrm{ref}}$ is the reference elastic volumetric strain at which we make our measurements of apparent stiffnesses. While it would seem justifiable to make the curvatures also have a pressure-dependence (by multiplying them by the elastic volumetric strain), this would induce a two-way coupling, and the stresses would also be dependent on the elastic curvatures. As we are not aware of any experimental evidence suggestive of this dependence, we opt for (relative) simplicity, and keep the elastic curvature part of the energy potential independent of the strains.\\\\
 	In this model, the stiffness tensors take the form
 	\begin{align}
 	C_{ijkl}^{el}&=\left(\bar{K}-\frac{2}{3}\bar{G}\right)\delta_{ij}\delta_{kl}+(\bar{G}+\bar{G}_{c})\delta_{ik}\delta_{jl}+(\bar{G}-\bar{G}_{c})\delta_{il}\delta_{jk}, \label{C_nonlinear}\\
@@ -300,32 +300,49 @@
 	where $\bar{K}$ and $\bar{G}$ are analogous to the classical bulk and shear moduli, and $\bar{G}_{c}$, $\bar{L}$, $\bar{H}$ and $\bar{H}_{c}$ are additional Cosserat moduli. It should be noted that these stiffness tensors have the same structure as those for linear elasticity, but we label the stiffness parameters differently in order to highlight the distinction of the two models, and that the parameters are not necessarily measured in the same way.\\\\
 	The potential given in \eqref{nonlinear_Helmholtz} allows us to use \eqref{nonlinear_stress_relation}, \eqref{nonlinear_couple_relation}, \eqref{nonlinear_E_B_relation} and \eqref{nonlinear_E_phi_relation} to obtain our kinetic variables:
 	\begin{align}
-	\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}=(1-\phi)^{3}(1-\theta_{\gamma}B)\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{kl}^{e},\label{nonlinear_tau}\\
-	\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}=(1-\phi)^{3}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e},\label{non_mu}\\
-	E_{B}&=-\frac{\partial\Psi}{\partial B}=(1-\phi)^{3}\left(\frac{\theta_{\gamma}}{3}\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{\theta_{\kappa}}{2}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\label{nonlinear_E_B}\\
-	E_{\phi}&=-\left(\frac{p}{1-\phi}+\frac{\partial\Psi}{\partial\phi}\right)=-\frac{p}{1-\phi}+(1-\phi)^{2}(1-\theta_{\gamma}B)\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}\label{nonlinear_E_phi}.
+	\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}=(1-\phi)^{3}(1-\theta_{\gamma}B)\left(\frac{\varepsilon_{v}^{e}}{\varepsilon^{\textrm{ref}}}\right)C_{ijkl}^{el}\gamma_{kl}^{e},\label{nonlinear_tau}\\
+	\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}=(1-\phi)^{3}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e},\label{nonlinear_mu}\\
+	E_{B}&=-\frac{\partial\Psi}{\partial B}=(1-\phi)^{3}\left(\frac{\theta_{\gamma}}{3}\left(\frac{\varepsilon_{v}^{e}}{\varepsilon^{\textrm{ref}}}\right)C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{\theta_{\kappa}}{2}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\label{nonlinear_E_B}\\
+	E_{\phi}&=-\left(\frac{p}{1-\phi}+\frac{\partial\Psi}{\partial\phi}\right),\nonumber\\
+	&=-\frac{p}{1-\phi}+(1-\phi)^{2}\left[(1-\theta_{\gamma}B)\left(\frac{\varepsilon_{v}^{e}}{\varepsilon^{\textrm{ref}}}\right)C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D^{el}_{ijkl}\kappa_{ij}^{e}\kappa_{kl}^{e}\right]\label{nonlinear_E_phi}.
 	\end{align}
 	\subsection{Cosserat stiffness relationships}\label{Cosserat_stiffness_calibration}
 	\subsubsection{Linear elasticity}\label{Linear_calibration}
 	The additional Cosserat moduli are calibrated as outlined in \citet{Collins-Craft2020}, giving the relationships
 	\begin{align}
-	G_{c}&=\frac{3G}{2(h_{1}^{*}-h_{2}^{*})}, \label{Gc}\\
-	H&=\frac{3G}{2(h_{3}^{*}+h_{4}^{*})}, \label{H}\\
-	H_{c}&=\frac{3G}{2(h_{3}^{*}-h_{4}^{*})}, \label{Hc}\\
+	G_{c}&=\frac{3G}{2(h_{1}^{\star}-h_{2}^{\star})}, \label{Gc}\\
+	H&=\frac{3G}{2(h_{3}^{\star}+h_{4}^{\star})}, \label{H}\\
+	H_{c}&=\frac{3G}{2(h_{3}^{\star}-h_{4}^{\star})}, \label{Hc}\\
 	\end{align}
 	for the linear elastic model, where the torsional stiffness $L=0$.
 	\subsubsection{Nonlinear porosity-dependent elasticity}\label{Nonlinear_calibration}
-	\notencc{This bit may be removed, just putting it here so I know what I'm doing}. We do a Legendre transform at $B=0$ to get
-	\begin{equation}
-		\Gamma=
-	\end{equation}
-	The calibration of the nonlinear porosity-dependent model is rather more delicate, needing to be performed at a reference volumetric elastic strain and porosity:
+	\notencc{This bit may be removed, just putting it here so I know what I'm doing}We do a Legendre transform at $B=0$, $\phi=\phi^{\textrm{ref}}$ and $\varepsilon_{v}^{e}=\varepsilon^{\textrm{ref}}_{v}$ to get
 	\begin{align}
-	\bar{G}_{c}&=\frac{3\varepsilon_{\textrm{ref}}\bar{G}}{2(h_{1}^{*}-h_{2}^{*})}, \label{nonlinear_Gc}\\
-	\bar{H}&=\frac{3\varepsilon_{\textrm{ref}}\bar{G}}{2(h_{3}^{*}+h_{4}^{*})}, \label{nonlinear_H}\\
-	\bar{H}_{c}&=\frac{3\varepsilon_{\textrm{ref}}\bar{G}}{2(h_{3}^{*}-h_{4}^{*})}. \label{nonlinear_Hc}
+		\Gamma&=\Psi-\sigma_{ij}\gamma_{ij}^{e}-\mu_{ij}\kappa_{ij},\nonumber\\
+		 &=(1-\phi^{\textrm{ref}})^{3}\left(\frac{1}{3}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right)-(1-\phi^{\textrm{ref}})^{3}C_{ijkl}^{el}\gamma_{kl}^{e}\gamma_{ij}^{e}-(1-\phi^{\textrm{ref}})^{3}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e}\kappa_{ij},\nonumber\\
+		 &=(1-\phi^{\textrm{ref}})^{3}\left(-\frac{2}{3}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}-\frac{1}{2}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\nonumber\\
+		 &=-\frac{1}{(1-\phi^{\textrm{ref}})^{3}}\left(\frac{2}{3}{C^{el}_{ijkl}}^{-1}\tau_{ij}\tau_{jk}+\frac{1}{2{d_{Max}}^{2}}{D^{el}_{ijkl}}^{-1}\mu_{ij}\mu_{kl}\right),\label{Gibbs_tau_mu}
 	\end{align}
-	\notencc{Still haven't checked in detail to confirm these, but may change model, per next note. I have removed the $\phi$ terms because I think once the whole thing depends on $\phi$ they should go.} Once again, we set the value of the torsional stiffness $\bar{L}=0$.\notencc{Having said that, this structure does seem to act against physically sensible localisation occurring. If I set $\varepsilon_{\textrm{ref}}$ too low (say 0.001), it wants to localise at $\Lambda=d_{min}$ (which is as small as I let my wavelength search go). If I set it at 0.1 (which is what I currently have), then it seems to produce alright results, but it is a very large strain to be calibrating at, and normally would be in plasticity! Possibly I can get it to a more reasonable value if instead of multiplying $C_{ijkl}^{el}$ by $\varepsilon_{v}^{e}$, I instead do $(\varepsilon_{v}^{e}/\varepsilon_{v,\textrm{ref}}^{e})$, to be seen. To eliminate it, I think I have to make the Cosserat terms depend on the volumetric strain too, which seems acceptable at one level but also leads to odd things such as $p$ depending on $\kappa^{e}$ (at least in principal). The final option is to just assert convenient values for these constants, without worrying about the calibration procedure we defined in the previous paper. Obviously this is a bit inelegant.}
+	\notencc{I hope this is a legitimate way of doing the Legendre transform and I don't also have to transform the $\phi$s into $E_{\phi}$s, because that could be ugly}where $\Gamma$ is the Gibbs free energy, and ${C^{el}_{ijkl}}^{-1}$ and ${D^{el}_{ijkl}}^{-1}$ are the Cosserat linear elastic compliance tensors. In a similar spirit to the linear model, we assert that we can also write this energy as
+	\begin{equation}
+		\Gamma=-\frac{1}{2(1-\phi^{\textrm{ref}})^{3}}\left(\frac{p^{2}}{\bar{K}}+\frac{q^{2}}{3\bar{G}}\right).\label{Gibbs_p_q}
+	\end{equation}
+	This energy can be differentiated twice with respect to $\tau$ to obtain the strain--stress compliance tensor expressed in terms of $K,G,h_{1}^{\star}$ and $h_{2}^{\star}$. The overall compliance obtained from \eqref{Gibbs_tau_mu} (where the terms of ${C^{el}_{ijkl}}^{-1}$ are obtained by inversion) must necessarily match that obtained from \eqref{Gibbs_p_q}. Matching the 1212 and 2112 entries of the two tensors and multiplying by the prefactors gives
+	\begin{align}
+		\frac{h_{1}^{\star}}{3\bar{G}(1-\phi^{\textrm{ref}})^{3}}=\frac{\bar{G}+\bar{G}_{c}}{6\bar{G}\bar{G}_{c}(1-\phi^{\textrm{ref}})^{3}},\\
+		\frac{h_{2}^{\star}}{3\bar{G}(1-\phi^{\textrm{ref}})^{3}}=\frac{-\bar{G}+\bar{G}_{c}}{6\bar{G}\bar{G}_{c}(1-\phi^{\textrm{ref}})^{3}}.
+	\end{align}
+	We rearrange:
+	\begin{align}
+		\frac{h_{1}^{\star}-h_{2}^{\star}}{3G}&=\frac{\bar{G}+\bar{G}_{c}-(-\bar{G}+\bar{G}_{c})}{6\bar{G}\bar{G}_{c}}=\frac{1}{3\bar{G}_{c}},\nonumber\\
+		\bar{G}_{c}&=\frac{\bar{G}}{h_{1}^{\star}-h_{2}^{\star}}\label{nonlinear_G_c}.
+	\end{align}
+	Repeating the exercise for the curvature--couple-stress compliance tensor, we arrive at
+	\begin{align}
+		\bar{H}=\frac{3\bar{G}}{2(h_{3}^{\star}+h_{4}^{\star})},\label{nonlinear_H}\\
+		\bar{H}_{c}\frac{3\bar{G}}{2(h_{3}^{\star}-h_{4}^{\star})}.\label{nonlinear_H_c}
+	\end{align}
+	Once again, we set the value of the torsional stiffness $\bar{L}=0$.\notencc{Comment below provisionally suspended until I see what this new structure does}\notencc{Having said that, this structure does seem to act against physically sensible localisation occurring. If I set $\varepsilon^{\textrm{ref}}_{v}$ too low (say 0.001), it wants to localise at $\Lambda=d_{min}$ (which is as small as I let my wavelength search go). If I set it at 0.1 (which is what I currently have), then it seems to produce alright results, but it is a very large strain to be calibrating at, and normally would be in plasticity! Possibly I can get it to a more reasonable value if instead of multiplying $C_{ijkl}^{el}$ by $\varepsilon_{v}^{e}$, I instead do $(\varepsilon_{v}^{e}/\varepsilon^{\textrm{ref}}_{v})$, to be seen. To eliminate it, I think I have to make the Cosserat terms depend on the volumetric strain too, which seems acceptable at one level but also leads to odd things such as $p$ depending on $\kappa^{e}$ (at least in principal). The final option is to just assert convenient values for these constants, without worrying about the calibration procedure we defined in the previous paper. Obviously this is a bit inelegant.}
 	\subsection{Plastic multiplier}\label{Plastic_multiplier}
 	In order to close the model, the plastic multiplier $\lambda$ must be specified. This is achieved by enforcing the consistency condition \textit{i.e.} $y=\dot{y}=0$ for continued inelastic loading. The appropriate substitutions of the evolution rules followed by rearrangement result in an expression for $\lambda$, that is too long to be written explicitly here.\notencc{I had a section on $h^{2}$plasticity here that I took out. I think I managed to develop a way to make it work with a predictor-corrector method, but then I realised that proving that its a legitimate thing to do is probably a very substantial computational mechanics paper in its own right (and maybe it isn't legitimate, I haven't proved anything!)}
 	\subsection{Incremental constitutive response}\label{Incremental_constitutive_response}
@@ -511,7 +528,7 @@ The choice of calibration for the nonlinear porosity-dependent elastic model is 
 		$\bar{G}_{c}$ & 15.081 & MPa & $\theta_{I}$ & 0.91 & & $l_{\phi}$ & 0.3\\
 		$\bar{H}$ & 9.485 & MPa & $d_{\textrm{Max}}$ & 0.105 & mm & $u_{\phi}$ & 0.3\\
 		$\bar{H}_{c}$& 15.081 & MPa & $\rho_{s}$ & $2.5\times10^{-3}$ & g/mm$^{3}$ & & \\
-		$\varepsilon_{\textrm{ref}}$ & 0.001 & & & & & &\\
+		$\varepsilon^{\textrm{ref}}_{v}$ & 0.001 & & & & & &\\
 		$E_c$ & 7.5 & MPa & & & & & \\
 		$M$ & 1.7 & & & & & &\\
 		$\zeta$ & 0.5 & & & & & &\\ 
@@ -520,7 +537,7 @@ The choice of calibration for the nonlinear porosity-dependent elastic model is 
 	\caption{List of material constants for nonlinear elasticity.}
 	\label{non_linear_material_constants}
 \end{table}
-\notencc{These values are mostly just derived from my experimenting and finding ones that I was able to get to integrate in a stable way, given the changes to the numerical schema made since I found them, other values may well work fine too. Also to note that because there's no localisation simulations the very small value of the Cosserat parameters doesn't matter at the moment (it's just a case of changing $\varepsilon_{\textrm{ref}}$) to make them come out larger.}
+\notencc{These values are mostly just derived from my experimenting and finding ones that I was able to get to integrate in a stable way, given the changes to the numerical schema made since I found them, other values may well work fine too. Also to note that because there's no localisation simulations the very small value of the Cosserat parameters doesn't matter at the moment (it's just a case of changing $\varepsilon^{\textrm{ref}}_{v}$) to make them come out larger.}
 All simulations start from an initial value of $\chi=0.5$, unless that property is being varied. The initial values of $B=0$ and $\varepsilon_{11}=\varepsilon_{22}=\varepsilon_{33}=0.025$ are used for all simulations (so one should start on the compactive side of the yield surface).
 \begin{comment}
 \section{Load paths}

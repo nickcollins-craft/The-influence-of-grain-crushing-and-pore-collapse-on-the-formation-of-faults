@@ -156,7 +156,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             γ_p_dot_val = (γ_e_trial - γ_e_update)/h_step
             κ_e_dot = (κ_e_update - κ_e)/h_step
             κ_p_dot_val = (κ_e_trial - κ_e_update)/h_step
-            φ_e_dot_val = φ_e_dot_prefactor(B_update, φ_update)*ε_v_e(γ_e_dot)
+            φ_e_dot_val = φ_e_dot_prefactor(φ_update)*ε_v_e(γ_e_dot)
             φ_dot_val = (φ_update - φ)/h_step
             φ_p_dot_val = φ_dot_val - φ_e_dot_val
             B_dot_val = (B_update - B)/h_step
