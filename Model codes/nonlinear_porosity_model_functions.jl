@@ -684,8 +684,7 @@ end
 
 
 function reduced_stress_rate_function(state_new_u, args)
-    # Small reduction in complexity for sake of predictor-corrector method, we
-    # assume a fully-elastic step
+    # Small reduction in complexity for sake of predictor-corrector method, we assume a fully-elastic step
     ε_new = args[1]
     ε_current = args[2]
     σ_dot = args[3]
@@ -775,10 +774,8 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
     current_state = args_vec[2]
     σ_dot = args_vec[3]
     stress_control_vector = args_vec[4]
-    # Update residual vector, of state variables, noting that we include in the
-    # guess state λ, which we multiply by the time-step to get the increment
+    # Update residual vector, of state variables, noting that we include in the guess state λ, which we multiply by the time-step to get the increment
     resi_vec = -guess_state[1:20] + trial_state[1:20] - (guess_state[21]*h_step)*flow_rates(current_state)
-    #resi_vec = vcat(resi_vec, -guess_state[12:20] + trial_state[12:20])
     # Now calculate and insert the elastic porosity rate into the appropriate residual entry
     ε_v_e_inc = ((guess_state[3] + guess_state[7] + guess_state[11]) - (current_state[3] + current_state[7] + current_state[11]))
     φ_e_inc = φ_e_dot_prefactor(guess_state[2])*ε_v_e_inc
@@ -790,7 +787,7 @@ function scalar_residual_predictor_corrector(guess_state, args_vec)
         stress_control_vector = stress_control_vector[1:18]
     end
     if sum(stress_control_vector) > 0
-        # Calculate the stress residual of the guess state, divided by K_bar to make it the same dimensionally
+        # Calculate the stress residual of the guess state
         σ_residual_full = ((σ(guess_state[1], guess_state[2], guess_state[3:20]) - σ(current_state[1], current_state[2], current_state[3:20]))/h_step) - σ_dot
         σ_residual_controlled = σ_residual_full[stress_control_vector]
         # Append falses to the front and back of the stress control vector, so that we can access the right entries of the guess vector

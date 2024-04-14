@@ -279,12 +279,12 @@
 	where $K$ and $G$ are the classical bulk and shear moduli, and $G_{c}$, $L$, $H$ and $H_{c}$ are additional Cosserat moduli.\\\\
 	The linear elastic behaviour gives rise to the following expressions for the kinetic variables:
 	\begin{align}
-	\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}=(1-\theta_{\gamma}B)C_{ijkl}^{el}\gamma_{kl}^{e}, \label{tau}\\
-	\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}={d_{\textrm{\textrm{Max}}}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{kl}^{e}, \label{mu}\\
-	E_{B}&=-\frac{\partial\Psi}{\partial B}=\frac{\theta_{\gamma}}{2}C_{ijkl}^{e}\gamma_{ij}^{e}\gamma_{kl}^{e} + {d_{\textrm{\textrm{Max}}}}^{2}\frac{\theta_{\kappa}}{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{ij}^{e}. \label{E_B}
+	\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}=(1-\theta_{\gamma}B)C_{ijkl}^{el}\gamma_{kl}^{e}, \label{linear_tau}\\
+	\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}={d_{\textrm{\textrm{Max}}}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{kl}^{e}, \label{linear_mu}\\
+	E_{B}&=-\frac{\partial\Psi}{\partial B}=\frac{\theta_{\gamma}}{2}C_{ijkl}^{e}\gamma_{ij}^{e}\gamma_{kl}^{e} + {d_{\textrm{\textrm{Max}}}}^{2}\frac{\theta_{\kappa}}{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{ij}^{e}. \label{linear_EB}
 	\end{align}
-	The porosity energy $E_{\phi}$ is then easily calculated using \eqref{E_phi_phi_p_only} and \eqref{tau}. This recovers the forms of the kinetic variables given in \citet{Collins-Craft2020}.
-	\subsubsection{Nonlinear porosity-dependent elasticity}\label{Nonlinear_elasticity}
+	The porosity energy $E_{\phi}$ is then easily calculated using \eqref{E_phi_phi_p_only} and \eqref{linear_tau}. This recovers the forms of the kinetic variables given in \citet{Collins-Craft2020}.
+	\subsubsection{Nonlinear porosity-dependent elasticity}\label{nonlinear_elasticity}
 	Alternatively, we may specify a model that uses a nonlinear elastic Cosserat energy potential. Nonlinearity (specifically, pressure dependence) of the elastic behaviour is experimentally observed \citep{Clayton2011, Yang2018} and theoretically justified \citep{Goddard1990} by virtue of the Hertzian or conical contacts between grains.\\\\
 	Similarly, it is also a very basic principle that energy should in general depend on density (if we had a material with $\rho=0$, there would be no physical matter in the material which could store energy), and general thermodynamic treatments developed by physicists recognise this \citep{Jiang2009}. Nevertheless, it is typically ignored by solid mechanicians as variations in density of solids are typically negligible. We follow this tradition to some extent by ignoring the changes in density of the solid grains themselves, but given the homogenised material we are modelling also includes porosity, and our model allows for very substantial changes in the porosity, we can no longer claim that changes in the density of our material are negligible. As such, our energetic potential should have a dependence on density, but given our choice of state variables we find it convenient to express this dependence in (mathematically equivalent) terms of the porosity.\\\\
 	While we are free to propose different mathematical forms for this dependence (\textit{e.g.} we could use the linear dependence in \citet{Riley2022}), in this case we propose a Helmholtz free energy potential that is doubly-nonlinear (nonlinear in both the porosity and elastic strains), inspired by that from \citet{Alaei2021}, and modified appropriately for Cosserat Breakage Mechanics:
@@ -315,7 +315,7 @@
 	H_{c}&=\frac{3G}{2(h_{3}^{\star}-h_{4}^{\star})}, \label{Hc}\\
 	\end{align}
 	for the linear elastic model, where the torsional stiffness $L=0$.
-	\subsubsection{Nonlinear porosity-dependent elasticity}\label{Nonlinear_calibration}
+	\subsubsection{Nonlinear porosity-dependent elasticity}\label{nonlinear_calibration}
 	\notencc{This bit may be removed, just putting it here so I know what I'm doing}We do a Legendre transform at $B=0$, $\phi=\phi^{\textrm{ref}}$ and $\varepsilon_{v}^{e}=\varepsilon^{\textrm{ref}}_{v}$ to get
 	\begin{align}
 		\Gamma&=\Psi-\sigma_{ij}\gamma_{ij}^{e}-\mu_{ij}\kappa_{ij},\nonumber\\
@@ -334,7 +334,7 @@
 	\end{align}
 	We rearrange:
 	\begin{align}
-		\frac{h_{1}^{\star}-h_{2}^{\star}}{3G}&=\frac{\bar{G}+\bar{G}_{c}-(-\bar{G}+\bar{G}_{c})}{6\bar{G}\bar{G}_{c}}=\frac{1}{3\bar{G}_{c}},\nonumber\\
+		\frac{h_{1}^{\star}-h_{2}^{\star}}{3\bar{G}}&=\frac{\bar{G}+\bar{G}_{c}-(-\bar{G}+\bar{G}_{c})}{6\bar{G}\bar{G}_{c}}=\frac{1}{3\bar{G}_{c}},\nonumber\\
 		\bar{G}_{c}&=\frac{\bar{G}}{h_{1}^{\star}-h_{2}^{\star}}\label{nonlinear_G_c}.
 	\end{align}
 	Repeating the exercise for the curvature--couple-stress compliance tensor, we arrive at
@@ -498,17 +498,25 @@ In order to more easily compare the behaviour of the two new models we have prop
 	\caption{List of material constants for the original Cosserat Breakage Mechanics model.}
 	\label{original_CBM_material_constansts}
 \end{table}
-The new models we have proposed in this paper have some material parameters with no equivalent in the original model, and particularly in the case of the nonlinear porosity-dependent model, would not necessarily be calibrated in the same way. The additional parameters are related to the minimum and maximum porosity, specifically the values at zero breakage, and the indices describing the effect of grain breakage on the possible range of porosities. In this case we select some values used in \citet{Tengattini2016}. The ``free-to-fit'' parameter of our model changes from $\omega$ (the coupling angle) in \citet{Collins-Craft2020}, to $\zeta$, a measure of dilation potential. We select the middle value $\zeta=0.5$ as our calibrated value, once again with the intention of balancing the behaviour between grain crushing and porosity changes, and conduct a sensitivity analysis on its effects. The calibrated values for the linear elastic model can be summarised in Table~\ref{linear_porosity_material_constants}:
+The new models we have proposed in this paper have some material parameters with no equivalent in the original model, and particularly in the case of the nonlinear porosity-dependent model, would not necessarily be calibrated in the same way. The additional parameters are related to the minimum and maximum porosity, specifically the values at zero breakage, and the indices describing the effect of grain breakage on the possible range of porosities. In this case we select some values used in \citet{Tengattini2016}. The ``free-to-fit'' parameter of our model changes from $\omega$ (the coupling angle) in \citet{Collins-Craft2020}, to $\zeta$, a measure of dilation potential. We select the middle value $\zeta=0.5$ as our calibrated value, once again with the intention of balancing the behaviour between grain crushing and porosity changes, and conduct a sensitivity analysis on its effects. For our chosen values of $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ the value of $\chi=0.5$ implies that $\phi=0.5$. As in this model the density is given by $\rho=(1-\phi)\rho_{s}$, we will set $\rho_{s}=2.5\times10^{-3}$ so that the initial density of the system is identical to that of the original model. Finally, we must also take into account the differences in the yield surface for each model. Here, we have chosen $E_{c}$ to remain constant between the models, that is to say that the critical grain crushing energy should remain the same between each model. For ease of comparison, we will further insist on the elastic volumetric strain at the point at which this energy is reached be the same between all of our models. In the original Cosserat Breakage Mechanics model and the linear elastic model with porosity, the volumetric strain at which grain crushing begins is given by rearranging $y$ in terms of $E_{B}$ and then solving for the strain by
+\begin{equation}
+	\varepsilon_{v}^{\textrm{crush}}=\sqrt{\frac{2E_{c}}{K\theta_{\gamma}}}.\label{original_CBM_crushing_strain}
+\end{equation}
+For the values that we have specified in Table~\ref{original_CBM_material_constansts}, we obtain $\varepsilon_{v}^{\textrm{crush}}=0.02894$. Then, repeating the process by rearranging \eqref{y_mix} for $E_{B}$ and substituting in \eqref{linear_EB}, we arrive at the expression
+\begin{equation}
+	K=\frac{2E_{c}}{\theta_{\gamma}{\varepsilon_{v}^{\textrm{crush}}}^{2}}\left(\frac{1+\zeta\chi}{1-B}\right)^{2},\label{K_linear_model_match}
+\end{equation}
+for the value of $K$ in the linear model with porosity that will cause crushing to occur at the same elastic volumetric strain. With the values we have chosen, we obtain $K=21614$~MPa. It is worth noting if either $\zeta$ or $\chi$ is zero then we will obtain the same stiffness as in the original model. We then choose $G$ in this model to respect the same ratio of $K/G$ as in the original model (to five significant figures), giving $G=11856$~MPa. The calibrated values for the linear elastic model can be summarised in Table~\ref{linear_porosity_material_constants}:
 \begin{table}[H]
 	\centering
 	\begin{tabular}{llllllll}
 		\hline
 		\multicolumn{3}{c}{Mechanical Parameters} & \multicolumn{3}{c}{Granulometry Parameters} & \multicolumn{2}{c}{Porosity Parameters}\\ \hline
-		$K$ & 13833 & MPa & $\theta_{\gamma}$ & 0.80 & & $\alpha_{\textrm{lower}}$ & 0.4 \\
-		$G$ & 7588 & MPa & $\theta_{\kappa}$ & 0.89 & & $\alpha_{\textrm{upper}}$ & 0.6\\
-		$G_{c}$ & 12646.7 & MPa & $\theta_{I}$ & 0.91 & & $l_{\phi}$ & 0.3\\
-		$H$ & 7588 & MPa & $d_{\textrm{Max}}$ & 0.105 & mm & $u_{\phi}$ & 0.3\\
-		$H_{c}$& 12646.7 & MPa & $\rho_{s}$ & $2.5\times10^{-3}$ & g/mm$^{3}$ & & \\
+		$K$ & 21614 & MPa & $\theta_{\gamma}$ & 0.80 & & $\alpha_{\textrm{lower}}$ & 0.4 \\
+		$G$ & 11856 & MPa & $\theta_{\kappa}$ & 0.89 & & $\alpha_{\textrm{upper}}$ & 0.6\\
+		$G_{c}$ & 19760 & MPa & $\theta_{I}$ & 0.91 & & $l_{\phi}$ & 0.3\\
+		$H$ & 11856 & MPa & $d_{\textrm{Max}}$ & 0.105 & mm & $u_{\phi}$ & 0.3\\
+		$H_{c}$& 19760 & MPa & $\rho_{s}$ & $2.5\times10^{-3}$ & g/mm$^{3}$ & & \\
 		$E_c$ & 4.65 & MPa & & & & & \\
 		$M$ & 1.7 & & & & & &\\
 		$\zeta$ & 0.5 & & & & & &\\ \hline
@@ -516,29 +524,31 @@ The new models we have proposed in this paper have some material parameters with
 	\caption{List of material constants for linear elasticity.}
 	\label{linear_porosity_material_constants}
 \end{table}
-The choice of calibration for the nonlinear porosity-dependent elastic model is much less evident. As we keep the grain crushing parameter $E_{c}$ constant between the models, we make the choice that grain crushing should occur at the same elastic volumetric strain in each model, and further that the \textit{apparent} bulk and shear stiffnesses should coincide at this point.
-
+To calibrate the nonlinear porosity-dependent elastic model, we once again keep the critical grain crushing energy $E_{c}$ constant and have that energy be obtained at the same elastic volumetric strain $\varepsilon_{v}^{\textrm{crush}}=0.02894$. We set the reference strain for the nonlinear porosity-dependent model to be equal to this crushing strain $\varepsilon^{\textrm{ref}}=\varepsilon_{v}^{\textrm{crush}}$. Following the same process as above of solving \eqref{y_mix} for $E_{B}$, and then substituting in \eqref{nonlinear_E_B}, we obtain the expression for $\bar{K}$ as
+\begin{equation}
+	\bar{K}=\frac{3E_{c}}{\theta_{\gamma}(1-\phi^{\textrm{ref}})^{3}{\varepsilon_{v}^{\textrm{crush}}}^{2}}\left(\frac{1+\zeta\chi}{1-B}\right)^{2},\label{K_nonlinear_model_match}
+\end{equation}
+which for our chosen values gives $\bar{K}=259389.9$. Once again maintaining the same ratio between $\bar{K}$ and $\bar{G}$ in this model as in the other models gives $\bar{G}=142286.6$. The Cosserat stiffnesses follow from the method in \secref{nonlinear_calibration}. We otherwise set all the other parameters to the same values that they have in the linear elastic model with porosity. The material parameters for the nonlinear porosity-dependent model can be summarised in Table~\ref{nonlinear_material_constants}:
 \begin{table}[H]
 	\centering
 	\begin{tabular}{llllllll}
 		\hline
 		\multicolumn{3}{c}{Mechanical Parameters} & \multicolumn{3}{c}{Granulometry Parameters} & \multicolumn{2}{c}{Porosity Parameters}\\ \hline
-		$\bar{K}$ & 138330 & MPa & $\theta_{\gamma}$ & 0.80 & & $\alpha_{\textrm{lower}}$ & 0.4 \\
-		$\bar{G}$ & 75880 & MPa & $\theta_{\kappa}$ & 0.89 & & $\alpha_{\textrm{upper}}$ & 0.6\\
-		$\bar{G}_{c}$ & 15.081 & MPa & $\theta_{I}$ & 0.91 & & $l_{\phi}$ & 0.3\\
-		$\bar{H}$ & 9.485 & MPa & $d_{\textrm{Max}}$ & 0.105 & mm & $u_{\phi}$ & 0.3\\
-		$\bar{H}_{c}$& 15.081 & MPa & $\rho_{s}$ & $2.5\times10^{-3}$ & g/mm$^{3}$ & & \\
-		$\varepsilon^{\textrm{ref}}_{v}$ & 0.001 & & & & & &\\
-		$E_c$ & 7.5 & MPa & & & & & \\
+		$\bar{K}$ & 259389.9 & MPa & $\theta_{\gamma}$ & 0.80 & & $\alpha_{\textrm{lower}}$ & 0.4 \\
+		$\bar{G}$ & 142286.6 & MPa & $\theta_{\kappa}$ & 0.89 & & $\alpha_{\textrm{upper}}$ & 0.6\\
+		$\bar{G}_{c}$ & 158096.2 & MPa & $\theta_{I}$ & 0.91 & & $l_{\phi}$ & 0.3\\
+		$\bar{H}$ & 142286.6 & MPa & $d_{\textrm{Max}}$ & 0.105 & mm & $u_{\phi}$ & 0.3\\
+		$\bar{H}_{c}$& 237144.3 & MPa & $\rho_{s}$ & $2.5\times10^{-3}$ & g/mm$^{3}$ & & \\
+		$\varepsilon^{\textrm{ref}}_{v}$ & 0.02894 & & & & & &\\
+		$E_c$ & 4.65 & MPa & & & & & \\
 		$M$ & 1.7 & & & & & &\\
 		$\zeta$ & 0.5 & & & & & &\\ 
 		\hline
 	\end{tabular}
 	\caption{List of material constants for nonlinear elasticity.}
-	\label{non_linear_material_constants}
+	\label{nonlinear_material_constants}
 \end{table}
-\notencc{These values are mostly just derived from my experimenting and finding ones that I was able to get to integrate in a stable way, given the changes to the numerical schema made since I found them, other values may well work fine too. Also to note that because there's no localisation simulations the very small value of the Cosserat parameters doesn't matter at the moment (it's just a case of changing $\varepsilon^{\textrm{ref}}_{v}$) to make them come out larger.}
-All simulations start from an initial value of $\chi=0.5$, unless that property is being varied. The initial values of $B=0$ and $\varepsilon_{11}=\varepsilon_{22}=\varepsilon_{33}=0.025$ are used for all simulations (so one should start on the compactive side of the yield surface).
+All simulations start from an initial value of $\chi=0.5$, unless that property is being varied. The initial values of $B=0$ and $\varepsilon_{11}=\varepsilon_{22}=\varepsilon_{33}=0.025$\notencc{This value needs to change once I decide on a good one} are used for all simulations (so one should start on the compactive side of the yield surface).
 \begin{comment}
 \section{Load paths}
 \subsection{Drained triaxial}

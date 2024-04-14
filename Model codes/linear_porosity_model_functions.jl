@@ -588,39 +588,22 @@ function Mep_func(B, φ, γ_e, κ_e)
 end
 
 
-"""I AM UP TO HERE"""
 function reduced_stress_rate_function(state_new_u, args)
-    # Small reduction in complexity for sake of predictor-corrector method, we
-    # assume a fully-elastic step
+    # Small reduction in complexity for sake of predictor-corrector method, we assume a fully-elastic step
     ε_new = args[1]
     ε_current = args[2]
     σ_dot = args[3]
     stress_control_vector = args[4]
-    φ_current = args[5]
-    B = args[6]
-    φ_new = state_new_u[1]
-    ε_new[stress_control_vector] = @view state_new_u[2:end]
+    B = args[5]
+    ε_new[stress_control_vector] = @view state_new_u
     # Calculate the stress residual
     residual_full = ((σ(B, ε_new) - σ(B, ε_current))/h_step) - σ_dot
     residual_strains = residual_full[stress_control_vector]
-    porosity_args = [ε_current, ε_new, φ_current, B]
-    residual_squared = (elastic_porosity_rate_function(φ_new, porosity_args)[1])^2
+    residual_squared = 0
     for i in 1:length(residual_strains)
         residual_squared = residual_squared + residual_strains[i]^2
     end
     residual = sqrt(residual_squared)
-    return residual
-end
-
-
-function elastic_porosity_rate_function(φ_new, args)
-    ε_old = args[1]
-    ε_new = args[2]
-    φ_old = args[3]
-    B = args[4]
-    ε_v_e_inc = ε_v_e(ε_new) - ε_v_e(ε_old)
-    φ_residual = φ_new[1] - φ_old - ε_v_e_inc
-    residual = abs(φ_residual)
     return residual
 end
 
@@ -631,46 +614,30 @@ function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress
     κ_e_new = κ_e + h_step*κ_t_dot
     ε_e = vcat(γ_e, κ_e)
     ε_e_new = vcat(γ_e_new, κ_e_new)
-    # Make a guess of φ
-    ε_v_e_inc = ε_v_e(γ_e_new) - ε_v_e(γ_e)
-    φ_e_inc = ε_v_e_inc
-    φ_guess = φ + φ_e_inc
     # Check if stress-controlled entries
     if sum(stress_control_vector) >= 1
         # Specify the variable to be modified (dofs subject to stress control + φ)
-        state_guess = vcat([φ_guess], ε_e_new[stress_control_vector])
+        state_guess = ε_e_new[stress_control_vector]
         # Assemble the vector of arguments that the stress rate function requries
-        args_vec = [ε_e_new, ε_e, σ_dot, stress_control_vector, φ, B]
+        args_vec = [ε_e_new, ε_e, σ_dot, stress_control_vector, B]
         # Solve the function such that the γ_e of the dofs under stress rate control respect that stress rate
         # Declare the optimisation object, the algorithm and tolerance
-        opt = Opt(:LN_NELDERMEAD, 1 + sum(stress_control_vector))
+        opt = Opt(:LN_NELDERMEAD, sum(stress_control_vector))
         # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLOpt syntax)
         opt.min_objective = (x, grad) -> reduced_stress_rate_function(x, args_vec)
         opt.ftol_abs = 1e-11
         # Optimise and get the result
         (minf, state_nl, ret) = optimize(opt, state_guess)
-        φ_new = state_nl[1]
-        ε_e_new[stress_control_vector] = @view state_nl[2:end]
+        ε_e_new[stress_control_vector] = @view state_nl
         γ_e_new = ε_e_new[1:9]
         κ_e_new = ε_e_new[10:18]
         γ_e = γ_e_new
         κ_e = κ_e_new
     else
-        # Get the φ_e_increment, B and φ taken explicitly for the guess, γ_e_dot implictly
-        φ_args_vec = [ε_e, ε_e_new, φ, B]
-        # Implictly solve the porosity residual
-        # Declare the optimisation object, the algorithm and tolerance
-        opt = Opt(:LN_NELDERMEAD, 1)
-        # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
-        opt.min_objective = (x, grad) -> elastic_porosity_rate_function(x, φ_args_vec)
-        opt.ftol_abs = 1e-11
-        # Optimise and get the result
-        (minf, state_nl, ret) = optimize(opt, [φ_guess])
-        φ_new = state_nl[1]
         γ_e = γ_e_new
         κ_e = κ_e_new
     end
-    results = vcat([B], [φ_new], γ_e, κ_e)
+    results = vcat([B], [φ], γ_e, κ_e)
     return results
 end
 

@@ -25,13 +25,13 @@ const θ_κ::Float64 = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - 
 const θ_I::Float64 = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the inertias
 const Ec::Float64 = 4.65  # Grain crushing strength (MPa)
 const M::Float64 = 1.7  # Critical state line slope in the p-q plane
-const ω::Float64 = 70.  # Plastic coupling angle that controls the ratio between the plastic volumetric shear and the grain breakage
+const ω::Float64 = 45.  # Plastic coupling angle that controls the ratio between the plastic volumetric shear and the grain breakage
 const x_r::Float64 = dmax  # Reference length for Cosserat
 const ξ::Float64 = 100.  # Power exponent for h^2 plasticity
-const ρ_s::Float64 = 2.5*10^(-3)  # Solid grain density (g/mm^3), which will be treated as the material density in this model
+const ρ_s::Float64 = 1.25*10^(-3)  # Solid grain density (g/mm^3), which will be treated as the material density in this model
 
 # Set the initial values that we care about
-p_frac::Float64 = 0.3  # Initial confining pressure
+p_frac::Float64 = 1.0#0.3  # Initial confining pressure
 B_nought::Float64 = 0.0  # Initial breakage value
 
 # Set the time integration parameters

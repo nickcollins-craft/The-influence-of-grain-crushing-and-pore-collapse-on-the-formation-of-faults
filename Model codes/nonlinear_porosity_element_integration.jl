@@ -29,7 +29,7 @@ stress_control_vector = vcat(reshape(stress_control, (9)), reshape(couple_contro
 γ_p_dot_val = zeros(Float64, (9))
 
 # Get the initial volumetric strain
-γ_e_11 = (1/3)*((((1 + ζ*χ_nought)/(1 - B_nought))^2)*(Ec/K_bar))^(1/3)
+γ_e_11 = (1/3)*p_frac*ε_ref#((((1 + ζ*χ_nought)/(1 - B_nought))^2)*(Ec/K_bar))^(1/3)
 
 # Initialise the state values
 γ_e = transpose([γ_e_11 0. 0. 0. γ_e_11 0. 0. 0. γ_e_11])

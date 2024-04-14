@@ -14,10 +14,12 @@ include("original_CBM_material_parameters.jl")
 include("original_CBM_model_functions.jl")
 
 # Calculate the critical confining pressure at which breakage occurs (assuming B=0)
-p_crit_zero = sqrt(2*K*Ec/θ_γ)
+#p_crit_zero = sqrt(2*K*Ec/θ_γ)
+ε_v_e_crit = sqrt(2*Ec/(K*θ_γ))
+println("ε_v_e_crit = ", ε_v_e_crit)
 
 # Work out the initial confining elastic strain taking into account the possibility of non-zero breakage
-elastic_strain_initial = p_frac*p_crit_zero/(K*(1 - θ_γ*B_nought))
+elastic_strain_initial = (1/3)*p_frac*ε_v_e_crit#p_crit_zero/(K*(1 - θ_γ*B_nought))
 
 # Stress control vector. If 1, stress controlled entry, if 0 strain controlled
 stress_control = falses(9)
@@ -44,10 +46,13 @@ stress_control_vector = vcat(stress_control, couple_control)
 γ_p_dot_val = zeros(Float64, (9))
 
 # Initial conditions
-γ_e = transpose([elastic_strain_initial 0. 0. 0. 0. 0. 0. 0. 0.])
+γ_e = transpose([elastic_strain_initial 0. 0. 0. elastic_strain_initial 0. 0. 0. elastic_strain_initial])
 κ_e = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
 B = 0.0
 λ = 0.0
+
+println("Initial yield function value: ", ymix(B, γ_e, κ_e))
+readline()
 
 
 # Specify the classical hyperplastic model loading protocol, using a predictor-corrector method
