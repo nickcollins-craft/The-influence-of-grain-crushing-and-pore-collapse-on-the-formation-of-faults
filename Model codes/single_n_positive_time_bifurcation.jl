@@ -10,12 +10,11 @@ using ProgressBars
 
 
 # Import the material parameters and the bifurcation matrix
-include("nonlinear_porosity_material_parameters.jl")
+include("linear_porosity_material_parameters.jl")
 include("bifurcation_matrix.jl")
 
 # Import the results of the original integration
-load_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/experiment/"
-load_results = load(load_folder * "nonlinear_porosity_integration_results.jld2")
+load_results = load(save_folder * "integration_results.jld2")
 Eep_res = load_results["Eepres"]
 Fep_res = load_results["Fepres"]
 Kep_res = load_results["Kepres"]

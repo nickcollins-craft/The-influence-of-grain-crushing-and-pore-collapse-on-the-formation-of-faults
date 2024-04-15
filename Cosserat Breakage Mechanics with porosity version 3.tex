@@ -10,7 +10,7 @@
 \usepackage{software-biblatex}
 %\ExecuteBibliographyOptions{halid=false,swhid=true,shortswhid=false,swlabels=true,vcs=true,license=true}
 \addbibresource{CBM_library.bib}
-\graphicspath{{Images/}{Images/Concept/}{Images/Constant_volume/Calibrated/}{Images/Constant_volume/Calibrated/Linear/}{Images/Constant_volume/Calibrated/Nonlinear/}{Images/Constant_volume/chi_sensitivity/Linear/}{Images/Constant_volume/zeta_sensitivity/Linear/}{Images/Constant_confining_stress/Calibrated/Linear/}{Images/Constant_confining_stress/chi_sensitivity/Linear/}{Images/Constant_confining_stress/zeta_sensitivity/Linear/}{Images/Drained_triaxial/Calibrated/Linear/}{Images/Drained_triaxial/chi_sensitivity/Linear/}{Images/Drained_triaxial/zeta_sensitivity/Linear/}}
+\graphicspath{{Images/}{Images/concept/}{Images/constant_volume/}{Images/constant_confining_stress/}{Images/drained_triaxial/}}
 \DeclareMathOperator*{\argmax}{arg\,max}
 \newcommand\notencc[1]{\todo[author=NCC, fancyline, backgroundcolor=blue!20!white]{#1}}
 \begin{document}
@@ -342,7 +342,7 @@
 		\bar{H}=\frac{3\bar{G}}{2(h_{3}^{\star}+h_{4}^{\star})},\label{nonlinear_H}\\
 		\bar{H}_{c}\frac{3\bar{G}}{2(h_{3}^{\star}-h_{4}^{\star})}.\label{nonlinear_H_c}
 	\end{align}
-	Once again, we set the value of the torsional stiffness $\bar{L}=0$.\notencc{Comment below provisionally suspended until I see what this new structure does}\notencc{Having said that, this structure does seem to act against physically sensible localisation occurring. If I set $\varepsilon^{\textrm{ref}}_{v}$ too low (say 0.001), it wants to localise at $\Lambda=d_{min}$ (which is as small as I let my wavelength search go). If I set it at 0.1 (which is what I currently have), then it seems to produce alright results, but it is a very large strain to be calibrating at, and normally would be in plasticity! Possibly I can get it to a more reasonable value if instead of multiplying $C_{ijkl}^{el}$ by $\varepsilon_{v}^{e}$, I instead do $(\varepsilon_{v}^{e}/\varepsilon^{\textrm{ref}}_{v})$, to be seen. To eliminate it, I think I have to make the Cosserat terms depend on the volumetric strain too, which seems acceptable at one level but also leads to odd things such as $p$ depending on $\kappa^{e}$ (at least in principal). The final option is to just assert convenient values for these constants, without worrying about the calibration procedure we defined in the previous paper. Obviously this is a bit inelegant.}
+	Once again, we set the value of the torsional stiffness $\bar{L}=0$.
 	\subsection{Plastic multiplier}\label{Plastic_multiplier}
 	In order to close the model, the plastic multiplier $\lambda$ must be specified. This is achieved by enforcing the consistency condition \textit{i.e.} $y=\dot{y}=0$ for continued inelastic loading. The appropriate substitutions of the evolution rules followed by rearrangement result in an expression for $\lambda$, that is too long to be written explicitly here.\notencc{I had a section on $h^{2}$plasticity here that I took out. I think I managed to develop a way to make it work with a predictor-corrector method, but then I realised that proving that its a legitimate thing to do is probably a very substantial computational mechanics paper in its own right (and maybe it isn't legitimate, I haven't proved anything!)}
 	\subsection{Incremental constitutive response}\label{Incremental_constitutive_response}

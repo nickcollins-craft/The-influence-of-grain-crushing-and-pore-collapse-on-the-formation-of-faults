@@ -545,3 +545,54 @@ function scalar_plastic_corrector(trial_state, guess_state, current_state, corre
      corrected_state[20] = minimising_state[end]
     return corrected_state
 end
+
+
+# Write a function that initialises the system
+function initialise_system(ε_crush, p_frac, uniformity, B_nought, load_type, γ_t_dot_applied)
+    # Set the initial state
+    B = B_nought
+    γ_e = zeros(Float64, (9, 1))
+    κ_e = zeros(Float64, (9, 1))
+    if uniformity == 1
+        γ_e[1] = p_frac*ε_crush
+    elseif uniformity == 2
+        γ_e[5] = (1/2)*p_frac*ε_crush
+        γ_e[5] = (1/2)*p_frac*ε_crush
+    elseif uniformity == 3
+        γ_e[1] = (1/3)*p_frac*ε_crush
+        γ_e[5] = (1/3)*p_frac*ε_crush
+        γ_e[9] = (1/3)*p_frac*ε_crush
+    else
+        ErrorException("Invalid uniformity value, it must be 1, 2 or 3")
+    end
+    # Set the initial stress rate
+    σ_dot = zeros(Float64, (18, 1))
+    # Set the initial strain and curvature rates
+    γ_t_dot = zeros(Float64, (9, 1))
+    κ_t_dot = zeros(Float64, (9, 1))
+    # Set the initial stress control vector
+    stress_control_vector = falses(18)
+    # Now specify some common geotechnical loading types
+    if load_type == "constant_volume_shear"
+        γ_t_dot[2] = γ_t_dot_applied
+        γ_t_dot[4] = γ_t_dot_applied
+    elseif load_type == "constant_confining_stress_shear"
+        stress_control_vector[1] = true
+        γ_t_dot[2] = γ_t_dot_applied
+        γ_t_dot[4] = γ_t_dot_applied
+    elseif load_type == "biaxial"
+        stress_control_vector[5] = true
+        γ_t_dot[1] = γ_t_dot_applied
+    elseif load_type == "drained_triaxial"
+        stress_control_vector[5] = true
+        stress_control_vector[9] = true
+        γ_t_dot[1] = γ_t_dot_applied
+    elseif load_type == "undrained_triaxial"
+        γ_t_dot[1] = γ_t_dot_applied
+        γ_t_dot[5] = -γ_t_dot_applied/2
+        γ_t_dot[9] = -γ_t_dot_applied/2
+    elseif load_type == "oedometric"
+        γ_t_dot[1] = γ_t_dot_applied
+    end
+    return B, γ_e, κ_e, σ_dot, γ_t_dot, κ_t_dot, stress_control_vector
+end

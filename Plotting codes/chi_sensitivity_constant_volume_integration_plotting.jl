@@ -1,5 +1,4 @@
-#= This is a code to plot the outputs of the constant volume integrations and save the figure for sensitivity on the χ variable which indicates
-relative density =#
+#= This is a code to plot the outputs of the constant volume integrations and save the figure for sensitivity on the χ variable which indicates relative density =#
 
 using FileIO
 using Plots

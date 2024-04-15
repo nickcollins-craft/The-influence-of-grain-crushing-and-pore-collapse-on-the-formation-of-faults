@@ -4,14 +4,14 @@ using LaTeXStrings
 using FileIO
 
 # Get the material parameters
-include("nonlinear_porosity_material_parameters.jl")
+include("original_CBM_material_parameters.jl")
 
 # Create the time vector
 time_vec = range(0, tmax, step=h_step)
 
 # Load the data
-load_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/experiment/"
-load_results = load(load_folder * "nonlinear_porosity_integration_results.jld2")
+load_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/original/calibrated_p_frac_0.3/"
+load_results = load(load_folder * "integration_results.jld2")
 τres = load_results["τres"]
 pres = load_results["pres"]
 qres = load_results["qres"]

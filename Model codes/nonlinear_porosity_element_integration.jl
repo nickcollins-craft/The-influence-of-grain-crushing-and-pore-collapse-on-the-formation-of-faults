@@ -7,35 +7,8 @@ include("nonlinear_porosity_material_parameters.jl")
 include("nonlinear_porosity_model_functions.jl")
 
 
-stress_control = falses(3, 3)
-#stress_control[1, 1] = true
-#stress_control[2, 2] = true
-#stress_control[3, 3] = true
-couple_control = falses(3, 3)
-# Re-arrange to vector
-stress_control_vector = vcat(reshape(stress_control, (9)), reshape(couple_control, (9)))
-
-# Load rate
-γ_t_dot_applied = 0.0025
-γ_t_dot = transpose([0. γ_t_dot_applied 0.  γ_t_dot_applied 0. 0. 0. 0. 0.])
-κ_t_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
-ε_t_dot = vcat(γ_t_dot, κ_t_dot)
-τ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
-μ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
-σ_dot = vcat(τ_dot, μ_dot)
-
-# Create dumy elastic and plastic loading rates
-γ_e_dot = γ_t_dot
-γ_p_dot_val = zeros(Float64, (9))
-
-# Get the initial volumetric strain
-γ_e_11 = (1/3)*p_frac*ε_ref#((((1 + ζ*χ_nought)/(1 - B_nought))^2)*(Ec/K_bar))^(1/3)
-
-# Initialise the state values
-γ_e = transpose([γ_e_11 0. 0. 0. γ_e_11 0. 0. 0. γ_e_11])
-κ_e = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
-B = B_nought
-φ = φ_nought
+# Initialise the model, setting ε_crush to be ε_ref
+B, φ, γ_e, κ_e, σ_dot, γ_t_dot, κ_t_dot, stress_control_vector = initialise_system(ε_ref, p_frac, 3, B_nought, φ_nought, load_type, γ_t_dot_applied)
 λ = 0.0
 println("y = ", y(B, φ, γ_e, κ_e))
 println("F = ", F(B, φ, γ_e, κ_e))
@@ -95,8 +68,6 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     resi_vec = zeros(Float64, (21))
     # Create an additional control vector for the residual
     resi_control_vector = vcat([false, false], stress_control_vector, [false])
-    # Construct the augmented stress control vector for ease of replacement
-    augmented_stress_control_vector = vcat([false, false], stress_control_vector)
     # Construct the corrected state vector
     corrected_state = zeros(Float64, (21))
     for time_step in 1:n_timesteps + 1
@@ -139,14 +110,11 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         else
             # Plastic correction required
             println("elastic trial fail, plastic corrector activated")
-            # Construct guess state vector (that includes guess of λ)
-            guess_state = vcat([B_trial], [φ_trial], γ_e_trial, κ_e_trial, [λ])
             # Note the current state
             current_state = vcat([B], [φ], γ_e, κ_e)
             # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
-            #corrected_state = scalar_plastic_corrector(elastic_trial_state, guess_state, current_state, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B_dot_vals[time_step - 1])
             minimal_guess_state = vcat(γ_e_trial[stress_control_vector[1:9]], κ_e_trial[stress_control_vector[10:18]], [λ])
-            corrected_state = minimal_scalar_plastic_corrector(elastic_trial_state, minimal_guess_state, current_state, corrected_state, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, resi_vec, resi_control_vector, augmented_stress_control_vector)
+            corrected_state = minimal_scalar_plastic_corrector(elastic_trial_state, minimal_guess_state, current_state, corrected_state, σ_dot, stress_control_vector, resi_vec, resi_control_vector)
             B_update = corrected_state[1]
             φ_update = corrected_state[2]
             γ_e_update = corrected_state[3:11]
@@ -179,10 +147,6 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             Kep = Kep_func(B, φ, γ_e, κ_e)
             Mep = Mep_func(B, φ, γ_e, κ_e)
         end
-
-        #println("Eep = ", Eep)
-        #println("Mep = ", Mep)
-        #readline()
 
 
         # Save everything

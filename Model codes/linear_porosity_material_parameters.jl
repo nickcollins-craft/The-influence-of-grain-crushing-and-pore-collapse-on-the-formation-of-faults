@@ -1,4 +1,5 @@
 #= The configuration file that sets the material parameters =#
+using Printf
 
 # Set the the grain size distribution parameters
 const dmin::Float64 = 0.001  # Minimum grain size
@@ -31,10 +32,14 @@ const ζ::Float64 = 0.5  # Dilaton parameter
 const ρ_s::Float64 = 2.5*(10^(-3))  # Solid grain density (g/mm^3)
 
 # Set the initial values that we care about
-p_frac::Float64 = 0.8  # Initial confining pressure
+p_frac::Float64 = 0.7  # Initial confining pressure
 B_nought::Float64 = 0.0  # Initial breakage value
 χ_nought::Float64 = 0.5  # Initial relative porosity value
 φ_nought::Float64 = (α_u*(1 - B_nought)^u_index)*(exp(-u_index*B_nought)) - χ_nought*((α_u*(1 - B_nought)^u_index)*(exp(-u_index*B_nought)) - (α_l*(1 - B_nought)^l_index)*(exp(-l_index*B_nought)))  # Initial porosity value
+uniformity::Int = 3  # Uniformity of the initial confining strains (1 means all strain is applied to γ_11, 2 it is allocated between γ_11 and γ_22, while 3 means it is allocated between γ_11, γ_22 and γ_33)
+γ_t_dot_applied::Float64 = 0.0025  # The applied straining rate along which ever directions are being strained
+load_type::String = "undrained_triaxial"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+ε_crush::Float64 = 0.02894  # The strain at which the grains crush
 
 # Set the time integration parameters
 tmax::Float64 = 80.0  # Maximum integration time
@@ -47,5 +52,16 @@ const optimisation_iterations::Int = 25  # Number of iterations for the optimisa
 const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation solver in the x direction (Λ)
 
 # Set the save file for the data in julia's version of pickling
-save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/experiment/"
-integration_save_filename = save_folder * "linear_porosity_integration_results.jld2"
+if ζ == 0.5 && χ_nought == 0.5
+    subfolder = "calibrated" * "_p_frac_" * @sprintf("%.1f", p_frac)
+elseif ζ != 0.5
+    subfolder = "zeta_" * @sprintf("%.1f", ζ) * "_p_frac_" * @sprintf("%.1f", p_frac)
+elseif χ_nought != 0.5
+    subfolder = "chi_" * @sprintf("%.1f", χ_nought) * "_p_frac_" * @sprintf("%.1f", p_frac)
+end
+save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/" * load_type * "/linear/" * subfolder * "/"
+# Make the folder if it doesn't exist
+if !isdir(save_folder)
+    mkpath(save_folder)
+end
+integration_save_filename = save_folder * "integration_results.jld2"

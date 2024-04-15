@@ -13,46 +13,10 @@ using ProgressBars
 include("original_CBM_material_parameters.jl")
 include("original_CBM_model_functions.jl")
 
-# Calculate the critical confining pressure at which breakage occurs (assuming B=0)
-#p_crit_zero = sqrt(2*K*Ec/θ_γ)
-ε_v_e_crit = sqrt(2*Ec/(K*θ_γ))
-println("ε_v_e_crit = ", ε_v_e_crit)
-
-# Work out the initial confining elastic strain taking into account the possibility of non-zero breakage
-elastic_strain_initial = (1/3)*p_frac*ε_v_e_crit#p_crit_zero/(K*(1 - θ_γ*B_nought))
-
-# Stress control vector. If 1, stress controlled entry, if 0 strain controlled
-stress_control = falses(9)
-couple_control = falses(9)
-# INSERT STRESS CONTROLS HERE IF NECESSARY
-#stress_control[1] = true
-#stress_control[5] = true
-#stress_control[9] = true
-#=couple_control[INDEX] = true=#
-
-# Weld together into general control vector
-stress_control_vector = vcat(stress_control, couple_control)
-# (False) loading rates (we will recalculate ones subject to stress control)
-γ_t_dot_applied = 0.0025
-γ_t_dot = transpose([0. γ_t_dot_applied 0. γ_t_dot_applied 0. 0. 0. 0. 0.])
-κ_t_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
-# Stress and couple *rates*
-ε_t_dot = vcat(γ_t_dot, κ_t_dot)
-τ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
-μ_dot = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
-σ_dot = vcat(τ_dot, μ_dot)
-# Create dumny elastic and plastic loading rates
-γ_e_dot = γ_t_dot
-γ_p_dot_val = zeros(Float64, (9))
-
-# Initial conditions
-γ_e = transpose([elastic_strain_initial 0. 0. 0. elastic_strain_initial 0. 0. 0. elastic_strain_initial])
-κ_e = transpose([0. 0. 0. 0. 0. 0. 0. 0. 0.])
-B = 0.0
+# Initialise the system
+B, γ_e, κ_e, σ_dot, γ_t_dot, κ_t_dot, stress_control_vector = initialise_system(ε_crush, p_frac, uniformity, B_nought, load_type, γ_t_dot_applied)
+# Set the initial value of λ
 λ = 0.0
-
-println("Initial yield function value: ", ymix(B, γ_e, κ_e))
-readline()
 
 
 # Specify the classical hyperplastic model loading protocol, using a predictor-corrector method
@@ -220,4 +184,4 @@ Mepres = reshape(results[26], (3, 3, 3, 3, n_timesteps + 1))
 ρres = ones(Float64, (n_timesteps + 1))*ρ_s
 
 # Now save them
-save(save_filename, Dict("Bres"=>Bres, "γeres"=>γeres,"κeres"=>κeres, "τres"=>τres, "μres"=>μres, "pres"=>pres, "qres"=>qres,"yres"=>yres, "EBres"=>EBres, "Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres, "γtotres"=>γtotres, "κtotres"=>κtotres, "γpres"=>γpres, "κpres"=>κpres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres, "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "Bdotres"=>Bdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres))
+save(integration_save_filename, Dict("Bres"=>Bres, "γeres"=>γeres,"κeres"=>κeres, "τres"=>τres, "μres"=>μres, "pres"=>pres, "qres"=>qres,"yres"=>yres, "EBres"=>EBres, "Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres, "γtotres"=>γtotres, "κtotres"=>κtotres, "γpres"=>γpres, "κpres"=>κpres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres, "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "Bdotres"=>Bdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres))

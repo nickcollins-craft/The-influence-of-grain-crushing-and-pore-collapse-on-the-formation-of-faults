@@ -1,7 +1,7 @@
-#= The configuration file that sets the material parameters. The values are those given in Table 2 of the paper "A Cosserat Breakage Mechanics model for brittle granular media",
- by N.A. Collins-Craft, I. Stefanou, J. Sulem & I. Einav, in the Journal of the Mechanics and Phyics of Solids (2020). 
- Publsihed version: https://www.sciencedirect.com/science/article/pii/S0022509620302106
- Open access version: https://hal.science/hal-03120686v1 =#
+#= The configuration file that sets the material parameters. The values are those given in Table 2 of the paper "A Cosserat Breakage Mechanics model for brittle granular media", by N.A. Collins-Craft, I. Stefanou, J. Sulem & I. Einav, in the Journal of the Mechanics and Phyics of Solids (2020). 
+Publsihed version: https://www.sciencedirect.com/science/article/pii/S0022509620302106
+Open access version: https://hal.science/hal-03120686v1 =#
+using Printf
 
 # Set the the grain size distribution parameters
 const dmin::Float64 = 0.001  # Minimum grain size
@@ -31,12 +31,16 @@ const ξ::Float64 = 100.  # Power exponent for h^2 plasticity
 const ρ_s::Float64 = 1.25*10^(-3)  # Solid grain density (g/mm^3), which will be treated as the material density in this model
 
 # Set the initial values that we care about
-p_frac::Float64 = 1.0#0.3  # Initial confining pressure
+p_frac::Float64 = 0.3  # Initial confining pressure
 B_nought::Float64 = 0.0  # Initial breakage value
+uniformity::Int = 3  # Uniformity of the initial confining strains (1 means all strain is applied to γ_11, 2 it is allocated between γ_11 and γ_22, while 3 means it is allocated between γ_11, γ_22 and γ_33)
+γ_t_dot_applied::Float64 = 0.0025  # The applied straining rate along which ever directions are being strained
+load_type::String = "drained_triaxial"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+ε_crush::Float64 = 0.02894  # The strain at which the grains crush
 
 # Set the time integration parameters
 tmax::Float64 = 80.0  # Maximum integration time
-h_step::Float64 = 0.5  # Time step size
+h_step::Float64 = 0.05  # Time step size
 n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
 
 # Optimisation parameters for finding the value of Λ
@@ -44,6 +48,15 @@ const Λmax_limit::Float64 = 200.0  # Largest wavelength to consider for localis
 const optimisation_iterations::Int = 20  # Number of iterations for the optimisation solver
 const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation solver in the x direction (Λ)
 
-# Set the save file for the data in Julia's version of pickling
-save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/experiment/"
-save_filename = save_folder * "original_CBM_integration_results.jld2"
+# Set the save file for the data in julia's version of pickling
+if ω == 45.
+    subfolder = "calibrated" * "_p_frac_" * @sprintf("%.1f", p_frac)
+else
+    subfolder = "omega_" * @sprintf("%.1f", ω) * "_p_frac_" * @sprintf("%.1f", p_frac)
+end
+save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/" * load_type * "/original/" * subfolder * "/"
+# Make the folder if it doesn't exist
+if !isdir(save_folder)
+    mkpath(save_folder)
+end
+integration_save_filename = save_folder * "integration_results.jld2"
