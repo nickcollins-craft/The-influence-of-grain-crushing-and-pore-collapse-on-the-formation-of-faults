@@ -3,6 +3,7 @@ using Plots
 using LaTeXStrings
 using FileIO
 using LinearAlgebra
+using ProgressBars
 include("nonlinear_porosity_material_parameters.jl")
 include("nonlinear_porosity_model_functions.jl")
 
@@ -70,7 +71,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     resi_control_vector = vcat([false, false], stress_control_vector, [false])
     # Construct the corrected state vector
     corrected_state = zeros(Float64, (21))
-    for time_step in 1:n_timesteps + 1
+    for time_step in ProgressBar(1:n_timesteps + 1)
         # Use a predictor-corrector method, starting with the prediction
         elastic_trial_state = elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector)
         B_trial = elastic_trial_state[1]
@@ -80,7 +81,6 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         # Then check if correction required, and do it if necessary
         if y(B_trial, φ_trial, γ_e_trial, κ_e_trial) < 0.0
             # Successful elastic prediction
-            println("elastic trial success")
             B = B_trial
             φ_e_dot_val = (φ_trial - φ)/h_step
             φ_dot_val = φ_e_dot_val
@@ -109,7 +109,6 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             Mep = dμdκ(B, φ)
         else
             # Plastic correction required
-            println("elastic trial fail, plastic corrector activated")
             # Note the current state
             current_state = vcat([B], [φ], γ_e, κ_e)
             # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
@@ -185,14 +184,6 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         Fep_vals[:, :, time_step] = Fep
         Kep_vals[:, :, time_step] = Kep
         Mep_vals[:, :, time_step] = Mep
-
-        # Print a tracking stress
-        println("τ[1, 1] = ", τ_vals[1, time_step])
-        println("τ[2, 2] = ", τ_vals[5, time_step])
-        println("τ[3, 3] = ", τ_vals[9, time_step])
-        println("y = ", y_vals[time_step])
-        println("F = ", F_vals[time_step])
-        println("λ = ",  λ)
     end
     return τ_vals, μ_vals, γ_e_vals, γ_e_v_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, λ_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals, I_vals, ρ_vals
 end
@@ -245,8 +236,6 @@ save(integration_save_filename, Dict("Bres"=>Bres, "φres"=>φres, "γeres"=>γe
 "γpres"=>γpres, "κpres"=>κpres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres,
 "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "Bdotres"=>Bdotres,
 "φdotres"=>φdotres, "φedotres"=>φedotres, "φpdotres"=>φpdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres))
-
-println("B_max = ", last(Bres))
 
 # Now plot them
 gr()

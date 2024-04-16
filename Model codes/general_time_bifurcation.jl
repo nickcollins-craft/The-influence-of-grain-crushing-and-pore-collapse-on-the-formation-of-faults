@@ -10,7 +10,7 @@ using ProgressBars
 
 
 # Import the material parameters and the bifurcation matrix
-include("linear_porosity_material_parameters.jl")
+include("nonlinear_porosity_material_parameters.jl")
 include("bifurcation_matrix.jl")
 
 # Import the results of the original integration

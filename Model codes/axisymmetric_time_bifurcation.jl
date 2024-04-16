@@ -10,7 +10,7 @@ using ProgressBars
 
 
 # Import the material parameters and the bifurcation matrix
-include("linear_porosity_material_parameters.jl")
+include("nonlinear_porosity_material_parameters.jl")
 include("bifurcation_matrix.jl")
 
 # Import the results of the original integration
@@ -175,10 +175,10 @@ function maximisation_run(Λmax)
     for t in ProgressBar(1:n_timesteps + 1)
         if t == 1
             # Take the largest wavelength and the (1,0,0) vector as the initial guess
-            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, [Λmax, 1])
+            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, [100, 0.5])#[Λmax, 1])
         else
             # Use the previous values as the guess
-            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, Λ_n_max_vec[1:2, t - 1])
+            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, [100, 0.5])#Λ_n_max_vec[1:2, t - 1])
         end
         # Fill in the values of the normal vector
         Λ_n_max_vec[3, t] = sqrt((1/2)*(1 - Λ_n_max_vec[2, t]^2))

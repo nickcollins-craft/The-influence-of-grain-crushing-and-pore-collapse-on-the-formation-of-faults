@@ -548,98 +548,16 @@ which for our chosen values gives $\bar{K}=259389.9$. Once again maintaining the
 	\caption{List of material constants for nonlinear elasticity.}
 	\label{nonlinear_material_constants}
 \end{table}
-All simulations start from an initial value of $\chi=0.5$, unless that property is being varied. The initial values of $B=0$ and $\varepsilon_{11}=\varepsilon_{22}=\varepsilon_{33}=0.025$\notencc{This value needs to change once I decide on a good one} are used for all simulations (so one should start on the compactive side of the yield surface).
-\begin{comment}
-\section{Load paths}
-\subsection{Drained triaxial}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./Images/Drained_triaxial/zeta_sensitivity/nonlinear/zeta_sensitivity_nonlinear_drained_triaxial_integration_version_1.png}
-	\caption{Drained triaxial $\zeta$ sensitivity}
-\end{figure}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./Images/Drained_triaxial/chi_sensitivity/nonlinear/chi_sensitivity_nonlinear_drained_triaxial_integration_version_1.png}
-	\caption{Drained triaxial $\chi$ sensitivity}
-\end{figure}
-\subsection{Undrained triaxial}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./Images/Undrained_triaxial/zeta_sensitivity/nonlinear/zeta_sensitivity_nonlinear_undrained_triaxial_integration_version_1.png}
-	\caption{Undrained triaxial $\zeta$ sensitivity}
-\end{figure}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./Images/Undrained_triaxial/chi_sensitivity/nonlinear/chi_sensitivity_nonlinear_undrained_triaxial_integration_version_1.png}
-	\caption{Undrained triaxial $\chi$ sensitivity}
-\end{figure}
+\section{Loading simulations}\label{loading_simulations}
+All simulations start from initial values of $B=0$ and $\chi=0.5$, unless $\chi$ is the property is being varied. The elastic strains are initialised in each model to have $\gamma_{11}^{e}=\gamma_{22}^{e}=\gamma_{33}^{e}$ and all of the simulations go to 0.2 strain (in the relevant strain entry), the notional time of loading is 80~s and the time step size is 0.05~s, with the exception of the simulations of drained triaxial loading with $\chi=0$ and $\zeta=0$ in the linear model, which use 0.01~s time steps for reasons of numerical stability. The initial confining stress is taken to be equal to 0.3 times $p^{\textrm{crush}}$, the confining stress that causes grain crushing at $B=0$, unless the initial confining stress is the property being varied.
 \subsection{Constant volume shearing}
+In this load condition, $\dot{\gamma}_{12}=\dot{\gamma}_{21}$, with all other strain and curvature rates being held constant. For the localisation analysis, we assume a horizontal shear band and set $n_{1}=1$ and $n_{2}=n_{3}=0$.
+\subsubsection{Linear elastic model}
+We first vary the initial confining stress between our default value of 0.3$p^{\textrm{crush}}$, and a more confined sample at 0.7$p^{\textrm{crush}}$.
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{./Images/Constant_volume/zeta_sensitivity/nonlinear/zeta_sensitivity_nonlinear_constant_volume_shear_integration_version_1.png}
-	\caption{Constant volume shearing $\zeta$ sensitivity}
+	\includegraphics{linear_p_version_1.pdf}
+	\caption{The simulation of the linear elastic model under constant volume shearing. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
+	\label{fig:linear_p_variation}
 \end{figure}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./Images/Constant_volume/chi_sensitivity/nonlinear/chi_sensitivity_nonlinear_constant_volume_shear_integration_version_1.png}
-	\caption{Constant volume shearing $\chi$ sensitivity}
-\end{figure}
-\subsection{Constant confining stress shearing}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./Images/Constant_confining_stress/zeta_sensitivity/nonlinear/zeta_sensitivity_nonlinear_constant_confining_stress_shear_integration_version_1.png}
-	\caption{Constant confining stress shearing $\zeta$ sensitivity}
-\end{figure}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./Images/Constant_confining_stress/chi_sensitivity/nonlinear/chi_sensitivity_nonlinear_constant_confining_stress_shear_integration_version_1.png}
-	\caption{Constant confining stress shearing $\chi$ sensitivity}
-\end{figure}
-\subsection{Biaxial}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./Images/Biaxial/zeta_sensitivity/nonlinear/zeta_sensitivity_nonlinear_biaxial_integration_version_1.png}
-	\caption{Biaxial $\zeta$ sensitivity}
-\end{figure}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./Images/Biaxial/chi_sensitivity/nonlinear/chi_sensitivity_nonlinear_biaxial_integration_version_1.png}
-	\caption{Biaxial $\chi$ sensitivity}
-\end{figure}
-\appendix
-\subsection{Without cross-interaction of $\phi$ and $\gamma^{e}$}\label{working_without_cross_interaction}
-Let's try writing a potential that also includes the effects of porosity on $\mu$. I thought about also putting a division by a reference value of elastic strain, but I didn't end up doing that because it's annoying to write, and as the elastic strain is dimensionless, we don't need to get rid of any dimensions (which might motivate doing this if we had a reference $p$, for example).
-\begin{equation}
-\Psi=(1-\phi)^{3}\left(\frac{1}{3}(1-\theta_{\gamma}B)\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right).
-\end{equation}
-Now, getting the kinetic variables:
-\begin{align}
-\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}=(1-\phi)^{3}(1-\theta_{\gamma}B)\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{kl}^{e},\\
-\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}=(1-\phi)^{3}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e},\\
-E_{B}&=-\frac{\partial\Psi}{\partial B}=(1-\phi)^{3}\left(\frac{\theta_{\gamma}}{3}\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{\theta_{\kappa}}{2}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\\
-E_{\phi}&=-\left(\frac{p}{1-\phi}+\frac{\partial\Psi}{\partial\phi}\right)=-\frac{p}{1-\phi}+(1-\phi)^{2}(1-\theta_{\gamma}B)\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}.
-\end{align}
-Now, as far as I can see, the $E^{ep}_{ijkl}$ and $F^{ep}_{ijkl}$ written above are good, but the $K^{ep}_{ijkl}$ and $M^{ep}_{ijkl}$ need a re-work. So:
-\begin{align}
-\dot{\mu}_{ij}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{e}+\frac{\partial\mu_{ij}}{\partial B}\dot{B}+\frac{\partial\mu_{ij}}{\partial\phi}\dot{\phi},\nonumber\\
-&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\left(\dot{\kappa}_{kl}-\dot{\kappa}_{kl}^{p}\right)+\frac{\partial\mu_{ij}}{\partial B}\dot{B}+\frac{\partial\mu_{ij}}{\partial\phi}\left(\dot{\phi}^{e}+\dot{\phi}^{p}\right),\nonumber\\
-&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\left(\dot{\kappa}_{kl}-\lambda\frac{\partial y_{\Phi}}{\partial\mu_{kl}}\right)+\frac{\partial\mu_{ij}}{\partial B}\lambda\frac{\partial y_{\phi}}{\partial E_{B}}+\frac{\partial\mu_{ij}}{\partial\phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}(\dot{\gamma}_{kl}-\dot{\gamma}_{kl}^{p})+\lambda\frac{\partial y_{\Phi}}{\partial E_{\phi}}\right),\nonumber\\
-&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\left(\dot{\kappa}_{kl}-\lambda\frac{\partial y_{\Phi}}{\partial\mu_{kl}}\right)+\frac{\partial\mu_{ij}}{\partial B}\lambda\frac{\partial y_{\phi}}{\partial E_{B}}+\frac{\partial\mu_{ij}}{\partial\phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}\left(\dot{\gamma}_{kl}-\lambda\frac{\partial y_{\Phi}}{\partial\tau_{kl}}\right)+\lambda\frac{\partial y_{\Phi}}{\partial E_{\phi}}\right),\nonumber\\
-&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\left(\dot{\kappa}_{kl}-\left(\lambda_{kl}^{\gamma}\dot{\gamma}_{kl}+\lambda^{\kappa}_{kl}\dot{\kappa}_{kl}\right)\frac{\partial y_{\Phi}}{\partial\mu_{kl}}\right)+\frac{\partial\mu_{ij}}{\partial B}\left(\lambda_{kl}^{\gamma}\dot{\gamma}_{kl}+\lambda^{\kappa}_{kl}\dot{\kappa}_{kl}\right)\frac{\partial y_{\phi}}{\partial E_{B}}\nonumber\\
-&\quad+\frac{\partial\mu_{ij}}{\partial\phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}\left(\dot{\gamma}_{kl}-\left(\lambda_{kl}^{\gamma}\dot{\gamma}_{kl}+\lambda^{\kappa}_{kl}\dot{\kappa}_{kl}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}\right)+\left(\lambda_{kl}^{\gamma}\dot{\gamma}_{kl}+\lambda^{\kappa}_{kl}\dot{\kappa}_{kl}\right)\frac{\partial y_{\Phi}}{\partial E_{\phi}}\right),\nonumber\\
-&=\left[-\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\lambda_{mn}^{\gamma}\frac{\partial y_{\Phi}}{\partial\mu_{mn}}+\lambda_{kl}^{\gamma}\left(\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial y_{\Phi}}{\partial E_{\phi}}\right)+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}\left(1-\lambda_{mn}^{\gamma}\frac{\partial y_{\Phi}}{\partial\tau_{mn}}\right)\right]\dot{\gamma}_{kl},\nonumber\\
-&\quad+\left[\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\left(1-\lambda_{mn}^{\kappa}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}\right)+\lambda_{kl}^{\kappa}\left(\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial y_{\Phi}}{\partial E_{\phi}}\right)-\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}\lambda_{mn}^{\kappa}\frac{\partial y_{\Phi}}{\partial\tau_{mn}}\right]\dot{\kappa}_{kl},\nonumber\\
-&=K_{ijkl}^{ep}+M_{ijkl}^{ep}.
-\end{align}
-Now, we need a list of helper functions to write for the derivatives:
-\begin{align}
-\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}&=2(1-\phi)^{3}(1-\theta_{\gamma}B)\varepsilon_{v}^{e}C_{ijkl}^{el},\\
-\frac{\partial\tau_{ij}}{\partial B}&=-\theta_{\gamma}(1-\phi)^{3}\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{kl}^{e},\\
-\frac{\partial\tau_{ij}}{\partial\phi}&=-3(1-\phi)^{2}(1-\theta_{\gamma}B)\varepsilon_{v}^{e}C_{ijkl}^{el}\gamma_{kl}^{e},\\
-\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}&=(1-\phi)^{3}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el},\\
-\frac{\partial\mu_{ij}}{\partial B}&=-\theta_{\kappa}(1-\phi)^{3}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e},\\
-\frac{\partial\mu_{ij}}{\partial\phi}&=-3(1-\phi)^{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e}.
-\end{align}
-These should be the helper functions I need, the rest is simply a case of writing the expressions correctly in Julia.
-\end{comment}
 \end{document}

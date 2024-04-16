@@ -34,7 +34,7 @@ const ρ_s::Float64 = 2.5*(10^(-3))  # Solid grain density (g/mm^3)
 const ν_g::Float64 = 0.17  # Poisson's ratio of the grains
 
 # Set the initial values that we care about
-p_frac::Float64 = 0.8  # Initial confining pressure
+p_frac::Float64 = 0.3  # Initial confining pressure
 B_nought::Float64 = 0.0  # Initial breakage value
 χ_nought::Float64 = 0.5  # Initial relative porosity value
 φ_nought::Float64 = (α_u*(1 - B_nought)^u_index)*(exp(-u_index*B_nought)) - χ_nought*((α_u*(1 - B_nought)^u_index)*(exp(-u_index*B_nought)) - (α_l*(1 - B_nought)^l_index)*(exp(-l_index*B_nought)))  # Initial porosity value
