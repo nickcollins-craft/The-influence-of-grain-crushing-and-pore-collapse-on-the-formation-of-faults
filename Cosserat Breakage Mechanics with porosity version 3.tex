@@ -10,7 +10,7 @@
 \usepackage{software-biblatex}
 %\ExecuteBibliographyOptions{halid=false,swhid=true,shortswhid=false,swlabels=true,vcs=true,license=true}
 \addbibresource{CBM_library.bib}
-\graphicspath{{Images/}{Images/concept/}{Images/constant_volume/}{Images/constant_confining_stress/}{Images/drained_triaxial/}}
+\graphicspath{{Images/}}
 \DeclareMathOperator*{\argmax}{arg\,max}
 \newcommand\notencc[1]{\todo[author=NCC, fancyline, backgroundcolor=blue!20!white]{#1}}
 \begin{document}
@@ -36,7 +36,7 @@
 	\notencc{I moved this section first because $B$ should be defined before $q$, but I also think it makes sense to have the stresses directly after the strains because we are doing similar things in both, e.g. taking volumetric parts, deviatoric parts etc} In order to express the evolution of the grain size distribution under loading, we make use of the breakage state variable $B$, which is defined by the ratio of the area between the current grain size distribution (GSD), and the initial GSD to the area between the ultimate and initial cumulative GSDs. The concept is illustrated in \figref{Breakage_plot}.
 	\begin{figure}[H]
 		\centering
-		\includegraphics{breakage_definition_version_4.pdf}
+		\includegraphics{concept/breakage_definition.pdf}
 		\caption{The ratio of two grading areas is used to define the internal breakage variable $B$, as per \citet{Einav2007a,Buscarnera2012}. $F_{0}(x), F_{u}(x)$ and $F(x)$ are the initial, ultimate and current cumulative GSDs respectively for a given grain size $x$. $d_{\textrm{min}}$ and $d_{\textrm{\textrm{Max}}}$ are the minimum and maximum grain sizes present in the GSDs.}
 		\label{Breakage_plot}
 	\end{figure}
@@ -478,7 +478,8 @@ U_{i}^{\star}(x_{j},t)&=\bar{U}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda} x_{j}n_
 where $\bar{U}_{i}\in\mathbb{R}$ and $\bar{\Omega}_{i}\in\mathbb{R}$ are the components of the vectors of coefficients, $\beta\in\mathbb{C}$ is the Lyapunov exponent, $\rm{i}^{2}=-1$ defines the imaginary unit, $\Lambda\in(0,\infty)$ is the perturbation wavelength, $n_{j}\in[0,1]$ the components of the polarisation vector and $U_{i}^{\star}(x_{j},t)\in\mathbb{R}$ and $\Omega_{i}^{\star}(x_{j},t)\in\mathbb{R}$ are the components of the vectors that contain the unknown perturbation fields.\\\\
 We may insert \eqref{solution_u_time_space} and \eqref{solution_omega_time_space} into \eqref{unsolved_momentum} and \eqref{unsolved_rotation_momentum} to obtain two sets of equations that may be re-written in terms of a matrix acting on the coefficient vectors $\bar{U}_{i}$ and $\bar{\Omega}_{i}$. We are concerned with when this matrix becomes singular, requiring us to calculate the determinant. Doing so results in a characteristic polynomial in $\beta$, with coefficients that vary with $\Lambda$ and $n_{j}$. The roots of the polynomial characterise the overall behaviour of the system. If the root of the polynomial in $\beta$ has negative real part, the homogeneous system is stable as the perturbation dissipates with time. If the root is complex with a positive real part, there is an oscillation, also known as a flutter instability. Typically we would expect the oscillation to cycle between loading and unloading, but as the model unloads into the stable elastic region, it is unclear if we may draw any strong conclusions from such a result \notencc{N.B. Maybe these oscillations are the basis for the wandering shear bands in the previous model. I will track the imaginary part to see if it does anything.}. If the root is real with positive real part, the perturbation grows in time as the homogeneous system is unstable. Hence, a bifurcation from the unstable homogeneous system to a stable perturbation-dominated system occurs. When the real part of the root is equal to zero, we cannot conclude anything.\\\\
 Given a particular set of state variables describing the system, we search over a range of wavelengths $\Lambda$ and orientations $n_{j}$ to find the largest value of real positive $\beta$, corresponding to the fastest growing perturbation. The wavelength at which this occurs is denoted $\Lambda_{\textrm{Max}}$, which we interpret as the width of the shear band.\notencc{Maybe the width of the shear band should be $\Lambda_{\textrm{Max}}/2$????}\\\\
-Numerically, we perform the optimisation using the NLopt software package \citep{NLopt} in the Julia programming language \citep{Bezanson2017}, in particular using the gradient-free Nelder--Mead algorithm \citep{Nelder1965}\notencc{This may change, in particular I may end up autodiffing these, but for the time being this works sufficiently}, other than in the case of the general problem (where we do not presuppose any simplifications on the orientation of the shear band), in which case we use the COBYLA algorithm \citep{Powell1994,Powell1998} \notencc{Again, subject to change} (which is also gradient-free) to enforce the constraint that ${n_{1}}^{2}+{n_{2}}^{2}+{n_{3}}^{2}=1$.\notencc{Maybe I will move this section to later, given it is very practical}
+Numerically, we perform the optimisation using the NLopt software package \citep{NLopt} in the Julia programming language \citep{Bezanson2017}, in particular using the gradient-free Nelder--Mead algorithm \citep{Nelder1965}\notencc{This may change, in particular I may end up autodiffing these, but for the time being this works sufficiently}, other than in the case of the general problem (where we do not presuppose any simplifications on the orientation of the shear band), in which case we use the COBYLA algorithm \citep{Powell1994,Powell1998} \notencc{Again, subject to change, also I haven't actually used the fully general code for any of the simulations I did (which may be wrong, depending on your feedback)} (which is also gradient-free) to enforce the constraint that ${n_{1}}^{2}+{n_{2}}^{2}+{n_{3}}^{2}=1$.\notencc{Maybe I will move this section to later, given it is very practical}\\\\
+Finally, we emphasise that this analysis is only strictly valid up to and including the moment of localisation, as we are assuming a bifurcation from a homogeneous state, and once the shear band appears this is no longer the case. However, the results can be taken as indicative of the expected future behaviour of the system, as the shear band system is still relatively close to the homogeneous system in the state-space.
 \section{Parameter values}\label{Parameter values}
 In order to more easily compare the behaviour of the two new models we have proposed above with the model specified in \citet{Collins-Craft2020}, we must make some choices in how we calibrate the systems. Firstly, it should be noted that unless otherwise stated, all integrations are performed from initial values of $B=0$ (for all models) and $\chi=0.5$ (for the new models), and the material parameters are chosen assuming these initial values. For the model specified in \citet{Collins-Craft2020}, we will use the calibrated values in that paper, with the exception of setting the coupling angle $\omega=45^{\circ}$ to have a system that is balanced between grain crushing and pore collapse, and setting the constant bulk density to be equivalent to the initial bulk density obtained with the porous models. The parameters of this model are contained in Table~\ref{original_CBM_material_constansts}:
 \begin{table}[H]
@@ -556,8 +557,115 @@ In this load condition, $\dot{\gamma}_{12}=\dot{\gamma}_{21}$, with all other st
 We first vary the initial confining stress between our default value of 0.3$p^{\textrm{crush}}$, and a more confined sample at 0.7$p^{\textrm{crush}}$.
 \begin{figure}[H]
 	\centering
-	\includegraphics{linear_p_version_1.pdf}
-	\caption{The simulation of the linear elastic model under constant volume shearing. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
-	\label{fig:linear_p_variation}
+	\includegraphics{constant_volume/linear_p_sensitivity_mechanical.pdf}
+	\caption{The simulation of the linear elastic model under constant volume shearing, varying the initial confining pressure. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
+	\label{fig:constant_volume_linear_p_variation_mech}
 \end{figure}
+We can see in \figref{fig:constant_volume_linear_p_variation_mech} that the higher initial confining stress leads to both increased grain breakage as well as pore collapse, but in the long run both systems tend towards the same state (\textit{i.e.} the critical state). We can examine the differences in localisation behaviour, shown in \figref{fig:constant_volume_linear_p_variation_mech}
+\begin{figure}[H]
+	\centering
+	\includegraphics{constant_volume/linear_p_sensitivity_bifurcation.pdf}
+	\caption{The localisation behaviour of the linear elastic model under constant volume shearing, varying the initial confining pressure. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:constant_volume_linear_p_variation_bif}
+\end{figure}
+We see in \figref{fig:constant_volume_linear_p_variation_bif} that both systems tend to localise into a thin band of very similar wavelength, although the lower confining stress system localises slightly early and then immediately begins broadening, while the higher confining stress system briefly becomes even narrower before broadening, while maintaining a consistently slightly narrower band width. As in this system we have fixed $n_{1}=1$, this is necessarily the fastest growing orientation, as we have not considered any others. We note that the real part of $\beta$ becomes dramatically larger at the moment of localisation, before quickly declining to comparatively small (but still positive) values. The imaginary part of the $\beta$ with the largest real part is small prior to localisation, and then goes to zero immediately once localisation occurs. From this, we infer no oscillations and relatively stable shear bands.\\\\
+Next, we study the sensitivity to the initial relative porosity $\chi_{0}$, varying from our calibrated value of $\chi_{0}=0.5$ to $\chi_{0}=0$ and $\chi_{0}=1$.
+\begin{figure}[H]
+	\centering
+	\includegraphics{constant_volume/linear_chi_sensitivity_mechanical.pdf}
+	\caption{The simulation of the linear elastic model under constant volume shearing, varying the initial relative porosity. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
+	\label{fig:constant_volume_linear_chi_variation_mech}
+\end{figure}
+We see in \figref{fig:constant_volume_linear_chi_variation_mech} that changing the initial relative porosity has quite strong implications on the behaviour. Systems with higher $\chi_{0}$ (that is to say, denser systems) are more prone to grain crushing, and also demonstrate less apparent softening, while also having some minor variation of initial yielding stress. It should be noted that all the systems experience very little changes in porosity, as this loading condition is very unfavourable to such changes. Once again, all the systems gradually converge towards the critical state line, but the particular point at which they arrive in $p-q-\phi$ space varies on account of the initially different porosities.\\\\
+We can once again study the localisation behaviour of the different systems in \figref{fig:constant_volume_linear_chi_variation_bif}.
+\begin{figure}[H]
+	\centering
+	\includegraphics{constant_volume/linear_chi_sensitivity_bifurcation.pdf}
+	\caption{The localisation behaviour of the linear elastic model under constant volume shearing, varying the initial relative porosity. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:constant_volume_linear_chi_variation_bif}
+\end{figure}
+Once again, in \figref{fig:constant_volume_linear_chi_sensitivity_bifurcation} we see qualitatively very similar behaviour between the systems, with the only notable difference being that the denser the system, the wider the initial localisation but the slower the increase in width of the band.\\\\
+Next, we study the sensitivity to the material parameter indicating tendency to dilate $\zeta$, varying from our calibrated value of $\zeta=0.5$ to $\zeta=0$ and $\zeta=1$.
+\begin{figure}[H]
+	\centering
+	\includegraphics{constant_volume/linear_zeta_sensitivity_mechanical.pdf}
+	\caption{The simulation of the linear elastic model under constant volume shearing, varying the tendency to dilate. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
+	\label{fig:constant_volume_linear_zeta_variation_mech}
+\end{figure}
+Again we observe qualitatively similar behaviour between the systems, with systems that favour dilation appearing to be less favourable to apparent softening. We study the localisation behaviour in \figref{fig:constant_volume_linear_zeta_variation_bif}.
+\begin{figure}[H]
+	\centering
+	\includegraphics{constant_volume/linear_zeta_sensitivity_bifurcation.pdf}
+	\caption{The localisation behaviour of the linear elastic model under constant volume shearing, varying the tendency to dilate. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:constant_volume_linear_zeta_variation_bif}
+\end{figure}
+Here, we observe the first qualitative difference in the behaviours between the systems. While the system for $\zeta=0$ and $\zeta=0.5$ appear to broaden the shear band essentially linearly after localisation, the system for $\zeta=1$ seems to broaden following a parabolic pattern, starting off wider than the other systems, increasing in width sufficiently slowly to be overtaken by them, and then increasing more rapidly towards the end of the test.
+\subsubsection{Nonlinear porosity-dependent elasticity model}
+We once again vary the initial confining stress over 0.3 and 0.7 times the initial crushing pressure, shown in \figref{fig:constant_volume_nonlinear_p_variation_mech}.
+\begin{figure}[H]
+	\centering
+	\includegraphics{constant_volume/nonlinear_p_sensitivity_mechanical.pdf}
+	\caption{The simulation of the nonlinear porosity-dependent elasticity model under constant volume shearing, varying the initial confining pressure. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
+	\label{fig:constant_volume_nonlinear_p_variation_mech}
+\end{figure}
+In this model, we observe qualitatively similar behaviour to that exhibited by the linear model. While the nonlinear system is broadly stiffer and supports higher stresses, it is slightly less prone to grain breakage than the linear model, reaching a state that is very close to a plateau at a lower value of $B$, rather than the comparatively steady increase seen in the linear model. We also observe qualitatively similar behaviour when studying the localisation of the systems, shown in \figref{fig:constant_volume_nonlinear_p_variation_bif}.
+\begin{figure}[H]
+	\centering
+	\includegraphics{constant_volume/nonlinear_p_sensitivity_bifurcation.pdf}
+	\caption{The localisation behaviour of the nonlinear porosity-dependent elasticity model under constant volume shearing, varying the initial confining pressure. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:constant_volume_nonlinear_p_variation_bif}
+\end{figure}
+The only significant change relative to the linear model is that the initial shear band formation is very thin, and the increase in width of the band occurs more rapidly in the nonlinear model.\\\\
+Then, we again study the sensitivity to the initial relative porosity $\chi_{0}$ on our system.
+\begin{figure}[H]
+	\centering
+	\includegraphics{constant_volume/nonlinear_chi_sensitivity_mechanical.pdf}
+	\caption{The simulation of the nonlinear porosity-dependent elasticity model under constant volume shearing, varying the initial relative porosity. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
+	\label{fig:constant_volume_nonlinear_chi_variation_mech}
+\end{figure}
+We see in \figref{fig:constant_volume_nonlinear_chi_variation_mech} that similarly to the linear elastic model, changing the initial relative porosity changes the behaviour substantially. In this case the effect is heightened due to the changes in porosity changing the initial confining stress that corresponds to our fixed elastic volumetric strain. We see once again that systems with higher $\chi_{0}$ are more prone to grain crushing (and this time the nonlinear model favours slightly more grain crushing than the linear model), but conversely appear to soften more in this model, whereas in the linear model the high $\chi$ system appeared harder.\\\\
+We can once again study the localisation behaviour of the different systems in \figref{fig:constant_volume_linear_chi_variation_bif}.
+\begin{figure}[H]
+	\centering
+	\includegraphics{constant_volume/nonlinear_chi_sensitivity_bifurcation.pdf}
+	\caption{The localisation behaviour of the nonlinear porosity-dependent elasticity model under constant volume shearing, varying the initial relative porosity. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:constant_volume_nonlinear_chi_variation_bif}
+\end{figure}
+Once again, in \figref{fig:constant_volume_nonlinear_chi_sensitivity_bifurcation} we see qualitatively very similar behaviour between the systems. However, unlike in the linear model, where the $\chi_{0}=1$ model has a wider initial shear band, in the nonlinear model all the shear bands start at the same amount of straining and at the same width. Nevertheless, increasing $\chi_{0}$ results in a slower increase in band width, as in the linear model.\\\\
+Again, we study the sensitivity to the material parameter indicating tendency to dilate $\zeta$.
+\begin{figure}[H]
+	\centering
+	\includegraphics{constant_volume/nonlinear_zeta_sensitivity_mechanical.pdf}
+	\caption{The simulation of the nonlinear porosity-dependent elasticity model under constant volume shearing, varying the tendency to dilate. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
+	\label{fig:constant_volume_nonlinear_zeta_variation_mech}
+\end{figure}
+Again we observe qualitatively similar behaviour between the systems, with systems that favour dilation appearing to be marginally less favourable to apparent softening, although the difference is reduced relative to the linear system. We study the localisation behaviour in \figref{fig:constant_volume_nonlinear_zeta_variation_bif}.
+\begin{figure}[H]
+	\centering
+	\includegraphics{constant_volume/nonlinear_zeta_sensitivity_bifurcation.pdf}
+	\caption{The localisation behaviour of the nonlinear porosity-dependent elasticity model under constant volume shearing, varying the tendency to dilate. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:constant_volume_nonlinear_zeta_variation_bif}
+\end{figure}
+Unlike in the linear system, this time the behaviour is qualitatively similar for the three values of $\zeta$, all of which demonstrate seemingly linear increases in shear band width at slightly different rates, all starting from essentially the same predicted initial width.
+\subsubsection{Comparison between the original, linear and nonlinear models}
+Finally, it is also useful to directly compare the original Cosserat Breakage Mechanics model detailed in \citet{Collins-Craft2020}, with the linear and nonlinear models developed in this paper. We find it most natural to compare the behaviour of the models for the calibrated system values, varying only the initial confining pressure (as the role of the $\omega$ parameter in the original model is too dissimilar to the $\zeta$ parameter in the new model to be a reasonable comparison, and the original model lacks anything that could meaningfully be varied to compare to $\chi$.) We start by considering with the system at $p_{0}=0.3p^{\textrm{crush}}$, shown in \figref{fig:constant_volume_constant_volume_0.3_localisation_comparison}.
+\begin{figure}[H]
+	\centering
+	\includegraphics{constant_volume/p_frac_0.3_localisation_comparison.pdf}
+	\caption{The localisation behaviour of the three models under constant volume shearing at $p_{0}=0.3p^{\textrm{crush}}$. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:constant_volume_constant_volume_0.3_localisation_comparison}
+\end{figure}
+We see that under this loading condition, the original model demonstrates some noticeably different behaviour to the two models proposed in this paper. The model localises at smaller values of strains, and the initial localisation is quite wide before rapidly narrowing to reach a minimum, followed by a steady increase. By contrast, the two new models require more strain to localise, and directly localise two bands that are slightly thinner than that observed for the original model, and then thicken at a faster rate, with the nonlinear model having both the thinnest initial band and the most rapid growth in band thickness. This behaviour is broadly repeated when we increase the initial confining stress.
+\begin{figure}[H]
+	\centering
+	\includegraphics{constant_volume/p_frac_0.7_localisation_comparison.pdf}
+	\caption{The localisation behaviour of the three models under constant volume shearing at $p_{0}=0.7p^{\textrm{crush}}$. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:constant_volume_constant_volume_0.7_localisation_comparison}
+\end{figure}
+In the case with $p_{0}=0.7p^{\textrm{crush}}$ shown in \figref{fig:constant_volume_constant_volume_0.7_localisation_comparison}, the systems demonstrate broadly the same tendencies, other than in this case the original model actually requires more strain to localise. We recall that the original model only demonstrates localisation behaviour on the lower confining stress side of the yield surface under this load condition (see Figure~5 of \citet{Collins-Craft2020}).\notencc{I need to repeat this exercise for the new model, but again I would rather send this to you for comment sooner rather than later.}
+\subsection{Constant confining stress shearing}
+In this load condition, $\dot{\gamma}_{12}=\dot{\gamma}_{21}$ and $\dot{\tau}_{11}=0$, with all other strain and curvature rates being held constant. For the localisation analysis, we assume a band that is in the $n_{1}-n_{2}$ plane and set $n_{3}=0$. We consider two cases, the ``positive case'' of $n_{2}=\sqrt{1-{n_{1}}^{2}}$ and the ``negative'' case of $n_{2}=-\sqrt{1-{n_{1}}^{2}}$.\notencc{Do we? Check the results to see if it makes a difference} This represents the two complementary shear bands that often form, denoted in the \notencc{geological??} literature as Riedel bands.
+\subsubsection{Linear elastic model}
+We repeat the analyses of the previous section\notencc{Keeping it sparse from here, you get the idea}. Varying $p$:
+
 \end{document}

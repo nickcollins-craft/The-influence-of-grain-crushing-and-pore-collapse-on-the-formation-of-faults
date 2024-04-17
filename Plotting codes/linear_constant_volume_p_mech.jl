@@ -9,7 +9,7 @@ load_filename_p_0_3 = load_folder * "3/integration_results.jld2"
 load_filename_p_0_7 = load_folder * "7/integration_results.jld2"
 
 figure_folder = "../Images/constant_volume/"
-figure_filename = figure_folder * "linear_p_version_1.pdf"
+figure_filename = figure_folder * "linear_p_sensitivity_mechanical.pdf"
 
 int_res_0_3 = load(load_filename_p_0_3)
 int_res_0_7 = load(load_filename_p_0_7)
