@@ -182,13 +182,8 @@ function maximisation_run(Λmax)
     # Declare a vector that stores the wavelength and the normal vector at each time step
     Λ_n_max_vec = zeros(Float64, (4, n_timesteps + 1))
     for t in ProgressBar(1:n_timesteps + 1)
-        if t == 1
-            # Take the largest wavelength and the (1,0,0) vector as the initial guess
-            Λ_n_max_vec[1:3, t] = smaxfunc(t, Λmax, [Λmax, 1, 0])
-        else
-            # Use the previous values as the guess
-            Λ_n_max_vec[1:3, t] = smaxfunc(t, Λmax, Λ_n_max_vec[1:3, t - 1])
-        end
+        # Take the middle wavelength and the (0.33,0.33,0.33) vector as the initial guess
+        Λ_n_max_vec[1:3, t] = smaxfunc(t, Λmax, [Λmax/2, 0.33, 0.33])
         # Fill in the values of the normal vector
         if 1 - Λ_n_max_vec[2, t]^2 - Λ_n_max_vec[3, t]^2 < 0
             # If the calculated normal vector has a small bounds violation, just set it to the closest point on the sphere

@@ -172,13 +172,8 @@ function maximisation_run(Λmax)
     # Declare a vector that stores the wavelength and the normal vector at each time step
     Λ_n_max_vec = zeros(Float64, (4, n_timesteps + 1))
     for t in ProgressBar(1:n_timesteps + 1)
-        if t == 1
-            # Take the largest wavelength as the initial guess
-            Λ_n_max_vec[1, t] = smaxfunc(t, Λmax, Λmax)
-        else
-            # Use the previous value as the guess
-            Λ_n_max_vec[1, t] = smaxfunc(t, Λmax, Λ_n_max_vec[1, t - 1])
-        end
+        # Take the middle wavelength as the guess
+        Λ_n_max_vec[1, t] = smaxfunc(t, Λmax/2, Λmax)
     end
     # Fill in the values of the normal vector (the 2 and 3 components are already zero)
     Λ_n_max_vec[2, :] .= 1.0
