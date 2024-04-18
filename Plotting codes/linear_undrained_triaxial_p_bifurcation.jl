@@ -38,7 +38,7 @@ ax0.plot(int_res_0_3["γtotres"][1, 1, bif_res_0_3_pos["loc_truth_res"]], bif_re
 ax0.plot(int_res_0_7["γtotres"][1, 1, bif_res_0_7_pos["loc_truth_res"]], bif_res_0_7_pos["Λ_n_res"][1, bif_res_0_7_pos["loc_truth_res"]], color=colour_map(colour_vec[2]), linestyle=line_split[2], label=L"$p_{0}=0.7p^{\textrm{crush}}$")
 ax0.set_xlim(0, 0.2)
 ax0.set_xlabel(L"$\Delta\gamma_{11}$")
-#ax0.set_ylim(0, 18)
+ax0.set_ylim(0, 18)
 ax0.set_ylabel(L"$\Lambda$ (mm)")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
@@ -71,7 +71,7 @@ ax3.plot(int_res_0_3["γtotres"][1, 1, :], bif_res_0_3_pos["imaginary_part_res"]
 ax3.plot(int_res_0_7["γtotres"][1, 1, :], bif_res_0_7_pos["imaginary_part_res"], color=colour_map(colour_vec[2]), linestyle=line_split[2])
 ax3.set_xlim(0.0, 0.2)
 ax3.set_xlabel(L"$\Delta\gamma_{11}$")
-ax3.set_ylim(-0.007, 0.003)
+ax3.set_ylim(-0.006, 0.001)
 ax3.set_ylabel(L"$\Im(\beta)$")
 ax3.minorticks_on()
 ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10)
@@ -84,4 +84,4 @@ fig.subplots_adjust(top=0.86)
 fig.legend(loc=9, ncol=2, borderaxespad=0.)
 
 # Save it
-#plt.savefig(figure_filename) 
+plt.savefig(figure_filename) 
