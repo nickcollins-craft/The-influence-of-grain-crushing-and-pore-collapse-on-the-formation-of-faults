@@ -69,25 +69,49 @@ function e_e(γ_e)
 end
 
 
+# Volumetric curvature function
+function κ_v_e(κ_e)
+    κ_v = κ_e[1] + κ_e[5] + κ_e[9]
+    return κ_v
+end
+
+
+# Deviatoric curvature function
+function z(κ_e)
+    z_val = κ_e
+    z_val[1] = z_val[1] - (1/3)*κ_v_e(κ_e)
+    z_val[5] = z_val[5] - (1/3)*κ_v_e(κ_e)
+    z_val[9] = z_val[9] - (1/3)*κ_v_e(κ_e)
+    return z_val
+end
+
+
+# Elastic porosity factor
+function c_func(φ)
+    c_val = (2*ν_g)^(1/φ)
+    return c_val
+end
+
+
 # Stress function
-function τ(B, φ, γ_e)
-    τ_val = ((1 - φ)^3)*(1 - θ_γ*B)*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e 
+function τ(B, φ, γ_e, κ_e)
+    τ_val = ((1 - φ)^3)*((1 + c_func(φ)*ε_v_e(γ_e))*(1 - θ_γ*B)*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e + (3/2)*(1 - θ_κ*B)*(dmax^2)*c_func(φ)*κ_v_e(κ_e)*D_matrix*κ_e)
     return τ_val
 end
 
 
 # Mean stress function
-function p(B, φ, γ_e)
-    τ_val = τ(B, φ, γ_e)
+function p(B, φ, γ_e, κ_e)
+    τ_val = τ(B, φ, γ_e, κ_e)
     p_val = (1/3)*(τ_val[1] + τ_val[5] + τ_val[9])
     return p_val
 end
 
 
 # Deviatoric stress function
-function s_dev(B, φ, γ_e)
-    s_val = τ(B, φ, γ_e)
-    p_val = p(B, φ, γ_e)
+function s_dev(B, φ, γ_e, κ_e)
+    s_val = τ(B, φ, γ_e, κ_e)
+    p_val = p(B, φ, γ_e, κ_e)
     s_val[1] = s_val[1] - p_val
     s_val[5] = s_val[5] - p_val
     s_val[9] = s_val[9] - p_val
@@ -130,7 +154,7 @@ end
 
 # Second deviatoric stress invariant
 function q(B, φ, γ_e, κ_e)
-    s_val = reshape(s_dev(B, φ, γ_e), (3, 3))
+    s_val = reshape(s_dev(B, φ, γ_e, κ_e), (3, 3))
     m_val = reshape(m_dev(B, φ, κ_e), (3, 3))
     q_sum = 0
     for i in 1:3
@@ -145,7 +169,7 @@ end
 
 # Total stress-like variables
 function σ(B, φ, ε_e)
-    σ_val = vcat(τ(B, φ, ε_e[1:9]), μ(B, φ, ε_e[10:18]))
+    σ_val = vcat(τ(B, φ, ε_e[1:9], ε_e[10:18]), μ(B, φ, ε_e[10:18]))
     return σ_val
 end
 
@@ -160,10 +184,10 @@ end
 
 
 # Porosity energy
-function Eφ(B, φ, γ_e,κ_e)
+function Eφ(B, φ, γ_e, κ_e)
     first_product = (ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e
     second_product = (dmax^2)*D_matrix*κ_e
-    Eφ_val = -(p(B, φ, γ_e)/(1 - φ)) + ((1 - φ)^2)*((1 - θ_γ*B)*transpose(first_product)*γ_e + (1 - θ_κ*B)*transpose(second_product)*κ_e)
+    Eφ_val = -(p(B, φ, γ_e, κ_e)/(1 - φ)) + ((1 - φ)^2)*((1 - θ_γ*B)*transpose(first_product)*γ_e + (3/2)*(1 - θ_κ*B)*transpose(second_product)*κ_e)
     return Eφ_val[1]
 end
 
@@ -230,14 +254,14 @@ end
 
 # Yield surface
 function y(B, φ, γ_e, κ_e)
-    y_val = (F(B, φ, γ_e, κ_e))^2 + (q(B, φ, γ_e, κ_e)/(M*p(B, φ, γ_e)))^2 - 1
+    y_val = (F(B, φ, γ_e, κ_e))^2 + (q(B, φ, γ_e, κ_e)/(M*p(B, φ, γ_e, κ_e)))^2 - 1
     return y_val
 end
 
 
 # Elastic rate for φ_dot
 function φ_e_dot_prefactor(φ)
-    φ_e_dot_prefac = -((2*ν_g)^(1/φ))*(1 - φ)
+    φ_e_dot_prefac = -c_func(φ)*(1 - φ)
     return φ_e_dot_prefac
 end
 
@@ -289,9 +313,9 @@ end
 
 function dyΦdτ(B, φ, γ_e, κ_e)
     # Maybe s should just be (3, 3) anyway?
-    s_val = reshape(s_dev(B, φ, γ_e), (3, 3))
+    s_val = reshape(s_dev(B, φ, γ_e, κ_e), (3, 3))
     s_val_T = transpose(s_val)
-    γ_p_flow_val = reshape((2/((M*p(B, φ, γ_e))^2))*(h1*s_val + h2*s_val_T), (9))
+    γ_p_flow_val = reshape((2/((M*p(B, φ, γ_e, κ_e))^2))*(h1*s_val + h2*s_val_T), (9))
     vol_part = -dyΦdEφ(B, φ, γ_e, κ_e)/(1 - φ)
     γ_p_flow_val[1] = γ_p_flow_val[1] + (1/3)*vol_part
     γ_p_flow_val[5] = γ_p_flow_val[5] + (1/3)*vol_part
@@ -304,7 +328,7 @@ function dyΦdμ(B, φ, γ_e, κ_e)
     # Maybe m should also just be (3, 3)?
     m_val = reshape(m_dev(B, φ, κ_e), (3, 3))
     m_val_T = transpose(m_val)
-    κ_p_flow_val = reshape((2/((l_e(B)*M*p(B, φ, γ_e))^2))*(h3*m_val + h4*m_val_T), (9))
+    κ_p_flow_val = reshape((2/((l_e(B)*M*p(B, φ, γ_e, κ_e))^2))*(h3*m_val + h4*m_val_T), (9))
     return κ_p_flow_val
 end
 
@@ -323,20 +347,33 @@ end
 
 # Now write some helper functions to make our life easier, starting with the derivatives of the stress and couple stress
 function dτdγ(B, φ, γ_e)
-    dτdγ_val = 2*((1 - φ)^3)*(1 - θ_γ*B)*(ε_v_e(γ_e)/ε_ref)*C_matrix
+    dτdγ_val = (2 + 3*c_func(φ)*ε_v_e(γ_e))*((1 - φ)^3)*(1 - θ_γ*B)*(ε_v_e(γ_e)/ε_ref)*C_matrix
     return dτdγ_val
 end
 
 
-function dτdφ(B, φ, γ_e)
-    dτdφ_val = -3*((1 - φ)^2)*(1 - θ_γ*B)*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e
+function dcdφ(φ)
+    dcdφ_val = -(1/(φ^2))*c_func(φ)*log(2*ν_g)
+    return dcdφ_val
+end
+
+
+function dτdφ(B, φ, γ_e, κ_e)
+    dτdφ_val = -3*((1 - φ)^2)*((1 + c_func(φ)*ε_v_e(γ_e))*(1 - θ_γ*B)*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e + (3/2)*(1 - θ_κ*B)*(dmax^2)*c_func(φ)*κ_v_e(κ_e)*D_matrix*κ_e)
+    dτdφ_val = dτdφ_val + ((1 - φ)^3)*(ε_v_e(γ_e)*(1 - θ_γ*B)*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e*dcdφ(φ) + (3/2)*(1 - θ_κ*B)*(dmax^2)*κ_v_e(κ_e)*D_matrix*κ_e*dcdφ(φ))
     return dτdφ_val
 end
 
 
-function dτdB(φ, γ_e)
-    dτdB_val = -θ_γ*((1 - φ)^3)*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e
+function dτdB(φ, γ_e, κ_e)
+    dτdB_val = ((1 - φ)^3)*(-θ_γ*(1 + c_func(φ)*ε_v_e(γ_e))*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e - (3*θ_κ/2)*(dmax^2)*c_func(φ)*κ_v_e(κ_e)*D_matrix*κ_e)
     return dτdB_val
+end
+
+
+function dτdκ(B, φ, κ_e)
+    dτdκ_val = 3*((1 - φ)^3)*(1 - θ_κ*B)*(dmax^2)*(κ_v_e(κ_e)^2)*D_matrix
+    return dτdκ_val
 end
 
 
@@ -367,7 +404,7 @@ end
 # Write the elastic part of the incremental stress-strain tensor
 function Eel_func(B, φ, γ_e)
     # Get the two dimensional matrix of dτdγ and add to it the outer product of dτdφ (vector, but theoretically a 2 dimensional tensor with indices i,j) and the vectorised I (representing theoretically the Kronecker δ with indices k,l)
-    Eel_val = dτdγ(B, φ, γ_e) + dτdφ(B, φ, γ_e)*φ_e_dot_prefactor(φ).*vectorised_I()
+    Eel_val = dτdγ(B, φ, γ_e) + dτdφ(B, φ, γ_e, κ_e)*φ_e_dot_prefactor(φ).*vectorised_I()
     return Eel_val
 end
 
@@ -386,51 +423,58 @@ function A_ij(B, φ, γ_e, κ_e)
     first_product = dτdγ(B, φ, γ_e)*dyΦdτ(B, φ, γ_e, κ_e)
     second_product = vectorised_I()*dyΦdτ(B, φ, γ_e, κ_e)
     # Now combine the two products with the φ_e_dot_prefactor and the dτdφ tensor, to get a 9x1 vector (representing the 3x3 tensor A_ij)
-    A_val = first_product + dτdφ(B, φ, γ_e)*φ_e_dot_prefactor(φ)*second_product[1]
+    A_val = first_product + dτdφ(B, φ, γ_e, κ_e)*φ_e_dot_prefactor(φ)*second_product[1]
     return A_val
 end
 
 
 function B_ij(B, φ, γ_e, κ_e)
-    # B_ij should straightforwardly be a 9x1 vector, representing a 3x3 tensor
-    B_val = dτdB(φ, γ_e)*dyΦdEB(B, φ, γ_e, κ_e)
+    # B_ij requires summing the k,l indices of the dτdκ tensor and the dyΦdμ tensor (to produce a 9x1 vector)
+    B_val = dτdκ(B, φ, κ_e)*dyΦdτ(B, φ, γ_e, κ_e)
     return B_val
 end
 
 
 function C_ij(B, φ, γ_e, κ_e)
     # C_ij should straightforwardly be a 9x1 vector, representing a 3x3 tensor
-    C_val = dτdφ(B, φ, γ_e)*dyΦdEφ(B, φ, γ_e, κ_e)
+    C_val = dτdB(φ, γ_e, κ_e)*dyΦdEB(B, φ, γ_e, κ_e)
     return C_val
 end
 
 
 function D_ij(B, φ, γ_e, κ_e)
-    # D_ij represents a contraction of the dμdκ tensor with the dyΦdμ tensor along the k,l indices, so should be a 9x1 vector, representing a 3x3 tensor
-    D_val = dμdκ(B, φ)*dyΦdμ(B, φ, γ_e, κ_e)
+    # D_ij should straightforwardly be a 9x1 vector, representing a 3x3 tensor
+    D_val = dτdφ(B, φ, γ_e, κ_e)*dyΦdEφ(B, φ, γ_e, κ_e)
     return D_val
 end
 
 
 function E_ij(B, φ, γ_e, κ_e)
-    # E_ij requires summing the k,l indices of the Kronecker δ with the dyΦdτ tensor (to produce a scalar, although Julia will return a 1x1 vector), then multiplying this with the dμdφ tensor to produce a 9x1 vector, representing a 3x3 tensor
-    first_product = vectorised_I()*dyΦdτ(B, φ, γ_e, κ_e)
-    E_val = dμdφ(B, φ, κ_e)*φ_e_dot_prefactor(φ)*first_product[1]
+    # E_ij represents a contraction of the dμdκ tensor with the dyΦdμ tensor along the k,l indices, so should be a 9x1 vector, representing a 3x3 tensor
+    E_val = dμdκ(B, φ)*dyΦdμ(B, φ, γ_e, κ_e)
     return E_val
 end
 
 
 function F_ij(B, φ, γ_e, κ_e)
-    # F_ij should straightforwardly be a 9x1 vector, representing a 3x3 tensor
-    F_val = dμdB(φ, κ_e)*dyΦdEB(B, φ, γ_e, κ_e)
+    # F_ij requires summing the k,l indices of the Kronecker δ with the dyΦdτ tensor (to produce a scalar, although Julia will return a 1x1 vector), then multiplying this with the dμdφ tensor to produce a 9x1 vector, representing a 3x3 tensor
+    first_product = vectorised_I()*dyΦdτ(B, φ, γ_e, κ_e)
+    F_val = dμdφ(B, φ, κ_e)*φ_e_dot_prefactor(φ)*first_product[1]
     return F_val
 end
 
 
 function G_ij(B, φ, γ_e, κ_e)
     # G_ij should straightforwardly be a 9x1 vector, representing a 3x3 tensor
-    G_val = dμdφ(B, φ, κ_e)*dyΦdEφ(B, φ, γ_e, κ_e)
+    G_val = dμdB(φ, κ_e)*dyΦdEB(B, φ, γ_e, κ_e)
     return G_val
+end
+
+
+function H_ij(B, φ, γ_e, κ_e)
+    # H_ij should straightforwardly be a 9x1 vector, representing a 3x3 tensor
+    H_val = dμdφ(B, φ, κ_e)*dyΦdEφ(B, φ, γ_e, κ_e)
+    return H_val
 end
 
 
@@ -454,10 +498,10 @@ end
 
 
 function dymixdτ(B, γ_e, κ_e)
-    sbit = reshape(s_dev(B, φ, γ_e), (3, 3))
+    sbit = reshape(s_dev(B, φ, γ_e, κ_e), (3, 3))
     sbit_T = transpose(sbit)
-    deviatorpart = 2*(h1*sbit + h2*sbit_T)/((M*p(B, φ, γ_e))^2)
-    tracepart = ((-2*(q(B, φ, γ_e, κ_e)^2))/(3*(M^2)*(p(B, φ, γ_e)^3)))*I(3)
+    deviatorpart = 2*(h1*sbit + h2*sbit_T)/((M*p(B, φ, γ_e, κ_e))^2)
+    tracepart = ((-2*(q(B, φ, γ_e, κ_e)^2))/(3*(M^2)*(p(B, φ, γ_e, κ_e)^3)))*I(3)
     dydτ_val = tracepart + deviatorpart
     return reshape(dydτ_val, (9, 1))
 end
@@ -466,13 +510,13 @@ end
 function dymixdμ(B, γ_e, κ_e)
     mbit = reshape(m_dev(B, φ, κ_e), (3, 3))
     mbit_T = transpose(mbit)
-    dydμ_val = (2/((l_e(B)*M*p(B, φ, γ_e))^2))*(h3*mbit + h4*mbit_T)
+    dydμ_val = (2/((l_e(B)*M*p(B, φ, γ_e, κ_e))^2))*(h3*mbit + h4*mbit_T)
     return reshape(dydμ_val, (9, 1))
 end
 
 
 function dymixdq(B, φ, γ_e, κ_e)
-    dydq_val = 2*q(B, φ, γ_e, κ_e)/((M*p(B, φ, γ_e))^2)
+    dydq_val = 2*q(B, φ, γ_e, κ_e)/((M*p(B, φ, γ_e, κ_e))^2)
     return dydq_val
 end
 
@@ -561,13 +605,13 @@ end
 
 
 function λ_denom_τ_part(B, φ, γ_e, κ_e)
-    λ_denom_τ_val = transpose(dymixdτ(B, γ_e, κ_e))*(A_ij(B, φ, γ_e, κ_e) - B_ij(B, φ, γ_e, κ_e) - C_ij(B, φ, γ_e, κ_e))
+    λ_denom_τ_val = transpose(dymixdτ(B, γ_e, κ_e))*(A_ij(B, φ, γ_e, κ_e) + B_ij(B, φ, γ_e, κ_e) - C_ij(B, φ, γ_e, κ_e) - D_ij(B, φ, γ_e, κ_e))
     return λ_denom_τ_val[1]
 end
 
 
 function λ_denom_μ_part(B, φ, γ_e, κ_e)
-    λ_denom_μ_val = transpose(dymixdμ(B, γ_e, κ_e))*(D_ij(B, φ, γ_e, κ_e) + E_ij(B, φ, γ_e, κ_e) - F_ij(B, φ, γ_e, κ_e) - G_ij(B, φ, γ_e, κ_e))
+    λ_denom_μ_val = transpose(dymixdμ(B, γ_e, κ_e))*(E_ij(B, φ, γ_e, κ_e) + F_ij(B, φ, γ_e, κ_e) - G_ij(B, φ, γ_e, κ_e) - H_ij(B, φ, γ_e, κ_e))
     return λ_denom_μ_val[1]
 end
 
@@ -617,6 +661,12 @@ function λ_κ_EB_part(B, φ, γ_e, κ_e)
 end
 
 
+function λ_κ_τ_part(B, φ, γ_e, κ_e)
+    λ_κ_τ_val = transpose(dymixdτ(B, γ_e, κ_e))*dτdκ(B, φ, κ_e)
+    return λ_κ_τ_val
+end
+
+
 function λ_κ_μ_part(B, φ, γ_e, κ_e)
     λ_κ_μ_val = transpose(dymixdμ(B, γ_e, κ_e))*dμdκ(B, φ)
     return λ_κ_μ_val
@@ -631,7 +681,7 @@ end
 
 
 function λ_κ_numerator(B, φ, γ_e, κ_e)
-    λ_κ_val = λ_κ_EB_part(B, φ, γ_e, κ_e) + λ_κ_μ_part(B, φ, γ_e, κ_e)
+    λ_κ_val = λ_κ_EB_part(B, φ, γ_e, κ_e) + λ_κ_τ_part(B, φ, γ_e, κ_e) + λ_κ_μ_part(B, φ, γ_e, κ_e)
     return λ_κ_val
 end
 
@@ -657,14 +707,15 @@ end
 
 # Now write some functions giving us the components of the bifurcation matrix
 function Eep_func(B, φ, γ_e, κ_e)
-    first_product = (A_ij(B, φ, γ_e, κ_e) - B_ij(B, φ, γ_e, κ_e) - C_ij(B, φ, γ_e, κ_e))*λ_γ(B, φ, γ_e, κ_e)
+    first_product = (A_ij(B, φ, γ_e, κ_e) + B_ij(B, φ, γ_e, κ_e) - C_ij(B, φ, γ_e, κ_e) - D_ij(B, φ, γ_e, κ_e))*λ_γ(B, φ, γ_e, κ_e)
     Eep_val = Eel_func(B, φ, γ_e) - first_product
     return Eep_val
 end
 
 
 function Fep_func(B, φ, γ_e, κ_e)
-    Fep_val = -(A_ij(B, φ, γ_e, κ_e) - B_ij(B, φ, γ_e, κ_e) - C_ij(B, φ, γ_e, κ_e))*λ_κ(B, φ, γ_e, κ_e)
+    first_product = (A_ij(B, φ, γ_e, κ_e) + B_ij(B, φ, γ_e, κ_e) - C_ij(B, φ, γ_e, κ_e) - D_ij(B, φ, γ_e, κ_e))*λ_κ(B, φ, γ_e, κ_e)
+    Fep_val = dτdκ(B, φ, κ_e) - first_product
     return Fep_val
 end
 

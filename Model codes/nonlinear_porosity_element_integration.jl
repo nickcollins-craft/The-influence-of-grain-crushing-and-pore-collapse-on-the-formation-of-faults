@@ -7,6 +7,9 @@ using ProgressBars
 include("nonlinear_porosity_material_parameters.jl")
 include("nonlinear_porosity_model_functions.jl")
 
+# Print what we're doing
+println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_frac = ", p_frac)
+
 
 # Initialise the model, setting ε_crush to be ε_ref
 B, φ, γ_e, κ_e, σ_dot, γ_t_dot, κ_t_dot, stress_control_vector = initialise_system(ε_ref, p_frac, 3, B_nought, φ_nought, load_type, γ_t_dot_applied)
@@ -149,7 +152,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
 
 
         # Save everything
-        τ_vals[:, time_step] = τ(B, φ, γ_e)
+        τ_vals[:, time_step] = τ(B, φ, γ_e, κ_e)
         μ_vals[:, time_step] = μ(B, φ, κ_e)
         γ_e_vals[:, time_step] = γ_e
         γ_e_v_vals[time_step] = ε_v_e(γ_e)
@@ -165,7 +168,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         κ_t_dot_vals[:, time_step] = κ_t_dot
         κ_p_acc_vals[:, time_step] = κ_p_accumulated
         κ_t_acc_vals[:, time_step] = κ_t_accumulated
-        p_vals[time_step] = p(B, φ, γ_e)
+        p_vals[time_step] = p(B, φ, γ_e, κ_e)
         q_vals[time_step] = q(B, φ, γ_e, κ_e)
         B_vals[time_step] = B
         B_dot_vals[time_step] = B_dot_val

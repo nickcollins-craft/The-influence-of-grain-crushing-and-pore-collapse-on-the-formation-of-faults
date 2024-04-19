@@ -66,7 +66,7 @@
 	\dot{\gamma}_{ij}&=\frac{1}{3}\dot{\varepsilon}_{kk}\delta_{ij}+\dot{e}_{ij}, \label{gamma_dot_vol_dev}\\
 	\dot{\kappa}_{ij}&=\frac{1}{3}\dot{\kappa}_{kk}\delta_{ij}+\dot{z}_{ij}, \label{kappa_dot_vol_dev}
 	\end{align}
-	where $\delta_{ij}$ is the Kronecker delta, and $\dot{\varepsilon}_{kk}=\dot{\varepsilon}_{v}$.\\\\
+	where $\delta_{ij}$ is the Kronecker delta, $\dot{\varepsilon}_{kk}=\dot{\varepsilon}_{v}$ and $\dot{\kappa}_{kk}=\dot{\kappa}_{v}$.\\\\
 	The strain and curvature rates can be decomposed into elastic (recoverable) and plastic (nonrecoverable) parts within the framework of rate-independent plasticity:
 	\begin{align}
 	\dot{\gamma}_{ij}&=\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}, \label{gamma_dot_e_p}\\
@@ -120,7 +120,7 @@
 	\phi_{\textrm{min}}&=\alpha_{\textrm{lower}}(1-B)^{l_{\phi}}\exp({-l_{\phi}B}),\label{phi_min}\\
 	\phi_{\textrm{\textrm{Max}}}&=\alpha_{\textrm{upper}}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{phi_max}
 	\end{align}
-	where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are the lower and upper limiting porosities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally\notencc{They claim these expressions are better at high values of $B$ then those in \citet{Rubin2011}} .\\\\
+	where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are the lower and upper limiting porosities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally\notencc{They claim these expressions are better at high values of $B$ then those in \citet{Rubin2011}}.\\\\
 	In addition, we follow the methodology outlined in \citet{Tengattini2016} (specifically, the appendix) in specifying particular relationships between the porosity rates and those of the other state variables. We will advance two models. In the first, as is typically assumed for convenience in geomechanics, all changes to the porosity are assumed plastic (\textit{i.e.} $\dot{\phi}=\dot{\phi}^{p}$) and are related purely to the plastic volumetric strain rates. In the second, we adopt a more refined and physically realistic approach, where we recognise that elastic volumetric straining implies changes in the volume occupied by the grains, which in turn implies a change to the porosity, related to the elastic volumetric strain rates, and which thus must also be reversible (\textit{i.e.} elastic). Thus, in the general case we decompose the rate of change of the porosity into elastic and plastic parts:
 	\begin{equation}
 	\dot{\phi}=\dot{\phi}^{e}+\dot{\phi}^{p}, \label{phi_decomposition}
@@ -132,7 +132,7 @@
 	\end{align}
 	where $c$ is an expansion coefficient that depends on the elastic properties of the grains, as well as how much of the volume those grains occupy. In the case where we only allow plastic changes to the porosity, $c=0$. In the case where we allow elastic changes as well, we follow \citet{Tengattini2016} and take the approximation that $c\approx(2\nu_{g})^{\frac{1}{\phi}}$, where $\nu_{g}$ is the Poisson's ratio of the granular material. We also note that using the porosity as a thermodynamic state variable implies that we must also consider an energetic conjugate, $E_{\phi}$, in a similar fashion to $E_{B}$.
 	\subsection{Equilibrium and boundary conditions}\label{Equilibrium_and_boundary_conditions}
-	We consider a body $\mathcal{V}\in\mathbb{R}^{3}$, with a boundary $\partial\mathcal{V}$, a density $\rho$, and a moment of rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial\mathcal{V}_{D}$, with prescribed velocities $\bar{\dot{u}}_{i}$ and rotation rates $\bar{\dot{\omega}}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial\mathcal{V}_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. Body forces $f_{i}$ and body couples $\pi_{i}$ apply everywhere in $\mathcal{V}$.\\\\
+	We consider a body $\mathcal{V}\in\mathbb{R}^{3}$, with a boundary $\partial\mathcal{V}$, a density $\rho$, and a moment of micro-rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial\mathcal{V}_{D}$, with prescribed velocities $\bar{\dot{u}}_{i}$ and rotation rates $\bar{\dot{\omega}}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial\mathcal{V}_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. Body forces $f_{i}$ and body couples $\pi_{i}$ apply everywhere in $\mathcal{V}$.\\\\
 	By means of the principle of virtual power for the Cosserat continuum, applied on $\mathcal{V}$, we arrive at the equations of motion and equilibrium equations on $\mathcal{V}$, per \citet{Germain1973}:
 	\begin{equation}
 	\begin{cases}
@@ -181,7 +181,7 @@
 	\tau_{ij}&=\frac{\partial\Psi}{\partial \gamma_{ij}^{e}},\label{stress_relation_phi_p_only}\\
 	\mu_{ij}&=\frac{\partial\Psi}{\partial \kappa_{ij}^{e}},\label{couple_stress_relation_phi_p_only}
 	\end{align}
-	and we may also straightforwardly identify the energetic conjugates of $B$ and $\phi$ as
+	and we may also straightforwardly identify the energetic conjugates of $\phi$ and $B$ as
 	\begin{align}
 	E_{\phi}&=-\frac{p}{1-\phi},\label{E_phi_phi_p_only}\\
 	E_{B}&=-\frac{\partial\Psi}{\partial B}.\label{E_B_phi_p_only}
@@ -300,7 +300,8 @@
 	where $\bar{K}$ and $\bar{G}$ are analogous to the classical bulk and shear moduli, and $\bar{G}_{c}$, $\bar{L}$, $\bar{H}$ and $\bar{H}_{c}$ are additional Cosserat moduli. It should be noted that these stiffness tensors have the same structure as those for linear elasticity, but we label the stiffness parameters differently in order to highlight the distinction of the two models, and that the parameters are not necessarily measured in the same way.\\\\
 	The potential given in \eqref{nonlinear_Helmholtz} allows us to use \eqref{nonlinear_stress_relation}, \eqref{nonlinear_couple_relation}, \eqref{nonlinear_E_B_relation} and \eqref{nonlinear_E_phi_relation} to obtain our kinetic variables:
 	\begin{align}
-	\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}=(1-\phi)^{3}(1-\theta_{\gamma}B)\left(\frac{\varepsilon_{v}^{e}}{\varepsilon^{\textrm{ref}}}\right)C_{ijkl}^{el}\gamma_{kl}^{e},\label{nonlinear_tau}\\
+	\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}-c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij},\\
+	 &=(1-\phi)^{3}\left[(1+c\varepsilon_{v}^{e})\left(1-\theta_{\gamma}B\right)\left(\frac{\varepsilon_{v}^{e}}{\varepsilon^{\textrm{ref}}}\right)C_{ijkl}^{el}\gamma_{kl}^{e}+\frac{3}{2}\left(1-\theta_{\kappa}B\right){d_{\textrm{Max}}}^{2}c\kappa_{v}^{e}D_{ijkl}^{el}\kappa_{kl}^{e}\right],\label{nonlinear_tau}\\
 	\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}=(1-\phi)^{3}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e},\label{nonlinear_mu}\\
 	E_{B}&=-\frac{\partial\Psi}{\partial B}=(1-\phi)^{3}\left(\frac{\theta_{\gamma}}{3}\left(\frac{\varepsilon_{v}^{e}}{\varepsilon^{\textrm{ref}}}\right)C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{\theta_{\kappa}}{2}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\label{nonlinear_E_B}\\
 	E_{\phi}&=-\left(\frac{p}{1-\phi}+\frac{\partial\Psi}{\partial\phi}\right),\nonumber\\
@@ -316,12 +317,12 @@
 	\end{align}
 	for the linear elastic model, where the torsional stiffness $L=0$.
 	\subsubsection{Nonlinear porosity-dependent elasticity}\label{nonlinear_calibration}
-	\notencc{This bit may be removed, just putting it here so I know what I'm doing}We do a Legendre transform at $B=0$, $\phi=\phi^{\textrm{ref}}$ and $\varepsilon_{v}^{e}=\varepsilon^{\textrm{ref}}_{v}$ to get
+	\notencc{This bit may be removed, just putting it here so I know what I'm doing}We do a Legendre transform at $B=0$, $\phi=\phi^{\textrm{ref}}$ and $\varepsilon_{v}^{e}=\varepsilon^{\textrm{ref}}_{v}$ to get\notencc{This has to be checked/redone in light of the changes to the stress that I made. I really need to read up on the L.T. to see whether I am specifically subtracting $\tau_{ij}\gamma_{ij}^{e}$ or $\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\gamma_{ij}^{e}$}
 	\begin{align}
-		\Gamma&=\Psi-\sigma_{ij}\gamma_{ij}^{e}-\mu_{ij}\kappa_{ij},\nonumber\\
+		\Gamma&=\Psi-\tau_{ij}\gamma_{ij}^{e}-\mu_{ij}\kappa_{ij},\nonumber\\
 		 &=(1-\phi^{\textrm{ref}})^{3}\left(\frac{1}{3}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right)-(1-\phi^{\textrm{ref}})^{3}C_{ijkl}^{el}\gamma_{kl}^{e}\gamma_{ij}^{e}-(1-\phi^{\textrm{ref}})^{3}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e}\kappa_{ij},\nonumber\\
 		 &=(1-\phi^{\textrm{ref}})^{3}\left(-\frac{2}{3}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}-\frac{1}{2}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\nonumber\\
-		 &=-\frac{1}{(1-\phi^{\textrm{ref}})^{3}}\left(\frac{2}{3}{C^{el}_{ijkl}}^{-1}\tau_{ij}\tau_{jk}+\frac{1}{2{d_{Max}}^{2}}{D^{el}_{ijkl}}^{-1}\mu_{ij}\mu_{kl}\right),\label{Gibbs_tau_mu}
+		 &=-\frac{1}{(1-\phi^{\textrm{ref}})^{3}}\left(\frac{2}{3}{C^{el}_{ijkl}}^{-1}\tau_{ij}\tau_{jk}+\frac{1}{2{d_{\textrm{Max}}}^{2}}{D^{el}_{ijkl}}^{-1}\mu_{ij}\mu_{kl}\right),\label{Gibbs_tau_mu}
 	\end{align}
 	\notencc{I hope this is a legitimate way of doing the Legendre transform and I don't also have to transform the $\phi$s into $E_{\phi}$s, because that could be ugly}where $\Gamma$ is the Gibbs free energy, and ${C^{el}_{ijkl}}^{-1}$ and ${D^{el}_{ijkl}}^{-1}$ are the Cosserat linear elastic compliance tensors. In a similar spirit to the linear model, we assert that we can also write this energy as
 	\begin{equation}
@@ -344,7 +345,7 @@
 	\end{align}
 	Once again, we set the value of the torsional stiffness $\bar{L}=0$.
 	\subsection{Plastic multiplier}\label{Plastic_multiplier}
-	In order to close the model, the plastic multiplier $\lambda$ must be specified. This is achieved by enforcing the consistency condition \textit{i.e.} $y=\dot{y}=0$ for continued inelastic loading. The appropriate substitutions of the evolution rules followed by rearrangement result in an expression for $\lambda$, that is too long to be written explicitly here.\notencc{I had a section on $h^{2}$plasticity here that I took out. I think I managed to develop a way to make it work with a predictor-corrector method, but then I realised that proving that its a legitimate thing to do is probably a very substantial computational mechanics paper in its own right (and maybe it isn't legitimate, I haven't proved anything!)}
+	In order to close the model, the plastic multiplier $\lambda$ must be specified. This is achieved by enforcing the consistency condition \textit{i.e.} $y=\dot{y}=0$ for continued inelastic loading. The appropriate substitutions of the evolution rules followed by rearrangement result in an expression for $\lambda$, that is too long to be written explicitly here.
 	\subsection{Incremental constitutive response}\label{Incremental_constitutive_response}
 	While the model is closed by calculating $\lambda$, it is convenient to write an expression for the incremental constitutive response, taking into account the appropriate cross-couplings between stresses and couple-stresses with the strain and curvature rates. We make a linear decomposition of $\lambda$:
 	\begin{equation}
@@ -362,16 +363,40 @@
 	\end{bmatrix},
 	\label{incremental_constitutive_partial_tensors}
 	\end{equation}
+	where in the linear model we have
+	\begin{align}
+	E_{ijkl}^{ep}&=\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}-\lambda_{kl}^{\gamma}\left(A_{ij}-B_{ij}\right),\label{Eep_linear}\\
+	F_{ijkl}^{ep}&=-\lambda_{kl}^{\kappa}\left(A_{ij}-B_{ij}\right),\label{Fep_linear}\\
+	K_{ijkl}^{ep}&=-\lambda_{kl}^{\gamma}\left(C_{ij}-D_{ij}\right),\label{Kep_linear}\\
+	M_{ijkl}^{ep}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}-\lambda_{kl}^{\kappa}\left(C_{ij}-D_{ij}\right)\label{Mep_linear}.
+	\end{align}
+	and
+	\begin{align}
+		A_{ij}&=\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\tau_{kl}},\label{A_ij_linear}\\
+		B_{ij}&=\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}},\label{B_ij_linear}\\
+		C_{ij}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}},\label{C_ij_linear}\\
+		D_{ij}&=\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}},\label{D_ij_linear}
+	\end{align}
+	while in the nonlinear model we have
+	\begin{align}
+		E_{ijkl}^{ep}&=\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\lambda_{kl}^{\gamma}\left(A_{ij}+B_{ij}-C_{ij}-D_{ij}\right),\label{Eep_nonlinear}\\
+		F_{ijkl}^{ep}&=-\lambda_{kl}^{\kappa}\left(A_{ij}+B_{ij}-C_{ij}-D_{ij}\right),\label{Fep_nonlinear}\\
+		K_{ijkl}^{ep}&=\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\lambda_{kl}^{\gamma}\left(E_{ij}+F_{ij}-G_{ij}-H_{ij}\right),\label{Kep_nonlinear}\\
+		M_{ijkl}^{ep}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}-\lambda_{kl}^{\kappa}\left(E_{ij}+F_{ij}-G_{ij}-H_{ij}\right)\label{Mep_nonlinear}.
+	\end{align}
 	where
 	\begin{align}
-	E_{ijkl}^{ep}&=\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}\right)\left(1-\lambda_{mn}^{\gamma}\frac{\partial y_{\Phi}}{\partial\tau_{mn}}\right)+\lambda_{kl}^{\gamma}\left(\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial y_{\Phi}}{\partial E_{\phi}}+\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right),\label{Eep}\\
-	F_{ijkl}^{ep}&= -\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}\right)\lambda_{mn}^{\kappa}\frac{\partial y_{\Phi}}{\partial\tau_{mn}}+\lambda_{kl}^{\kappa}\left(\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial y_{\Phi}}{\partial E_{\phi}}+\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right),\label{Fep}\\
-	K_{ijkl}^{ep}&=-\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\lambda_{mn}^{\gamma}\frac{\partial y_{\Phi}}{\partial\mu_{mn}}+\lambda_{kl}^{\gamma}\left(\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial y_{\Phi}}{\partial E_{\phi}}\right)+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}\left(1-\lambda_{mn}^{\gamma}\frac{\partial y_{\Phi}}{\partial\tau_{mn}}\right),\label{Kep}\\
-	M_{ijkl}^{ep}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\left(1-\lambda_{mn}^{\kappa}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}\right)+\lambda_{kl}^{\kappa}\left(\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial y_{\Phi}}{\partial E_{\phi}}\right)-\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\delta_{kl}\lambda_{mn}^{\kappa}\frac{\partial y_{\Phi}}{\partial\tau_{mn}}\label{Mep}.
+		A_{ij}&=\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\tau_{kl}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\tau_{kl}},\label{A_ij_nonlinear}\\
+		B_{ij}&=\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}},\label{B_ij_nonlinear}\\
+		C_{ij}&=\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}},\label{C_ij_nonlinear}\\
+		D_{ij}&=\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial y_{\Phi}}{\partial E_{\phi}},\label{D_ij_nonlinear}\\
+		E_{ij}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}},\label{E_ij_nonlinear}\\
+		F_{ij}&=\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\tau_{kl}},\label{F_ij_nonlinear}\\
+		G_{ij}&=\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}},\label{G_ij_nonlinear}\\
+		H_{ij}&=\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial y_{\Phi}}{\partial E_{\phi}},\label{H_ij_nonlinear}.
 	\end{align}
-	\notencc{These need to be redone, probably using the $A_{ij}$ notation that I use in the code, and also done separately for the linear and nonlinear models.} 
 	\section{Numerical method}
-	While the plastic multiplier is in-principle calculable analytically, in practice it is quite onerous, and doing so renders implicit numerical methods unworkably slow. While for the linear elastic model, this is not a particular difficulty, as reliable implementations of higher-order explicit methods can be straightforwardly implemented through packages such as DifferentialEquations.jl \citep{Rackauckas2017}, the nonlinear porosity-dependent model can only be solved explicitly under strain-control. In the event that some entries are under stress control, the model must strictly be solved implicitly, and as such, using the analytical value of $\lambda$ becomes unworkable. We thus make use of a predictor-corrector method, where the value of $\lambda$ is determined numerically to be that which best satisfies a minimisation problem.\notencc{There's a section giving proper details of the numerical method here, but in the interests of not delaying sending it to you any longer I've just commented it out rather than figure out the best way of re-writing it so it makes sense to anyone other than me. The gist is standard predictor-corrector, use the current state values to calculate the flow rules and then use a minimisation solver to find the value of $\lambda$ and the elastic strains in the stress-controlled entries that balance the problem out.}
+	While the plastic multiplier is in-principle calculable analytically (and indeed we ultimately do so to calculate the terms in \eqref{incremental_constitutive_partial_tensors}), in practice it is quite onerous, and doing so renders implicit numerical methods unworkably slow. In the event that some entries are under stress control, the model must strictly be solved implicitly as explicit methods will fail to respect the stress rate conditions. We thus make use of a predictor-corrector method, where the value of $\lambda$ is determined numerically to be that which best satisfies a minimisation problem.\notencc{There's a section giving proper details of the numerical method here, but in the interests prioritising that which it's important for you to see I've just commented it out rather than figure out the best way of re-writing it so it makes sense to anyone other than me. The gist is standard predictor-corrector, use the current state values to calculate the flow rules and then use a minimisation solver to find the value of $\lambda$ and the elastic strains in the stress-controlled entries that balance the problem out.}
 	\begin{comment}
 	\subsection{Elastic predictor}\label{Elastic_predictor}
 	The first step of the predictor-corrector system is to make an elastic prediction of the state variables. We first construct our generalised stress and strain vectors:
@@ -465,7 +490,7 @@ where $\rho_{s}$ is the mass density of the grains \citep{Vardoulakis1995}. We a
 \begin{equation}
 I=\frac{\pi}{60}(1-\phi)(1-\theta_{I}B)\rho_{s}{d_{\textrm{Max}}}^{5}. \label{I_def}
 \end{equation}
-The governing equations \eqref{linear_momentum_balance} and \eqref{angular_momentum_balance} are satisfied by the full kinematic fields, as well as the homogeneous solution. Thus, by subtraction they must also be satisfied by the perturbation terms. We assume the body forces do not experience any perturbation and so do not appear in the perturbative part of the balance equations. \notencc{Is this a reasonable thing to say to remove these from consideration in the below equations?}\\ Hence, we may insert the incremental constitutive relationships \eqref{incremental_constitutive_partial_tensors} and the definitions of the strain and curvature rates \eqref{compact_strain_rate} and \eqref{compact_curvature_rate} into \eqref{linear_momentum_balance} and \eqref{angular_momentum_balance} to obtain
+The governing equations \eqref{linear_momentum_balance} and \eqref{angular_momentum_balance} are satisfied by the full kinematic fields, as well as the homogeneous solution. Thus, by subtraction they must also be satisfied by the perturbation terms. We assume the body forces do not experience any perturbation and so do not appear in the perturbative part of the balance equations. \notencc{Is this a reasonable thing to say to remove these from consideration in the below equations?} Hence, we may insert the incremental constitutive relationships \eqref{incremental_constitutive_partial_tensors} and the definitions of the strain and curvature rates \eqref{compact_strain_rate} and \eqref{compact_curvature_rate} into \eqref{linear_momentum_balance} and \eqref{angular_momentum_balance} to obtain
 \begin{align}
 E_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+F_{ijkl}^{ep}\tilde{\omega}^{c}_{k,lj}-\rho\ddot{\tilde{u}}_{i}&=0,\label{unsolved_momentum}\\ 
 K_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+M_{ijkl}^{ep}\tilde{\omega}^{c}_{k, lj}-\epsilon_{ijk}\left(E_{jklo}^{ep}\left(\tilde{u}_{l,o}+\epsilon_{lor}\tilde{\omega}^{c}_{r}\right)+F_{jklo}^{ep}\tilde{\omega}^{c}_{l,o}\right)-I_{ij}\ddot{\tilde{\omega}}^{c}_{j}&=0. \label{unsolved_rotation_momentum}
@@ -476,9 +501,9 @@ U_{i}^{\star}(x_{j},t)&=\bar{U}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda} x_{j}n_
 \Omega_{i}^{\star}(x_{j},t)&=\bar{\Omega}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda}x_{j}n_{j}}, \label{solution_omega_time_space}
 \end{align}
 where $\bar{U}_{i}\in\mathbb{R}$ and $\bar{\Omega}_{i}\in\mathbb{R}$ are the components of the vectors of coefficients, $\beta\in\mathbb{C}$ is the Lyapunov exponent, $\rm{i}^{2}=-1$ defines the imaginary unit, $\Lambda\in(0,\infty)$ is the perturbation wavelength, $n_{j}\in[0,1]$ the components of the polarisation vector and $U_{i}^{\star}(x_{j},t)\in\mathbb{R}$ and $\Omega_{i}^{\star}(x_{j},t)\in\mathbb{R}$ are the components of the vectors that contain the unknown perturbation fields.\\\\
-We may insert \eqref{solution_u_time_space} and \eqref{solution_omega_time_space} into \eqref{unsolved_momentum} and \eqref{unsolved_rotation_momentum} to obtain two sets of equations that may be re-written in terms of a matrix acting on the coefficient vectors $\bar{U}_{i}$ and $\bar{\Omega}_{i}$. We are concerned with when this matrix becomes singular, requiring us to calculate the determinant. Doing so results in a characteristic polynomial in $\beta$, with coefficients that vary with $\Lambda$ and $n_{j}$. The roots of the polynomial characterise the overall behaviour of the system. If the root of the polynomial in $\beta$ has negative real part, the homogeneous system is stable as the perturbation dissipates with time. If the root is complex with a positive real part, there is an oscillation, also known as a flutter instability. Typically we would expect the oscillation to cycle between loading and unloading, but as the model unloads into the stable elastic region, it is unclear if we may draw any strong conclusions from such a result \notencc{N.B. Maybe these oscillations are the basis for the wandering shear bands in the previous model. I will track the imaginary part to see if it does anything.}. If the root is real with positive real part, the perturbation grows in time as the homogeneous system is unstable. Hence, a bifurcation from the unstable homogeneous system to a stable perturbation-dominated system occurs. When the real part of the root is equal to zero, we cannot conclude anything.\\\\
+We may insert \eqref{solution_u_time_space} and \eqref{solution_omega_time_space} into \eqref{unsolved_momentum} and \eqref{unsolved_rotation_momentum} to obtain two sets of equations that may be re-written in terms of a matrix acting on the coefficient vectors $\bar{U}_{i}$ and $\bar{\Omega}_{i}$. We are concerned with when this matrix becomes singular, requiring us to calculate the determinant. Doing so results in a characteristic polynomial in $\beta$, with coefficients that vary with $\Lambda$ and $n_{j}$. The roots of the polynomial characterise the overall behaviour of the system. If the root of the polynomial in $\beta$ has negative real part, the homogeneous system is stable as the perturbation dissipates with time. If the root is complex with a positive real part, there is an oscillation, also known as a flutter instability. Typically we would expect the oscillation to cycle between loading and unloading, but as the model unloads into the stable elastic region, it is unclear if we may draw any strong conclusions from such a result. If the root is real with positive real part, the perturbation grows in time as the homogeneous system is unstable. Hence, a bifurcation from the unstable homogeneous system to a stable perturbation-dominated system occurs. When the real part of the root is equal to zero, we cannot conclude anything.\\\\
 Given a particular set of state variables describing the system, we search over a range of wavelengths $\Lambda$ and orientations $n_{j}$ to find the largest value of real positive $\beta$, corresponding to the fastest growing perturbation. The wavelength at which this occurs is denoted $\Lambda_{\textrm{Max}}$, which we interpret as the width of the shear band.\notencc{Maybe the width of the shear band should be $\Lambda_{\textrm{Max}}/2$????}\\\\
-Numerically, we perform the optimisation using the NLopt software package \citep{NLopt} in the Julia programming language \citep{Bezanson2017}, in particular using the gradient-free Nelder--Mead algorithm \citep{Nelder1965}\notencc{This may change, in particular I may end up autodiffing these, but for the time being this works sufficiently}, other than in the case of the general problem (where we do not presuppose any simplifications on the orientation of the shear band), in which case we use the COBYLA algorithm \citep{Powell1994,Powell1998} \notencc{Again, subject to change, also I haven't actually used the fully general code for any of the simulations I did (which may be wrong, depending on your feedback)} (which is also gradient-free) to enforce the constraint that ${n_{1}}^{2}+{n_{2}}^{2}+{n_{3}}^{2}=1$.\notencc{Maybe I will move this section to later, given it is very practical}\\\\
+Numerically, we perform the optimisation using the NLopt software package \citep{NLopt} in the Julia programming language \citep{Bezanson2017}, in particular using the gradient-free Nelder--Mead algorithm \citep{Nelder1965}\notencc{This may change, in particular I may end up autodiffing these, but for the time being this works sufficiently}, other than in the case of the general problem (where we do not presuppose any simplifications on the orientation of the shear band), in which case we use the COBYLA algorithm \citep{Powell1994,Powell1998} \notencc{Again, subject to change, also I haven't actually used the fully general code for any of the simulations I did (which may be wrong, depending on your feedback)} (which is also gradient-free) to enforce the constraint that ${n_{1}}^{2}+{n_{2}}^{2}+{n_{3}}^{2}=1$. We allow the algorithm to make 25 iterations, to have a tolerance in the objective function of $1\times10^{-11}$ and a tolerance in the optimisation variables of $1\times10^{-5}$\notencc{I'm not sure that these two tolerances can be jointly satisfied (i.e. it may just take the looser one), I will investigate}\\\\
 Finally, we emphasise that this analysis is only strictly valid up to and including the moment of localisation, as we are assuming a bifurcation from a homogeneous state, and once the shear band appears this is no longer the case. However, the results can be taken as indicative of the expected future behaviour of the system, as the shear band system is still relatively close to the homogeneous system in the state-space.
 \section{Parameter values}\label{Parameter values}
 In order to more easily compare the behaviour of the two new models we have proposed above with the model specified in \citet{Collins-Craft2020}, we must make some choices in how we calibrate the systems. Firstly, it should be noted that unless otherwise stated, all integrations are performed from initial values of $B=0$ (for all models) and $\chi=0.5$ (for the new models), and the material parameters are chosen assuming these initial values. For the model specified in \citet{Collins-Craft2020}, we will use the calibrated values in that paper, with the exception of setting the coupling angle $\omega=45^{\circ}$ to have a system that is balanced between grain crushing and pore collapse, and setting the constant bulk density to be equivalent to the initial bulk density obtained with the porous models. The parameters of this model are contained in Table~\ref{original_CBM_material_constansts}:
@@ -544,13 +569,14 @@ which for our chosen values gives $\bar{K}=259389.9$. Once again maintaining the
 		$E_c$ & 4.65 & MPa & & & & & \\
 		$M$ & 1.7 & & & & & &\\
 		$\zeta$ & 0.5 & & & & & &\\ 
+		$\nu_{g}$ & 0.17 & & & & & &\\
 		\hline
 	\end{tabular}
 	\caption{List of material constants for nonlinear elasticity.}
 	\label{nonlinear_material_constants}
 \end{table}
 \section{Loading simulations}\label{loading_simulations}
-All simulations start from initial values of $B=0$ and $\chi=0.5$, unless $\chi$ is the property is being varied. The elastic strains are initialised in each model to have $\gamma_{11}^{e}=\gamma_{22}^{e}=\gamma_{33}^{e}$ and all of the simulations go to 0.2 strain (in the relevant strain entry), the notional time of loading is 80~s and the time step size is 0.05~s, with the exception of the simulations of drained triaxial loading with $\chi=0$ and $\zeta=0$ in the linear model, which use 0.01~s time steps for reasons of numerical stability. The initial confining stress is taken to be equal to 0.3 times $p^{\textrm{crush}}$, the confining stress that causes grain crushing at $B=0$, unless the initial confining stress is the property being varied.
+All simulations start from initial values of $B=0$ and $\chi=0.5$, unless $\chi$ is the property is being varied. The elastic strains are initialised in each model to have $\gamma_{11}^{e}=\gamma_{22}^{e}=\gamma_{33}^{e}$ and all of the simulations add 0.2 strain (in the relevant strain entry) to the initial value, the notional time of loading is 80~s and the time step size is 0.05~s, with the exception of the simulations of drained triaxial loading with $\chi=0$ and $\zeta=0$ in the linear model, which use 0.01~s time steps for reasons of numerical stability. The initial confining stress is taken to be equal to 0.3 times $p^{\textrm{crush}}$, the confining stress that causes grain crushing at $B=0$, unless the initial confining stress is the property being varied.
 \subsection{Constant volume shearing}
 In this load condition, $\dot{\gamma}_{12}=\dot{\gamma}_{21}$, with all other strain and curvature rates being held constant. For the localisation analysis, we assume a horizontal shear band and set $n_{1}=1$ and $n_{2}=n_{3}=0$.
 \subsubsection{Linear elastic model}
@@ -728,7 +754,7 @@ In this model, we observe qualitatively similar behaviour to that exhibited by t
 	\caption{The localisation behaviour of the nonlinear porosity-dependent elasticity model under constant confining stress shearing, varying the initial confining pressure. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
 	\label{fig:constant_confining_stress_nonlinear_p_variation_bif}
 \end{figure}
-In this case, we see that the lower confining stress system localises at a moderately sized horizontal band before rapidly narrowing, then steadily broadening again until it completely delocalises. The higher confining stress system by contrast takes more strain to trigger localisation, starts with an extremely narrow band before broadening slightly and then remaining at a constant width. However, the preferred band orientation changes almost continuously after localisation, and it is not clear what effect this would have mechanically on the global system\notencc{At least, not clear to me!} Once again, we observe some imaginary components prior to localisation, but nothing immediately afterwards, and so we expect no oscillations in our bands.\\\\
+In this case, we see that the lower confining stress system localises at a moderately sized horizontal band before rapidly narrowing, then steadily broadening again until it completely delocalises. The higher confining stress system by contrast takes more strain to trigger localisation, starts with an extremely narrow band before broadening slightly and then remaining at a constant width. However, the preferred band orientation changes almost continuously after localisation, and it is not clear what effect this would have mechanically on the global system.\notencc{At least, not clear to me!} Once again, we observe some imaginary components prior to localisation, but nothing immediately afterwards, and so we expect no oscillations in our bands.\\\\
 Then, we again study the sensitivity to the initial relative porosity $\chi_{0}$ on our system.
 \begin{figure}[H]
 	\centering
@@ -759,7 +785,7 @@ Again we observe qualitatively similar behaviour between the systems, with the t
 	\caption{The localisation behaviour of the nonlinear porosity-dependent elasticity model under constant confining stress shearing, varying the tendency to dilate. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
 	\label{fig:constant_confining_stress_nonlinear_zeta_variation_bif}
 \end{figure}
-Here, we observe qualitatively different behaviour. The $\zeta=0$ system follows the now well-established localisation--delocalisation pattern, while the other two systems show moderately wide shear bands oriented vertically.\notencc{My comment above applies here too}.
+Here, we observe qualitatively different behaviour. The $\zeta=0$ system follows the now well-established localisation--delocalisation pattern, while the other two systems show moderately wide shear bands oriented vertically.\notencc{My comment above applies here too}
 \subsubsection{Comparison between the original, linear and nonlinear models}
 We again compare the original Cosserat Breakage Mechanics model with the linear and nonlinear models developed in this paper. Starting by considering with the system at $p_{0}=0.3p^{\textrm{crush}}$, shown in \figref{fig:constant_confining_stress_0.3_localisation_comparison}:
 \begin{figure}[H]
@@ -889,7 +915,7 @@ No good!\notencc{You get the idea} Then, comparing the systems at $p_{0}=0.7p^{\
 \end{figure}
 Also no good, but in a different way!\notencc{Ultimately none of the localisation analyses came out reasonably (to my eye) for this load case, which makes me lean towards thinking it wants to produce a compaction band and can't.}
 \subsection{Undrained triaxial compression}
-In this load condition, $\dot{\gamma}_{11}$ is positive and $\dot{\gamma}_{22}=\dot{\gamma_{33}}=-\dot{\gamma}_{11}$, with all other strain and curvature rates being held constant. For the localisation analysis, we assume a band that is has identical components in the $n_{2}$ and $n_{3}$ plane, giving $n_{2}=n_{3}=\sqrt{\frac{1}{2}(1-{n_{1}}^{2})}$\notencc{I ran the general code (one that allows free $n_{1}$ and $n_{2}$ for the linear model with $p=0.3p^{\textrm{crush}})$, it also didn't localise, but I can redo that analysis for all cases if you think this load condition is worth pursuing and the previous simplifying assumption is wrong}. We again consider here only the positive root.
+In this load condition, $\dot{\gamma}_{11}$ is positive and $\dot{\gamma}_{22}=\dot{\gamma}_{33}=-\frac{1}{2}\dot{\gamma}_{11}$, with all other strain and curvature rates being held constant. For the localisation analysis, we assume a band that is has identical components in the $n_{2}$ and $n_{3}$ plane, giving $n_{2}=n_{3}=\sqrt{\frac{1}{2}(1-{n_{1}}^{2})}$\notencc{I ran the general code (one that allows free $n_{1}$ and $n_{2}$ for the linear model with $p=0.3p^{\textrm{crush}})$, it also didn't localise, but I can redo that analysis for all cases if you think this load condition is worth pursuing and the previous simplifying assumption is wrong}. We again consider here only the positive root.
 \subsubsection{Linear elastic model}
 We repeat the analyses of the previous sections. Varying $p$:
 \begin{figure}[H]
@@ -999,5 +1025,136 @@ It is hardly surprising that we see no localisation at this low confining stress
 	\caption{The localisation behaviour of the three models under undrained triaxial compression at $p_{0}=0.7p^{\textrm{crush}}$. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
 	\label{fig:undrained_triaxial_0.7_localisation_comparison}
 \end{figure}
-Here, we see that the linear and nonlinear models both have very brief-lived localisations that rotate their preferred direction, before delocalising, while the original model shows no localisation whatsoever.
+Here, we see that the linear and nonlinear models both have very brief-lived localisations that rotate their preferred direction, before delocalising, while the original model shows no localisation whatsoever.\notencc{I wonder whether we would see localisation in this condition if we had $L>0$, or if it's inherent to this condition that Cosserat won't pick up anything.}
+\subsection{Drained triaxial compression}
+In this load condition, $\dot{\gamma}_{11}$ is positive and $\dot{\tau}_{22}=\dot{\tau}_{33}=0$, with all other strain and curvature rates being held constant. For the localisation analysis, we assume a band that is has identical components in the $n_{2}$ and $n_{3}$ plane, giving $n_{2}=n_{3}=\sqrt{\frac{1}{2}(1-{n_{1}}^{2})}$\notencc{I haven't run this load condition under the general code, seeing as we get localisation using the previous assumption, but I can if you want}. We again consider here only the positive root.
+\subsubsection{Linear elastic model}
+We repeat the analyses of the previous sections. Varying $p$:
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/linear_p_sensitivity_mechanical.pdf}
+	\caption{The simulation of the linear elastic model under drained triaxial compression, varying the initial confining pressure. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
+	\label{fig:drained_triaxial_linear_p_variation_mech}
+\end{figure}
+In \figref{fig:drained_triaxial_linear_p_variation_mech} that the behaviour between the two initial confining stress cases is qualitatively similar, with the higher initial confining stress showing greater apparent softening. We can examine the differences in localisation behaviour, shown in \figref{fig:drained_triaxial_linear_p_variation_mech}
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/linear_p_sensitivity_bifurcation.pdf}
+	\caption{The localisation behaviour of the linear elastic model under drained triaxial compression, varying the initial confining pressure. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:drained_triaxial_linear_p_variation_bif}
+\end{figure}
+We see that we the lower confining stress produces a relatively narrow shear band at a small angle to the horizontal which very gradually rotates its preferred orientation, while the high confining stress condition produces a perfectly horizontal band at $\Lambda=d_{\min}$, which is as low as we allow our wavelength search to go\notencc{Now this is definitely a compaction band! Which is good in a sense, as that's what you see experimentally at higher confining pressures, so the analysis would seem to be working, even if Cosserat definitely can't get these bands.}.\\\\
+Next, we study the sensitivity to the initial relative porosity $\chi_{0}$, varying from our calibrated value of $\chi_{0}=0.5$ to $\chi_{0}=0$ and $\chi_{0}=1$.
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/linear_chi_sensitivity_mechanical.pdf}
+	\caption{The simulation of the linear elastic model under drained triaxial compression, varying the initial relative porosity. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
+	\label{fig:drained_triaxial_linear_chi_variation_mech}
+\end{figure}
+\figref{fig:drained_triaxial_linear_chi_variation_mech} shows that changes to $\chi_{0}$ induce substantial changes to the sharpness of the softening, with denser systems showing more dramatic apparent softening, and the loosest system appears to be continuously slightly hardening.\\\\
+We can once again study the localisation behaviour of the different systems in \figref{fig:drained_triaxial_linear_chi_variation_bif}.
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/linear_chi_sensitivity_bifurcation.pdf}
+	\caption{The localisation behaviour of the linear elastic model under drained triaxial compression, varying the initial relative porosity. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:drained_triaxial_linear_chi_variation_bif}
+\end{figure}
+We observe three very different behaviours in the system. The loosest system localises into a horizontal compaction band, before at a certain point changing to a shear band at a small angle to the horizontal. The medium density system is consistently a shear band of a few millimetres width, while the densest system forms a shear band at a slightly higher angle that steadily increases in width before dramatically accelerating the width and delocalising completely.\\\\
+Next, we study the sensitivity to the material parameter indicating tendency to dilate $\zeta$, varying from our calibrated value of $\zeta=0.5$ to $\zeta=0$ and $\zeta=1$.
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/linear_zeta_sensitivity_mechanical.pdf}
+	\caption{The simulation of the linear elastic model under drained triaxial compression, varying the tendency to dilate. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
+	\label{fig:drained_triaxial_linear_zeta_variation_mech}
+\end{figure}
+Here in \figref{fig:drained_triaxial_linear_zeta_variation_mech}, we once again observe qualitatively similar behaviour between the systems, with the degree of apparent softening controlled by $\zeta$, where systems that have a greater tendency to dilate show more apparent softening. We study the localisation behaviour in \figref{fig:drained_triaxial_linear_zeta_variation_bif}.
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/linear_zeta_sensitivity_bifurcation.pdf}
+	\caption{The localisation behaviour of the linear elastic model under drained triaxial compression, varying the tendency to dilate. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:drained_triaxial_linear_zeta_variation_bif}
+\end{figure}
+Here, we observe very similar localisation behaviour for all the systems, with the consistent pattern being a band that localises to a width of about a millimetre before steadily broadening and gradually rotating to a slightly higher angle to the horizontal.
+\subsubsection{Nonlinear porosity-dependent elasticity model}
+We once again vary the initial confining stress over 0.3 and 0.7 times the initial crushing pressure, shown in \figref{fig:drained_triaxial_nonlinear_p_variation_mech}.
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/nonlinear_p_sensitivity_mechanical.pdf}
+	\caption{The simulation of the nonlinear porosity-dependent elasticity model under drained triaxial compression, varying the initial confining pressure. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
+	\label{fig:drained_triaxial_nonlinear_p_variation_mech}
+\end{figure}
+The behaviour shown in \figref{fig:drained_triaxial_nonlinear_p_variation_mech} is once again qualitatively similar, with the higher confining stress system showing more pronounced apparent softening before hardening more rapidly. Checking the localisation:
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/nonlinear_p_sensitivity_bifurcation.pdf}
+	\caption{The localisation behaviour of the nonlinear porosity-dependent elasticity model under drained triaxial compression, varying the initial confining pressure. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:drained_triaxial_nonlinear_p_variation_bif}
+\end{figure}
+The high confining stress system maintains a horizontal band, but oscillates the width between $d_{\textrm{min}}$ and $\Lambda_{\textrm{Max}}$, the largest wavelength we let our optimisation solver search to. The lower confining pressure system starts with a horizontal band at $d_{\textrm{min}}$ before at a certain point oscillating the thickness rapidly while maintaining a relatively consistent angle\notencc{My interpretation of this is that the system wants to do a compaction band and the solver is struggling to resolve this}.\\\\
+Then, we again study the sensitivity to the initial relative porosity $\chi_{0}$ on our system.
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/nonlinear_chi_sensitivity_mechanical.pdf}
+	\caption{The simulation of the nonlinear porosity-dependent elasticity model under drained triaxial compression, varying the initial relative porosity. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
+	\label{fig:drained_triaxial_nonlinear_chi_variation_mech}
+\end{figure}
+In \figref{fig:drained_triaxial_nonlinear_chi_variation_mech} we again see that higher $\chi_{0}$ leads to more to grain crushing, but also noticeably more apparently softening.\\\\
+We can once again study the localisation behaviour of the different systems in \figref{fig:drained_triaxial_linear_chi_variation_bif}.
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/nonlinear_chi_sensitivity_bifurcation.pdf}
+	\caption{The localisation behaviour of the nonlinear porosity-dependent elasticity model under drained triaxial compression, varying the initial relative porosity. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:drained_triaxial_nonlinear_chi_variation_bif}
+\end{figure}
+Difficult to interpret!\notencc{Again I think this is the system wanting to do a compaction band and the solver freaking out.}.\\\\
+Again, we study the sensitivity to the material parameter indicating tendency to dilate $\zeta$.
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/nonlinear_zeta_sensitivity_mechanical.pdf}
+	\caption{The simulation of the nonlinear porosity-dependent elasticity model under drained triaxial compression, varying the tendency to dilate. (a) The breakage state variable against change in shear strain. (b) The shear stress in the direction of shearing against change in shear strain. (c) The porosity against change in shear strain. (d) The relative porosity against change in shear strain. (e) The triaxial deviator stress against change in shear strain. (f) The triaxial deviator stress against mean stress.}
+	\label{fig:drained_triaxial_nonlinear_zeta_variation_mech}
+\end{figure}
+Here, we observe qualitatively similar behaviour between the systems, with the three systems visibly converging towards the same state, and the systems with greater tendency to dilate showing more apparent softening. We study the localisation behaviour in \figref{fig:drained_triaxial_nonlinear_zeta_variation_bif}.
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/nonlinear_zeta_sensitivity_bifurcation.pdf}
+	\caption{The localisation behaviour of the nonlinear porosity-dependent elasticity model under drained triaxial compression, varying the tendency to dilate. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:drained_triaxial_nonlinear_zeta_variation_bif}
+\end{figure}
+It's still weird!\notencc{As above}.
+\subsubsection{Comparison between the original, linear and nonlinear models}
+We again compare the original Cosserat Breakage Mechanics model with the linear and nonlinear models developed in this paper. Starting by considering with the system at $p_{0}=0.3p^{\textrm{crush}}$, shown in \figref{fig:drained_triaxial_0.3_localisation_comparison}:
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/p_frac_0.3_localisation_comparison.pdf}
+	\caption{The localisation behaviour of the three models under drained triaxial compression at $p_{0}=0.3p^{\textrm{crush}}$. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:drained_triaxial_0.3_localisation_comparison}
+\end{figure}
+Here, we see that the original model does not localise at all, the linear model produces a well-behaved shear band at a slight angle to the horizontal and the nonlinear model seemingly produces nonsense. Then, comparing the systems at $p_{0}=0.7p^{\textrm{crush}}$:
+\begin{figure}[H]
+	\centering
+	\includegraphics{drained_triaxial/p_frac_0.7_localisation_comparison.pdf}
+	\caption{The localisation behaviour of the three models under drained triaxial compression at $p_{0}=0.7p^{\textrm{crush}}$. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
+	\label{fig:drained_triaxial_0.7_localisation_comparison}
+\end{figure}
+Here, we see that the linear and nonlinear models both produce horizontal bands, seemingly both presenting compaction bands, while the original model does not localise at all.
+\section{What remains to be done (by moi)}
+\begin{itemize}
+	\item Studies of the localisation behaviour of the system as a whole (see Figure 5 in the published paper for what I mean). This should probably help me narrow down where I can reliably get the models to do shear bands, so I can produce localisation figures that don't show nonsense and/or compaction bands.
+	\item Finite element analysis. Obviously once again Numerical Geolab is the tool for the job, but I will have to get the material models into a suitable form (a .so file?)
+	\item The particular cases to analyse with FEM to me are the constant volume shear in Cartesian system (to compare with original model), and to try and replicate Guillaume Chambon's tests with ACSA (in fact this was the original motivation for these models), for which we will need cylindrical coordinates in Numerical Geolab (I couldn't get this to work during the PhD, but it should be possible!)
+	\item A description of the numerical resolution of the material model
+	\item Literature review
+	\item Discussion
+	\item Conclusion
+	\item Abstract
+\end{itemize}
+\section{Specific issues on which I would appreciate feedback}
+\begin{itemize}
+	\item Are we happy with the models in general?
+	\item Which load conditions should I keep and which should I let go?
+	\item Is the calibration strategy in general okay? I seem to get quite high stresses for a soil in some load cases, particularly with the nonlinear model.
+	\item Is what is contained in the figures generally good? Too much information? Not enough?
+	\item Obviously anything else that strikes you as necessary.
+\end{itemize}
 \end{document}
