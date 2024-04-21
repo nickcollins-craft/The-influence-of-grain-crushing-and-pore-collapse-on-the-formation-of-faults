@@ -20,8 +20,11 @@ const h2::Float64 = 3/10.  # Second 3D Cosserat kinematic model parameter
 const h3::Float64 = 6/5.  # Third 3D Cosserat kinematic model parameter
 const h4::Float64 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
 const ε_ref::Float64 = 0.02894  # Reference strain at which the stiffness is measured
+const φ_ref::Float64 = 0.5  # Reference porosity at which the stiffness is measured
+const ν_g::Float64 = 0.17  # Poisson's ratio of the grains
+const c_ref::Float64 = (2*ν_g)^(1/φ_ref)  # Reference value for the grain expansion coefficient
 const L_bar::Float64 = 0.00001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
-const Gc_bar::Float64 = G_bar/(h1 - h2)  # First Cosserat shear stiffness (MPa)
+const Gc_bar::Float64 = G_bar/((h1 - h2)*((1 + c_ref*ε_ref)^2))  # First Cosserat shear stiffness (MPa)
 const H_bar::Float64 = 3*G_bar/(2*(h3 + h4)) # Second Cosserat shear stiffness (MPa)
 const Hc_bar::Float64 = 3*G_bar/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
 const θ_γ::Float64 = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the strains
@@ -31,7 +34,6 @@ const Ec::Float64 = 4.65  # Grain crushing strength (MPa)
 const M::Float64 = 1.7  # Critical state line slope in the p-q plane
 const ζ::Float64 = 0.5  # Dilaton parameter
 const ρ_s::Float64 = 2.5*(10^(-3))  # Solid grain density (g/mm^3)
-const ν_g::Float64 = 0.17  # Poisson's ratio of the grains
 
 # Set the initial values that we care about
 p_frac::Float64 = 0.3  # Initial confining pressure
