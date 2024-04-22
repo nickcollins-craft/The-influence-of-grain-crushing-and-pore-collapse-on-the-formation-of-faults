@@ -71,7 +71,7 @@ ax3.plot(int_res_0_3["γtotres"][1, 1, :], bif_res_0_3_pos["imaginary_part_res"]
 ax3.plot(int_res_0_7["γtotres"][1, 1, :], bif_res_0_7_pos["imaginary_part_res"], color=colour_map(colour_vec[2]), linestyle=line_split[2])
 ax3.set_xlim(0.0, 0.2)
 ax3.set_xlabel(L"$\Delta\gamma_{11}$")
-ax3.set_ylim(-0.002, 0.004)
+ax3.set_ylim(-0.025, 0.05)
 ax3.set_ylabel(L"$\Im(\beta)$")
 ax3.minorticks_on()
 ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10)

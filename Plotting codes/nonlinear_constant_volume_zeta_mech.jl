@@ -49,7 +49,7 @@ ax1.plot(int_res_0_5["γtotres"][1, 2, :], int_res_0_5["τres"][1, 2, :], color=
 ax1.plot(int_res_1_0["γtotres"][1, 2, :], int_res_1_0["τres"][1, 2, :], color=colour_map(colour_vec[3]), linestyle=line_split[3])
 ax1.set_xlim(0.0, 0.2)
 ax1.set_xlabel(L"$\Delta\gamma_{12}$")
-ax1.set_ylim(0, 300)
+ax1.set_ylim(0, 320)
 ax1.set_ylabel(L"$\tau_{12} \quad (\textrm{MPa})$")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)

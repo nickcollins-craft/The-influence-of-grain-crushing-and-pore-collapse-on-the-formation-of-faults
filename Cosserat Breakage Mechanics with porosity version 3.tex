@@ -257,14 +257,14 @@
 	\begin{equation}
 	F = \sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi. \label{F}
 	\end{equation}
-	This function describes the qualitative behaviour of the system. As is well-known, densely-packed sands dilate under shear.\notencc{Should I find some citations of experimental work showing this? Or is it a sufficiently basic fact that we can take it for granted?} The ``dense'' state is represented by $F<0$, and in this case when sheared the system dilates without grain breakage \textit{i.e.} the rate of breakage $\dot{B}=0$ and the rate of porosity $\dot{\phi}>0$. When $F>0$, the system is in a ``loose'' state, and loading tends to both break grains and reduce porosity \textit{i.e.} $\dot{B}>0$ and $\dot{\phi}<0$. When $F=0$, the system is in the critical state, and should evolve at constant volume. It is worth clarifying here that whether the system is ``dense'' or ``loose'' is a \textit{relative} measure, with respect to the current stress state (which indirectly enters the expression of $F$ \textit{via} $E_{B}$) and the grain size distribution. One can have a ``dense'' material with $F<0$ dilating due to shearing under light confinement, that nevertheless has a lower density than a ``loose'' material with $F>0$ undergoing strong volumetric compaction and grain crushing. Thus, for the sake of clarity, we will refer to the dilative ($F<0$) and compactive ($F>0$) sides of the critical state line, where required.\\\\
+	This function describes the qualitative behaviour of the system. As is well-known, densely-packed sands dilate under shear.\notencc{Should I find some citations of experimental work showing this? Or is it a sufficiently basic fact that we can take it for granted?} The ``dense'' state is represented by $F<0$, and in this case when sheared the system dilates without grain breakage \textit{i.e.} the rate of breakage $\dot{B}=0$ and the rate of porosity $\dot{\phi}>0$. When $F>0$, the system is in a ``loose'' state, and loading tends to both break grains and reduce porosity \textit{i.e.} $\dot{B}>0$ and $\dot{\phi}<0$. When $F=0$, the system is in the critical state, and should evolve at constant volume. It is worth clarifying here that whether the system is ``dense'' or ``loose'' is a \textit{relative} measure, with respect to the current stress state (which indirectly enters the expression of $F$ by way of $E_{B}$) and the grain size distribution. One can have a ``dense'' material with $F<0$ dilating due to shearing under light confinement, that nevertheless has a lower density than a ``loose'' material with $F>0$ undergoing strong volumetric compaction and grain crushing. Thus, for the sake of clarity, we will refer to the dilative ($F<0$) and compactive ($F>0$) sides of the critical state line, where required.\\\\
 	Having specified the form of $F$ allows us to describe the function for the coupling angle, and its dependency on the porosity and breakage levels in the system:
 	\begin{equation}
 	\omega = \frac{\pi}{2}(1-\chi\mathcal{H}(F)), \label{omega}
 	\end{equation}
-	where $\mathcal{H}$ is the Heaviside step function, and where we use the definition $\mathcal{H}(0)=1$. This mathematical form allows us to guarantee all the volumetric straining goes to porosity changes when $F<0$, while smoothly varying the allocation between grain breakage and pore collapse when $F>0$, up until we reach the case of $\phi=\phi_{\textrm{min}}$ for a given value of $B$, where all the volumetric straining will go to grain breakage.
-	\subsection{Elasticity}\label{Elasticity}
-	\subsubsection{Linear elasticity}\label{Linear_elastic_model}
+	where $\mathcal{H}$ is the Heaviside step function, and where we use the definition $\mathcal{H}(0)=1$. This mathematical form allows us to guarantee all the volumetric straining goes to porosity changes when $F<0$, while smoothly varying the allocation between grain breakage and pore collapse when $F>0$, up until we reach the case of $\phi=\phi_{\textrm{min}}$ for a given value of $B$, where all the volumetric straining will go to grain breakage. This is a point of contrast with the model specified in \citet{Collins-Craft2020}, where $\omega$ is a fixed material constant that does not evolve in time.
+	\subsection{Energy potential}\label{Elasticity}
+	\subsubsection{Energy potential without porosity dependence}\label{Linear_elastic_model}
 	We specify the energy storage of the system by reference to the Helmholtz free energy potential for the Cosserat continuum, given by
 	\begin{equation}
 	\Psi=\frac{1-\theta_{\gamma}B}{2}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e} + {d_{\textrm{\textrm{Max}}}}^{2}\frac{1-\theta_{\kappa}B}{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{ij}^{e}, \label{Helmholtz_free_energy}
@@ -283,15 +283,15 @@
 	\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}={d_{\textrm{\textrm{Max}}}}^{2}(1-\theta_{\kappa}B)D_{ijkl}^{el}\kappa_{kl}^{e}, \label{linear_mu}\\
 	E_{B}&=-\frac{\partial\Psi}{\partial B}=\frac{\theta_{\gamma}}{2}C_{ijkl}^{e}\gamma_{ij}^{e}\gamma_{kl}^{e} + {d_{\textrm{\textrm{Max}}}}^{2}\frac{\theta_{\kappa}}{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{ij}^{e}. \label{linear_EB}
 	\end{align}
-	The porosity energy $E_{\phi}$ is then easily calculated using \eqref{E_phi_phi_p_only} and \eqref{linear_tau}. This recovers the forms of the kinetic variables given in \citet{Collins-Craft2020}.
-	\subsubsection{Nonlinear porosity-dependent elasticity}\label{nonlinear_elasticity}
+	The porosity energy $E_{\phi}$ is then easily calculated using \eqref{E_phi_phi_p_only} and \eqref{linear_tau}. This recovers the forms of the kinetic variables given in \citet{Collins-Craft2020}. Specifying this model, we almost recover the linear model given in \citet{Tengattini2016} with the addition of Cosserat terms, differing only in the expressions used for $\phi_{\textrm{min}}$ and $\phi_{\textrm{\textrm{Max}}}$.
+	\subsubsection{Porosity-dependent energy potential}\label{nonlinear_elasticity}
 	Alternatively, we may specify a model that uses a nonlinear elastic Cosserat energy potential. Nonlinearity (specifically, pressure dependence) of the elastic behaviour is experimentally observed \citep{Clayton2011, Yang2018} and theoretically justified \citep{Goddard1990} by virtue of the Hertzian or conical contacts between grains.\\\\
 	Similarly, it is also a very basic principle that energy should in general depend on density (if we had a material with $\rho=0$, there would be no physical matter in the material which could store energy), and general thermodynamic treatments developed by physicists recognise this \citep{Jiang2009}. Nevertheless, it is typically ignored by solid mechanicians as variations in density of solids are typically negligible. We follow this tradition to some extent by ignoring the changes in density of the solid grains themselves, but given the homogenised material we are modelling also includes porosity, and our model allows for very substantial changes in the porosity, we can no longer claim that changes in the density of our material are negligible. As such, our energetic potential should have a dependence on density, but given our choice of state variables we find it convenient to express this dependence in (mathematically equivalent) terms of the porosity.\\\\
 	While we are free to propose different mathematical forms for this dependence (\textit{e.g.} we could use the linear dependence in \citet{Riley2022}), in this case we propose a Helmholtz free energy potential that is doubly-nonlinear (nonlinear in both the porosity and elastic strains), inspired by that from \citet{Alaei2021}, and modified appropriately for Cosserat Breakage Mechanics:
 	\begin{equation}
 	\Psi=(1-\phi)^{3}\left(\frac{1}{3}(1-\theta_{\gamma}B)\left(\frac{\varepsilon_{v}^{e}}{\varepsilon^{\textrm{ref}}}\right)C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\label{nonlinear_Helmholtz}
 	\end{equation}
-	where $\varepsilon^{\textrm{ref}}$ is the reference elastic volumetric strain at which we make our measurements of apparent stiffnesses. While it would seem justifiable to make the curvatures also have a pressure-dependence (by multiplying them by the elastic volumetric strain), this would induce a two-way coupling, and the stresses would also be dependent on the elastic curvatures. As we are not aware of any experimental evidence suggestive of this dependence, we opt for (relative) simplicity, and keep the elastic curvature part of the energy potential independent of the strains.\\\\
+	where $\varepsilon^{\textrm{ref}}$ is the reference elastic volumetric strain at which we make our measurements of apparent stiffnesses. While it would seem justifiable to make the curvatures also have a pressure-dependence (by multiplying them by the elastic volumetric strain), this would induce a strong two-way coupling, and the stresses would show significant dependence on the elastic curvatures. Our model does still create some degree of coupling between the stresses and curvatures due to the effect of the porosity, although it is very weak, being scaled by both $c$, the grain expansion coefficient, and $\kappa_{v}^{e}$, the total elastic torsional rotations in the system, which are both small (indeed, the latter is generally zero). As we are not aware of any experimental evidence suggestive of a strong coupling, we opt for (relative) simplicity, and keep the elastic curvature part of the energy potential independent of the strains.\\\\
 	In this model, the stiffness tensors take the form
 	\begin{align}
 	C_{ijkl}^{el}&=\left(\bar{K}-\frac{2}{3}\bar{G}\right)\delta_{ij}\delta_{kl}+(\bar{G}+\bar{G}_{c})\delta_{ik}\delta_{jl}+(\bar{G}-\bar{G}_{c})\delta_{il}\delta_{jk}, \label{C_nonlinear}\\
@@ -380,7 +380,7 @@
 	while in the nonlinear model we have
 	\begin{align}
 		E_{ijkl}^{ep}&=\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\lambda_{kl}^{\gamma}\left(A_{ij}+B_{ij}-C_{ij}-D_{ij}\right),\label{Eep_nonlinear}\\
-		F_{ijkl}^{ep}&=-\lambda_{kl}^{\kappa}\left(A_{ij}+B_{ij}-C_{ij}-D_{ij}\right),\label{Fep_nonlinear}\\
+		F_{ijkl}^{ep}&=\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}-\lambda_{kl}^{\kappa}\left(A_{ij}+B_{ij}-C_{ij}-D_{ij}\right),\label{Fep_nonlinear}\\
 		K_{ijkl}^{ep}&=\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\lambda_{kl}^{\gamma}\left(E_{ij}+F_{ij}-G_{ij}-H_{ij}\right),\label{Kep_nonlinear}\\
 		M_{ijkl}^{ep}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}-\lambda_{kl}^{\kappa}\left(E_{ij}+F_{ij}-G_{ij}-H_{ij}\right)\label{Mep_nonlinear}.
 	\end{align}
@@ -577,9 +577,9 @@ which for our chosen values gives $\bar{K}=259389.9$. Once again maintaining the
 \end{table}
 \section{Loading simulations}\label{loading_simulations}
 All simulations start from initial values of $B=0$ and $\chi=0.5$, unless $\chi$ is the property is being varied. The elastic strains are initialised in each model to have $\gamma_{11}^{e}=\gamma_{22}^{e}=\gamma_{33}^{e}$ and all of the simulations add 0.2 strain (in the relevant strain entry) to the initial value, the notional time of loading is 80~s and the time step size is 0.05~s, with the exception of the simulations of drained triaxial loading with $\chi=0$ and $\zeta=0$ in the linear model, which use 0.01~s time steps for reasons of numerical stability. The initial confining stress is taken to be equal to 0.3 times $p^{\textrm{crush}}$, the confining stress that causes grain crushing at $B=0$, unless the initial confining stress is the property being varied.
-\subsection{Constant volume shearing}
+\subsection{Constant volume shearing}\label{constant_volume_shear}
 In this load condition, $\dot{\gamma}_{12}=\dot{\gamma}_{21}$, with all other strain and curvature rates being held constant. For the localisation analysis, we assume a horizontal shear band and set $n_{1}=1$ and $n_{2}=n_{3}=0$.
-\subsubsection{Linear elastic model}
+\subsubsection{Linear elastic model}\label{constant_volume_linear}
 We first vary the initial confining stress between our default value of 0.3$p^{\textrm{crush}}$, and a more confined sample at 0.7$p^{\textrm{crush}}$.
 \begin{figure}[H]
 	\centering
@@ -626,7 +626,7 @@ Again we observe qualitatively similar behaviour between the systems, with syste
 	\label{fig:constant_volume_linear_zeta_variation_bif}
 \end{figure}
 Here, we observe the first qualitative difference in the behaviours between the systems. While the system for $\zeta=0$ and $\zeta=0.5$ appear to broaden the shear band essentially linearly after localisation, the system for $\zeta=1$ seems to broaden following a parabolic pattern, starting off wider than the other systems, increasing in width sufficiently slowly to be overtaken by them, and then increasing more rapidly towards the end of the test.
-\subsubsection{Nonlinear porosity-dependent elasticity model}
+\subsubsection{Nonlinear porosity-dependent elasticity model}\label{constant_volume_nonlinear}
 We once again vary the initial confining stress over 0.3 and 0.7 times the initial crushing pressure, shown in \figref{fig:constant_volume_nonlinear_p_variation_mech}.
 \begin{figure}[H]
 	\centering
@@ -673,7 +673,7 @@ Again we observe qualitatively similar behaviour between the systems, with syste
 	\label{fig:constant_volume_nonlinear_zeta_variation_bif}
 \end{figure}
 Unlike in the linear system, this time the behaviour is qualitatively similar for the three values of $\zeta$, all of which demonstrate seemingly linear increases in shear band width at slightly different rates, all starting from essentially the same predicted initial width.
-\subsubsection{Comparison between the original, linear and nonlinear models}
+\subsubsection{Comparison between the original, linear and nonlinear models}\label{constant_volume_comparison}
 Finally, it is also useful to directly compare the original Cosserat Breakage Mechanics model detailed in \citet{Collins-Craft2020}, with the linear and nonlinear models developed in this paper. We find it most natural to compare the behaviour of the models for the calibrated system values, varying only the initial confining pressure (as the role of the $\omega$ parameter in the original model is too dissimilar to the $\zeta$ parameter in the new model to be a reasonable comparison, and the original model lacks anything that could meaningfully be varied to compare to $\chi$.) We start by considering with the system at $p_{0}=0.3p^{\textrm{crush}}$, shown in \figref{fig:constant_volume_0.3_localisation_comparison}.
 \begin{figure}[H]
 	\centering
@@ -688,10 +688,10 @@ We see that under this loading condition, the original model demonstrates some n
 	\caption{The localisation behaviour of the three models under constant volume shearing at $p_{0}=0.7p^{\textrm{crush}}$. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
 	\label{fig:constant_volume_0.7_localisation_comparison}
 \end{figure}
-In the case with $p_{0}=0.7p^{\textrm{crush}}$ shown in \figref{fig:constant_volume_0.7_localisation_comparison}, the systems demonstrate broadly the same tendencies, other than in this case the original model actually requires more strain to localise. We recall that the original model only demonstrates localisation behaviour on the lower confining stress side of the yield surface under this load condition (see Figure~5 of \citet{Collins-Craft2020}).\notencc{I need to repeat this exercise for the new model, but again I would rather send this to you for comment sooner rather than later.}
-\subsection{Constant confining stress shearing}
+In the case with $p_{0}=0.7p^{\textrm{crush}}$ shown in \figref{fig:constant_volume_0.7_localisation_comparison}, the systems demonstrate broadly the same tendencies. We recall that the original model only demonstrates localisation behaviour on the lower confining stress side of the yield surface under this load condition (see Figure~5 of \citet{Collins-Craft2020}), so it is only when the system arrives at this point that it localises.\notencc{I need to repeat this exercise for the new model, but again I would rather send this to you for comment sooner rather than later.}
+\subsection{Constant confining stress shearing}\label{constant_confinig_stress_shear}
 In this load condition, $\dot{\gamma}_{12}=\dot{\gamma}_{21}$ and $\dot{\tau}_{11}=0$, with all other strain and curvature rates being held constant. For the localisation analysis, we assume a band that is in the $n_{1}-n_{2}$ plane and set $n_{3}=0$. We consider two cases, the ``positive case'' of $n_{2}=\sqrt{1-{n_{1}}^{2}}$ and the ``negative'' case of $n_{2}=-\sqrt{1-{n_{1}}^{2}}$.\notencc{As you will see below, this makes no difference whatsoever} This represents the two complementary shear bands that often form, denoted in the \notencc{geological??} literature as Riedel bands.
-\subsubsection{Linear elastic model}
+\subsubsection{Linear elastic model}\label{constant_confining_stress_linear}
 We repeat the analyses of the previous section\notencc{Keeping it sparse from here, you get the idea}. Varying $p$:
 \begin{figure}[H]
 	\centering
@@ -739,7 +739,7 @@ Here in \figref{fig:constant_confining_stress_linear_zeta_variation_mech}, we on
 	\label{fig:constant_confining_stress_linear_zeta_variation_bif}
 \end{figure}
 Once again, we observe that all the systems start with an arbitrarily large localisation before narrowing to a very thin band and then steadily growing at different rates. While the system for $\zeta=0$ broadens steadily, it appears to then begin gradually narrowing after approximately $\Delta\gamma_{12}=0.13$. $\zeta=0.5$ appears to broaden steadily after localisation and may exhibit the same behaviour as the $\zeta=0$ case under further straining. However, the system for $\zeta=1$ initially broadens most slowly, followed by a steady acceleration in the width. This shape is essentially the same as that observed for the $\chi_{0}=0$ case in \figref{fig:constant_confining_stress_linear_chi_variation_bif}, suggesting that under further straining this system would also delocalise completely.
-\subsubsection{Nonlinear porosity-dependent elasticity model}
+\subsubsection{Nonlinear porosity-dependent elasticity model}\label{constant_confining_stress_nonlinear}
 We once again vary the initial confining stress over 0.3 and 0.7 times the initial crushing pressure, shown in \figref{fig:constant_confining_stress_nonlinear_p_variation_mech}.
 \begin{figure}[H]
 	\centering
@@ -754,7 +754,7 @@ In this model, we observe qualitatively similar behaviour to that exhibited by t
 	\caption{The localisation behaviour of the nonlinear porosity-dependent elasticity model under constant confining stress shearing, varying the initial confining pressure. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
 	\label{fig:constant_confining_stress_nonlinear_p_variation_bif}
 \end{figure}
-In this case, we see that the lower confining stress system localises at a moderately sized horizontal band before rapidly narrowing, then steadily broadening again until it completely delocalises. The higher confining stress system by contrast takes more strain to trigger localisation, starts with an extremely narrow band before broadening slightly and then remaining at a constant width. However, the preferred band orientation changes almost continuously after localisation, and it is not clear what effect this would have mechanically on the global system.\notencc{At least, not clear to me!} Once again, we observe some imaginary components prior to localisation, but nothing immediately afterwards, and so we expect no oscillations in our bands.\\\\
+In this case, we see that the lower confining stress system localises at a moderately sized horizontal band before rapidly narrowing, then rotates the preferred orientation 90 degrees. It is unclear what this would mean mechanically for the system.\notencc{At least, not clear to me!} The higher confining stress system by contrast takes more strain to trigger localisation, and then gradually broadens without obtaining a consistent width, simultaneously slowly rotating the preferred angle.\notencc{I think this behaviour is the optimisation solver struggling more than anything. I changed its initialisation point between the linear runs and the nonlinear runs, because for some linear biaxial simulations it was throwing errors. The changes have made it more robust (doesn't throw errors), but the quality of the solution seems to have taken a dive. I will work further on it, but again I would rather show you some results now rather than wait.} Once again, we observe some imaginary components prior to localisation, but nothing immediately afterwards, and so we expect no oscillations in our bands.\\\\
 Then, we again study the sensitivity to the initial relative porosity $\chi_{0}$ on our system.
 \begin{figure}[H]
 	\centering
@@ -770,7 +770,7 @@ We can once again study the localisation behaviour of the different systems in \
 	\caption{The localisation behaviour of the nonlinear porosity-dependent elasticity model under constant confining stress shearing, varying the initial relative porosity. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
 	\label{fig:constant_confining_stress_nonlinear_chi_variation_bif}
 \end{figure}
-Here in \figref{fig:constant_confining_stress_nonlinear_chi_variation_bif} we see two qualitatively similar systems for $\chi_{0}=0$ and $\chi_{0}=0.5$, with both demonstrating moderate sized horizontal bands, rapid narrowing, then steady broadening to delocalisation. However, the $\chi_{0}=1$ system has a very wide initial shear band, before localising to a moderate band width and rotating to be at right angles\notencc{This seems extremely weird to me, suspect it may be a case of the solver getting stuck more than real results}.\\\\
+Here in \figref{fig:constant_confining_stress_nonlinear_chi_variation_bif} we see again the rotation of the preferred orientation by 90 degrees and the solver unable to find a consistent width.\\\\
 Again, we study the sensitivity to the material parameter indicating tendency to dilate $\zeta$.
 \begin{figure}[H]
 	\centering
@@ -785,7 +785,7 @@ Again we observe qualitatively similar behaviour between the systems, with the t
 	\caption{The localisation behaviour of the nonlinear porosity-dependent elasticity model under constant confining stress shearing, varying the tendency to dilate. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
 	\label{fig:constant_confining_stress_nonlinear_zeta_variation_bif}
 \end{figure}
-Here, we observe qualitatively different behaviour. The $\zeta=0$ system follows the now well-established localisation--delocalisation pattern, while the other two systems show moderately wide shear bands oriented vertically.\notencc{My comment above applies here too}
+Here, again we observe the system rotating and unable to find a smooth evolution of the bandwidth.
 \subsubsection{Comparison between the original, linear and nonlinear models}
 We again compare the original Cosserat Breakage Mechanics model with the linear and nonlinear models developed in this paper. Starting by considering with the system at $p_{0}=0.3p^{\textrm{crush}}$, shown in \figref{fig:constant_confining_stress_0.3_localisation_comparison}:
 \begin{figure}[H]
@@ -794,17 +794,17 @@ We again compare the original Cosserat Breakage Mechanics model with the linear 
 	\caption{The localisation behaviour of the three models under constant confining stress shearing at $p_{0}=0.3p^{\textrm{crush}}$. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
 	\label{fig:constant_confining_stress_0.3_localisation_comparison}
 \end{figure}
-Here, we see that under this loading condition, the original model and nonlinear model both start with moderately wide bands that rapidly narrow before steadily broadening and then delocalising. However, the linear model starts with a very wide band that rapidly narrows, before steadily broadening and then appearing to decelerate the broadening towards the end of the test. Then, comparing the systems at $p_{0}=0.7p^{\textrm{crush}}$:
+Here, we see that under this loading condition, the original model starts with a moderately wide band that rapidly narrows before quickly broadening and then delocalising. However, the linear model starts with a very wide band that rapidly narrows, before steadily broadening and then appearing to decelerate the broadening towards the end of the test. The nonlinear model finds a thinner wavelength but also rotates by 90 degrees. Then, comparing the systems at $p_{0}=0.7p^{\textrm{crush}}$:
 \begin{figure}[H]
 	\centering
 	\includegraphics{constant_confining_stress/p_frac_0.7_localisation_comparison.pdf}
 	\caption{The localisation behaviour of the three models under constant confining stress shearing at $p_{0}=0.7p^{\textrm{crush}}$. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
 	\label{fig:constant_confining_stress_0.7_localisation_comparison}
 \end{figure}
-In the case with $p_{0}=0.7p^{\textrm{crush}}$ shown in \figref{fig:constant_confining_stress_0.7_localisation_comparison}, we see quite different behaviour for our new models. The original model very rapidly localises and delocalises, while the the linear model starts with a narrow horizontal band that broadens quite quickly before starting to narrow again. Finally, the nonlinear model starts with a narrow band at an angle, broadens slightly before reaching a constant width while also preferring to rotate. It is clear from this exercise that the confining stress, relative porosity, tendency to dilate and nonlinearity of the model can all have very strong effects on the localisation behaviour in ways that can be difficult to predict \textit{a priori}. In general we can say that in this loading condition lower confining stresses, looser materials and greater tendency to dilate all tend to bands that broaden (possibly to the point of delocalisation) while higher confining stresses, denser materials and less tendency to dilate tend to bands that narrow or stay constant, although possibly with some degree of rotation.
-\subsection{Biaxial compression}
+In the case with $p_{0}=0.7p^{\textrm{crush}}$ shown in \figref{fig:constant_confining_stress_0.7_localisation_comparison}, we see quite different behaviour for our new models. The original model very rapidly localises and delocalises, while the linear model starts with a narrow horizontal band that broadens quite quickly before starting to narrow again. Finally, the nonlinear model starts with a narrow band at an angle, on average broadens slightly without finding a constant width while also preferring to rotate. It is clear from this exercise that the confining stress, relative porosity, tendency to dilate and nonlinearity of the model can all have very strong effects on the localisation behaviour in ways that can be difficult to predict \textit{a priori}.
+\subsection{Biaxial compression}\label{biaxial_compression}
 In this load condition, $\dot{\gamma}_{11}$ is positive and $\dot{\tau}_{22}=0$, with all other strain and curvature rates being held constant. For the localisation analysis, we assume a band that is in the $n_{1}-n_{2}$ plane and set $n_{3}=0$. We consider here only the ``positive case'' of $n_{2}=\sqrt{1-{n_{1}}^{2}}$.
-\subsubsection{Linear elastic model}
+\subsubsection{Linear elastic model}\label{biaxial_linear}
 We repeat the analyses of the previous sections. Varying $p$:
 \begin{figure}[H]
 	\centering
@@ -851,7 +851,7 @@ Here in \figref{fig:biaxial_linear_zeta_variation_mech}, we once again observe q
 	\label{fig:biaxial_linear_zeta_variation_bif}
 \end{figure}
 Still broken\notencc{As above}
-\subsubsection{Nonlinear porosity-dependent elasticity model}
+\subsubsection{Nonlinear porosity-dependent elasticity model}\label{biaxial_nonlinear}
 We once again vary the initial confining stress over 0.3 and 0.7 times the initial crushing pressure, shown in \figref{fig:biaxial_nonlinear_p_variation_mech}.
 \begin{figure}[H]
 	\centering
@@ -914,9 +914,9 @@ No good!\notencc{You get the idea} Then, comparing the systems at $p_{0}=0.7p^{\
 	\label{fig:biaxial_0.7_localisation_comparison}
 \end{figure}
 Also no good, but in a different way!\notencc{Ultimately none of the localisation analyses came out reasonably (to my eye) for this load case, which makes me lean towards thinking it wants to produce a compaction band and can't.}
-\subsection{Undrained triaxial compression}
+\subsection{Undrained triaxial compression}\label{undrained_triaxial}
 In this load condition, $\dot{\gamma}_{11}$ is positive and $\dot{\gamma}_{22}=\dot{\gamma}_{33}=-\frac{1}{2}\dot{\gamma}_{11}$, with all other strain and curvature rates being held constant. For the localisation analysis, we assume a band that is has identical components in the $n_{2}$ and $n_{3}$ plane, giving $n_{2}=n_{3}=\sqrt{\frac{1}{2}(1-{n_{1}}^{2})}$\notencc{I ran the general code (one that allows free $n_{1}$ and $n_{2}$ for the linear model with $p=0.3p^{\textrm{crush}})$, it also didn't localise, but I can redo that analysis for all cases if you think this load condition is worth pursuing and the previous simplifying assumption is wrong}. We again consider here only the positive root.
-\subsubsection{Linear elastic model}
+\subsubsection{Linear elastic model}\label{undrained_linear}
 We repeat the analyses of the previous sections. Varying $p$:
 \begin{figure}[H]
 	\centering
@@ -963,7 +963,7 @@ Here in \figref{fig:undrained_triaxial_linear_zeta_variation_mech}, we once agai
 	\label{fig:undrained_triaxial_linear_zeta_variation_bif}
 \end{figure}
 We observe no localisation in this system.
-\subsubsection{Nonlinear porosity-dependent elasticity model}
+\subsubsection{Nonlinear porosity-dependent elasticity model}\label{undrained_nonlinear}
 We once again vary the initial confining stress over 0.3 and 0.7 times the initial crushing pressure, shown in \figref{fig:undrained_triaxial_nonlinear_p_variation_mech}.
 \begin{figure}[H]
 	\centering
@@ -1026,9 +1026,9 @@ It is hardly surprising that we see no localisation at this low confining stress
 	\label{fig:undrained_triaxial_0.7_localisation_comparison}
 \end{figure}
 Here, we see that the linear and nonlinear models both have very brief-lived localisations that rotate their preferred direction, before delocalising, while the original model shows no localisation whatsoever.\notencc{I wonder whether we would see localisation in this condition if we had $L>0$, or if it's inherent to this condition that Cosserat won't pick up anything.}
-\subsection{Drained triaxial compression}
+\subsection{Drained triaxial compression}\label{drained_triaxial}
 In this load condition, $\dot{\gamma}_{11}$ is positive and $\dot{\tau}_{22}=\dot{\tau}_{33}=0$, with all other strain and curvature rates being held constant. For the localisation analysis, we assume a band that is has identical components in the $n_{2}$ and $n_{3}$ plane, giving $n_{2}=n_{3}=\sqrt{\frac{1}{2}(1-{n_{1}}^{2})}$\notencc{I haven't run this load condition under the general code, seeing as we get localisation using the previous assumption, but I can if you want}. We again consider here only the positive root.
-\subsubsection{Linear elastic model}
+\subsubsection{Linear elastic model}\label{drained_linear}
 We repeat the analyses of the previous sections. Varying $p$:
 \begin{figure}[H]
 	\centering
@@ -1075,7 +1075,7 @@ Here in \figref{fig:drained_triaxial_linear_zeta_variation_mech}, we once again 
 	\label{fig:drained_triaxial_linear_zeta_variation_bif}
 \end{figure}
 Here, we observe very similar localisation behaviour for all the systems, with the consistent pattern being a band that localises to a width of about a millimetre before steadily broadening and gradually rotating to a slightly higher angle to the horizontal.
-\subsubsection{Nonlinear porosity-dependent elasticity model}
+\subsubsection{Nonlinear porosity-dependent elasticity model}\label{drained_nonlinear}
 We once again vary the initial confining stress over 0.3 and 0.7 times the initial crushing pressure, shown in \figref{fig:drained_triaxial_nonlinear_p_variation_mech}.
 \begin{figure}[H]
 	\centering
@@ -1090,7 +1090,7 @@ The behaviour shown in \figref{fig:drained_triaxial_nonlinear_p_variation_mech} 
 	\caption{The localisation behaviour of the nonlinear porosity-dependent elasticity model under drained triaxial compression, varying the initial confining pressure. (a) The fastest growing wavelength against change in shear strain. (b) The fastest growing orientation against change in shear strain. (c) The largest real part of $\beta$ against change in shear strain. (d) The imaginary part of the $\beta$ that has the largest real part against change in shear strain.}
 	\label{fig:drained_triaxial_nonlinear_p_variation_bif}
 \end{figure}
-The high confining stress system maintains a horizontal band, but oscillates the width between $d_{\textrm{min}}$ and $\Lambda_{\textrm{Max}}$, the largest wavelength we let our optimisation solver search to. The lower confining pressure system starts with a horizontal band at $d_{\textrm{min}}$ before at a certain point oscillating the thickness rapidly while maintaining a relatively consistent angle\notencc{My interpretation of this is that the system wants to do a compaction band and the solver is struggling to resolve this}.\\\\
+The high confining stress system maintains a horizontal band, but oscillates the width between $d_{\textrm{min}}$ and $\Lambda_{\textrm{Max}}$, the largest wavelength we let our optimisation solver search to. Interestingly, for these two conditions we observe an imaginary component post localisation, suggesting oscillatory bands. The lower confining pressure system starts with a horizontal band at $d_{\textrm{min}}$ before at a certain point oscillating the thickness rapidly while maintaining a relatively consistent angle\notencc{My interpretation of this is that the system wants to do a compaction band and the solver is struggling to resolve this}.\\\\
 Then, we again study the sensitivity to the initial relative porosity $\chi_{0}$ on our system.
 \begin{figure}[H]
 	\centering
@@ -1141,6 +1141,7 @@ Here, we see that the linear and nonlinear models both produce horizontal bands,
 \section{What remains to be done (by moi)}
 \begin{itemize}
 	\item Studies of the localisation behaviour of the system as a whole (see Figure 5 in the published paper for what I mean). This should probably help me narrow down where I can reliably get the models to do shear bands, so I can produce localisation figures that don't show nonsense and/or compaction bands.
+	\item I will also work on the optimisation solver that finds the roots a bit more so that hopefully it produces results that don't throw errors but are also sensible and evolve smoothly.
 	\item Finite element analysis. Obviously once again Numerical Geolab is the tool for the job, but I will have to get the material models into a suitable form (a .so file?)
 	\item The particular cases to analyse with FEM to me are the constant volume shear in Cartesian system (to compare with original model), and to try and replicate Guillaume Chambon's tests with ACSA (in fact this was the original motivation for these models), for which we will need cylindrical coordinates in Numerical Geolab (I couldn't get this to work during the PhD, but it should be possible!)
 	\item A description of the numerical resolution of the material model
