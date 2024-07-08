@@ -1,0 +1,515 @@
+\documentclass[UKenglish, a4paper]{article}
+\usepackage{amsmath,graphicx,commath,authblk,subcaption,float,dsfont,amssymb,booktabs,xcolor}
+\usepackage[utf8]{inputenc}
+\usepackage[UKenglish]{babel}
+\usepackage[a4paper,left=1.0cm,right=5cm,top=1.5cm,bottom=2cm]{geometry}
+\usepackage[textwidth=4.5cm,textsize=footnotesize]{todonotes}
+\usepackage[backend=biber,style=authoryear,bibstyle=authoryear,citestyle=authoryear-comp,natbib=true,maxcitenames=2,uniquelist=false,uniquename=false,datamodel=software]{biblatex}
+% Temporarily add comment package to ignore big chuncks
+\usepackage{comment}
+\usepackage{software-biblatex}
+%\ExecuteBibliographyOptions{halid=false,swhid=true,shortswhid=false,swlabels=true,vcs=true,license=true}
+\addbibresource{CBM_library.bib}
+\graphicspath{{Images/}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand\notencc[1]{\todo[author=NCC, fancyline, backgroundcolor=blue!20!white]{#1}}
+\begin{document}
+	\author[1]{N.A. Collins-Craft}
+	\author[2]{I. Stefanou}
+	\author[3]{J. Sulem}
+	\author[4]{I. Einav}
+	\affil[1]{Univ. Grenoble Alpes, Inria, CNRS, Grenoble INP, Institute of Engineering, LJK, 38000, Grenoble, France}
+	\affil[2]{GeM (Institute de Recherche en Genie Civile et Mécanique), École Centrale de Nantes, Université de Nantes, CNRS, Nantes, France}
+	\affil[3]{Laboratoire Navier, École des Ponts ParisTech, Université Gustave Eiffel, CNRS, Champs-sur-Marne, France}
+	\affil[4]{Particles and Grains Laboratory, The School of Civil Engineering, The University of Sydney, Sydney, Australia}
+	\title{Cosserat Breakage Mechanics with consideration of porosity change}
+	\date{}
+	\maketitle
+	\section*{Abstract}\label{sec:abstract}
+	\textcolor{blue}{BRIEF CONTENT GOES HERE}
+	\section{Introduction}\label{sec:introduction}
+	The problem of accurately modelling the formation of faults is notoriously difficult, as it involves the localisation of deformation into a thin band, that we refer to as a shear band. In numerical simulations, without having recourse to sophisticated models, this will result in a band of one element width, regardless of the mesh refinement. To rectify this problem, models must feature an internal length scale, which can be obtained in one of three broad ways:
+	\begin{itemize}
+		\item rate-dependent plasticity where viscosity is generally added on an \textit{ad-hoc} basis to stabilise the integration \citep{Das2013a},
+		\item the inclusion of additional physics such as thermal, hydrological and chemical interactions where the length scale is linked to diffusion processes (see \citet{Rice2006} and \citet{Brantut2017}), or
+		\item \textit{via} a higher order continuum such as the second gradient \citep{Zervos2001} or Cosserat continuum \citep{Muhlhaus1987}, where the length scale is an inherent property of the system, and in geomechanics is typically related to the grain size of the material.
+	\end{itemize}
+	Rate-dependent plasticity is not always sufficient and can still demonstrate localisation in a single element \citep{Stathas2022}. Similarly, multi-physical processes are also not guaranteed to correctly regularise the system \citep{Gerolymatou2024}, although there is still considerable interest in including them in general models of faults as they play important roles in the overall behaviour \citep{Rattez2018b,Rattez2018c}. As such, we are left with higher-order continuum approaches as the necessary choice to produce a model that can guarantee regularisation, although attention must be paid to the loading conditions (the Cosserat continuum cannot regularise pure compaction bands, for instance). It is also the case that shear bands can form in dry materials at shallow depth subject to very slow loading, which rules out any possibility of rate-dependent or multi-physical effects being responsible for the finite band width, and further confirms the necessity of having a higher-order continuum as the setting for a model that can capture shear bands.\\\\
+	In geomechanics, higher-order continuum models are most often developed in the Cosserat continuum, as there is a clear physical interpretation of the additional kinetic variable (couple-stress) and the additional kinematic variable (rigid body micro-rotations) closely resembles the observed behaviour of grains inside shear bands \citep{Ando2012}. Historically the internal length scale of the continuum is assumed to be a constant and unchanging multiple of the mean grain size $d_{50}$ \citep{Papanastasiou1992}. However, examination of shear bands in crushable granular media, in either field or laboratory samples (see \textcolor{blue}{INSERT FIGURE REF HERE}) demonstrates the presence of a very wide range of grain sizes that evolve under loading, meaning that this assumption is not physically realistic.\\\\
+	\textcolor{blue}{INSERT FIGURE HERE}.\notencc{Figure 12(c-d) of \citet{ElBied2002} seems to me ideal here.}\\\\
+	In a previous paper \citep{Collins-Craft2020}, we combined the theory of Breakage Mechanics \citep{Einav2007,Einav2007a} with the Cosserat continuum, to develop a model describing shear bands in crushable granular media. This model features an evolving internal length scale that takes into account the entire grain size distribution, thus rectifying the problem of an unrealistic fixed grain size. In the context of faults, an evolution of the grain size distribution creates a larger surface area for chemical reactions to occur, will release heat energy due to friction and grain breakage, and most importantly, will change the permeability of the system both by increasing the tortuosity and by inducing changes to the porosity of the system. The current model is not able to address this critical aspect of fault behaviour, as it lacks any notion of porosity, allowing volumetric compaction to continue indefinitely, and completely forbidding the possibility of dilation.\\\\
+	Hence, in this paper we present a model that substantially improves the volumetric behaviour of the system, allowing us to demonstrate the induced permeability changes due to grain crushing at the formation of a shear band. While we leave consideration of thermal, chemical and hydraulic effects to future work, we emphasise that the model that we present below is suitable for coupling with these physical processes, in order to a develop a suitably refined model of fault behaviour.
+	\section{Principles of Cosserat Breakage Mechanics models}\label{sec:model_principles}
+	\notencc{I have left this section mostly intact, but I suppose if we were very aggressive with appendicisation we can just give the physical meaning of each variable and leave the mathematical definition to the appendix.} Here, we present the underlying principles of all Cosserat Breakage Mechanics models. All of the state variables and their dependent quantities depend on the spatial position $\mathbf{x}\in\mathbb{R}^{3}$ and the time $t\in[0, \infty)$. However, for the sake of notational simplicity we will not write this dependence, but it should be understood that unless otherwise noted, a variable $a$ is actually a real-valued function $a=a(\mathbf{x},t)$.\\\\
+	Further, we use index notation where $x_{i}$ represents the components of $\mathbf{x}$, and we take the indices denoted by subscripts $\{i,j,k,l,o,r\}\in\{1,2,3\}$. We follow the Einstein summation convention, where repeated indices represent a summation over the possible values of that index, and indices appearing after a comma represent a differentiation with respect to the spatial variable of that index \textit{i.e.} $a_{i,j}=\frac{\partial a_{i}}{\partial x_{j}}$. An overdot represents a derivative with respect to time \textit{i.e.} $\dot{a}_{i}=\frac{\partial\dot{a}_{i}}{\partial t}$, with two overdots representing the second derivative.
+	\subsection{Breakage state variable}\label{sec:breakage_state_variable}
+	In order to express the evolution of the grain size distribution under loading, we make use of the breakage state variable $B$, which is defined by the ratio of the area between the current grain size distribution (GSD), and the initial GSD to the area between the ultimate and initial cumulative GSDs. The concept is illustrated in \figref{fig:breakage_plot}.
+	\begin{figure}[H]
+		\centering
+		\includegraphics{concept/breakage_definition.pdf}
+		\caption{The ratio of two grading areas is used to define the internal breakage variable $B$, as per \citet{Einav2007a,Buscarnera2012}. $F_{0}(x), F_{u}(x)$ and $F(x)$ are the initial, ultimate and current cumulative GSDs respectively for a given grain size $x$. $d_{\textrm{min}}$ and $d_{\textrm{\textrm{Max}}}$ are the minimum and maximum grain sizes present in the GSDs.}
+		\label{fig:breakage_plot}
+	\end{figure}
+	\notencc{This is a note to me to change this figure, see dmin and dmax, maybe also change the colour to purple or something. Also change the grain size variable to $w$ (or whatever other letter we settle on).} The maximum grain size $d_{\textrm{\textrm{Max}}}$ remains constant between the initial and ultimate distributions, and $d_{\textrm{min}}$ is the smallest grain size in the distribution. We take this to be the smallest grain that it is possible to obtain due to comminution, typically understood to be one micron \citep{Kendall1978}.\\\\
+	As it is mathematically favourable, we make use of the universal initial distribution from \citet{Buscarnera2012}, that entails the selection of a Heaviside step function about $d_{\textrm{\textrm{Max}}}$ to express the cumulative initial distribution. Following directly from this, the corresponding probability density function of the initial distribution is given by
+	\begin{equation}
+		\hat{p}_{0}(w)=\delta(w-d_{\textrm{Max}}), \label{eq:initial_gsd_function}
+	\end{equation}
+	where $\delta$ represents the Dirac delta function and $w$ a given grain size. We assume that the ultimate grain size distribution follows a power law given by
+	\begin{equation}
+		\hat{p}_{u}(w)=\frac{(3-\alpha)}{{d_{\textrm{Max}}}^{3-\alpha}-d_{\textrm{min}}^{3-\alpha}}w^{2-\alpha},\label{eq:ultimate_distribution}
+	\end{equation}
+	where $\alpha$ is a dimensionless constant with typical values of $2.5-2.7$.\\\\
+	The probability density function for the current GSD can be expressed as a linear function of $B$, that expresses the current GSD in relation to the initial and ultimate GSDs:
+	\begin{equation}
+		\hat{p}(w,B)=\hat{p}_{0}(w)(1-B)+\hat{p}_{u}(w)B. \label{eq:p(x,B)}
+	\end{equation}
+	As $B$ plays the role of a thermodynamic internal variable, there is also a corresponding thermodynamic conjugate, the breakage energy $E_{B}$, per \citet{Einav2007a,Einav2007b}.\\\\
+	Finally, we also obtain three grading constants, $\theta_{\gamma}$, $\theta_{\kappa}$ and $\theta_{I}$, given by
+	\begin{align}
+		\theta_{\gamma}&=1-\frac{\int_{d_{\textrm{min}}}^{d_{\textrm{Max}}}\hat{p}_{u}(w)w^{2}\dif w}{{d_{\textrm{Max}}}^{2}}=1-\frac{3-\alpha}{5-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{5-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_gamma_def}\\
+		\theta_{\kappa}&=1-\frac{\int_{d_{\textrm{min}}}^{d_{\textrm{Max}}}\hat{p}_{u}(w)w^{4}\dif w}{{d_{\textrm{Max}}}^{2}}=1-\frac{3-\alpha}{7-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{7-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_kappa_def}\\
+		\theta_{I}&=1-\frac{\int_{d_{\textrm{min}}}^{d_{\textrm{Max}}}\hat{p}_{u}(w)w^{5}\dif w}{{d_{\textrm{Max}}}^{2}}=1-\frac{3-\alpha}{8-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{8-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_I_def}
+	\end{align}
+	\subsection{Strain and curvature rates}\label{sec:strain_and_curvature_definitions}
+	For the sake of relative simplicity, we will make use of the small-strain assumption, which remains appropriate for the deformation range we consider. We define the infinitesimal (nonsymmetric) strain rate tensor in the Cosserat continuum by
+	\begin{equation}
+		\dot{\gamma}_{ij}=\dot{u}_{i,j}+\epsilon_{ijk}\dot{\omega}^{c}_{k}, \label{eq:compact_strain_rate}
+	\end{equation}
+	and the infinitesimal (nonsymmetric) curvature rate tensor is by
+	\begin{equation}
+		\dot{\kappa}_{ij}=\dot{\omega}^{c}_{i,j} \label{eq:compact_curvature_rate},
+	\end{equation}
+	where $\dot{u}_{i}$ and $\dot{\omega}_{i}^{c}$ are the rates of translation and rotation along and about the $x_{i}$ axes and $\epsilon_{ijk}$ is the Levi--Civita symbol that returns the sign of the permutation of the indices $i$, $j$ and $k$. These tensors may be decomposed into symmetric and anti-symmetric parts, with the symmetric part of the strain rate tensor being the Cauchy strain rate $\dot{\varepsilon}_{ij}$.\\\\
+	Both strain and curvature rate tensors can also be split into trace and deviatoric parts:
+	\begin{align}
+		\dot{\gamma}_{ij}&=\frac{1}{3}\dot{\varepsilon}_{kk}\delta_{ij}+\dot{e}_{ij}, \label{eq:gamma_dot_vol_dev}\\
+		\dot{\kappa}_{ij}&=\frac{1}{3}\dot{\kappa}_{kk}\delta_{ij}+\dot{z}_{ij}, \label{eq:kappa_dot_vol_dev}
+	\end{align}
+	where $\delta_{ij}$ is the Kronecker delta, $\dot{\varepsilon}_{kk}=\dot{\varepsilon}_{v}$ and $\dot{\kappa}_{kk}=\dot{\kappa}_{v}$.\\\\
+	The strain and curvature rates can be decomposed into elastic (recoverable) and plastic (nonrecoverable) parts within the framework of rate-independent plasticity:
+	\begin{align}
+		\dot{\gamma}_{ij}&=\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}, \label{eq:gamma_dot_e_p}\\
+		\dot{\kappa}_{ij}&=\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}. \label{eq:kappa_dot_e_p}
+	\end{align}
+	The elastic and plastic parts may be decomposed into their respective trace and volumetric parts in the same way as the total rate tensors.
+	\subsection{Stresses and couple-stresses}\label{sec:stress_and_couple-stresses}
+	We denote the (nonsymmetric) stress tensor in the Cosserat continuum as $\tau_{ij}$, and the couple-stress tensor $\mu_{ij}$, which are conjugate in power with the strain and curvature rates respectively.\\\\
+	Both of these tensors can also be decomposed into trace and deviatoric parts:
+	\begin{align}
+		\tau_{ij}&=\frac{1}{3}\tau_{kk}\delta_{ij}+s_{ij}, \label{eq:tau_vol_dev}\\
+		\mu_{ij}&=\frac{1}{3}\mu_{kk}\delta_{ij}+m_{ij}, \label{eq:mu_vol_dev}
+	\end{align}
+	where $\frac{1}{3}\tau_{kk}$ is equivalent to the mean stress $p$. As with the strain, the deviatoric stresses and couple stresses can be further split into symmetric and anti-symmetric parts. The symmetric part of the stress tensor coincides with the Cauchy stress tensor $\sigma_{ij}$.\\\\
+	In addition to the mean stress $p$, which retains the same definition as in the classical continuum, we also have the deviatoric stress invariant $q$, and its corresponding deviatoric plastic strain rate invariant $\dot{\gamma}^{p}$. We make use of the formulation given in \citet{Muhlhaus1987, Vardoulakis1995, Rattez2018a} with the appropriate modifications for Breakage mechanics outlined in \citet{Collins-Craft2020}:
+	\begin{align}
+		\dot{\gamma}^{p}&=\sqrt{g_{1}^{\star}\dot{e}_{ij}^{p}\dot{e}_{ij}^{p}+g_{2}^{\star}\dot{e}_{ij}^{p}\dot{e}_{ji}^{p}+{\ell^{e}}^{2}(g_{3}^{\star}\dot{z}_{ij}^{p}\dot{z}_{ij}^{p}+g_{4}^{\star}\dot{z}_{ij}^{p}\dot{z}_{ji}^{p})}, \label{eq:gamma_inv}\\
+		q&=\sqrt{h_{1}^{\star}s_{ij}s_{ij}+h_{2}^{\star}s_{ij}s_{ji}+\frac{1}{{\ell^{e}}^{2}}(h_{3}^{\star}m_{ij}m_{ij}+h_{4}^{\star}m_{ij}m_{ji})}, \label{eq:q_inv}
+	\end{align}
+	where $g_{i}^{*}$ and $h_{i}^{*}$ are weighting factors. The expression $\ell^{e}$ is the energetic length scale defined in \citet{Collins-Craft2020} and given by
+	\begin{equation}
+		\ell^{e}=d_{\textrm{\textrm{Max}}}\sqrt{1-\theta_{\kappa}B}, \label{eq:ell_cosserat}
+	\end{equation}
+	where $B$ is as defined in \secref{sec:breakage_state_variable}. The values of the weighting factors are given in Table \ref{tab:weighting_factors}:
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{lll}
+			\hline
+			& 2D model & 3D model \\\hline				
+			Static model& $g_{i}^{*}=\{1/2,1/6,1/3,0\}$ & $g_{i}^{*}=\{8/15,2/15,8/15,2/15\}$ \\
+			& $h_{i}^{*}=\{9/4,-3/4,3,0\}$ & $h_{i}^{*}=\{2,-1/2,2,-1/2\}$ \\ \hline
+			Kinematic model & $g_{i}^{*}=\{1,-1/3,4/3,0\}$ & $g_{i}^{*}=\{8/9,-2/9,8/9,-2/9\}$ \\
+			& $h_{i}^{*}=\{9/8,3/8,3/4,0\}$ & $h_{i}^{*}=\{6/5,3/10,6/5,3/10\}$ \\ \hline
+		\end{tabular}
+		\caption{Values of the coefficients for stress and plastic strain rate invariants in a Cosserat continuum depending on choice of dimension and static or kinematic model.}
+		\label{tab:weighting_factors}
+	\end{table}
+	In this work we adopt the kinematic model in three dimensions.
+	\subsection{Equilibrium and boundary conditions}\label{sec:equilibrium_and_boundary_conditions}
+	We consider a body $\mathcal{V}\in\mathbb{R}^{3}$, with a boundary $\partial\mathcal{V}$, a density $\rho$, and a moment of micro-rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial\mathcal{V}_{D}$, with prescribed velocities $\bar{\dot{u}}_{i}$ and rotation rates $\bar{\dot{\omega}}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial\mathcal{V}_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. Body forces $f_{i}$ and body couples $b_{i}$ apply everywhere in $\mathcal{V}$.\\\\
+	By means of the principle of virtual power for the Cosserat continuum, applied on $\mathcal{V}$, we arrive at the equations of motion and equilibrium equations on $\mathcal{V}$, per \citet{Germain1973}:
+	\begin{equation}
+		\begin{cases}
+			\tau_{ij,j}-f_{i}=\rho\ddot{u}_{i},\\
+			\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-b_{i}=I_{ij}\ddot{\omega}_{j}^{c},\\
+			\partial\mathcal{V}_{D}\cup\partial\mathcal{V}_{N}=\partial\mathcal{V},\\
+			\partial\mathcal{V}_{D}\cap\partial\mathcal{V}_{N}=\varnothing,\\
+			\bar{\tau}_{i}=\tau_{ij}\bar{n}_{j}\text{ and }\bar{\mu}_{i}=\mu_{ij}\bar{n}_{j}\text{ on }\partial\mathcal{V}_{N},\\
+			\dot{u}_{i}=\bar{\dot{u}}_{i}\text{ and }\dot{\omega}^{c}_{i}=\bar{\dot{\omega}}^{c}_{i}\text{ on }\partial\mathcal{V}_{D},
+		\end{cases}\label{eq:momentum_balance_and_boundary_conditions}
+	\end{equation}
+	where $\bar{n}_{j}$ are the components of the outward normal unit vectors on $\partial\mathcal{V}$.\notencc{I think I've interpreted \citet{Germain1973} correctly, although I find the dynamics part difficult to parse! To be returned to.}
+	\section{Constitutive models}\label{sec:constitutive_models}
+	Having established the fundamental principles of the Cosserat Breakage Mechanics model family, we can now move to the specification of individual models in that family. We briefly summarise the model developed in \citet{Collins-Craft2020}, before introducing the porosity state variable and a new model that uses this variable to produce a more refined description of the volumetric behaviour.
+	\subsection{Old model}\label{sec:old_model}
+	\notencc{Entirely possible better descriptors are available, just keeping the title short for the time being} 
+	The model in \citet{Collins-Craft2020} can be obtained by specifying the Helmholtz free energy potential (per unit volume):
+	\begin{equation}
+		\Psi=\frac{1-\theta_{\gamma}}{2}C_{ijkl}^{e}\gamma_{ij}^{e}\gamma_{kl}^{2}+{d_{\textrm{Max}}}^{2}\frac{1-\theta_{\kappa}}{2}D_{ijkl}^{e}\kappa_{ij}^{e}\kappa_{kl}^{e},\label{eq:Psi_old_model}
+	\end{equation}
+	where $C_{ijkl}^{e}$ and $D_{ijkl}^{e}$ are linear elastic stiffness tensors given by
+	\begin{align}
+		C_{ijkl}^{e}&=\left(K-\frac{2}{3}G\right)\delta_{ij}\delta_{kl}+(G+G_{c})\delta_{ik}\delta_{jl}+(G-G_{c})\delta_{il}\delta_{jk},\label{eq:C_old}\\
+		D_{ijkl}^{e}&=\left(L-\frac{2}{3}H\right)\delta_{ij}\delta_{kl}+(H+H_{c})\delta_{ik}\delta_{jl}+(H-H_{c})\delta_{il}\delta_{jk},\label{eq:D_old}
+	\end{align}
+	where $K$ and $G$ are the classical bulk and shear stiffnesses, $L$ is a torsional stiffness that we set to zero throughout this work, and $G_{c}$, $H$ and $H_{c}$ are Cosserat stiffnesses given by
+	\begin{align}
+		G_{c}&=\frac{3G}{2(h_{1}^{\star}-h_{2}^{\star})}, \label{eq:Gc}\\
+		H&=\frac{3G}{2(h_{3}^{\star}+h_{4}^{\star})}, \label{eq:H}\\
+		H_{c}&=\frac{3G}{2(h_{3}^{\star}-h_{4}^{\star})}. \label{eq:Hc}
+	\end{align}
+	The dissipation pseudo-potential (per unit volume) is given by:
+	\begin{equation}
+		\Phi=\sqrt{[D_{B}(\dot{B})]^{2}+[D_{v}^{p}(\dot{\varepsilon}_{v}^{p})]^{2}+[D_{s}^{p}(\dot{\gamma})^{p}]^{2}},\label{eq:Phi_old_model}
+	\end{equation}
+	where
+	\begin{align}
+		D_{B}(\dot{B})&=\frac{\sqrt{E_{B}E_{c}}}{(1-B)\cos(\omega)}\dot{B},\label{eq:D_B_old}\\
+		D_{v}^{p}(\dot{\varepsilon}_{v}^{p})&=\frac{p}{(1-B)\sin(\omega)}\sqrt{\frac{E_{c}}{E_{B}}}\dot{\varepsilon}_{v}^{p},\label{eq:D_v_p_old}\\
+		D_{s}^{p}(\dot{\gamma})^{p}&=Mp|\dot{\gamma}^{p}|,\label{eq:D_s_p_old}
+	\end{align}
+	and $E_{c}$ is the critical breakage energy, $M$ is the critical state parameter satisfying $q=Mp$ in triaxial compression and $\omega$ is a coupling angle that adjusts between dissipation to grain crushing and dissipation due to plastic volumetric straining, following \citet{Einav2007a,Nguyen2009}.\\\\
+	The energy potential \eqref{eq:Psi_old_model} and the dissipation pseudo-potential \eqref{eq:Phi_old_model} are sufficient to fully specify the model. The complete evolution equations of the system can be obtained by following the procedures of hyperplasticity \citep{Houlsby2006}, and are fully detailed in \citet{Collins-Craft2020}.\notencc{Should I write them in an appendix, or only the new model equations?}\\ 
+	\subsection{New model}\label{sec:new_model}
+	Here, we present the essential elements of the new model that we propose, while leaving the detailed derivation of the evolution equations to \secref{sec:model_derivation}, and the details of its numerical implementation to \secref{sec:numerical_method}.
+	\subsubsection{Porosity state variable}\label{sec:porosity_state_variable}
+	In addition to the above variables, we adopt also the porosity $\phi$ as a state variable, defined by
+	\begin{equation}
+		\phi=1-\frac{V_{S}}{V_{T}},\label{eq:phi_def}
+	\end{equation}
+	where $V_{S}$ is the solid volume and $V_{T}$ is the total volume within the representative volume element (RVE). It is convenient to also define an auxiliary state variable $\chi$, which we call the relative porosity. This variable describes the porosity in terms of its position relative to the minimum and maximum porosities possible for a given grain size distribution. As per \citet{Rubin2011}, it is given by
+	\begin{equation}
+		\chi=\frac{\phi_{\textrm{\textrm{Max}}}-\phi}{\phi_{\textrm{\textrm{Max}}}-\phi_{\textrm{min}}}, \label{eq:relative_porosity}
+	\end{equation}
+	where $\phi_{\textrm{min}}$ and $\phi_{\textrm{\textrm{Max}}}$ are the minimum and maximum porosities for a given value of $B$. We use the particular expressions given in \citet{Cil2020}:
+	\begin{align}
+		\phi_{\textrm{min}}&=\alpha_{\textrm{lower}}(1-B)^{l_{\phi}}\exp({-l_{\phi}B}),\label{eq:phi_min}\\
+		\phi_{\textrm{\textrm{Max}}}&=\alpha_{\textrm{upper}}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{eq:phi_max}
+	\end{align}
+	where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are the lower and upper limiting porosities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally.\\\\
+	In addition, we follow the methodology outlined in \citet{Tengattini2016} (specifically, the appendix) in specifying particular relationships between the porosity rates and those of the other state variables. We decompose the rate of change of the porosity into elastic and plastic parts:
+	\begin{equation}
+		\dot{\phi}=\dot{\phi}^{e}+\dot{\phi}^{p}, \label{eq:phi_decomposition}
+	\end{equation}
+	where
+	\begin{align}
+		\dot{\phi}^{e}&=-c(1-\phi)\dot{\varepsilon}_{v}^{e},\label{eq:phi_dot_elastic}\\
+		\dot{\phi}^{p}&=-(1-\phi)\dot{\varepsilon}_{v}^{p},\label{eq:epsilon_p_phi_dot_plastic}
+	\end{align}
+	\notencc{I think these expressions do line up with eq 8.3 Coussy, they're just expressed in a slightly different form. Here, the volumetric plastic strain is accounting for both plastic porosity and solid changes, in Coussy it is only the plastic strain of the solid part, so we need a factor of $(1-\phi)$ to go between them} where $c$ is an expansion coefficient that depends on the elastic properties of the grains, as well as how much of the volume those grains occupy. We follow \citet{Tengattini2016} and take the approximation that $c\approx(2\nu_{g})^{\frac{1}{\phi}}$, where $\nu_{g}$ is the Poisson's ratio of the granular material. We also note that using the porosity as a thermodynamic state variable implies that we must also consider an energetic conjugate, $E_{\phi}$, in a similar fashion to $E_{B}$.
+	\subsubsection{Thermodynamic principles of the new model}\label{sec:new_model_principles}
+	As the upscaling outlined in \citet{Collins-Craft2020} is valid for all Cosserat Breakage mechanics models, we may proceed directly to specifying an appropriate constitutive model. We start by proposing a general nonlinear Helmholtz free energy (per unit volume) following that proposed in \citet{Riley2023a} and appropriately modified for the Cosserat continuum:
+	\begin{equation}
+		\Psi=Z(\phi)\left[(1-\theta_{\gamma}B)\left(\frac{\bar{K}}{(1+n)(2+n)}{\varepsilon_{v}^{e}}^{n+2}+\bar{G}{\varepsilon_{v}^{e}}^{n}e_{ij}^{e}e_{kl}^{e}\right)+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right],\label{eq:general_nonlinear_Helmholtz}
+	\end{equation}
+	\notencc{N.B. this has not been made fully Cosserat yet (need to include the $\bar{G}_{c}$ terms, just have $D_{ijkl}^{e}$ there as a place holder), and need to decide if the Cosserat moduli are to be multiplied by $\varepsilon_{v}^{e}$. This is okay mathematically, but it will mean that the mean stress $p$ features a dependence on the curvatures $\kappa_{ij}^{e}$, which I am unclear on the physics of (neither for nor against, I genuinely don't know).}\\ where $Z$ is a function of the porosity, $n$ a degree of nonlinearity, and $\bar{K}$ and $\bar{G}$ are the nonlinear analogues of the $K$ and $G$ of linear elasticity.\\\\
+	\textcolor{blue}{INSERT CALIBRATION EQUATIONS FOR COSSERAT MODULI HERE.}\\\\
+	The dissipation rate pseudo-potential is given by
+	\begin{equation}
+		\Phi(\dot{B},\dot{\phi}^{p},\dot{\gamma}_{s}^{p})=\sqrt{[D_{B}(\dot{B})]^{2}+[D_{\phi}(\dot{\phi}^{p})]^{2}+[D_{s}(\dot{\gamma}^{p})]^{2}}+r_{B}D_{B}(\dot{B})+r_{\phi}D_{\phi}(\dot{\phi}^{p})+r_{s}D_{s}(\dot{\gamma}^{p}), \label{eq:explicit_dissipation}
+	\end{equation}
+	where each of $D_{B}$, $D_{\phi}$ and $D_{s}$ are homogeneous first order functions of the dissipative rates, and $r_{B}$, $r_{\phi}$ and $r_{s}$ are functions chosen in such a way as to guarantee the overall positive dissipation, while allowing certain components to contribute negative dissipation. These functions are given by
+	\begin{align}
+		D_{B}(\dot{B})&=\frac{\sqrt{E_{B}E_{c}}}{(1-B)\cos(\omega)}\frac{\dot{B}^{2}}{\langle\dot{B}\rangle},\label{eq:B_dissipation}\\
+		D_{\phi}(\dot{\phi}^{p})&=\frac{\sqrt{E_{B}E_{c}}}{(1-B)\sin(\omega)}\frac{E_{\phi}}{E_{B}}\dot{\phi}^{p},\label{eq:phi_dissipation}\\
+		D_{s}(\dot{\gamma}_{s}^{p})&=Mp\abs{\dot{\gamma}_{s}^{p}},\label{eq:shear_dissipation}\\
+		r_{B}&=\zeta\chi\cos(\omega), \label{eq:r_B}\\
+		r_{\phi}&=\zeta\chi\sin(\omega), \label{eq:r_phi}\\
+		r_{s}&=0, \label{eq:r_s}
+	\end{align}
+	where $\langle\cdot\rangle$ are Macaulay brackets, $\chi$ is the relative porosity as defined in \eqref{eq:relative_porosity}, and $\zeta$ is a material parameter that controls the potential to dilate, and ranges from $0$ (minimally dilating) to $1$ (maximally dilating). By dilation, we mean the tendency of a given quantity of material to expand and occupy more volume when subject to shearing motion. As we express all our quantities on a per volume basis, this behaviour results in a decrease in density and increase in porosity of our unit volume. All other terms have the same physical meaning that they possess in \secref{sec:old_model}.\\\\
+	We introduce a function $F$ that describes the qualitative behaviour of the system:
+	\begin{equation}
+		F=\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi. \label{eq:F}
+	\end{equation}
+	As is well-known, densely-packed sands dilate under shear \notencc{Should I find some citations of experimental work showing this? Or is it a sufficiently basic fact that we can take it for granted?}, and $F$ allows the model to express how the behaviour changes as the density and grain size distribution evolves. When $F<0$ the system dilates without grain breakage when sheared \textit{i.e.} the rate of breakage $\dot{B}=0$ and the rate of porosity $\dot{\phi}>0$. We refer to this as the dilative side of the critical state line. When $F>0$ grains break and porosity is reduced \textit{i.e.} $\dot{B}>0$ and $\dot{\phi}<0$. We will refer to this as the compactive side of the critical state line. When $F=0$, the system is in the critical state, and should evolve at constant volume.\\\\
+	Having specified the form of $F$ allows us to describe the function for the coupling angle, and its dependency on the porosity and breakage levels in the system:
+	\begin{equation}
+		\omega=\frac{\pi}{2}(1-\chi\mathcal{H}(F)), \label{eq:omega}
+	\end{equation}
+	where $\mathcal{H}$ is the Heaviside step function, and where we use the definition $\mathcal{H}(0)=1$. This mathematical form allows us to guarantee all the volumetric straining goes to porosity changes when $F<0$, while smoothly varying the allocation between grain breakage and pore collapse when $F>0$. This is a point of contrast with the model specified in \citet{Collins-Craft2020}, where $\omega$ is a fixed material constant that does not evolve in time, and dilation cannot occur.\\\\
+	The model is now fully specified, and its complete evolution equations can be obtained by applying the principles of hyperplasticity. The detailed derivation of the model is described in \secref{sec:model_derivation}.
+	\section{Model calibration}\label{sec:model_calibration}
+	\textcolor{blue}{PARAMETER VALUES TO BE DETERMINED}
+	\section{Results}\label{sec:results}
+	\subsection{Constant volume shearing}\label{sec:constant_volume_shearing}
+	\textcolor{blue}{CONSTANT VOLUME SHEARING RESULTS GO HERE:
+		\begin{itemize}
+			\item Behaviour of new model on calibrated values (LSA),
+			\item Sensitivity on some parameters of interest,
+			\item Comparison with behaviour of old model, particularly on imputed permeability of the system,
+			\item Finite element???
+	\end{itemize}}
+	\subsection{Constant confining stress shearing}\label{sec:constant_confining_stress_shearing}
+	\textcolor{blue}{CONSTANT CONFINING STRESS SHEARING RESULTS GO HERE:
+		\begin{itemize}
+			\item Behaviour of new model on calibrated values (LSA),
+			\item Sensitivity on some parameters of interest,
+			\item Comparison with behaviour of old model, particularly on imputed permeability of the system,
+			\item Finite element???
+	\end{itemize}}
+	\section{Conclusion}\label{sec:conclusion}
+	\textcolor{blue}{CONCLUSIONS GO HERE}
+	\appendix
+	\section{Model derivation}\label{sec:model_derivation}
+	\textcolor{blue}{DETAILED MODEL GOES HERE}\\\\
+	We start the specification of our model by making a statement of the first and second laws of thermodynamics:
+	\begin{equation}
+		W=\dot{\Psi}+\Phi, \qquad \Phi\geq 0, \label{eq:thermodynamic_statement}
+	\end{equation}
+	where $\Psi$ is the Helmholtz free energy, and $W$ and $\Phi$ are the rates of work and dissipation.\\\\
+	In order to determine the thermodynamic conjugate variables of our system, we start by specifying the rate of internal work in the Cosserat continuum:
+	\begin{equation}
+		W=\tau_{ij}\dot{\gamma}_{ij}+\mu_{ij}\dot{\kappa}_{ij}, \label{eq:basic_work}
+	\end{equation}
+	This expression can be decomposed into elastic and plastic parts, and expressed in terms of the volumetric components' dependence on the porosity rates as outlined in \eqref{eq:phi_decomposition}, \eqref{eq:phi_dot_elastic} and \eqref{eq:epsilon_p_phi_dot_plastic}. We can then specify the general rate of the Helmholtz free energy that depends on the strains, curvatures, breakage and porosity:
+	\begin{equation}
+		\dot{\Psi}=\frac{\partial\Psi}{\partial \gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}+\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}+\frac{\partial\Psi}{\partial\phi}\dot{\phi}+\frac{\partial\Psi}{\partial B}\dot{B},\label{eq:Psi_rate_general}
+	\end{equation}
+	Now, substituting \eqref{eq:basic_work} and \eqref{eq:Psi_rate_general} into \eqref{eq:thermodynamic_statement}, we have
+	\begin{align}
+		\Phi&=W-\dot{\Psi},\nonumber\\
+		&=\tau_{ij}\dot{\gamma}_{ij}+\mu_{ij}\dot{\kappa}_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}-\frac{\partial\Psi}{\partial\phi}\dot{\phi},\nonumber\\
+		&=\tau_{ij}\left(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right)+\mu_{ij}\left(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}\right)-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}-\frac{\partial\Psi}{\partial\phi}\left(\dot{\phi}^{e}+\dot{\phi}^{p}\right),\nonumber\\
+		&=\tau_{ij}\left(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right)+\mu_{ij}\left(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}\right)-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}+(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\left(c\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right),\nonumber\\
+		&=\left(\tau_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}+c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}+\left(\tau_{ij}+(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}-\frac{\partial\Psi}{\partial B}\dot{B},\nonumber\\
+		&=\left(\tau_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}+c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}-\left(p+(1-\phi)\frac{\partial\Psi}{\partial\phi}\right)\frac{1}{1-\phi}\dot{\phi}^{p}+s_{ij}\dot{e}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}-\frac{\partial\Psi}{\partial B}\dot{B}.
+		\label{eq:Phi_rate_general}
+	\end{align}
+	Now, examining the dissipation terms above, we cannot have any dissipation attributable to the elastic rates, meaning that we arrive at the necessary conclusions
+	\begin{align}
+		\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}-c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij},\label{eq:nonlinear_stress_relation}\\
+		\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\label{eq:nonlinear_couple_relation}
+	\end{align}
+	While the couple-stress relationship is conventional, the stress carries some modifying terms that account for the effect of the porosity-dependence of the Helmholtz free energy. When considering the dissipation due to the plastic porosity rate and the breakage rate, we may define the porosity and breakage energies that are the terms acting on the plastic porosity and breakage rates respectively:
+	\begin{align}
+		E_{B}&=-\frac{\partial\Psi}{\partial B},\label{eq:nonlinear_E_B_relation}\\
+		E_{\phi}&=-\left(\frac{p}{1-\phi}+\frac{\partial\Psi}{\partial\phi}\right).\label{eq:nonlinear_E_phi_relation}
+	\end{align}
+	\notencc{As far as I can tell, in Coussy the $p$ that is the energetic conjugate to $\phi$ is the fluid pressure and is assumed independent from the stress, but obviously as we are doing it dry (and ignoring air pressure) there has to be one that is independent from the pore fluid.}\\ 
+	The total dissipation rate can be written as the product of the dissipative variables and their energetic conjugates, \textit{i.e.}
+	\begin{equation}
+		\Phi(\dot{B},\dot{\phi}^{p},\dot{\gamma}_{s}^{p})=E_{B}\dot{B}+E_{\phi}\dot{\phi}^{p}+q\dot{\gamma}^{p}, \label{eq:general_dissipation}
+	\end{equation}
+	Using degenerate Legendre transforms, the yield surface in the generalised stress space can be found from \eqref{eq:explicit_dissipation}
+	\begin{equation}
+		y_{\Phi}(E_{B},E_{\phi},q)=\left(\frac{E_{B}}{\partial D_{B}(\dot{B})/\partial\dot{B}}-r_{B}\right)^{2}+\left(\frac{E_{\phi}}{\partial D_{\phi}(\dot{\phi}^{p})/\partial\dot{\phi}^{p}}-r_{\phi}\right)^{2}+\left(\frac{q}{\partial D_{s}(\dot{\gamma}_{s}^{p})/\partial\dot{\gamma}_{s}^{p}}-r_{s}\right)^{2}-1\leq 0. \label{eq:generalised_yield_surface}
+	\end{equation}
+	By differentiating with respect to this yield surface and inserting the appropriate dissipation functions, the evolution laws of the rates of the dissipative variables can be obtained:
+	\begin{align}
+		\dot{B}&=\lambda\frac{\partial y_{\Phi}}{\partial E_{B}}=\lambda\left\langle\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right\rangle\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\cos^{2}(\omega), \label{eq:B_dot}\\
+		\dot{\phi}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial E_{\phi}}=\lambda\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\frac{E_{B}}{E_{\phi}}\sin^{2}(\omega), \label{eq:phi_p_dot}\\
+		\dot{e}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial s_{ij}}=\lambda\left[\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right], \label{eq:e_p_dot}\\
+		\dot{\kappa}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial \mu_{ij}}=\lambda\left[\frac{2}{(\ell^{e}Mp)^{2}}\left(h_{3}^{\star}m_{ij}+h_{4}^{\star}m_{ji}\right)\right], \label{eq:kappa_p_dot}
+	\end{align}
+	where $\lambda$ is the nonnegative plastic multiplier. The expressions for \eqref{eq:phi_p_dot} and \eqref{eq:e_p_dot} can be readily combined to give an expression for the full plastic strain rate tensor:
+	\begin{equation}
+		\dot{\gamma}_{ij}^{p}=\lambda\left[-\frac{1}{1-\phi}\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\frac{E_{B}}{E_{\phi}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right]. \label{eq:gamma_p_dot}
+	\end{equation}
+	The substitution of the dissipation functions \eqref{eq:B_dissipation}, \eqref{eq:phi_dissipation}, \eqref{eq:shear_dissipation} and the modifying functions \eqref{eq:r_B}, \eqref{eq:r_phi} and \eqref{eq:r_s} into the yield surface in dissipative stress space \eqref{eq:generalised_yield_surface} gives the yield surface in mixed stress-energy-porosity-breakage space:
+	\begin{equation}
+		y=\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)^{2}+\left(\frac{q}{Mp}\right)^{2}-1\leq 0. \label{eq:y_mix}
+	\end{equation}
+	The potential given in \eqref{eq:general_nonlinear_Helmholtz} allows us to use \eqref{eq:nonlinear_stress_relation}, \eqref{eq:nonlinear_couple_relation}, \eqref{eq:nonlinear_E_B_relation} and \eqref{eq:nonlinear_E_phi_relation} to obtain our kinetic variables:
+	\textcolor{blue}{EVERYTHING BELOW HERE UNTIL START OF APPENDIX A CAN BE ASSUMED WRONG, THERE JUST HERE AS PLACE HOLDERS UNTIL I AM ABLE TO DERIVE THE CORRECT EXPRESSIONS}
+	\begin{align}
+		\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}-c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij},\\
+		&=(1-\phi)^{3}\left[(1+c\varepsilon_{v}^{e})\left(1-\theta_{\gamma}B\right)\left(\frac{\varepsilon_{v}^{e}}{\varepsilon^{\textrm{ref}}}\right)C_{ijkl}^{el}\gamma_{kl}^{e}+\frac{3}{2}\left(1-\theta_{\kappa}B\right){d_{\textrm{Max}}}^{2}c\kappa_{v}^{e}D_{ijkl}^{el}\kappa_{kl}^{e}\right],\label{nonlinear_tau}\\
+		\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}=(1-\phi)^{3}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e},\label{nonlinear_mu}\\
+		E_{B}&=-\frac{\partial\Psi}{\partial B}=(1-\phi)^{3}\left(\frac{\theta_{\gamma}}{3}\left(\frac{\varepsilon_{v}^{e}}{\varepsilon^{\textrm{ref}}}\right)C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{\theta_{\kappa}}{2}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\label{nonlinear_E_B}\\
+		E_{\phi}&=-\left(\frac{p}{1-\phi}+\frac{\partial\Psi}{\partial\phi}\right),\nonumber\\
+		&=-\frac{p}{1-\phi}+(1-\phi)^{2}\left[(1-\theta_{\gamma}B)\left(\frac{\varepsilon_{v}^{e}}{\varepsilon^{\textrm{ref}}}\right)C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D^{el}_{ijkl}\kappa_{ij}^{e}\kappa_{kl}^{e}\right]\label{nonlinear_E_phi}.
+	\end{align}
+	\notencc{These are wrong, they need to be rewritten for the new energy expression.}
+	\notencc{This bit may be removed, just putting it here so I know what I'm doing}We set $B=0$, $\phi=\phi^{\textrm{ref}}$ and $\varepsilon_{v}^{e}=\varepsilon^{\textrm{ref}}_{v}$. We further assume that $\kappa_{v}^{e}=0$ which allows us to drop the contribution of the curvatures to the stress at this point. We then perform a Legendre transform to get
+	\begin{align}
+		\Gamma&=\Psi-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\gamma_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\kappa_{ij},\nonumber\\
+		&=(1-\phi^{\textrm{ref}})^{3}\left(\frac{1}{3}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right)-(1-\phi^{\textrm{ref}})^{3}C_{ijkl}^{el}\gamma_{kl}^{e}\gamma_{ij}^{e}-(1-\phi^{\textrm{ref}})^{3}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e}\kappa_{ij},\nonumber\\
+		&=(1-\phi^{\textrm{ref}})^{3}\left(-\frac{2}{3}C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}-\frac{1}{2}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\nonumber\\
+		&=-\frac{1}{(1-\phi^{\textrm{ref}})^{3}}\left(\frac{2}{3(1+c^{\textrm{ref}}\varepsilon^{\textrm{ref}})^{2}}{C^{el}_{ijkl}}^{-1}\tau_{ij}\tau_{jk}+\frac{1}{2{d_{\textrm{Max}}}^{2}}{D^{el}_{ijkl}}^{-1}\mu_{ij}\mu_{kl}\right),\label{Gibbs_tau_mu}
+	\end{align}
+	\notencc{I hope this is a legitimate way of doing the Legendre transform and I don't also have to transform the $\phi$s into $E_{\phi}$s, because that could be ugly}where $\Gamma$ is the Gibbs free energy, and ${C^{el}_{ijkl}}^{-1}$ and ${D^{el}_{ijkl}}^{-1}$ are the Cosserat linear elastic compliance tensors. In a similar spirit to the linear model, we assert that we can also write this energy as
+	\begin{equation}
+		\Gamma=-\frac{1}{2(1-\phi^{\textrm{ref}})^{3}}\left(\frac{p^{2}}{\bar{K}}+\frac{q^{2}}{3\bar{G}}\right).\label{Gibbs_p_q}
+	\end{equation}
+	This energy can be differentiated twice with respect to $\tau$ to obtain the strain--stress compliance tensor expressed in terms of $K,G,h_{1}^{\star}$ and $h_{2}^{\star}$. The overall compliance obtained from \eqref{Gibbs_tau_mu} (where the terms of ${C^{el}_{ijkl}}^{-1}$ are obtained by inversion) must necessarily match that obtained from \eqref{Gibbs_p_q}. Matching the 1212 and 2112 entries of the two tensors and multiplying by the prefactors gives
+	\begin{align}
+		\frac{h_{1}^{\star}}{3\bar{G}(1-\phi^{\textrm{ref}})^{3}}=\frac{\bar{G}+\bar{G}_{c}}{6\bar{G}\bar{G}_{c}(1+c^{\textrm{ref}}\varepsilon^{\textrm{ref}})^{2}(1-\phi^{\textrm{ref}})^{3}},\label{nonlinear_1212}\\
+		\frac{h_{2}^{\star}}{3\bar{G}(1-\phi^{\textrm{ref}})^{3}}=\frac{-\bar{G}+\bar{G}_{c}}{6\bar{G}\bar{G}_{c}(1+c^{\textrm{ref}}\varepsilon^{\textrm{ref}})^{2}(1-\phi^{\textrm{ref}})^{3}}.\label{nonlinear_2112}
+	\end{align}
+	We subtract \eqref{nonlinear_2112} from \eqref{nonlinear_1212} and rearrange:
+	\begin{align}
+		\frac{h_{1}^{\star}-h_{2}^{\star}}{3\bar{G}}&=\frac{\bar{G}+\bar{G}_{c}-(-\bar{G}+\bar{G}_{c})}{6\bar{G}\bar{G}_{c}(1+c^{\textrm{ref}}\varepsilon^{\textrm{ref}})^{2}}=\frac{1}{3\bar{G}_{c}(1+c^{\textrm{ref}}\varepsilon^{\textrm{ref}})^{2}},\nonumber\\
+		\bar{G}_{c}&=\frac{\bar{G}}{\left(h_{1}^{\star}-h_{2}^{\star}\right)\left(1+c^{\textrm{ref}}\varepsilon^{\textrm{ref}}\right)^{2}}\label{nonlinear_G_c}.
+	\end{align}
+	Repeating the exercise for the curvature--couple-stress compliance tensor, we arrive at
+	\begin{align}
+		\bar{H}=\frac{3\bar{G}}{2(h_{3}^{\star}+h_{4}^{\star})},\label{nonlinear_H}\\
+		\bar{H}_{c}\frac{3\bar{G}}{2(h_{3}^{\star}-h_{4}^{\star})}.\label{nonlinear_H_c}
+	\end{align}
+	Once again, we set the value of the torsional stiffness $\bar{L}=0$, which is coherent with our decision to assume that $\kappa_{v}^{e}=0$ at the point of calibration. This has the physical meaning that the sum of the elastic torsional rotations make no contribution to the energy in general, or the stress at the point at which calibration is performed (where we would generally expect the curvature terms all to be zero, as they normally only appear once localisation occurs).
+	\subsection{Plastic multiplier}\label{Plastic_multiplier}
+	In order to close the model, the plastic multiplier $\lambda$ must be specified. This is achieved by enforcing the consistency condition \textit{i.e.} $y=\dot{y}=0$ for continued inelastic loading. The appropriate substitutions of the evolution rules followed by rearrangement result in an expression for $\lambda$, that is too long to be written explicitly here.
+	\subsection{Incremental constitutive response}\label{Incremental_constitutive_response}
+	While the model is closed by calculating $\lambda$, it is convenient to write an expression for the incremental constitutive response, taking into account the appropriate cross-couplings between stresses and couple-stresses with the strain and curvature rates. We make a linear decomposition of $\lambda$:
+	\begin{equation}
+		\lambda=\lambda^{\gamma}_{kl}\dot{\gamma}_{kl}+\lambda^{\kappa}_{kl}\dot{\kappa}_{kl}. \label{lambda_decomposition}
+	\end{equation}
+	Using \eqref{lambda_decomposition} and the appropriate flow rules, we may write the incremental constitutive relationship under continued plastic loading as
+	\begin{equation}
+		\begin{bmatrix}
+			\dot{\tau}_{ij}\\\dot{\mu}_{ij}
+		\end{bmatrix}=\begin{bmatrix}
+			E_{ijkl}^{ep} & F_{ijkl}^{ep} \\
+			K_{ijkl}^{ep} & M_{ijkl}^{ep}
+		\end{bmatrix}\begin{bmatrix}
+			\dot{\gamma}_{kl}\\\dot{\kappa}_{kl}
+		\end{bmatrix},
+		\label{incremental_constitutive_partial_tensors}
+	\end{equation}
+	where in the linear model we have
+	\begin{align}
+		E_{ijkl}^{ep}&=\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}-\lambda_{kl}^{\gamma}\left(A_{ij}-B_{ij}\right),\label{Eep_linear}\\
+		F_{ijkl}^{ep}&=-\lambda_{kl}^{\kappa}\left(A_{ij}-B_{ij}\right),\label{Fep_linear}\\
+		K_{ijkl}^{ep}&=-\lambda_{kl}^{\gamma}\left(C_{ij}-D_{ij}\right),\label{Kep_linear}\\
+		M_{ijkl}^{ep}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}-\lambda_{kl}^{\kappa}\left(C_{ij}-D_{ij}\right)\label{Mep_linear}.
+	\end{align}
+	and
+	\begin{align}
+		A_{ij}&=\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\tau_{kl}},\label{A_ij_linear}\\
+		B_{ij}&=\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}},\label{B_ij_linear}\\
+		C_{ij}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}},\label{C_ij_linear}\\
+		D_{ij}&=\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}},\label{D_ij_linear}
+	\end{align}
+	while in the nonlinear model we have
+	\begin{align}
+		E_{ijkl}^{ep}&=\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\lambda_{kl}^{\gamma}\left(A_{ij}+B_{ij}-C_{ij}-D_{ij}\right),\label{Eep_nonlinear}\\
+		F_{ijkl}^{ep}&=\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}-\lambda_{kl}^{\kappa}\left(A_{ij}+B_{ij}-C_{ij}-D_{ij}\right),\label{Fep_nonlinear}\\
+		K_{ijkl}^{ep}&=\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\lambda_{kl}^{\gamma}\left(E_{ij}+F_{ij}-G_{ij}-H_{ij}\right),\label{Kep_nonlinear}\\
+		M_{ijkl}^{ep}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}-\lambda_{kl}^{\kappa}\left(E_{ij}+F_{ij}-G_{ij}-H_{ij}\right)\label{Mep_nonlinear}.
+	\end{align}
+	where
+	\begin{align}
+		A_{ij}&=\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\tau_{kl}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\tau_{kl}},\label{A_ij_nonlinear}\\
+		B_{ij}&=\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}},\label{B_ij_nonlinear}\\
+		C_{ij}&=\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}},\label{C_ij_nonlinear}\\
+		D_{ij}&=\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial y_{\Phi}}{\partial E_{\phi}},\label{D_ij_nonlinear}\\
+		E_{ij}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}},\label{E_ij_nonlinear}\\
+		F_{ij}&=\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\tau_{kl}},\label{F_ij_nonlinear}\\
+		G_{ij}&=\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}},\label{G_ij_nonlinear}\\
+		H_{ij}&=\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial y_{\Phi}}{\partial E_{\phi}},\label{H_ij_nonlinear}.
+	\end{align}
+	\section{Numerical method}\label{sec:numerical_method}
+	While the plastic multiplier is in-principle calculable analytically (and indeed we ultimately do so to calculate the terms in \eqref{incremental_constitutive_partial_tensors}), in practice it is quite onerous, and doing so renders implicit numerical methods unworkably slow. In the event that some entries are under stress control, the model must strictly be solved implicitly as explicit methods will fail to respect the stress rate conditions. We thus make use of a predictor-corrector method, where the value of $\lambda$ is determined numerically to be that which best satisfies a minimisation problem.\\\\
+	\textcolor{blue}{DETAILS OF NUMERICAL METHOD GOES HERE.}
+	\begin{comment}
+		\subsection{Elastic predictor}\label{Elastic_predictor}
+		The first step of the predictor-corrector system is to make an elastic prediction of the state variables. We first construct our generalised stress and strain vectors:
+		\begin{align}
+			\hat{\varepsilon}&=\textrm{col}(\gamma_{ij}^{e}, \kappa_{ij}^{e}),\label{generalised_strain}\\
+			\hat{\sigma}&=\textrm{col}(\tau_{ij}, \mu_{ij}),\label{generalised_stress}
+		\end{align}
+		where the $\textrm{col}$ operator turns its arguments into a single column vector. The system has corresponding generalised rates:
+		\begin{align}
+			\dot{\hat{\varepsilon}}&=\textrm{col}(\dot{\gamma}_{ij}, \dot{\kappa}_{ij}),\label{generalised_strain_rate}\\
+			\dot{\hat{\sigma}}&=\textrm{col}(\dot{\tau}_{ij}, \dot{\mu}_{ij}),\label{generalised_stress_rate}
+		\end{align}
+		subject to the constraint that an individual entry can only be subject to control on the stress rate or the strain rate, but not both. We note also that the generalised strain rate vector is for the total rates, and not just the elastic rates. We will denote the entries subject to strain rate control as $\hat{\varepsilon}_{\varepsilon}$ and $\hat{\sigma}_{\varepsilon}$, and those subject to stress rate control as $\hat{\varepsilon}_{\sigma}$ and $\hat{\sigma}_{\sigma}$.\\\\
+		For the sake of notational clarity, we now briefly drop our use of the Einstein notation convention, and use the indices to denote time-steps and commas to separate different notational elements. Multiplication of vectors returns a scalar, unless otherwise noted\notencc{Are there any points where this *isn't* the case?}. Then, for a time-step of size $h$ indexed at step $n$, we first assume $B_{n+1}=B_{n}$, and then we create an initial update of the system (using dummy strain rates for the stress-controlled entries):
+		\begin{align}
+			\hat{\varepsilon}_{n+1}=\hat{\varepsilon}_{n}+h\dot{\hat{\varepsilon}}_{n+1}.\label{strain_controlled_trial}
+		\end{align}
+		We also create an initial explicit expression for the elastic porosity rate:
+		\begin{equation}
+			\phi_{n+1}=\phi_{n}-(2\nu_{g})^{\frac{1}{\phi_{n}}}(\varepsilon_{v,n+1}^{e}-\varepsilon_{v,n}^{e}).\label{explicit_porosity_update}
+		\end{equation}
+		\notencc{Come back to this if I change the expression of $c$.}
+		If we are in a fully strain-controlled system, we then solve an implicit expression for the elastic porosity rate, using the explicit expression as our initial guess:
+		\begin{equation}
+			\phi_{n+1}-\phi_{n}+(2\nu_{g})^{\frac{1}{\phi_{n+1}}}(\varepsilon_{v,n+1}^{e}-\varepsilon_{v,n}^{e})=R_{\phi}^{e},\label{implicit_porosity_update}
+		\end{equation}
+		finding the value of $\phi_{n+1}$ at which \eqref{implicit_porosity_update} is equal to zero. As this is a scalar-root-finding problem, many algorithms are available, such as the classical Newton--Raphson.\\\\
+		However, if we have entries subject to stress rate control, while holding $\hat{\varepsilon}_{\varepsilon}$ constant, we vary $\hat{\varepsilon}_{\sigma}$ and $\phi_{n+1}$  until the set of equations
+		\begin{align}
+			\frac{\hat{\sigma}_{\sigma,n+1}(B_{n+1},\phi_{n+1},\hat{\varepsilon}_{n+1})-\hat{\sigma}_{\sigma,n}(B_{n},\phi_{n},\hat{\varepsilon}_{n})}{h}-\dot{\hat{\sigma}}_{\sigma}=R^{\sigma},\label{stress_rate_residual}\\
+			\phi_{n+1}-\phi_{n}+(2\nu_{g})^{\frac{1}{\phi_{n+1}}}(\varepsilon_{v,n+1}^{e}-\varepsilon_{v,n}^{e})=R_{\phi}^{e},
+		\end{align}
+		is equal to zero to within some required tolerance. This is in general a multi-dimensional root-finding problem, which may be addressed using standard algorithms such as Levenberg--Marquardt \citep{Levenberg1944,Marquardt1963}. However, in order to maintain coherence with the approach adopted for the plastic corrector below, we instead treat this as a scalar minimisation problem by minimising the scalar product $\sqrt{\textrm{col}(R^{\sigma},R^{\phi})\textrm{col}(R^{\sigma},R^{\phi})}$, using the Nelder--Mead method \citep{Nelder1965}. 
+		\\\\
+		At this point, we have the trial values of the state variables $B_{n+1}^{\textrm{trial}}, \phi_{n+1}^{\textrm{trial}}, \hat{\varepsilon}_{n+1}^{\textrm{trial}}$, as well as trial values of the strain rate $\dot{\hat{\varepsilon}}^{\textrm{trial}}$. We then evaluate the trial yield function. If $y_{n+1}(B_{n+1}^{\textrm{trial}},\phi_{n+1}^{\textrm{trial}},\hat{\varepsilon}_{n+1}^{\textrm{trial}})<=0$, the trial step is accepted, the state variables are updated to their trial value, and the system moves to the next time-step. If $y_{n+1}(B_{n+1}^{\textrm{trial}},\phi_{n+1}^{\textrm{trial}},\hat{\varepsilon}_{n+1}^{\textrm{trial}})>0$, the elastic predictor has failed, and a plastic corrector must be applied.
+		\subsection{Plastic corrector}\label{Plastic_corrector}
+		The plastic corrector works to ensure that the system respects the condition $y_{n+1}=0$ to within a given tolerance. We retain the expression of $R_{\sigma}$ given in \eqref{stress_rate_residual} (noting that in general now $B_{n+1}\neq B_{n}$), as well as that of the elastic porosity residual given in \eqref{implicit_porosity_update}. We define three new residuals as follows:
+		\begin{align}
+			R^{B}&=B_{n+1}^{\textrm{trial}}-B_{n+1}^{m}+h\lambda_{n+1}^{m}f_{B}(B_{n+1}^{m},\phi_{n+1}^{m},\hat{\varepsilon}_{n+1}^{m}),\label{B_residual}\\
+			R^{\phi}&=\phi_{n+1}^{\textrm{trial}}-\phi_{n+1}^{m}+h\dot{\phi}^{e}(B_{n+1}^{m},\phi_{n+1}^{m},\hat{\varepsilon}_{n+1}^{m})+h\lambda_{n+1}^{m}f_{\phi}(B_{n+1}^{m},\phi_{n+1}^{m},\hat{\varepsilon}_{n+1}^{m}),\label{phi_residual}\\
+			R^{\varepsilon}&=\hat{\varepsilon}_{n+1}^{\textrm{trial}}-\hat{\varepsilon}_{n+1}^{m}-h\lambda_{n+1}^{m}f_{\hat{\varepsilon}}(B_{n+1}^{m},\phi_{n+1}^{m},\hat{\varepsilon}_{n+1}^{m}),\label{strain_residual}
+		\end{align}
+		\notencc{Also can potentially take the $B$ out of the $\dot{\phi}^{e}$ expression, depending on which one I end up using.}\notencc{Also need a better notation for $\dot{\phi}^{e}$, because really it depends on the strain rate.}where $f_{B}, f_{\phi}$ and $f_{\hat{\varepsilon}}$ are the non-$\lambda$ parts of the flow rules \eqref{eq:B_dot}, \eqref{eq:phi_p_dot}, \eqref{eq:kappa_p_dot} and \eqref{eq:e_p_dot}, made column vectors as appropriate, and the $m$ superscript indicates the $m$th internal iteration. Note that the plastic flow of the generalised strain vector has opposite sign, as the plastic correction takes place at constant strain. We construct a total residual vector by
+		\begin{equation}
+			\hat{R}=\textrm{col}(R^{B},R^{\phi},R^{\varepsilon}, y_{n+1}^{m})\label{plastic_residual_vector},
+		\end{equation}
+		replacing the entries of $R^{\varepsilon}$ with those of $R^{\sigma}$ for the stress-controlled entries, and $y_{n+1}^{m}=y_{n+1}(B_{n+1}^{m},\phi_{n+1}^{m},\hat{\varepsilon}_{n+1}^{m})$. We then find the roots of this vector by iterating the vector
+		\begin{equation}
+			\textrm{state}^{m}=\textrm{col}(B_{n+1}^{m},\phi_{n+1}^{m},\hat{\varepsilon}_{n+1}^{m},\lambda_{n+1}^{m})\label{state_iteration_vector},
+		\end{equation}
+		until the roots of $\hat{R}$ are found to required tolerance. This is the typical implementation of the predictor-corrector model\notencc{I should find some citations for this, probably Hughes and Simo}, which can in general be resolved by vector root-finding methods such as Levenberg--Marquardt. However, our system is rather sensitive, and can be prone to finding non-physical solutions if resolved as a vector root-finding problem. As such, we would like to place bounds on the allowable values of the state variables for which a solution might be found. As (to our knowledge), no such algorithm exists which allows multi-dimensional root finding in a bounded domain, we pose the problem as a minimisation problem, for which the Nelder--Mead algorithm allows the application of bounds.\notencc{Maybe come back and re-write a bit if I use Cobyla.} We thus seek to minimise the scalar residual given by 
+		\begin{equation}
+			R=\sqrt{\eta\hat{R}\eta\hat{R}}\label{scalar_plastic_residual},
+		\end{equation}
+		where $\eta$ is a vector of weighting factors that may be applied \textit{ad-hoc} to ensure that certain conditions are weighted more highly and are thus more likely to be respected \textit{e.g.} the yield surface or the entries of $R^{\sigma}$.\\\\
+		Now, we determine our two bounds vectors:
+		\begin{align}
+			\textrm{left bound}&=\textrm{col}(B_{n},\phi_{\textrm{min}}(B_{n}+h\dot{B}_{n}),\hat{\varepsilon}_{n},0),\label{left_bound}\\
+			\textrm{right bound}&=\textrm{col}(1,\phi_{\textrm{Max}}(B_{n}),\hat{\varepsilon}_{n}+h\dot{\hat{\varepsilon}}^{\textrm{trial}},\infty),\label{right_bound}
+		\end{align}
+		where we have added the contribution of the breakage rate at the previous time-step to determine the bounding value of $\phi_{\textrm{min}}$ to give the solver slightly more room to find the correct solution during grain crushing. In the event that we have stress-controlled entries, we replace the corresponding left and right bounds with $-\infty$ and $\infty$, and we then iterate through the strain controlled bounds and check that each entry of the left bound is smaller than the corresponding right bound, and swap them if not. This situation may arise if some entries are being unloaded while others are loaded. We initiate the solver by using the trial state as the initial solution guess (replacing any values that are outside the bounds with the closest bound value), and take the value of the minimiser as our solution set $B_{n+1},\phi_{n+1},\hat{\varepsilon}_{n+1}$.\notencc{I'm not aware of anyone using this scalar methodology, but I'm also not an expert in predictor corrector stuff. Maybe I'm an innovator!!}
+		\subsection{New method}
+		This is the easiest place to write up another method that only varies $\lambda_{n+1}$ and the stress-controlled entries. Now using Moore--Penrose inverse, because $\dot{\gamma}$ is not always invertible. Of the infinity of solutions, this will give us the one that minimises the Euclidean norm.\\\\
+		If we have a system that requires a plastic correction, we use a semi-implicit method to find a state that respects the condition $y_{n+1}=0$ to within a given tolerance. We first assign a vector of guess state variables and the plastic multiplier that will be varied by the solver to determine the new set of state variables. This vector consists of the elastic strains and curvatures subject to stress-control and the plastic multiplier \textit{i.e.}
+		\begin{equation}
+			\textrm{guess vector}=\textrm{col}\left(\varepsilon^{e}_{\sigma,n+1},\kappa^{e}_{\sigma,n+1},\lambda_{n+1}\right).
+		\end{equation}
+		The vector is initialised with the current values of the variables. Now, a full internal state vector is constructed by first using the flow rules calculated from the current state:
+		\begin{equation}
+			\textrm{internal state vector}=\textrm{state}^{trial}-h\lambda_{n+1}\textrm{flow rules}_{n},
+		\end{equation}
+		then those entries of the internal state vector corresponding to stress-controlled entries are replaced by the values of $\varepsilon^{e}_{\sigma,n+1}$ and $\kappa^{e}_{\sigma,n+1}$ from the guess vector.
+	\end{comment}
+	\section{Linear stability analysis}\label{sec:linear_stability_analysis}
+	In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as
+	\begin{align}
+		u_{i}(x_{j}, t)&=u_{i}^{0}(x_{j}, t)+\tilde{u}_{i}(x_{j}, t), \label{eq:u_perturbation}\\
+		\omega^{c}_{i}(x_{j}, t)&={\omega^{c}}^{0}_{i}(x_{j}, t)+\tilde{\omega}^{c}_{i}(x_{j}, t), \label{eq:omega_perturbation}
+	\end{align}
+	where the 0 superscript indicates the homogeneous solution and tilde the perturbation of the fields. In order to linearise the system, we assume that the perturbations follow the incremental constitutive relationship in \eqref{incremental_constitutive_partial_tensors}.\\\\
+	Recalling \eqref{eq:momentum_balance_and_boundary_conditions}, the momentum balance equations of the Cosserat continuum are given by
+	\begin{align}
+		\tau_{ij,j}-f_{i}-\rho\ddot{u}_{i}=0,\label{linear_momentum_balance}\\
+		\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-b_{i}-I\ddot{\omega}_{i}=0\label{angular_momentum_balance},
+	\end{align}
+	where $\rho$ is the mass density and $I$ is the rotational moment of inertia of the RVE, which we have assumed is isotropic. As we assume the density of the grains remains constant, but the solid fraction of the RVE can change, the expression for the density is
+	\begin{equation}
+		\rho=(1-\phi)\rho_{s},\label{eq:rho_expression}
+	\end{equation}
+	where $\rho_{s}$ is the mass density of the grains \citep{Vardoulakis1995}. We apply this expression for the density of the RVE to the expression for $I$ that was derived via an inertial upscaling in \citet{Collins-Craft2020}, which we adopt (in the three dimensional case) here:
+	\begin{equation}
+		I=\frac{\pi}{60}(1-\phi)(1-\theta_{I}B)\rho_{s}{d_{\textrm{Max}}}^{5}. \label{I_def}
+	\end{equation}
+	The governing equations \eqref{linear_momentum_balance} and \eqref{angular_momentum_balance} are satisfied by the full kinematic fields, as well as the homogeneous solution. Thus, by subtraction they must also be satisfied by the perturbation terms. We assume the body forces do not experience any perturbation and so do not appear in the perturbative part of the balance equations. \notencc{Is this a reasonable thing to say to remove these from consideration in the below equations?} Hence, we may insert the incremental constitutive relationships \eqref{incremental_constitutive_partial_tensors} and the definitions of the strain and curvature rates \eqref{eq:compact_strain_rate} and \eqref{eq:compact_curvature_rate} into \eqref{linear_momentum_balance} and \eqref{angular_momentum_balance} to obtain
+	\begin{align}
+		E_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+F_{ijkl}^{ep}\tilde{\omega}^{c}_{k,lj}-\rho\ddot{\tilde{u}}_{i}&=0,\label{unsolved_momentum}\\ 
+		K_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+M_{ijkl}^{ep}\tilde{\omega}^{c}_{k, lj}-\epsilon_{ijk}\left(E_{jklo}^{ep}\left(\tilde{u}_{l,o}+\epsilon_{lor}\tilde{\omega}^{c}_{r}\right)+F_{jklo}^{ep}\tilde{\omega}^{c}_{l,o}\right)-I_{ij}\ddot{\tilde{\omega}}^{c}_{j}&=0. \label{unsolved_rotation_momentum}
+	\end{align}
+	This results in a set of 6 equations with 6 unknowns, $\tilde{u}_{j}$ and $\tilde{\omega}^{c}_{j}$, that admits solutions of the form:
+	\begin{align}
+		U_{i}^{\star}(x_{j},t)&=\bar{U}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda} x_{j}n_{j}}, \label{solution_u_time_space}\\
+		\Omega_{i}^{\star}(x_{j},t)&=\bar{\Omega}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda}x_{j}n_{j}}, \label{solution_omega_time_space}
+	\end{align}
+	where $\bar{U}_{i}$ and $\bar{\Omega}_{i}$ are the components of the vectors of coefficients, $\beta$ is the (potentially complex-valued) Lyapunov exponent, $\rm{i}^{2}=-1$ defines the imaginary unit, $\Lambda$ is the perturbation wavelength, $n_{j}$ the components of the polarisation vector and $U_{i}^{\star}(x_{j},t)$ and $\Omega_{i}^{\star}(x_{j},t)$ are the components of the vectors that contain the unknown perturbation fields.\\\\
+	We may insert \eqref{solution_u_time_space} and \eqref{solution_omega_time_space} into \eqref{unsolved_momentum} and \eqref{unsolved_rotation_momentum} to obtain two sets of equations that may be re-written in terms of a matrix acting on the coefficient vectors $\bar{U}_{i}$ and $\bar{\Omega}_{i}$. The existence of non-trivial solutions implies that the matrix is singular. If $\Re(\beta)<0$, the homogeneous system is stable as the perturbation dissipates with time. If $\Re(\beta)>0$, the perturbation grows in time and localisation takes place. Hence, a bifurcation from the unstable homogeneous system to a stable perturbation-dominated system occurs. If $\Re(\beta)>0$ and $\Im(\beta)\neq0$, travelling instabilities may appear (see \citet{Stathas2023}). If $\Re(\beta)=0$, we cannot draw any conclusions.\\\\
+	Given a particular set of state variables describing the system, we search over a range of wavelengths $\Lambda$ and orientations $n_{j}$ to find the largest value of real positive $\beta$, corresponding to the fastest growing perturbation. The wavelength at which this occurs is denoted $\Lambda_{\textrm{Max}}$, which we interpret as twice the width of the shear band.\\\\
+	\textcolor{blue}{INSERT FORMALISATION OF THE OPTIMISATION PROBLEM WE SOLVE HERE.}\\\\
+	Numerically, we perform the optimisation using the NLopt software package \citep{NLopt} in the Julia programming language \citep{Bezanson2017}, in particular using the gradient-free Nelder--Mead algorithm \citep{Nelder1965}\notencc{This may change, in particular I may end up autodiffing these, but for the time being this works sufficiently}, other than in the case of the general problem (where we do not presuppose any simplifications on the orientation of the shear band), in which case we use the COBYLA algorithm \citep{Powell1994,Powell1998} \notencc{Again, subject to change, also I haven't actually used the fully general code for any of the simulations I did (which may be wrong, depending on your feedback)} (which is also gradient-free) to enforce the constraint that ${n_{1}}^{2}+{n_{2}}^{2}+{n_{3}}^{2}=1$. We allow the algorithm to make 25 iterations, to have a tolerance in the objective function of $1\times10^{-11}$ and a tolerance in the optimisation variables of $1\times10^{-5}$\notencc{I'm not sure that these two tolerances can be jointly satisfied (i.e. it may just take the looser one), I will investigate}\\\\
+	Finally, we emphasise that this analysis is only strictly valid up to and including the moment of localisation, as we are assuming a bifurcation from a homogeneous state, and once the shear band appears this is no longer the case. However, the results can be taken as indicative of the expected future behaviour of the system, as the shear band system is still relatively close to the homogeneous system in the state-space.
+	\printbibliography
+\end{document}
