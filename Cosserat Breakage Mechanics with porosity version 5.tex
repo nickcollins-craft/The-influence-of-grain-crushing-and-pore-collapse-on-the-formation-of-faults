@@ -39,9 +39,8 @@
 	\textcolor{blue}{INSERT FIGURE HERE}.\notencc{Figure 12(c-d) of \citet{ElBied2002} seems to me ideal here.}\\\\
 	In a previous paper \citep{Collins-Craft2020}, we combined the theory of Breakage Mechanics \citep{Einav2007,Einav2007a} with the Cosserat continuum, to develop a model describing shear bands in crushable granular media. This model features an evolving internal length scale that takes into account the entire grain size distribution, thus rectifying the problem of an unrealistic fixed grain size. In the context of faults, an evolution of the grain size distribution creates a larger surface area for chemical reactions to occur, will release heat energy due to friction and grain breakage, and most importantly, will change the permeability of the system both by increasing the tortuosity and by inducing changes to the porosity of the system. The current model is not able to address this critical aspect of fault behaviour, as it lacks any notion of porosity, allowing volumetric compaction to continue indefinitely, and completely forbidding the possibility of dilation.\\\\
 	Hence, in this paper we present a model that substantially improves the volumetric behaviour of the system, allowing us to demonstrate the induced permeability changes due to grain crushing at the formation of a shear band. While we leave consideration of thermal, chemical and hydraulic effects to future work, we emphasise that the model that we present below is suitable for coupling with these physical processes, in order to a develop a suitably refined model of fault behaviour.
-	\section{Principles of Cosserat Breakage Mechanics models}\label{sec:model_principles}
-	\notencc{I have left this section mostly intact, but I suppose if we were very aggressive with appendicisation we can just give the physical meaning of each variable and leave the mathematical definition to the appendix.} Here, we present the underlying principles of all Cosserat Breakage Mechanics models. All of the state variables and their dependent quantities depend on the spatial position $\mathbf{x}\in\mathbb{R}^{3}$ and the time $t\in[0, \infty)$. However, for the sake of notational simplicity we will not write this dependence, but it should be understood that unless otherwise noted, a variable $a$ is actually a real-valued function $a=a(\mathbf{x},t)$.\\\\
-	Further, we use index notation where $x_{i}$ represents the components of $\mathbf{x}$, and we take the indices denoted by subscripts $\{i,j,k,l,o,r\}\in\{1,2,3\}$. We follow the Einstein summation convention, where repeated indices represent a summation over the possible values of that index, and indices appearing after a comma represent a differentiation with respect to the spatial variable of that index \textit{i.e.} $a_{i,j}=\frac{\partial a_{i}}{\partial x_{j}}$. An overdot represents a derivative with respect to time \textit{i.e.} $\dot{a}_{i}=\frac{\partial\dot{a}_{i}}{\partial t}$, with two overdots representing the second derivative.
+	\section{Characterising the state of a fault}\label{sec:state_characterisation}
+	Here, we present the set of state variables that we need to characterise the state of a fault in the Cosserat Breakage Mechanics framework. We also introduce the kinetic variables that are the energetic conjugates to the kinetic variables, as well as the equilibrium and boundary conditions that must be respected. All of the state variables and their dependent quantities depend on the spatial position and time, but for the sake of notational simplicity we will not write this dependence explicitly.
 	\subsection{Breakage state variable}\label{sec:breakage_state_variable}
 	In order to express the evolution of the grain size distribution under loading, we make use of the breakage state variable $B$, which is defined by the ratio of the area between the current grain size distribution (GSD), and the initial GSD to the area between the ultimate and initial cumulative GSDs. The concept is illustrated in \figref{fig:breakage_plot}.
 	\begin{figure}[H]
@@ -65,14 +64,40 @@
 		\hat{p}(w,B)=\hat{p}_{0}(w)(1-B)+\hat{p}_{u}(w)B. \label{eq:p(x,B)}
 	\end{equation}
 	As $B$ plays the role of a thermodynamic internal variable, there is also a corresponding thermodynamic conjugate, the breakage energy $E_{B}$, per \citet{Einav2007a,Einav2007b}.\\\\
-	Finally, we also obtain three grading constants, $\theta_{\gamma}$, $\theta_{\kappa}$ and $\theta_{I}$, given by
+	Finally, we also obtain three grading constants, $\theta_{\gamma}$, $\theta_{\kappa}$ and $\theta_{I}$, which express the difference between the initial and ultimate grain size distributions and that are given by
 	\begin{align}
-		\theta_{\gamma}&=1-\frac{\int_{d_{\textrm{min}}}^{d_{\textrm{Max}}}\hat{p}_{u}(w)w^{2}\dif w}{{d_{\textrm{Max}}}^{2}}=1-\frac{3-\alpha}{5-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{5-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_gamma_def}\\
-		\theta_{\kappa}&=1-\frac{\int_{d_{\textrm{min}}}^{d_{\textrm{Max}}}\hat{p}_{u}(w)w^{4}\dif w}{{d_{\textrm{Max}}}^{2}}=1-\frac{3-\alpha}{7-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{7-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_kappa_def}\\
-		\theta_{I}&=1-\frac{\int_{d_{\textrm{min}}}^{d_{\textrm{Max}}}\hat{p}_{u}(w)w^{5}\dif w}{{d_{\textrm{Max}}}^{2}}=1-\frac{3-\alpha}{8-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{8-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_I_def}
+		\theta_{\gamma}&=1-\frac{3-\alpha}{5-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{5-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_gamma_def}\\
+		\theta_{\kappa}&=1-\frac{3-\alpha}{7-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{7-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_kappa_def}\\
+		\theta_{I}&=1-\frac{3-\alpha}{8-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{8-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_I_def}
 	\end{align}
+	\subsection{Porosity state variable}\label{sec:porosity_state_variable}
+	In addition to the above variables, we adopt also the porosity $\phi$ as a state variable, defined by
+	\begin{equation}
+		\phi=1-\frac{V_{S}}{V_{T}},\label{eq:phi_def}
+	\end{equation}
+	where $V_{S}$ is the solid volume and $V_{T}$ is the total volume within the representative volume element (RVE). It is convenient to also define an auxiliary state variable $\chi$, which we call the relative porosity. This variable describes the porosity in terms of its position relative to the minimum and maximum porosities possible for a given grain size distribution. As per \citet{Rubin2011}, it is given by
+	\begin{equation}
+		\chi=\frac{\phi_{\textrm{\textrm{Max}}}-\phi}{\phi_{\textrm{\textrm{Max}}}-\phi_{\textrm{min}}}, \label{eq:relative_porosity}
+	\end{equation}
+	where $\phi_{\textrm{min}}$ and $\phi_{\textrm{\textrm{Max}}}$ are the minimum and maximum porosities for a given value of $B$. We use the particular expressions given in \citet{Cil2020}:
+	\begin{align}
+		\phi_{\textrm{min}}&=\alpha_{\textrm{lower}}(1-B)^{l_{\phi}}\exp({-l_{\phi}B}),\label{eq:phi_min}\\
+		\phi_{\textrm{\textrm{Max}}}&=\alpha_{\textrm{upper}}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{eq:phi_max}
+	\end{align}
+	where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are the lower and upper limiting porosities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally.\\\\
+	In addition, we follow the methodology outlined in \citet{Tengattini2016} (specifically, the appendix) in specifying particular relationships between the porosity rates and those of the other state variables. We decompose the rate of change of the porosity into elastic and plastic parts:
+	\begin{equation}
+		\dot{\phi}=\dot{\phi}^{e}+\dot{\phi}^{p}, \label{eq:phi_decomposition}
+	\end{equation}
+	where
+	\begin{align}
+		\dot{\phi}^{e}&=-c(1-\phi)\dot{\varepsilon}_{v}^{e},\label{eq:phi_dot_elastic}\\
+		\dot{\phi}^{p}&=-(1-\phi)\dot{\varepsilon}_{v}^{p},\label{eq:epsilon_p_phi_dot_plastic}
+	\end{align}
+	\notencc{I think these expressions do line up with eq 8.3 Coussy, they're just expressed in a slightly different form. Here, the volumetric plastic strain is accounting for both plastic porosity and solid changes, in Coussy it is only the plastic strain of the solid part, so we need a factor of $(1-\phi)$ to go between them} where $c$ is an expansion coefficient that depends on the elastic properties of the grains, as well as how much of the volume those grains occupy. We follow \citet{Tengattini2016} and take the approximation that $c\approx(2\nu_{g})^{\frac{1}{\phi}}$, where $\nu_{g}$ is the Poisson's ratio of the granular material. We also note that using the porosity as a thermodynamic state variable implies that we must also consider an energetic conjugate, $E_{\phi}$, in a similar fashion to $E_{B}$.
 	\subsection{Strain and curvature rates}\label{sec:strain_and_curvature_definitions}
-	For the sake of relative simplicity, we will make use of the small-strain assumption, which remains appropriate for the deformation range we consider. We define the infinitesimal (nonsymmetric) strain rate tensor in the Cosserat continuum by
+	For the sake of relative simplicity, we will make use of the small-strain assumption, which remains appropriate for the deformation range we consider. We also make use of index notation and followed the Einstein summation convention and indices appearing after a comma represent a differentiation with respect to the spatial variable of that index \textit{i.e.} $a_{i,j}=\frac{\partial a_{i}}{\partial x_{j}}$. An overdot represents a derivative with respect to time \textit{i.e.} $\dot{a}_{i}=\frac{\partial a_{i}}{\partial t}$, with two overdots representing the second derivative.\\\\
+	We define the infinitesimal (nonsymmetric) strain rate tensor in the Cosserat continuum by
 	\begin{equation}
 		\dot{\gamma}_{ij}=\dot{u}_{i,j}+\epsilon_{ijk}\dot{\omega}^{c}_{k}, \label{eq:compact_strain_rate}
 	\end{equation}
@@ -126,7 +151,7 @@
 	\end{table}
 	In this work we adopt the kinematic model in three dimensions.
 	\subsection{Equilibrium and boundary conditions}\label{sec:equilibrium_and_boundary_conditions}
-	We consider a body $\mathcal{V}\in\mathbb{R}^{3}$, with a boundary $\partial\mathcal{V}$, a density $\rho$, and a moment of micro-rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial\mathcal{V}_{D}$, with prescribed velocities $\bar{\dot{u}}_{i}$ and rotation rates $\bar{\dot{\omega}}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial\mathcal{V}_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. Body forces $f_{i}$ and body couples $b_{i}$ apply everywhere in $\mathcal{V}$.\\\\
+	We consider a thee-dimensional body $\mathcal{V}$, with a boundary $\partial\mathcal{V}$, a density $\rho$, and a moment of micro-rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial\mathcal{V}_{D}$, with prescribed velocities $\bar{\dot{u}}_{i}$ and rotation rates $\bar{\dot{\omega}}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial\mathcal{V}_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. Body forces $f_{i}$ and body couples $b_{i}$ apply everywhere in $\mathcal{V}$.\\\\
 	By means of the principle of virtual power for the Cosserat continuum, applied on $\mathcal{V}$, we arrive at the equations of motion and equilibrium equations on $\mathcal{V}$, per \citet{Germain1973}:
 	\begin{equation}
 		\begin{cases}
@@ -172,31 +197,6 @@
 	The energy potential \eqref{eq:Psi_old_model} and the dissipation pseudo-potential \eqref{eq:Phi_old_model} are sufficient to fully specify the model. The complete evolution equations of the system can be obtained by following the procedures of hyperplasticity \citep{Houlsby2006}, and are fully detailed in \citet{Collins-Craft2020}.\notencc{Should I write them in an appendix, or only the new model equations?}\\ 
 	\subsection{New model}\label{sec:new_model}
 	Here, we present the essential elements of the new model that we propose, while leaving the detailed derivation of the evolution equations to \secref{sec:model_derivation}, and the details of its numerical implementation to \secref{sec:numerical_method}.
-	\subsubsection{Porosity state variable}\label{sec:porosity_state_variable}
-	In addition to the above variables, we adopt also the porosity $\phi$ as a state variable, defined by
-	\begin{equation}
-		\phi=1-\frac{V_{S}}{V_{T}},\label{eq:phi_def}
-	\end{equation}
-	where $V_{S}$ is the solid volume and $V_{T}$ is the total volume within the representative volume element (RVE). It is convenient to also define an auxiliary state variable $\chi$, which we call the relative porosity. This variable describes the porosity in terms of its position relative to the minimum and maximum porosities possible for a given grain size distribution. As per \citet{Rubin2011}, it is given by
-	\begin{equation}
-		\chi=\frac{\phi_{\textrm{\textrm{Max}}}-\phi}{\phi_{\textrm{\textrm{Max}}}-\phi_{\textrm{min}}}, \label{eq:relative_porosity}
-	\end{equation}
-	where $\phi_{\textrm{min}}$ and $\phi_{\textrm{\textrm{Max}}}$ are the minimum and maximum porosities for a given value of $B$. We use the particular expressions given in \citet{Cil2020}:
-	\begin{align}
-		\phi_{\textrm{min}}&=\alpha_{\textrm{lower}}(1-B)^{l_{\phi}}\exp({-l_{\phi}B}),\label{eq:phi_min}\\
-		\phi_{\textrm{\textrm{Max}}}&=\alpha_{\textrm{upper}}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{eq:phi_max}
-	\end{align}
-	where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are the lower and upper limiting porosities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally.\\\\
-	In addition, we follow the methodology outlined in \citet{Tengattini2016} (specifically, the appendix) in specifying particular relationships between the porosity rates and those of the other state variables. We decompose the rate of change of the porosity into elastic and plastic parts:
-	\begin{equation}
-		\dot{\phi}=\dot{\phi}^{e}+\dot{\phi}^{p}, \label{eq:phi_decomposition}
-	\end{equation}
-	where
-	\begin{align}
-		\dot{\phi}^{e}&=-c(1-\phi)\dot{\varepsilon}_{v}^{e},\label{eq:phi_dot_elastic}\\
-		\dot{\phi}^{p}&=-(1-\phi)\dot{\varepsilon}_{v}^{p},\label{eq:epsilon_p_phi_dot_plastic}
-	\end{align}
-	\notencc{I think these expressions do line up with eq 8.3 Coussy, they're just expressed in a slightly different form. Here, the volumetric plastic strain is accounting for both plastic porosity and solid changes, in Coussy it is only the plastic strain of the solid part, so we need a factor of $(1-\phi)$ to go between them} where $c$ is an expansion coefficient that depends on the elastic properties of the grains, as well as how much of the volume those grains occupy. We follow \citet{Tengattini2016} and take the approximation that $c\approx(2\nu_{g})^{\frac{1}{\phi}}$, where $\nu_{g}$ is the Poisson's ratio of the granular material. We also note that using the porosity as a thermodynamic state variable implies that we must also consider an energetic conjugate, $E_{\phi}$, in a similar fashion to $E_{B}$.
 	\subsubsection{Thermodynamic principles of the new model}\label{sec:new_model_principles}
 	As the upscaling outlined in \citet{Collins-Craft2020} is valid for all Cosserat Breakage mechanics models, we may proceed directly to specifying an appropriate constitutive model. We start by proposing a general nonlinear Helmholtz free energy (per unit volume) following that proposed in \citet{Riley2023a} and appropriately modified for the Cosserat continuum:
 	\begin{equation}
