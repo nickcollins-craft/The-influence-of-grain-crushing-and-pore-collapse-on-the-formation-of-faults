@@ -70,31 +70,26 @@
 		\theta_{\kappa}&=1-\frac{3-\alpha}{7-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{7-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_kappa_def}\\
 		\theta_{I}&=1-\frac{3-\alpha}{8-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{8-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_I_def}
 	\end{align}
-	\subsection{Porosity state variable}\label{sec:porosity_state_variable}
-	In addition to the above variables, we adopt also the porosity $\phi$ as a state variable, defined by
+	\subsection{Solid fraction state variable}\label{sec:solid_fraction_state_variable}
+	In addition to the above variables, we adopt also the solid fraction $\phi$ as a state variable, defined by
 	\begin{equation}
-		\phi=1-\frac{V_{S}}{V_{T}},\label{eq:phi_def}
+		\phi=\frac{\rho}{\rho_{s}},\label{eq:phi_def}
 	\end{equation}
-	where $V_{S}$ is the solid volume and $V_{T}$ is the total volume within the representative volume element (RVE). It is convenient to also define an auxiliary state variable $\chi$, which we call the relative porosity. This variable describes the porosity in terms of its position relative to the minimum and maximum porosities possible for a given grain size distribution. As per \citet{Rubin2011}, it is given by
+	where $\rho$ is the bulk density of the material and $\rho_{s}$ is solid density. It is convenient to also define an auxiliary state variable $\chi$, which we call the relative solid density. This variable describes the solid density in terms of its position relative to the minimum and maximum values that are possible for a given grain size distribution. In \citet{Rubin2011} this variable is given as a relative porosity, but we may convert it to the relative solid fraction where the value given by
 	\begin{equation}
-		\chi=\frac{\phi_{\textrm{\textrm{Max}}}-\phi}{\phi_{\textrm{\textrm{Max}}}-\phi_{\textrm{min}}}, \label{eq:relative_porosity}
+		\chi=\frac{\phi-\phi_{\textrm{\textrm{min}}}}{\phi_{\textrm{\textrm{Max}}}-\phi_{\textrm{min}}}, \label{eq:relative_solid_fraction}
 	\end{equation}
-	where $\phi_{\textrm{min}}$ and $\phi_{\textrm{\textrm{Max}}}$ are the minimum and maximum porosities for a given value of $B$. We use the particular expressions given in \citet{Cil2020}:
+	where $\phi_{\textrm{min}}$ and $\phi_{\textrm{\textrm{Max}}}$ are the minimum and maximum solid fractions for a given value of $B$. We use the particular expressions given in \citet{Cil2020}:
 	\begin{align}
 		\phi_{\textrm{min}}&=\alpha_{\textrm{lower}}(1-B)^{l_{\phi}}\exp({-l_{\phi}B}),\label{eq:phi_min}\\
 		\phi_{\textrm{\textrm{Max}}}&=\alpha_{\textrm{upper}}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{eq:phi_max}
 	\end{align}
-	where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are the lower and upper limiting porosities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally.\\\\
-	In addition, we follow the methodology outlined in \citet{Tengattini2016} (specifically, the appendix) in specifying particular relationships between the porosity rates and those of the other state variables. We decompose the rate of change of the porosity into elastic and plastic parts:
+	where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are the lower and upper limiting solid densities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally (these expressions were once again given in the context of relative porosity, but can be straightforwardly adapted for use with relative solid fraction).\\\\
+	Following \citet{Alaei2021}, we specify the rate of change of the solid fraction as a function of the elastic and plastic volumetric strains:
 	\begin{equation}
-		\dot{\phi}=\dot{\phi}^{e}+\dot{\phi}^{p}, \label{eq:phi_decomposition}
+		\dot{\phi}=\left(\dot{\varepsilon}_{v}^{p}+(1-\chi)\dot{\varepsilon}_{v}^{e}\right)\phi. \label{eq:phi_rate}
 	\end{equation}
-	where
-	\begin{align}
-		\dot{\phi}^{e}&=-c(1-\phi)\dot{\varepsilon}_{v}^{e},\label{eq:phi_dot_elastic}\\
-		\dot{\phi}^{p}&=-(1-\phi)\dot{\varepsilon}_{v}^{p},\label{eq:epsilon_p_phi_dot_plastic}
-	\end{align}
-	\notencc{I think these expressions do line up with eq 8.3 Coussy, they're just expressed in a slightly different form. Here, the volumetric plastic strain is accounting for both plastic porosity and solid changes, in Coussy it is only the plastic strain of the solid part, so we need a factor of $(1-\phi)$ to go between them} where $c$ is an expansion coefficient that depends on the elastic properties of the grains, as well as how much of the volume those grains occupy. We follow \citet{Tengattini2016} and take the approximation that $c\approx(2\nu_{g})^{\frac{1}{\phi}}$, where $\nu_{g}$ is the Poisson's ratio of the granular material. We also note that using the porosity as a thermodynamic state variable implies that we must also consider an energetic conjugate, $E_{\phi}$, in a similar fashion to $E_{B}$.
+	\notencc{Do I need to note a thermodynamic conjugate variable here? Or we're fine to leave it? To be returned to.}\\ 
 	\subsection{Strain and curvature rates}\label{sec:strain_and_curvature_definitions}
 	For the sake of relative simplicity, we will make use of the small-strain assumption, which remains appropriate for the deformation range we consider. We also make use of index notation and followed the Einstein summation convention and indices appearing after a comma represent a differentiation with respect to the spatial variable of that index \textit{i.e.} $a_{i,j}=\frac{\partial a_{i}}{\partial x_{j}}$. An overdot represents a derivative with respect to time \textit{i.e.} $\dot{a}_{i}=\frac{\partial a_{i}}{\partial t}$, with two overdots representing the second derivative.\\\\
 	We define the infinitesimal (nonsymmetric) strain rate tensor in the Cosserat continuum by
@@ -151,7 +146,7 @@
 	\end{table}
 	In this work we adopt the kinematic model in three dimensions.
 	\subsection{Equilibrium and boundary conditions}\label{sec:equilibrium_and_boundary_conditions}
-	We consider a thee-dimensional body $\mathcal{V}$, with a boundary $\partial\mathcal{V}$, a density $\rho$, and a moment of micro-rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial\mathcal{V}_{D}$, with prescribed velocities $\bar{\dot{u}}_{i}$ and rotation rates $\bar{\dot{\omega}}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial\mathcal{V}_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. Body forces $f_{i}$ and body couples $b_{i}$ apply everywhere in $\mathcal{V}$.\\\\
+	We consider a thee-dimensional body $\mathcal{V}$, with a boundary $\partial\mathcal{V}$ and a moment of micro-rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial\mathcal{V}_{D}$, with prescribed velocities $\bar{\dot{u}}_{i}$ and rotation rates $\bar{\dot{\omega}}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial\mathcal{V}_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. Body forces $f_{i}$ and body couples $b_{i}$ apply everywhere in $\mathcal{V}$.\\\\
 	By means of the principle of virtual power for the Cosserat continuum, applied on $\mathcal{V}$, we arrive at the equations of motion and equilibrium equations on $\mathcal{V}$, per \citet{Germain1973}:
 	\begin{equation}
 		\begin{cases}
@@ -166,58 +161,34 @@
 	where $\bar{n}_{j}$ are the components of the outward normal unit vectors on $\partial\mathcal{V}$.\notencc{I think I've interpreted \citet{Germain1973} correctly, although I find the dynamics part difficult to parse! To be returned to.}
 	\section{Constitutive models}\label{sec:constitutive_models}
 	Having established the fundamental principles of the Cosserat Breakage Mechanics model family, we can now move to the specification of individual models in that family. We briefly summarise the model developed in \citet{Collins-Craft2020}, before introducing the porosity state variable and a new model that uses this variable to produce a more refined description of the volumetric behaviour.
-	\subsection{Old model}\label{sec:old_model}
-	\notencc{Entirely possible better descriptors are available, just keeping the title short for the time being} 
-	The model in \citet{Collins-Craft2020} can be obtained by specifying the Helmholtz free energy potential (per unit volume):
-	\begin{equation}
-		\Psi=\frac{1-\theta_{\gamma}}{2}C_{ijkl}^{e}\gamma_{ij}^{e}\gamma_{kl}^{2}+{d_{\textrm{Max}}}^{2}\frac{1-\theta_{\kappa}}{2}D_{ijkl}^{e}\kappa_{ij}^{e}\kappa_{kl}^{e},\label{eq:Psi_old_model}
-	\end{equation}
-	where $C_{ijkl}^{e}$ and $D_{ijkl}^{e}$ are linear elastic stiffness tensors given by
-	\begin{align}
-		C_{ijkl}^{e}&=\left(K-\frac{2}{3}G\right)\delta_{ij}\delta_{kl}+(G+G_{c})\delta_{ik}\delta_{jl}+(G-G_{c})\delta_{il}\delta_{jk},\label{eq:C_old}\\
-		D_{ijkl}^{e}&=\left(L-\frac{2}{3}H\right)\delta_{ij}\delta_{kl}+(H+H_{c})\delta_{ik}\delta_{jl}+(H-H_{c})\delta_{il}\delta_{jk},\label{eq:D_old}
-	\end{align}
-	where $K$ and $G$ are the classical bulk and shear stiffnesses, $L$ is a torsional stiffness that we set to zero throughout this work, and $G_{c}$, $H$ and $H_{c}$ are Cosserat stiffnesses given by
-	\begin{align}
-		G_{c}&=\frac{3G}{2(h_{1}^{\star}-h_{2}^{\star})}, \label{eq:Gc}\\
-		H&=\frac{3G}{2(h_{3}^{\star}+h_{4}^{\star})}, \label{eq:H}\\
-		H_{c}&=\frac{3G}{2(h_{3}^{\star}-h_{4}^{\star})}. \label{eq:Hc}
-	\end{align}
-	The dissipation pseudo-potential (per unit volume) is given by:
-	\begin{equation}
-		\Phi=\sqrt{[D_{B}(\dot{B})]^{2}+[D_{v}^{p}(\dot{\varepsilon}_{v}^{p})]^{2}+[D_{s}^{p}(\dot{\gamma})^{p}]^{2}},\label{eq:Phi_old_model}
-	\end{equation}
-	where
-	\begin{align}
-		D_{B}(\dot{B})&=\frac{\sqrt{E_{B}E_{c}}}{(1-B)\cos(\omega)}\dot{B},\label{eq:D_B_old}\\
-		D_{v}^{p}(\dot{\varepsilon}_{v}^{p})&=\frac{p}{(1-B)\sin(\omega)}\sqrt{\frac{E_{c}}{E_{B}}}\dot{\varepsilon}_{v}^{p},\label{eq:D_v_p_old}\\
-		D_{s}^{p}(\dot{\gamma})^{p}&=Mp|\dot{\gamma}^{p}|,\label{eq:D_s_p_old}
-	\end{align}
-	and $E_{c}$ is the critical breakage energy, $M$ is the critical state parameter satisfying $q=Mp$ in triaxial compression and $\omega$ is a coupling angle that adjusts between dissipation to grain crushing and dissipation due to plastic volumetric straining, following \citet{Einav2007a,Nguyen2009}.\\\\
-	The energy potential \eqref{eq:Psi_old_model} and the dissipation pseudo-potential \eqref{eq:Phi_old_model} are sufficient to fully specify the model. The complete evolution equations of the system can be obtained by following the procedures of hyperplasticity \citep{Houlsby2006}, and are fully detailed in \citet{Collins-Craft2020}.\notencc{Should I write them in an appendix, or only the new model equations?}\\ 
 	\subsection{New model}\label{sec:new_model}
 	Here, we present the essential elements of the new model that we propose, while leaving the detailed derivation of the evolution equations to \secref{sec:model_derivation}, and the details of its numerical implementation to \secref{sec:numerical_method}.
 	\subsubsection{Thermodynamic principles of the new model}\label{sec:new_model_principles}
 	As the upscaling outlined in \citet{Collins-Craft2020} is valid for all Cosserat Breakage mechanics models, we may proceed directly to specifying an appropriate constitutive model. We start by proposing a general nonlinear Helmholtz free energy (per unit volume) following that proposed in \citet{Riley2023a} and appropriately modified for the Cosserat continuum:
 	\begin{equation}
-		\Psi=Z(\phi)\left[(1-\theta_{\gamma}B)\left(\frac{\bar{K}}{(1+n)(2+n)}{\varepsilon_{v}^{e}}^{n+2}+\bar{G}{\varepsilon_{v}^{e}}^{n}e_{ij}^{e}e_{kl}^{e}\right)+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right],\label{eq:general_nonlinear_Helmholtz}
+		\Psi=\phi^{n_{\phi}}\left[(1-\theta_{\gamma}B)C_{ijkl}^{e}(\varepsilon_{v}^{e})\gamma_{ij}^{e}\gamma_{kl}^{e}+(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{e}(\varepsilon_{v}^{e})\kappa_{ij}^{e}\kappa_{kl}^{e}\right],\label{eq:general_nonlinear_Helmholtz}
 	\end{equation}
-	\notencc{N.B. this has not been made fully Cosserat yet (need to include the $\bar{G}_{c}$ terms, just have $D_{ijkl}^{e}$ there as a place holder), and need to decide if the Cosserat moduli are to be multiplied by $\varepsilon_{v}^{e}$. This is okay mathematically, but it will mean that the mean stress $p$ features a dependence on the curvatures $\kappa_{ij}^{e}$, which I am unclear on the physics of (neither for nor against, I genuinely don't know).}\\ where $Z$ is a function of the porosity, $n$ a degree of nonlinearity, and $\bar{K}$ and $\bar{G}$ are the nonlinear analogues of the $K$ and $G$ of linear elasticity.\\\\
+	where $n_{\phi}$ is a degree of nonlinearity in the solid fraction and
+	\begin{align}
+		C_{ijkl}^{e}&={\varepsilon_{v}^{e}}^{n_{\varepsilon}}\left[\left(\frac{\bar{K}}{(n+1)(n+2)}-\frac{\bar{G}}{3}\right)\delta_{ij}\delta_{kl}+\frac{1}{2}(\bar{G}+\bar{G}_{c})\delta_{ik}\delta_{jl}+\frac{\bar{G}}{2}(\bar{G}-\bar{G}_{c})\delta_{il}\delta_{jk}\right],\label{eq:nonlinear_strain_stiffness}\\
+		D_{ijkl}&={\varepsilon_{v}^{e}}^{n_{\varepsilon}}\left[\left(\frac{\bar{L}}{(n+1)(n+2)}-\frac{\bar{H}}{3}\right)\delta_{ij}\delta_{kl}+\frac{1}{2}(\bar{H}+\bar{H}_{c})\delta_{ik}\delta_{jl}+\frac{1}{2}(\bar{H}-\bar{H}_{c})\delta_{il}\delta_{jk}\right].\label{eq:nonlinear_curvature_stiffness}
+	\end{align}
+	Here, $n_{\varepsilon}$ is a degree of nonlinearity in the volumetric strains, and $\bar{K}$, $\bar{G}$, $\bar{G}_{c}$, $\bar{L}$, $\bar{H}$ and $\bar{H}_{c}$ are the nonlinear analogues of the corresponding terms in linear Cosserat elasticity. If we set $n=0$, we recover linear Cosserat elasticity (other than the dependence on solid fraction and breakage).\\\\
 	\textcolor{blue}{INSERT CALIBRATION EQUATIONS FOR COSSERAT MODULI HERE.}\\\\
 	The dissipation rate pseudo-potential is given by
 	\begin{equation}
-		\Phi(\dot{B},\dot{\phi}^{p},\dot{\gamma}_{s}^{p})=\sqrt{[D_{B}(\dot{B})]^{2}+[D_{\phi}(\dot{\phi}^{p})]^{2}+[D_{s}(\dot{\gamma}^{p})]^{2}}+r_{B}D_{B}(\dot{B})+r_{\phi}D_{\phi}(\dot{\phi}^{p})+r_{s}D_{s}(\dot{\gamma}^{p}), \label{eq:explicit_dissipation}
+		\Phi(\dot{B},\dot{\varepsilon}_{v}^{p},\dot{\gamma}_{s}^{p})=\sqrt{[D_{B}(\dot{B})]^{2}+[D_{v}(\dot{\varepsilon}_{v}^{p})]^{2}+[D_{s}(\dot{\gamma}^{p})]^{2}}+r_{B}D_{B}(\dot{B})+r_{v}D_{v}(\dot{\varepsilon}_{v}^{p})+r_{s}D_{s}(\dot{\gamma}^{p}), \label{eq:explicit_dissipation}
 	\end{equation}
-	where each of $D_{B}$, $D_{\phi}$ and $D_{s}$ are homogeneous first order functions of the dissipative rates, and $r_{B}$, $r_{\phi}$ and $r_{s}$ are functions chosen in such a way as to guarantee the overall positive dissipation, while allowing certain components to contribute negative dissipation. These functions are given by
+	where each of $D_{B}$, $D_{v}$ and $D_{s}$ are homogeneous first order functions of the dissipative rates, and $r_{B}$, $r_{v}$ and $r_{s}$ are functions chosen in such a way as to guarantee the overall positive dissipation, while allowing certain components to contribute negative dissipation. These functions are given by
 	\begin{align}
 		D_{B}(\dot{B})&=\frac{\sqrt{E_{B}E_{c}}}{(1-B)\cos(\omega)}\frac{\dot{B}^{2}}{\langle\dot{B}\rangle},\label{eq:B_dissipation}\\
-		D_{\phi}(\dot{\phi}^{p})&=\frac{\sqrt{E_{B}E_{c}}}{(1-B)\sin(\omega)}\frac{E_{\phi}}{E_{B}}\dot{\phi}^{p},\label{eq:phi_dissipation}\\
+		D_{v}(\dot{\varepsilon}_{v}^{p})&=\frac{p}{(1-B)\sin(\omega)}\sqrt{\frac{E_{c}}{E_{B}}}\dot{\varepsilon}_{v}^{p},\label{eq:volumetric_dissipation}\\
 		D_{s}(\dot{\gamma}_{s}^{p})&=Mp\abs{\dot{\gamma}_{s}^{p}},\label{eq:shear_dissipation}\\
 		r_{B}&=\zeta\chi\cos(\omega), \label{eq:r_B}\\
-		r_{\phi}&=\zeta\chi\sin(\omega), \label{eq:r_phi}\\
+		r_{v}&=\zeta\chi\sin(\omega), \label{eq:r_v}\\
 		r_{s}&=0, \label{eq:r_s}
 	\end{align}
-	where $\langle\cdot\rangle$ are Macaulay brackets, $\chi$ is the relative porosity as defined in \eqref{eq:relative_porosity}, and $\zeta$ is a material parameter that controls the potential to dilate, and ranges from $0$ (minimally dilating) to $1$ (maximally dilating). By dilation, we mean the tendency of a given quantity of material to expand and occupy more volume when subject to shearing motion. As we express all our quantities on a per volume basis, this behaviour results in a decrease in density and increase in porosity of our unit volume. All other terms have the same physical meaning that they possess in \secref{sec:old_model}.\\\\
+	\notencc{I just substituted $\dot{\phi}=-(1-\phi)\dot{\varepsilon}_{v}^{p}$ and $E_{\phi}=-p/(1-\phi)$ where $\phi$ is porosity to rewrite the middle term in terms of what we already have, and recovered the existing model NCC et al 2020 expression, so I think it's fine, but will double check}\\ where $\langle\cdot\rangle$ are Macaulay brackets, $E_{c}$ is the critical breakage energy\notencc{Forgot name of this, double check}, $\omega$ is a coupling angle that allocates dissipation between plastic volumetric straining and grain breakage, $\chi$ is the relative solid fraction as defined in \eqref{eq:relative_solid_fraction}\notencc{Need to double check that this is still fine to write if we're using solid fraction!! And then get rid of this clause, because $\chi$ is already defined}\\ , and $\zeta$ is a material parameter that controls the potential to dilate, and ranges from $0$ (no dilation) to $1$ (maximally dilating). By dilation, we mean the tendency of a given quantity of material to expand and occupy more volume when subject to shearing motion. As we express all our quantities on a per volume basis, this behaviour results in a decrease in density and solid fraction of our unit volume. All other terms have the same physical meaning that they possess in \secref{sec:old_model}. We note also that in the case where we set $\zeta=0$ and forbid dilation, we recover the dissipation potential given in \citet{Collins-Craft2020}.\\\\
 	We introduce a function $F$ that describes the qualitative behaviour of the system:
 	\begin{equation}
 		F=\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi. \label{eq:F}
@@ -228,7 +199,7 @@
 		\omega=\frac{\pi}{2}(1-\chi\mathcal{H}(F)), \label{eq:omega}
 	\end{equation}
 	where $\mathcal{H}$ is the Heaviside step function, and where we use the definition $\mathcal{H}(0)=1$. This mathematical form allows us to guarantee all the volumetric straining goes to porosity changes when $F<0$, while smoothly varying the allocation between grain breakage and pore collapse when $F>0$. This is a point of contrast with the model specified in \citet{Collins-Craft2020}, where $\omega$ is a fixed material constant that does not evolve in time, and dilation cannot occur.\\\\
-	The model is now fully specified, and its complete evolution equations can be obtained by applying the principles of hyperplasticity. The detailed derivation of the model is described in \secref{sec:model_derivation}.
+	The model is now fully specified, and its complete evolution equations can be obtained by applying the principles of hyperplasticity \citep{Houlsby2006}. The detailed derivation of the model is described in \secref{sec:model_derivation}.
 	\section{Model calibration}\label{sec:model_calibration}
 	\textcolor{blue}{PARAMETER VALUES TO BE DETERMINED}
 	\section{Results}\label{sec:results}
@@ -262,7 +233,7 @@
 	\begin{equation}
 		W=\tau_{ij}\dot{\gamma}_{ij}+\mu_{ij}\dot{\kappa}_{ij}, \label{eq:basic_work}
 	\end{equation}
-	This expression can be decomposed into elastic and plastic parts, and expressed in terms of the volumetric components' dependence on the porosity rates as outlined in \eqref{eq:phi_decomposition}, \eqref{eq:phi_dot_elastic} and \eqref{eq:epsilon_p_phi_dot_plastic}. We can then specify the general rate of the Helmholtz free energy that depends on the strains, curvatures, breakage and porosity:
+	This expression can be decomposed into elastic and plastic parts. We can then specify the general rate of the Helmholtz free energy that depends on the strains, curvatures, breakage and solid fraction:
 	\begin{equation}
 		\dot{\Psi}=\frac{\partial\Psi}{\partial \gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}+\frac{\partial\Psi}{\partial \kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}+\frac{\partial\Psi}{\partial\phi}\dot{\phi}+\frac{\partial\Psi}{\partial B}\dot{B},\label{eq:Psi_rate_general}
 	\end{equation}
@@ -270,50 +241,43 @@
 	\begin{align}
 		\Phi&=W-\dot{\Psi},\nonumber\\
 		&=\tau_{ij}\dot{\gamma}_{ij}+\mu_{ij}\dot{\kappa}_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}-\frac{\partial\Psi}{\partial\phi}\dot{\phi},\nonumber\\
-		&=\tau_{ij}\left(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right)+\mu_{ij}\left(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}\right)-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}-\frac{\partial\Psi}{\partial\phi}\left(\dot{\phi}^{e}+\dot{\phi}^{p}\right),\nonumber\\
-		&=\tau_{ij}\left(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right)+\mu_{ij}\left(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}\right)-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}+(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\left(c\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right),\nonumber\\
-		&=\left(\tau_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}+c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}+\left(\tau_{ij}+(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}-\frac{\partial\Psi}{\partial B}\dot{B},\nonumber\\
-		&=\left(\tau_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}+c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}-\left(p+(1-\phi)\frac{\partial\Psi}{\partial\phi}\right)\frac{1}{1-\phi}\dot{\phi}^{p}+s_{ij}\dot{e}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}-\frac{\partial\Psi}{\partial B}\dot{B}.
+		&=\tau_{ij}\left(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right)+\mu_{ij}\left(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}\right)-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}-\frac{\partial\Psi}{\partial\phi}\left(\dot{\varepsilon}_{v}^{p}+(1-\chi)\dot{\varepsilon}_{v}^{e}\right)\phi,\nonumber\\
+		&=\tau_{ij}\left(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}\right)+\mu_{ij}\left(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}\right)-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}-\frac{\partial\Psi}{\partial B}\dot{B}-\phi\delta_{ij}\frac{\partial\Psi}{\partial\phi}\left(\dot{\gamma}_{ij}^{p}+(1-\chi)\dot{\gamma}_{ij}^{e}\right),\nonumber\\
+		&=\left(\tau_{ij}-\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}-\phi(1-\chi)\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}+\left(\tau_{ij}-\phi\frac{\partial\Psi}{\partial\phi}\delta_{ij}\right)\dot{\gamma}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}-\frac{\partial\Psi}{\partial B}\dot{B},
 		\label{eq:Phi_rate_general}
 	\end{align}
-	Now, examining the dissipation terms above, we cannot have any dissipation attributable to the elastic rates, meaning that we arrive at the necessary conclusions
+	where we have used \eqref{eq:phi_rate} to replace the rate of the solid fraction with the volumetric strains. Now, examining the dissipation terms above, we cannot have any dissipation attributable to the elastic rates, meaning that we arrive at the necessary conclusions
 	\begin{align}
-		\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}-c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij},\label{eq:nonlinear_stress_relation}\\
-		\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\label{eq:nonlinear_couple_relation}
+		\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}+\phi(1-\chi)\frac{\partial\Psi}{\partial\phi}\delta_{ij},\label{eq:stress_relation}\\
+		\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}\label{eq:couple_relation}
 	\end{align}
-	While the couple-stress relationship is conventional, the stress carries some modifying terms that account for the effect of the porosity-dependence of the Helmholtz free energy. When considering the dissipation due to the plastic porosity rate and the breakage rate, we may define the porosity and breakage energies that are the terms acting on the plastic porosity and breakage rates respectively:
+	While the couple-stress relationship is conventional for the Cosserat continuum, the stress carries some modifying terms that account for the dependence of the Helmholtz free energy on the solid fraction. When considering the dissipation due to the breakage rate, we may define the breakage energy as the term acting on the and breakage rate:
 	\begin{align}
-		E_{B}&=-\frac{\partial\Psi}{\partial B},\label{eq:nonlinear_E_B_relation}\\
-		E_{\phi}&=-\left(\frac{p}{1-\phi}+\frac{\partial\Psi}{\partial\phi}\right).\label{eq:nonlinear_E_phi_relation}
+		E_{B}&=-\frac{\partial\Psi}{\partial B},\label{eq:E_B_relation}
 	\end{align}
-	\notencc{As far as I can tell, in Coussy the $p$ that is the energetic conjugate to $\phi$ is the fluid pressure and is assumed independent from the stress, but obviously as we are doing it dry (and ignoring air pressure) there has to be one that is independent from the pore fluid.}\\ 
-	The total dissipation rate can be written as the product of the dissipative variables and their energetic conjugates, \textit{i.e.}
+	We assert that the total dissipation rate can be written as the product of the (invariants of the) dissipative variables and their energetic conjugates, \textit{i.e.}
 	\begin{equation}
-		\Phi(\dot{B},\dot{\phi}^{p},\dot{\gamma}_{s}^{p})=E_{B}\dot{B}+E_{\phi}\dot{\phi}^{p}+q\dot{\gamma}^{p}, \label{eq:general_dissipation}
+		\Phi(\dot{B},\dot{\varepsilon}_{v}^{p},\dot{\gamma}_{s}^{p})=E_{B}\dot{B}+p\dot{\varepsilon}_{v}^{p}+q\dot{\gamma}^{p}, \label{eq:general_dissipation}
 	\end{equation}
-	Using degenerate Legendre transforms, the yield surface in the generalised stress space can be found from \eqref{eq:explicit_dissipation}
+	Using degenerate Legendre transforms, the yield surface in the generalised stress space can be found from \notencc{Need to check this, but a priori no reason not} \eqref{eq:explicit_dissipation}:
 	\begin{equation}
-		y_{\Phi}(E_{B},E_{\phi},q)=\left(\frac{E_{B}}{\partial D_{B}(\dot{B})/\partial\dot{B}}-r_{B}\right)^{2}+\left(\frac{E_{\phi}}{\partial D_{\phi}(\dot{\phi}^{p})/\partial\dot{\phi}^{p}}-r_{\phi}\right)^{2}+\left(\frac{q}{\partial D_{s}(\dot{\gamma}_{s}^{p})/\partial\dot{\gamma}_{s}^{p}}-r_{s}\right)^{2}-1\leq 0. \label{eq:generalised_yield_surface}
+		y_{\Phi}(E_{B},p,q)=\left(\frac{E_{B}}{\partial D_{B}(\dot{B})/\partial\dot{B}}-r_{B}\right)^{2}+\left(\frac{p}{\partial D_{v}(\dot{\varepsilon}_{v}^{p})/\partial\dot{\varepsilon}_{v}^{p}}-r_{v}\right)^{2}+\left(\frac{q}{\partial D_{s}(\dot{\gamma}_{s}^{p})/\partial\dot{\gamma}_{s}^{p}}-r_{s}\right)^{2}-1\leq 0. \label{eq:generalised_yield_surface}
 	\end{equation}
 	By differentiating with respect to this yield surface and inserting the appropriate dissipation functions, the evolution laws of the rates of the dissipative variables can be obtained:
 	\begin{align}
 		\dot{B}&=\lambda\frac{\partial y_{\Phi}}{\partial E_{B}}=\lambda\left\langle\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right\rangle\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\cos^{2}(\omega), \label{eq:B_dot}\\
-		\dot{\phi}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial E_{\phi}}=\lambda\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\frac{E_{B}}{E_{\phi}}\sin^{2}(\omega), \label{eq:phi_p_dot}\\
-		\dot{e}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial s_{ij}}=\lambda\left[\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right], \label{eq:e_p_dot}\\
-		\dot{\kappa}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial \mu_{ij}}=\lambda\left[\frac{2}{(\ell^{e}Mp)^{2}}\left(h_{3}^{\star}m_{ij}+h_{4}^{\star}m_{ji}\right)\right], \label{eq:kappa_p_dot}
+		\dot{\gamma}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial \tau_{ij}}=\lambda\left(\frac{\partial y_{\Phi}}{\partial p}\frac{\partial p}{\partial\tau_{ij}}+\frac{\partial y_{\Phi}}{\partial q}\frac{\partial q}{\partial\tau_{ij}}\right)=\lambda\left[\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{3p}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right], \label{eq:e_p_dot}\\
+		\dot{\kappa}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial \mu_{ij}}=\lambda\frac{\partial y_{\Phi}}{\partial q}\frac{\partial q}{\partial\mu_{ij}}=\lambda\left[\frac{2}{(\ell^{e}Mp)^{2}}\left(h_{3}^{\star}m_{ij}+h_{4}^{\star}m_{ji}\right)\right], \label{eq:kappa_p_dot}
 	\end{align}
-	where $\lambda$ is the nonnegative plastic multiplier. The expressions for \eqref{eq:phi_p_dot} and \eqref{eq:e_p_dot} can be readily combined to give an expression for the full plastic strain rate tensor:
-	\begin{equation}
-		\dot{\gamma}_{ij}^{p}=\lambda\left[-\frac{1}{1-\phi}\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\frac{E_{B}}{E_{\phi}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right]. \label{eq:gamma_p_dot}
-	\end{equation}
-	The substitution of the dissipation functions \eqref{eq:B_dissipation}, \eqref{eq:phi_dissipation}, \eqref{eq:shear_dissipation} and the modifying functions \eqref{eq:r_B}, \eqref{eq:r_phi} and \eqref{eq:r_s} into the yield surface in dissipative stress space \eqref{eq:generalised_yield_surface} gives the yield surface in mixed stress-energy-porosity-breakage space:
+	where $\lambda$ is the nonnegative plastic multiplier.
+	The substitution of the dissipation functions \eqref{eq:B_dissipation}, \eqref{eq:volumetric_dissipation}, \eqref{eq:shear_dissipation} and the modifying functions \eqref{eq:r_B}, \eqref{eq:r_v} and \eqref{eq:r_s} into the yield surface in dissipative stress space \eqref{eq:generalised_yield_surface} gives the yield surface in mixed stress-energy-solid-fraction-breakage space:
 	\begin{equation}
 		y=\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)^{2}+\left(\frac{q}{Mp}\right)^{2}-1\leq 0. \label{eq:y_mix}
 	\end{equation}
-	The potential given in \eqref{eq:general_nonlinear_Helmholtz} allows us to use \eqref{eq:nonlinear_stress_relation}, \eqref{eq:nonlinear_couple_relation}, \eqref{eq:nonlinear_E_B_relation} and \eqref{eq:nonlinear_E_phi_relation} to obtain our kinetic variables:
+	The potential given in \eqref{eq:general_nonlinear_Helmholtz} allows us to use \eqref{eq:stress_relation}, \eqref{eq:couple_relation} and \eqref{eq:E_B_relation} to obtain our kinetic variables:
 	\textcolor{blue}{EVERYTHING BELOW HERE UNTIL START OF APPENDIX A CAN BE ASSUMED WRONG, THERE JUST HERE AS PLACE HOLDERS UNTIL I AM ABLE TO DERIVE THE CORRECT EXPRESSIONS}
 	\begin{align}
-		\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}-c(1-\phi)\frac{\partial\Psi}{\partial\phi}\delta_{ij},\\
+		\tau_{ij}&=\frac{\partial\Psi}{\partial\gamma_{ij}^{e}}+\phi(1-\chi)\frac{\partial\Psi}{\partial\phi}\delta_{ij},\nonumber\\
 		&=(1-\phi)^{3}\left[(1+c\varepsilon_{v}^{e})\left(1-\theta_{\gamma}B\right)\left(\frac{\varepsilon_{v}^{e}}{\varepsilon^{\textrm{ref}}}\right)C_{ijkl}^{el}\gamma_{kl}^{e}+\frac{3}{2}\left(1-\theta_{\kappa}B\right){d_{\textrm{Max}}}^{2}c\kappa_{v}^{e}D_{ijkl}^{el}\kappa_{kl}^{e}\right],\label{nonlinear_tau}\\
 		\mu_{ij}&=\frac{\partial\Psi}{\partial\kappa_{ij}^{e}}=(1-\phi)^{3}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{kl}^{e},\label{nonlinear_mu}\\
 		E_{B}&=-\frac{\partial\Psi}{\partial B}=(1-\phi)^{3}\left(\frac{\theta_{\gamma}}{3}\left(\frac{\varepsilon_{v}^{e}}{\varepsilon^{\textrm{ref}}}\right)C_{ijkl}^{el}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{\theta_{\kappa}}{2}{d_{\textrm{Max}}}^{2}D_{ijkl}^{el}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\label{nonlinear_E_B}\\
@@ -483,6 +447,7 @@
 	\end{align}
 	where the 0 superscript indicates the homogeneous solution and tilde the perturbation of the fields. In order to linearise the system, we assume that the perturbations follow the incremental constitutive relationship in \eqref{incremental_constitutive_partial_tensors}.\\\\
 	Recalling \eqref{eq:momentum_balance_and_boundary_conditions}, the momentum balance equations of the Cosserat continuum are given by
+	\notencc{Here downwards needs to be reworked in light of change to solid fraction etc, don't need to redefine terms.}
 	\begin{align}
 		\tau_{ij,j}-f_{i}-\rho\ddot{u}_{i}=0,\label{linear_momentum_balance}\\
 		\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-b_{i}-I\ddot{\omega}_{i}=0\label{angular_momentum_balance},
