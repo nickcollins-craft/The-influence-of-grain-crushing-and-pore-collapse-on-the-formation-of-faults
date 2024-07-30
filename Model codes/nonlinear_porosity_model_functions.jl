@@ -1,4 +1,4 @@
-#= This file holds the nonlinear model functions=#
+#= This file holds the nonlinear model functions =#
 using NLopt
 include("nonlinear_porosity_material_parameters.jl")
 
@@ -41,8 +41,8 @@ for l in 1:3
     for k in 1:3
         for j in 1:3
             for i in 1:3
-                Celastic_linear_part[i, j, k, l] = (K_bar - 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
-                Delastic_linear_part[i, j, k, l] = (L_bar - 2*H_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (H_bar + Hc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (H_bar - Hc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
+                Celastic_linear_part[i, j, k, l] = ((2*K_bar/((n_ε + 1)*(n_ε + 2))) - 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
+                Delastic_linear_part[i, j, k, l] = ((2*L_bar/((n_ε + 1)*(n_ε + 2))) - 2*H_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (H_bar + Hc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (H_bar - Hc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
             end
         end
     end
@@ -59,9 +59,37 @@ function ε_v_e(γ_e)
 end
 
 
+# Stress-strain stiffness function
+function C_e(γ_e)
+    C_val = (ε_v_e(γ_e)^n_ε)*C_matrix
+    return C_val
+end
+
+
+# Couple-stress-curvature stiffness function
+function D_e(γ_e)
+    D_val = (ε_v_e(γ_e)^n_ε)*D_matrix
+    return D_val
+end
+
+
+# Trailing term for the stresses
+function C_dash_e(γ_e)
+    C_dash_val = n_ε*(ε_v_e(γ_e)^(n_ε - 1))*C_matrix
+    return C_dash_val
+end
+
+
+# Trailing term for the couple-stresses
+function D_dash_e(γ_e)
+    D_dash_val = n_ε*(ε_v_e(γ_e)^(n_ε - 1))*D_matrix
+    return D_dash_val
+end
+
+
 # Deviatoric strain function
 function e_e(γ_e)
-    e_val = γ_e
+    e_val = copy(γ_e)
     e_val[1] = e_val[1] - (1/3)*ε_v_e(γ_e)
     e_val[5] = e_val[5] - (1/3)*ε_v_e(γ_e)
     e_val[9] = e_val[9] - (1/3)*ε_v_e(γ_e)
@@ -78,7 +106,7 @@ end
 
 # Deviatoric curvature function
 function z(κ_e)
-    z_val = κ_e
+    z_val = copy(κ_e)
     z_val[1] = z_val[1] - (1/3)*κ_v_e(κ_e)
     z_val[5] = z_val[5] - (1/3)*κ_v_e(κ_e)
     z_val[9] = z_val[9] - (1/3)*κ_v_e(κ_e)
@@ -86,16 +114,50 @@ function z(κ_e)
 end
 
 
-# Elastic porosity factor
-function c_func(φ)
-    c_val = (2*ν_g)^(1/φ)
-    return c_val
+# Minimum solid fraction
+function φmin(B)
+    if B < 0.0
+        B_use = 0.0
+    elseif B > 1.0
+        B_use = 1.0
+    elseif B == NaN
+        B_use = 0.0
+    else
+        B_use = B
+    end
+    φ_min = α_l*((1 - B_use)^l_index)*exp(-l_index*B_use)
+    return φ_min
+end
+
+
+# Maximum solid fraction
+function φMax(B)
+    if B < 0.0
+        B_use = 0.0
+    elseif B > 1.0
+        B_use = 1.0
+    elseif B == NaN
+        B_use = 0.0
+    else
+        B_use = B
+    end
+    φ_max = α_u*((1 - B_use)^u_index)*exp(-u_index*B_use)
+    return φ_max
+end
+
+
+# Relative solid fraction
+function χ(B, φ)
+    χ_val = (φ - φmin(B))/(φMax(B) - φmin(B))
+    return χ_val
 end
 
 
 # Stress function
 function τ(B, φ, γ_e, κ_e)
-    τ_val = ((1 - φ)^3)*((1 + c_func(φ)*ε_v_e(γ_e))*(1 - θ_γ*B)*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e + (3/2)*(1 - θ_κ*B)*(dmax^2)*c_func(φ)*κ_v_e(κ_e)*D_matrix*κ_e)
+    C_dash_product = C_dash_e(γ_e)*γ_e
+    D_dash_product = D_dash_e(γ_e)*κ_e
+    τ_val = (φ^n_φ)*((1 - θ_γ*B)*(C_e(γ_e)*γ_e + C_dash_product*γ_e) + (1 - θ_κ*B)*(dmax^2)*D_dash_product*κ_e) + (1 - χ(B, φ))*n_φ*(φ^n_φ)*((1/2)*(1 - θ_γ*B)*ε_v_e(γ_e)*C_e(γ_e)*γ_e + (1/2)*(1 - θ_κ*B)*(dmax^2)*κ_v_e(κ_e)*D_e(γ_e)*κ_e)
     return τ_val
 end
 
@@ -120,24 +182,24 @@ end
 
 
 # Couple stress function
-function μ(B, φ, κ_e)
-    μ_val = ((1 - φ)^3)*(1 - θ_κ*B)*(dmax^2)*D_matrix*κ_e
+function μ(B, φ, γ_e, κ_e)
+    μ_val = (φ^n_φ)*(1 - θ_κ*B)*(dmax^2)*D_e(γ_e)*κ_e
     return μ_val
 end
 
 
 # Mean couple stress function
-function p_μ(B, φ, κ_e)
-    μ_val = μ(B, φ, κ_e)
+function p_μ(B, φ, γ_e, κ_e)
+    μ_val = μ(B, φ, γ_e, κ_e)
     p_μ_val = (1/3)*(μ_val[1] + μ_val[5] + μ_val[9])
     return p_μ_val
 end
 
 
 # Deviatoric couple function
-function m_dev(B, φ, κ_e)
-    μ_val = μ(B, φ, κ_e)
-    p_μ_val = p_μ(B, φ, κ_e)
+function m_dev(B, φ, γ_e, κ_e)
+    μ_val = μ(B, φ, γ_e, κ_e)
+    p_μ_val = p_μ(B, φ, γ_e, κ_e)
     μ_val[1] = μ_val[1] - p_μ_val
     μ_val[5] = μ_val[5] - p_μ_val
     μ_val[9] = μ_val[9] - p_μ_val
@@ -155,7 +217,7 @@ end
 # Second deviatoric stress invariant
 function q(B, φ, γ_e, κ_e)
     s_val = reshape(s_dev(B, φ, γ_e, κ_e), (3, 3))
-    m_val = reshape(m_dev(B, φ, κ_e), (3, 3))
+    m_val = reshape(m_dev(B, φ, γ_e, κ_e), (3, 3))
     q_sum = 0
     for i in 1:3
         for j in 1:3
@@ -169,65 +231,17 @@ end
 
 # Total stress-like variables
 function σ(B, φ, ε_e)
-    σ_val = vcat(τ(B, φ, ε_e[1:9], ε_e[10:18]), μ(B, φ, ε_e[10:18]))
+    σ_val = vcat(τ(B, φ, ε_e[1:9], ε_e[10:18]), μ(B, φ, ε_e[1:9], ε_e[10:18]))
     return σ_val
 end
 
 
 # Breakage energy
 function EB(φ, γ_e, κ_e)
-    first_product = θ_γ*(ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e
-    second_product = θ_κ*D_matrix*κ_e
-    EB_val = ((1 - φ)^3)*((1/3)*transpose(first_product)*γ_e + (1/2)*((dmax)^2)*transpose(second_product)*κ_e)
+    first_product = θ_γ*C_e(γ_e)*γ_e
+    second_product = θ_κ*D_e(γ_e)*κ_e
+    EB_val = (φ^n_φ)*((1/2)*transpose(first_product)*γ_e + (1/2)*((dmax)^2)*transpose(second_product)*κ_e)
     return EB_val[1]
-end
-
-
-# Porosity energy
-function Eφ(B, φ, γ_e, κ_e)
-    first_product = (ε_v_e(γ_e)/ε_ref)*C_matrix*γ_e
-    second_product = (dmax^2)*D_matrix*κ_e
-    Eφ_val = -(p(B, φ, γ_e, κ_e)/(1 - φ)) + ((1 - φ)^2)*((1 - θ_γ*B)*transpose(first_product)*γ_e + (3/2)*(1 - θ_κ*B)*transpose(second_product)*κ_e)
-    return Eφ_val[1]
-end
-
-
-# Minimum porosity
-function φmin(B)
-    if B < 0.0
-        B_use = 0.0
-    elseif B > 1.0
-        B_use = 1.0
-    elseif B == NaN
-        B_use = 0.0
-    else
-        B_use = B
-    end
-    φ_min = α_l*((1 - B_use)^l_index)*exp(-l_index*B_use)
-    return φ_min
-end
-
-
-# Maximum porosity
-function φMax(B)
-    if B < 0.0
-        B_use = 0.0
-    elseif B > 1.0
-        B_use = 1.0
-    elseif B == NaN
-        B_use = 0.0
-    else
-        B_use = B
-    end
-    φ_max = α_u*((1 - B_use)^u_index)*exp(-u_index*B_use)
-    return φ_max
-end
-
-
-# Relative porosity
-function χ(B, φ)
-    χ_val = (φMax(B) - φ)/(φMax(B) - φmin(B))
-    return χ_val
 end
 
 
@@ -259,13 +273,6 @@ function y(B, φ, γ_e, κ_e)
 end
 
 
-# Elastic rate for φ_dot
-function φ_e_dot_prefactor(φ)
-    φ_e_dot_prefac = -c_func(φ)*(1 - φ)
-    return φ_e_dot_prefac
-end
-
-
 # Write the flow rules without the plastic multiplier
 function dyΦdEB(B, φ, γ_e, κ_e)
     if EB(φ, γ_e, κ_e) < 0.0
@@ -289,7 +296,7 @@ function dyΦdEB(B, φ, γ_e, κ_e)
 end
 
 
-function dyΦdEφ(B, φ, γ_e, κ_e)
+function dyΦdτ(B, φ, γ_e, κ_e)
     if EB(φ, γ_e, κ_e) < 0.0
         EB_use = Inf
     elseif EB(φ, γ_e, κ_e) == NaN
@@ -306,27 +313,21 @@ function dyΦdEφ(B, φ, γ_e, κ_e)
     else
         sin_omega_use = sin(ω(B, φ, γ_e, κ_e))
     end
-    φ_flow_val = (F(B, φ, γ_e, κ_e)*(EB(φ, γ_e, κ_e)/Eφ(B, φ, γ_e,κ_e))*(2*((1 - B))*sin_omega_use^2)/sqrt(EB_use*Ec))
-    return φ_flow_val
-end
-
-
-function dyΦdτ(B, φ, γ_e, κ_e)
     # Maybe s should just be (3, 3) anyway?
     s_val = reshape(s_dev(B, φ, γ_e, κ_e), (3, 3))
     s_val_T = transpose(s_val)
     γ_p_flow_val = reshape((2/((M*p(B, φ, γ_e, κ_e))^2))*(h1*s_val + h2*s_val_T), (9))
-    vol_part = -dyΦdEφ(B, φ, γ_e, κ_e)/(1 - φ)
-    γ_p_flow_val[1] = γ_p_flow_val[1] + (1/3)*vol_part
-    γ_p_flow_val[5] = γ_p_flow_val[5] + (1/3)*vol_part
-    γ_p_flow_val[9] = γ_p_flow_val[9] + (1/3)*vol_part
+    vol_part = F(B, φ, γ_e, κ_e)*((2*((1 - B))/(3*p(B, φ, γ_e, κ_e)))*sqrt(EB_use/Ec)*sin_omega_use^2)
+    γ_p_flow_val[1] = γ_p_flow_val[1] + vol_part
+    γ_p_flow_val[5] = γ_p_flow_val[5] + vol_part
+    γ_p_flow_val[9] = γ_p_flow_val[9] + vol_part
     return γ_p_flow_val
 end
 
 
 function dyΦdμ(B, φ, γ_e, κ_e)
     # Maybe m should also just be (3, 3)?
-    m_val = reshape(m_dev(B, φ, κ_e), (3, 3))
+    m_val = reshape(m_dev(B, φ, γ_e, κ_e), (3, 3))
     m_val_T = transpose(m_val)
     κ_p_flow_val = reshape((2/((l_e(B)*M*p(B, φ, γ_e, κ_e))^2))*(h3*m_val + h4*m_val_T), (9))
     return κ_p_flow_val
@@ -339,8 +340,8 @@ function flow_rates(state_vec)
     φ = state_vec[2]
     γ_e = state_vec[3:11]
     κ_e = state_vec[12:20]
-    # Negatives for the B and φ, because they evolve positively with λ (whereas γ_e and κ_e will reduce in a given time step)
-    flow_set = vcat([-dyΦdEB(B, φ, γ_e, κ_e)], -dyΦdEφ(B, φ, γ_e, κ_e), dyΦdτ(B, φ, γ_e, κ_e), dyΦdμ(B, φ, γ_e, κ_e))
+    # Negatives for the B part, because it evolves positively with λ (whereas γ_e and κ_e will reduce in a given time step)
+    flow_set = vcat([-dyΦdEB(B, φ, γ_e, κ_e)], dyΦdτ(B, φ, γ_e, κ_e), dyΦdμ(B, φ, γ_e, κ_e))
     return flow_set
 end
 
@@ -349,12 +350,6 @@ end
 function dτdγ(B, φ, γ_e)
     dτdγ_val = (2 + 3*c_func(φ)*ε_v_e(γ_e))*((1 - φ)^3)*(1 - θ_γ*B)*(ε_v_e(γ_e)/ε_ref)*C_matrix
     return dτdγ_val
-end
-
-
-function dcdφ(φ)
-    dcdφ_val = -(1/(φ^2))*c_func(φ)*log(2*ν_g)
-    return dcdφ_val
 end
 
 
@@ -749,22 +744,10 @@ function reduced_stress_rate_function(state_new_u, args)
     residual_strains = residual_full[stress_control_vector]
     porosity_args = [ε_current, ε_new, φ_current, B]
     residual_squared = (elastic_porosity_rate_function(φ_new, porosity_args)[1])^2
-    for i in 1:length(residual_strains)
+    for i in 1:lastindex(residual_strains)
         residual_squared = residual_squared + residual_strains[i]^2
     end
     residual = sqrt(residual_squared)
-    return residual
-end
-
-
-function elastic_porosity_rate_function(φ_new, args)
-    ε_old = args[1]
-    ε_new = args[2]
-    φ_old = args[3]
-    B = args[4]
-    ε_v_e_inc = ε_v_e(ε_new) - ε_v_e(ε_old)
-    φ_residual = φ_new[1] - φ_old - φ_e_dot_prefactor(φ_new[1])*ε_v_e_inc
-    residual = abs(φ_residual)
     return residual
 end
 
@@ -775,10 +758,10 @@ function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress
     κ_e_new = κ_e + h_step*κ_t_dot
     ε_e = vcat(γ_e, κ_e)
     ε_e_new = vcat(γ_e_new, κ_e_new)
-    # Make a guess of φ
+    # Make a guess for via explicit projection φ
     ε_v_e_inc = ε_v_e(γ_e_new) - ε_v_e(γ_e)
-    φ_e_inc = φ_e_dot_prefactor(φ)*ε_v_e_inc
-    φ_guess = φ + φ_e_inc
+    φ_inc = φ*(1 - χ(B, φ))*ε_v_e_inc
+    φ_guess = φ + φ_inc
     # Check if stress-controlled entries
     if sum(stress_control_vector) >= 1
         # Specify the variable to be modified (dofs subject to stress control + φ)
@@ -849,7 +832,7 @@ function minimal_scalar_residual(solver_variables, args_vec)
     # Append the yield surface to the residual vector
     resi_vec[21] = 10*y(guess_state[1], guess_state[2], guess_state[3:11], guess_state[12:20])
     # Add this term in because somehow the stress control is lengthening???
-    if length(stress_control_vector) > 18
+    if lastindex(stress_control_vector) > 18
         stress_control_vector = stress_control_vector[1:18]
     end
     if sum(stress_control_vector) > 0
@@ -860,7 +843,7 @@ function minimal_scalar_residual(solver_variables, args_vec)
         resi_vec[resi_control_vector] = σ_residual_controlled
     end
     residual_squared = 0
-    for i in 1:length(resi_vec)
+    for i in 1:lastindex(resi_vec)
         residual_squared = residual_squared + resi_vec[i]^2
     end
     residual = sqrt(residual_squared)

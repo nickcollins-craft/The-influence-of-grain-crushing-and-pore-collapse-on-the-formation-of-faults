@@ -3,14 +3,14 @@ using Printf
 
 # Set the the grain size distribution parameters
 const dmin::Float64 = 0.001  # Minimum grain size
-const α::Float64 = 2.6  # Power law term (between 2 and 3)
+const α::Float64 = 2.6  # Power law term (between 2 and 3) for the ultimate grain size distribution
 const dmax::Float64 = 0.105  # Maximum grain size
 
-# Set the quantities we require to calculate the minimum and maximum porosities
-const α_u::Float64 = 0.6  # Upper bound of the porosity
-const α_l::Float64 = 0.4  # Lower bound of the porosity
-const u_index::Float64 = 0.3  # Index for the upper bound of the porosity
-const l_index::Float64 = 0.3  # Index for the lower bound of the porosity
+# Set the quantities we require to calculate the minimum and maximum solid fractions
+const α_u::Float64 = 0.6  # Upper bound of the solid fraction
+const α_l::Float64 = 0.4  # Lower bound of the solid fraction
+const u_index::Float64 = 0.3  # Index for the upper bound of the solid fraction
+const l_index::Float64 = 0.3  # Index for the lower bound of the solid fraction
 
 # Set the material values
 const K_bar::Float64 = 259389.9  # Nonlinear bulk stiffness (MPa)
@@ -19,12 +19,10 @@ const h1::Float64 = 6/5.  # First 3D Cosserat kinematic model parameter
 const h2::Float64 = 3/10.  # Second 3D Cosserat kinematic model parameter
 const h3::Float64 = 6/5.  # Third 3D Cosserat kinematic model parameter
 const h4::Float64 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
-const ε_ref::Float64 = 0.02894  # Reference strain at which the stiffness is measured
-const φ_ref::Float64 = 0.5  # Reference porosity at which the stiffness is measured
-const ν_g::Float64 = 0.17  # Poisson's ratio of the grains
-const c_ref::Float64 = (2*ν_g)^(1/φ_ref)  # Reference value for the grain expansion coefficient
+const n_ε::Float64 = 0.0  # Index of nonlinearity in the volumetric elastic strains
+const n_φ::Float64 = 3.0  # Index of nonlinearity in the solid fraction
 const L_bar::Float64 = 0.00001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
-const Gc_bar::Float64 = G_bar/((h1 - h2)*((1 + c_ref*ε_ref)^2))  # First Cosserat shear stiffness (MPa)
+const Gc_bar::Float64 = G_bar/((h1 - h2))  # First Cosserat shear stiffness (MPa)
 const H_bar::Float64 = 3*G_bar/(2*(h3 + h4)) # Second Cosserat shear stiffness (MPa)
 const Hc_bar::Float64 = 3*G_bar/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
 const θ_γ::Float64 = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the strains

@@ -106,10 +106,10 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
 
             # The value of the the secondary quantities that we will use in our LSA depends on whether plasticity has occurred, so here we calculate the purely elastic values
-            Eep = Eel_func(B, φ, γ_e)
-            Fep = zeros(Float64, (9, 9))
-            Kep = Kel_func(B, φ, κ_e)
-            Mep = dμdκ(B, φ)
+            #Eep = Eel_func(B, φ, γ_e)
+            #Fep = zeros(Float64, (9, 9))
+            #Kep = Kel_func(B, φ, κ_e)
+            #Mep = dμdκ(B, φ)
         else
             # Plastic correction required
             # Note the current state
