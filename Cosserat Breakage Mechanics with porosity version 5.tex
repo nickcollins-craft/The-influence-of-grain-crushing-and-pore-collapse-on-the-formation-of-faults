@@ -1,5 +1,5 @@
 \documentclass[UKenglish, a4paper]{article}
-\usepackage{amsmath,graphicx,commath,authblk,subcaption,float,dsfont,amssymb,booktabs,xcolor}
+\usepackage{amsmath,graphicx,commath,authblk,subcaption,float,dsfont,amssymb,booktabs,xcolor,accents}
 \usepackage[utf8]{inputenc}
 \usepackage[UKenglish]{babel}
 \usepackage[a4paper,left=1.0cm,right=5cm,top=1.5cm,bottom=2cm]{geometry}
@@ -12,6 +12,7 @@
 \addbibresource{CBM_library.bib}
 \graphicspath{{Images/}}
 \DeclareMathOperator*{\argmax}{arg\,max}
+\def\sf{\mathsf}
 \newcommand\notencc[1]{\todo[author=NCC, fancyline, backgroundcolor=blue!20!white]{#1}}
 \begin{document}
 \author[1]{N.A. Collins-Craft}
@@ -85,7 +86,7 @@ where $\phi_{\textrm{min}}$ and $\phi_{\textrm{\textrm{Max}}}$ are the minimum a
 	\phi_{\textrm{\textrm{Max}}}&=\alpha_{\textrm{upper}}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{eq:phi_max}
 \end{align}
 where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are the lower and upper limiting solid densities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally (these expressions were once again given in the context of relative porosity, but can be straightforwardly adapted for use with relative solid fraction).\\\\
-Following \citet{Alaei2021}, we specify the rate of change of the solid fraction as a function of the elastic and plastic volumetric strains:
+Following \citet{Alaei2021}, we specify the rate of change of the solid fraction as a function of the elastic and plastic volumetric strain rates:
 \begin{equation}
 	\dot{\phi}=\left(\dot{\varepsilon}_{v}^{p}+(1-\chi)\dot{\varepsilon}_{v}^{e}\right)\phi. \label{eq:phi_rate}
 \end{equation}
@@ -263,7 +264,7 @@ Using degenerate Legendre transforms, the yield surface in the generalised stres
 By differentiating with respect to this yield surface and inserting the appropriate dissipation functions, the evolution laws of the rates of the dissipative variables can be obtained:
 \begin{align}
 	\dot{B}&=\lambda\frac{\partial y_{\Phi}}{\partial E_{B}}=\lambda\left\langle\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right\rangle\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\cos^{2}(\omega), \label{eq:B_dot}\\
-	\dot{\gamma}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial \tau_{ij}}=\lambda\left(\frac{\partial y_{\Phi}}{\partial p}\frac{\partial p}{\partial\tau_{ij}}+\frac{\partial y_{\Phi}}{\partial q}\frac{\partial q}{\partial\tau_{ij}}\right)=\lambda\left[\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{3p}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right], \label{eq:e_p_dot}\\
+	\dot{\gamma}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial \tau_{ij}}=\lambda\left(\frac{\partial y_{\Phi}}{\partial p}\frac{\partial p}{\partial\tau_{ij}}+\frac{\partial y_{\Phi}}{\partial q}\frac{\partial q}{\partial\tau_{ij}}\right)=\lambda\left[\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{3p}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right], \label{eq:gamma_p_dot}\\
 	\dot{\kappa}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial \mu_{ij}}=\lambda\frac{\partial y_{\Phi}}{\partial q}\frac{\partial q}{\partial\mu_{ij}}=\lambda\left[\frac{2}{(\ell^{e}Mp)^{2}}\left(h_{3}^{\star}m_{ij}+h_{4}^{\star}m_{ji}\right)\right], \label{eq:kappa_p_dot}
 \end{align}
 where $\lambda$ is the nonnegative plastic multiplier.\\\\
@@ -339,7 +340,38 @@ where
 \end{align}
 \section{Numerical method}\label{sec:numerical_method}
 While the plastic multiplier is in-principle calculable analytically (and indeed we ultimately do so to calculate the terms in \eqref{eq:incremental_constitutive_partial_tensors}), in practice it is quite onerous, and doing so renders implicit numerical methods unworkably slow. In the event that some entries are under stress control, the model must strictly be solved implicitly as explicit methods will fail to respect the stress rate conditions. We thus make use of a predictor-corrector method, where the value of $\lambda$ is determined numerically to be that which best satisfies a minimisation problem.\\\\
-\textcolor{blue}{DETAILS OF NUMERICAL METHOD GOES HERE.}
+We start by considering a time interval $t\in[t^{0},t^{\textrm{Max}}]$, which we discretise by the sequence $\{t^{\sf{0}},t^{\sf{1}},t^{\sf{2}},\dots,t^{\sf{k}},t^{\sf{k+1}},\dots,t^{\sf{Max}}\}$, where the difference between subsequent terms of the sequence is given by $\Delta t$ and the terms are indexed by $\sf{k}$. Then, we can discretise the underlying translational and rotational velocities by $\dot{u}^{\sf{k}}\approx u(t^{\sf{k}})$ and ${\dot{\omega}^{c}}^{\sf{k}}\approx\dot{\omega}^{c}(t^{\sf{k}})$. The discretisation of all the derived terms follows straightforwardly. We apply an implicit Euler time-stepping scheme, that is
+\begin{equation}
+	\label{eq:implicit_Euler}
+	\int_{t^{\sf{k}}}^{t^{\sf{k+1}}}x(t)\dif t\approx\Delta tx^{\sf{k+1}},
+\end{equation}
+for some arbitrary quantity $x$.\notencc{To be returned to if it doesn't work that well!}\\\\
+Then, we convert the tensorial variables $\gamma_{ij}^{e}$ and $\kappa_{ij}^{e}$ to columns $\gamma_{\sf{i}}^{e}$ and $\kappa_{\sf{i}}^{e}$ where the $\sf{i}$ index runs from 1 to 9 (we can apply the same rearrangement operation to the elastic and plastic rates of the strains and curvatures, and similarly reduce the fourth-order tensors to matrices). We consider the set of state variables $\{B^{\sf{k}},\phi^{\sf{k}},{\gamma_{\sf{i}}^{e}}^{\sf{k}},{\kappa_{\sf{i}}^{e}}^{\sf{k}}\}$ and their discrete-in-time evolution satisfies
+\begin{equation}
+	\label{eq:discrete_state_variable_evolution}
+	\begin{bmatrix}
+		B^{\sf{k+1}}\\
+		\phi^{\sf{k+1}}\\
+		{\gamma_{\sf{i}}^{e}}^{\sf{k+1}}\\
+		{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}
+	\end{bmatrix}=\begin{bmatrix}
+		B^{\sf{k}}\\
+		\phi^{\sf{k}}\\
+		{\gamma_{\sf{i}}^{e}}^{\sf{k}}\\
+		{\kappa_{\sf{i}}^{e}}^{\sf{k}}
+	\end{bmatrix}+\Delta t\left(\begin{bmatrix}
+		0\\
+		\phi^{\sf{k+1}}(1-\chi(B^{\sf{k+1}},\phi^{\sf{k+1}}))\dot{\varepsilon}_{v}^{\sf{k+1}}\\
+		\dot{\gamma}_{\sf{i}}^{\sf{k+1}}\\
+		\dot{\kappa}_{\sf{i}}^{\sf{k+1}}
+	\end{bmatrix}-\lambda^{\sf{k+1}}\begin{bmatrix}
+		-f_{B}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)\\
+		\phi^{\sf{k+1}}\chi(B^{\sf{k+1}},\phi^{\sf{k+1}})f_{\varepsilon_{v}}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)\\
+		f_{\gamma}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)\\
+		f_{\kappa}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)
+	\end{bmatrix}\right),
+\end{equation}
+where $f_{B}$, $f_{\gamma}$ and $f_{\kappa}$ indicate the non-$\lambda$ parts of the plastic flow rules \eqref{eq:B_dot}, \eqref{eq:gamma_p_dot} and \eqref{eq:kappa_p_dot}, $f_{\varepsilon_{v}}$ indicates the volumetric part of $f_{\gamma}$, $\dot{\gamma}_{\sf{i}}^{\sf{k+1}}$ the applied strain rate (and $\dot{\varepsilon}_{v}^{\sf{k+1}}$ its volumetric part) and $\dot{\kappa}_{\sf{i}}^{\sf{k+1}}$ the applied curvature rate, both assumed to be known.
 \begin{comment}
 	\subsection{Elastic predictor}\label{Elastic_predictor}
 	The first step of the predictor-corrector system is to make an elastic prediction of the state variables. We first construct our generalised stress and strain vectors:

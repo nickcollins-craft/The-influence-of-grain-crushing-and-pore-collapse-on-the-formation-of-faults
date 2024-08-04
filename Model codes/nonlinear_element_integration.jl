@@ -4,15 +4,15 @@ using LaTeXStrings
 using FileIO
 using LinearAlgebra
 using ProgressBars
-include("nonlinear_porosity_material_parameters.jl")
-include("nonlinear_porosity_model_functions.jl")
+include("nonlinear_material_parameters.jl")
+include("nonlinear_model_functions.jl")
 
 # Print what we're doing
 println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_frac = ", p_frac)
 
 
 # Initialise the model, setting ε_crush to be ε_ref
-B, φ, γ_e, κ_e, σ_dot, γ_t_dot, κ_t_dot, stress_control_vector = initialise_system(ε_ref, p_frac, 3, B_nought, φ_nought, load_type, γ_t_dot_applied)
+B, φ, γ_e, κ_e, σ_dot, γ_t_dot, κ_t_dot, stress_control_vector = initialise_system(0.0075, p_frac, 3, B_nought, φ_nought, load_type, γ_t_dot_applied)
 λ = 0.0
 println("y = ", y(B, φ, γ_e, κ_e))
 println("F = ", F(B, φ, γ_e, κ_e))
@@ -48,8 +48,8 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     ω_vals = zeros(Float64, (n_timesteps + 1))
     λ_vals = zeros(Float64, (n_timesteps + 1))
     φ_dot_vals = zeros(Float64, (n_timesteps + 1))
-    φ_e_dot_vals = zeros(Float64, (n_timesteps + 1))
-    φ_p_dot_vals = zeros(Float64, (n_timesteps + 1))
+    #φ_e_dot_vals = zeros(Float64, (n_timesteps + 1))
+    #φ_p_dot_vals = zeros(Float64, (n_timesteps + 1))
     I_vals = zeros(Float64, (3, 3, n_timesteps + 1))
     ρ_vals = zeros(Float64, (n_timesteps + 1))
     # Declare a holding value for the plastic and total strains and curvatures
@@ -58,15 +58,15 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     κ_p_accumulated = zeros(Float64, (9))
     κ_t_accumulated = zeros(Float64, (9))
     # Declare matrices for the instantaneous incremental stiffnesses
-    Eep = zeros(Float64, (9, 9))
-    Fep = zeros(Float64, (9, 9))
-    Kep = zeros(Float64, (9, 9))
-    Mep = zeros(Float64, (9, 9))
+    #Eep = zeros(Float64, (9, 9))
+    #Fep = zeros(Float64, (9, 9))
+    #Kep = zeros(Float64, (9, 9))
+    #Mep = zeros(Float64, (9, 9))
     # Declare storage matrices for the incremental stiffnesses
-    Eep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
-    Fep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
-    Kep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
-    Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    #Eep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    #Fep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    #Kep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    #Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 
     # Create the residual vector we will use to hold the residual of the solves
     resi_vec = zeros(Float64, (21))
@@ -85,8 +85,8 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         if y(B_trial, φ_trial, γ_e_trial, κ_e_trial) < 0.0
             # Successful elastic prediction
             B = B_trial
-            φ_e_dot_val = (φ_trial - φ)/h_step
-            φ_dot_val = φ_e_dot_val
+            #φ_e_dot_val = (φ_trial - φ)/h_step
+            φ_dot_val = (φ_trial - φ)/h_step#φ_e_dot_val
             φ = φ_trial
             γ_e_dot = (γ_e_trial - γ_e)/h_step
             γ_e = γ_e_trial
@@ -94,7 +94,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             κ_e_dot = (κ_e_trial - κ_e)/h_step
             κ_e = κ_e_trial
             κ_p_dot_val = zeros(Float64, (9))
-            φ_p_dot_val = 0.0
+            #φ_p_dot_val = 0.0
             B_dot_val = 0.0
             if sum(stress_control_vector) >= 1
                 γ_t_dot[stress_control_vector[1:9]] = γ_e_dot[stress_control_vector[1:9]] + γ_p_dot_val[stress_control_vector[1:9]]
@@ -126,9 +126,9 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             γ_p_dot_val = (γ_e_trial - γ_e_update)/h_step
             κ_e_dot = (κ_e_update - κ_e)/h_step
             κ_p_dot_val = (κ_e_trial - κ_e_update)/h_step
-            φ_e_dot_val = φ_e_dot_prefactor(φ_update)*ε_v_e(γ_e_dot)
+            #φ_e_dot_val = φ_e_dot_prefactor(φ_update)*ε_v_e(γ_e_dot)
             φ_dot_val = (φ_update - φ)/h_step
-            φ_p_dot_val = φ_dot_val - φ_e_dot_val
+            #φ_p_dot_val = φ_dot_val - φ_e_dot_val
             B_dot_val = (B_update - B)/h_step
             B = B_update
             φ = φ_update
@@ -144,16 +144,18 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
 
             # Now calculate the the incremental elasto-plastic stiffnesses when plasticity has occurred
-            Eep = Eep_func(B, φ, γ_e, κ_e)
-            Fep = Fep_func(B, φ, γ_e, κ_e)
-            Kep = Kep_func(B, φ, γ_e, κ_e)
-            Mep = Mep_func(B, φ, γ_e, κ_e)
+            #Eep = Eep_func(B, φ, γ_e, κ_e)
+            #Fep = Fep_func(B, φ, γ_e, κ_e)
+            #Kep = Kep_func(B, φ, γ_e, κ_e)
+            #Mep = Mep_func(B, φ, γ_e, κ_e)
         end
+
+        println("B = ", B, " φ = ", φ, " γ_e = ", γ_e, " κ_e = ", κ_e, " λ = ", λ)
 
 
         # Save everything
         τ_vals[:, time_step] = τ(B, φ, γ_e, κ_e)
-        μ_vals[:, time_step] = μ(B, φ, κ_e)
+        μ_vals[:, time_step] = μ(B, φ, γ_e, κ_e)
         γ_e_vals[:, time_step] = γ_e
         γ_e_v_vals[time_step] = ε_v_e(γ_e)
         κ_e_vals[:, time_step] = κ_e
@@ -179,16 +181,17 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         ω_vals[time_step] = ω(B, φ, γ_e, κ_e)
         λ_vals[time_step] = λ
         φ_dot_vals[time_step] = φ_dot_val
-        φ_e_dot_vals[time_step] = φ_e_dot_val
-        φ_p_dot_vals[time_step] = φ_p_dot_val
-        I_vals[:, :, time_step] = (π/60)*(1 - φ)*(1 - θ_I*B)*ρ_s*(dmax^5)*I(3)
-        ρ_vals[time_step] = (1 - φ)*ρ_s
-        Eep_vals[:, :, time_step] = Eep
-        Fep_vals[:, :, time_step] = Fep
-        Kep_vals[:, :, time_step] = Kep
-        Mep_vals[:, :, time_step] = Mep
+        #φ_e_dot_vals[time_step] = φ_e_dot_val
+        #φ_p_dot_vals[time_step] = φ_p_dot_val
+        I_vals[:, :, time_step] = (π/60)*φ*(1 - θ_I*B)*ρ_s*(dmax^5)*I(3)
+        ρ_vals[time_step] = φ*ρ_s
+        #Eep_vals[:, :, time_step] = Eep
+        #Fep_vals[:, :, time_step] = Fep
+        #Kep_vals[:, :, time_step] = Kep
+        #Mep_vals[:, :, time_step] = Mep
     end
-    return τ_vals, μ_vals, γ_e_vals, γ_e_v_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, λ_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals, I_vals, ρ_vals
+    return τ_vals, μ_vals, γ_e_vals, γ_e_v_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, λ_vals, I_vals, ρ_vals
+    #τ_vals, μ_vals, γ_e_vals, γ_e_v_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, λ_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals, I_vals, ρ_vals
 end
 
 
@@ -220,25 +223,25 @@ Fres = results[23]
 EBres = results[24]
 ωres = results[25]
 φdotres = results[26]
-φedotres = results[27]
-φpdotres = results[28]
-λres = results[29]
-Eepres = reshape(results[30], (3, 3, 3, 3, n_timesteps + 1))
-Fepres = reshape(results[31], (3, 3, 3, 3, n_timesteps + 1))
-Kepres = reshape(results[32], (3, 3, 3, 3, n_timesteps + 1))
-Mepres = reshape(results[33], (3, 3, 3, 3, n_timesteps + 1))
-Ires = results[34]
-ρres = results[35]
+#φedotres = results[27]
+#φpdotres = results[28]
+λres = results[27]
+#Eepres = reshape(results[30], (3, 3, 3, 3, n_timesteps + 1))
+#Fepres = reshape(results[31], (3, 3, 3, 3, n_timesteps + 1))
+#Kepres = reshape(results[32], (3, 3, 3, 3, n_timesteps + 1))
+#Mepres = reshape(results[33], (3, 3, 3, 3, n_timesteps + 1))
+Ires = results[28]
+ρres = results[29]
 time_vec = 1:n_timesteps + 1
 
 # Now save them
-save(integration_save_filename, Dict("Bres"=>Bres, "φres"=>φres, "γeres"=>γeres,
-"εveres"=>εveres,"κeres"=>κeres, "τres"=>τres, "μres"=>μres, "pres"=>pres, "qres"=>qres,
-"yres"=>yres, "Fres"=>Fres, "EBres"=>EBres, "ωres"=>ωres, "Eepres"=>Eepres, "Fepres"=>Fepres,
-"Kepres"=>Kepres, "Mepres"=>Mepres, "γtotres"=>γtotres, "κtotres"=>κtotres, "χres"=>χres,
-"γpres"=>γpres, "κpres"=>κpres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres,
-"κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "Bdotres"=>Bdotres,
-"φdotres"=>φdotres, "φedotres"=>φedotres, "φpdotres"=>φpdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres))
+#save(integration_save_filename, Dict("Bres"=>Bres, "φres"=>φres, "γeres"=>γeres,
+#"εveres"=>εveres,"κeres"=>κeres, "τres"=>τres, "μres"=>μres, "pres"=>pres, "qres"=>qres,
+#"yres"=>yres, "Fres"=>Fres, "EBres"=>EBres, "ωres"=>ωres, "Eepres"=>Eepres, "Fepres"=>Fepres,
+#"Kepres"=>Kepres, "Mepres"=>Mepres, "γtotres"=>γtotres, "κtotres"=>κtotres, "χres"=>χres,
+#"γpres"=>γpres, "κpres"=>κpres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres,
+#"κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "Bdotres"=>Bdotres,
+#"φdotres"=>φdotres, "φedotres"=>φedotres, "φpdotres"=>φpdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres))
 
 # Now plot them
 gr()
