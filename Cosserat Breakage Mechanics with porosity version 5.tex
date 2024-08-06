@@ -81,12 +81,12 @@ where $\rho$ is the bulk density of the material and $\rho_{s}$ is solid density
 \begin{equation}
 	\chi=\frac{\phi-\phi_{\textrm{\textrm{min}}}}{\phi_{\textrm{\textrm{Max}}}-\phi_{\textrm{min}}}, \label{eq:relative_solid_fraction}
 \end{equation}
-where $\phi_{\textrm{min}}$ and $\phi_{\textrm{\textrm{Max}}}$ are the minimum and maximum solid fractions for a given value of $B$. We use the particular expressions given in \citet{Cil2020}:
+where $\phi_{\textrm{min}}$ and $\phi_{\textrm{\textrm{Max}}}$ are the minimum and maximum solid fractions for a given value of $B$. We use the particular expressions given in \citet{Cil2020}, suitably adapted for use with solid fraction as the corresponding state variable:
 \begin{align}
-	\phi_{\textrm{min}}&=\alpha_{\textrm{lower}}(1-B)^{l_{\phi}}\exp({-l_{\phi}B}),\label{eq:phi_min}\\
-	\phi_{\textrm{\textrm{Max}}}&=\alpha_{\textrm{upper}}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{eq:phi_max}
+	\phi_{\textrm{min}}&=1-\alpha_{\textrm{lower}}(1-B)^{l_{\phi}}\exp({-l_{\phi}B}),\label{eq:phi_min}\\
+	\phi_{\textrm{\textrm{Max}}}&=1-\alpha_{\textrm{upper}}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{eq:phi_max}
 \end{align}
-where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are the lower and upper limiting solid densities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally (these expressions were once again given in the context of relative porosity, but can be straightforwardly adapted for use with relative solid fraction).\\\\
+where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are terms constraining the lower and upper limiting solid densities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally.\\\\
 Following \citet{Alaei2021}, we specify the rate of change of the solid fraction as a function of the elastic and plastic volumetric strain rates:
 \begin{equation}
 	\dot{\phi}=\left(\dot{\varepsilon}_{v}^{p}+(1-\chi)\dot{\varepsilon}_{v}^{e}\right)\phi. \label{eq:phi_rate}
@@ -347,7 +347,7 @@ We start by considering a time interval $t\in[t^{0},t^{\textrm{Max}}]$, which we
 	\int_{t^{\sf{k}}}^{t^{\sf{k+1}}}x(t)\dif t\approx\Delta tx^{\sf{k+1}},
 \end{equation}
 for some arbitrary quantity $x$.\notencc{To be returned to if it doesn't work that well!}\\\\
-Then, we convert the tensorial variables $\gamma_{ij}^{e}$ and $\kappa_{ij}^{e}$ to columns $\gamma_{\sf{i}}^{e}$ and $\kappa_{\sf{i}}^{e}$ where the $\sf{i}$ index runs from 1 to 9 (we can apply the same rearrangement operation to the stresses and couple-stresses, the elastic and plastic rates of the strains and curvatures, and similarly reduce the fourth-order tensors to matrices). We consider the set of state variables $\{B^{\sf{k}},\phi^{\sf{k}},{\gamma_{\sf{i}}^{e}}^{\sf{k}},{\kappa_{\sf{i}}^{e}}^{\sf{k}}\}$ and their discrete-in-time evolution satisfies the implicit equation
+Then, we convert the tensorial variables $\gamma_{ij}^{e}$ and $\kappa_{ij}^{e}$ to columns $\gamma_{\sf{i}}^{e}$ and $\kappa_{\sf{i}}^{e}$ where the $\sf{i}$ index runs from 1 to 9 (we can apply the same rearrangement operation to the stresses and couple-stresses, the elastic and plastic rates of the strains and curvatures, and similarly reduce the fourth-order tensors to matrices). We consider the set of state variables $\{B^{\sf{k}},\phi^{\sf{k}},{\gamma_{\sf{i}}^{e}}^{\sf{k}},{\kappa_{\sf{i}}^{e}}^{\sf{k}}\}$, and their discrete-in-time evolution during plastic loading satisfies the implicit equation
 \begin{equation}
 	\label{eq:discrete_state_variable_evolution}
 	\begin{bmatrix}
@@ -385,8 +385,8 @@ It is also possible that some of the stress and couple-stress rates are known (r
 		\tau_{\sf{i}}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)\\
 		\mu_{\sf{i}}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)
 	\end{bmatrix}-\begin{bmatrix}
-		\tau_{\sf{i}}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)\\
-		\mu_{\sf{i}}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)
+		\tau_{\sf{i}}\left(B^{\sf{k}},\phi^{\sf{k}},{\gamma_{\sf{i}}^{e}}^{\sf{k}},{\kappa_{\sf{i}}^{e}}^{\sf{k}}\right)\\
+		\mu_{\sf{i}}\left(B^{\sf{k}},\phi^{\sf{k}},{\gamma_{\sf{i}}^{e}}^{\sf{k}},{\kappa_{\sf{i}}^{e}}^{\sf{k}}\right)
 	\end{bmatrix}-\Delta t\begin{bmatrix}
 		\dot{\tau}_{\sf{i}}^{\sf{k+1}}\\
 		\dot{\mu}_{\sf{i}}^{\sf{k+1}}
@@ -401,7 +401,7 @@ We can then form a residual vector $\sf{R}$ given by
 	\label{eq:residual_vector}
 	\sf{R}=\begin{bmatrix}
 		\eta^{B}\sf{R}^{B}\\
-		\eta^{B}\sf{R}^{\phi}\\
+		\eta^{\phi}\sf{R}^{\phi}\\
 		\eta_{\sf{i}}^{\gamma}\sf{R}_{\sf{i}}^{\gamma}\vee\eta_{\sf{i}}^{\tau}\sf{R}_{\sf{i}}^{\tau}\\
 		\eta_{\sf{i}}^{\kappa}\sf{R}_{\sf{i}}^{\kappa}\vee\eta_{\sf{i}}^{\mu}\sf{R}_{\sf{i}}^{\mu}\\
 		\eta^{y}y\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)
@@ -425,7 +425,70 @@ where the $\vee$ symbol indicates that the strain or stress residual must be cho
 		&\lambda^{\sf{k+1}}\geq0,
 	\end{cases}	
 \end{equation}
-\notencc{Just need to double check the $\phi$ bounds} where $\|\cdot\|_{2}$ indicates the Euclidean norm and we have assumed a continued loading for the bounds on the strain and curvature terms (in the case of unloading the bounds would reverse). The strains and curvatures corresponding to the stress and couple-stress controlled entries are in principle unbounded.
+where $\|\cdot\|_{2}$ indicates the Euclidean norm and we have assumed a continued loading for the bounds on the strain and curvature terms (in the case of unloading the bounds would reverse). The strains and curvatures corresponding to the stress- and couple-stress-controlled entries are in principle unbounded.\\\\
+This method also works equally well during elastic loading, where we can simplify the problem further by noting that $B^{\sf{k+1}}=B^{\sf{k}}$ and $\lambda^{\sf{k+1}}=0$, giving the elastic evolution implicit equation:
+\begin{equation}
+	\label{eq:discrete_state_variable_elastic_evolution}
+	\begin{bmatrix}
+		\phi^{\sf{k+1}}\\
+		{\gamma_{\sf{i}}^{e}}^{\sf{k+1}}\\
+		{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}
+	\end{bmatrix}-\begin{bmatrix}
+		\phi^{\sf{k}}\\
+		{\gamma_{\sf{i}}^{e}}^{\sf{k}}\\
+		{\kappa_{\sf{i}}^{e}}^{\sf{k}}
+	\end{bmatrix}-\Delta t\begin{bmatrix}
+		\phi^{\sf{k+1}}(1-\chi(B^{\sf{k}},\phi^{\sf{k+1}}))\dot{\varepsilon}_{v}^{\sf{k+1}}\\
+		\dot{\gamma}_{\sf{i}}^{\sf{k+1}}\\
+		\dot{\kappa}_{\sf{i}}^{\sf{k+1}}
+	\end{bmatrix}=\begin{bmatrix}
+		\sf{R}^{\phi}\\
+		\sf{R}_{\sf{i}}^{\gamma}\\
+		\sf{R}_{\sf{i}}^{\kappa}
+	\end{bmatrix},
+\end{equation}
+the elastic stress rate equilibrium equation:
+\begin{equation}
+	\label{eq:rate_equilibrium_elastic_equation}
+	\begin{bmatrix}
+		\tau_{\sf{i}}\left(B^{\sf{k}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)\\
+		\mu_{\sf{i}}\left(B^{\sf{k}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)
+	\end{bmatrix}-\begin{bmatrix}
+		\tau_{\sf{i}}\left(B^{\sf{k}},\phi^{\sf{k}},{\gamma_{\sf{i}}^{e}}^{\sf{k}},{\kappa_{\sf{i}}^{e}}^{\sf{k}}\right)\\
+		\mu_{\sf{i}}\left(B^{\sf{k}},\phi^{\sf{k}},{\gamma_{\sf{i}}^{e}}^{\sf{k}},{\kappa_{\sf{i}}^{e}}^{\sf{k}}\right)
+	\end{bmatrix}-\Delta t\begin{bmatrix}
+		\dot{\tau}_{\sf{i}}^{\sf{k+1}}\\
+		\dot{\mu}_{\sf{i}}^{\sf{k+1}}
+	\end{bmatrix}=\begin{bmatrix}
+		\sf{R}_{\sf{i}}^{\tau}\\
+		\sf{R}_{\sf{i}}^{\mu}
+	\end{bmatrix},
+\end{equation}
+and the elastic residual vector:
+\begin{equation}
+	\label{eq:elastic_residual_vector}
+	\sf{R}^{e}=\begin{bmatrix}
+		\eta^{\phi}\sf{R}^{\phi}\\
+		\eta_{\sf{i}}^{\gamma}\sf{R}_{\sf{i}}^{\gamma}\vee\eta_{\sf{i}}^{\tau}\sf{R}_{\sf{i}}^{\tau}\\
+		\eta_{\sf{i}}^{\kappa}\sf{R}_{\sf{i}}^{\kappa}\vee\eta_{\sf{i}}^{\mu}\sf{R}_{\sf{i}}^{\mu}
+	\end{bmatrix}.
+\end{equation}
+Then, we can solve the elastic optimisation problem:
+\begin{equation}
+	\label{eq:elastic_minimisation_problem}
+	\begin{cases}
+		\begin{bmatrix}
+			\phi^{\sf{k+1}}\\
+			{\gamma_{\sf{i}}^{e}}^{\sf{k+1}}\\
+			{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}
+		\end{bmatrix}&=\argmin\|\sf{R}^{e}\|_{2},\\
+		\textrm{subject to }&\phi_{\textrm{min}}^{\sf{k}}\leq\phi^{\sf{k+1}}\leq\phi_{\textrm{\textrm{Max}}}^{\sf{k}},\\
+		&{\gamma_{\sf{i}}^{e}}^{\sf{k+1}}={\gamma_{\sf{i}}^{e}}^{\sf{k}}+\Delta t\dot{\gamma}_{\sf{i}}^{\sf{k+1}}\textrm{ for strain-controlled entries,}\\
+		&{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}={\kappa_{\sf{i}}^{e}}^{\sf{k}}+\Delta t\dot{\kappa}_{\sf{i}}^{\sf{k+1}}\textrm{ for curvature-controlled entries,}
+	\end{cases}	
+\end{equation}
+where the elastic strains and curvatures for the stress- and couple-stress-controlled entries are once again unbounded. We are able to tighten the upper bound on the solid fraction relative to the plastic evolution optimisation problem, as its value is no longer being actively solved for (as $B^{\sf{k+1}}=B^{\sf{k}}$ is known in advance, so is the maximum solid fraction which depends only on this value). Similarly, we can sharpen the inequalities on the strain- and curvature-controlled entries to equalities as we assume in advance that all straining is elastic.\\\\
+For reasons of practicality, we apply a predictor--corrector method, assuming firstly an elastic step (solving \eqref{eq:elastic_minimisation_problem}), then check that $y\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)<0$. If it was, we move to the next time step, if it wasn't, we instead solve \eqref{eq:minimisation_problem} to correct the system and return the system to the yield surface.
 \section{Linear stability analysis}\label{sec:linear_stability_analysis}
 In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as
 \begin{align}
