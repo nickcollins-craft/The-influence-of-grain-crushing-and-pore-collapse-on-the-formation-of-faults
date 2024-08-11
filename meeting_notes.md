@@ -1,23 +1,23 @@
 # Meeting notes 2024.07.10
 
- - Think of titles taht are better for peophysics, can think faults, shear bands etc. Maybe think of serval and send to supervisors
- - Write abstract without results ot help clarify thinking
- - Start introduction with what problem is being solved. What is currently there cna go later. Start with rpoblems, then go ot tools. What, why, how. Can have a Fig 1 that is a cartton of system, one dilating and one crushing.
+ - Think of titles that are better for geophysics, can think faults, shear bands etc. Maybe think of several and send to supervisors
+ - Write abstract without results to help clarify thinking
+ - Start introduction with what problem is being solved. What is currently there can go later. Start with problems, then go to tools. What, why, how. Can have a Fig 1 that is a cartoon of system, one dilating and one crushing.
  - Be more positive about our previous work, say "we go farther", rather than "we didn't"
- - Typo in $\dot{a}_{i}=\frac{\partial\dot{a}_{i}}{\partial t}$, should be $\dot{a}_{i}=\frac{\partial a_{i}}{\partial t}$. Also reduce the mathsyness of this bit (all the "belongs to R^3" etc)
- - Make it a story, address in geophysics context, can add experiemental dat if if helps the narrative
+ - Typo in $\dot{a}_{i}=\frac{\partial\dot{a}_{i}}{\partial t}$, should be $\dot{a}_{i}=\frac{\partial a_{i}}{\partial t}$. Also reduce the mathsiness of this bit (all the "belongs to R^3" etc)
+ - Make it a story, address in geophysics context, can add experiemental data if it helps the narrative
  - F(x) should be F(x,B), also in the figure legend, can write in caption $F(x,B)=(1-B)F_{0}(x)+BF_{u}(x)$ (or w, or whatever symbol)
  - Need to mention what p_hat is in this context (probability density)
  - Get rid of second member in 4, 5, 6, explain the meaning of the grading constants
  - Small strain is a first approximation, look in Alexandros' paper to see whether finite stuff is worth mentioning
  - "Old model" -> emphasise physics. Better structure is to present the new model, and show how it reduces to the previous model in certain cases.
  - Can get rid of eq 20-24 (C_ijkl etc)
- - Move porosity back up to state variabale section, sell the section like "how to describe the state of a fault"
+ - Move porosity back up to state variable section, sell the section like "how to describe the state of a fault"
  - Prove that Itai mode is equivalent to Coussy mode (so write this in the same notation)
  - Use solid fraction rather than porosity
  - Use c from Ebrahim rather than Alessandro, if still releveant use "grains themselves" or similar, rather than "granular skeleton"
  - Calibration -> parametric study (i.e. the range of values that we will explore, need to pull from the literature I guess, because experimental calibration not so possible when thinking about 10km depth)
- - Polish paper structure, contstant volume -> pressure changes and permeability changes (a priori no porosity changes associated with it), csontant confiing stress show contribution of porosity and breakge to permeability changes
+ - Polish paper structure, contstant volume -> pressure changes and permeability changes (a priori no porosity changes associated with it), constant confining stress show contribution of porosity and breakage to permeability changes
 
 
 # Meeting notes 2024.06.11

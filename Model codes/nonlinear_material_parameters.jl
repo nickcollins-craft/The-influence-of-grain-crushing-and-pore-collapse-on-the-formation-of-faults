@@ -7,8 +7,8 @@ const α::Float64 = 2.6  # Power law term (between 2 and 3) for the ultimate gra
 const dmax::Float64 = 0.105  # Maximum grain size
 
 # Set the quantities we require to calculate the minimum and maximum solid fractions
-const α_u::Float64 = 0.6  # Upper bound of the solid fraction
-const α_l::Float64 = 0.4  # Lower bound of the solid fraction
+const α_u::Float64 = 0.4  # Leading term for the upper bound of the solid fraction
+const α_l::Float64 = 0.6  # Leading term for the lower bound of the solid fraction
 const u_index::Float64 = 0.3  # Index for the upper bound of the solid fraction
 const l_index::Float64 = 0.3  # Index for the lower bound of the solid fraction
 
