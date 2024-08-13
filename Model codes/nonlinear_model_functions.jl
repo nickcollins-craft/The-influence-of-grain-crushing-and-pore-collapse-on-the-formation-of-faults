@@ -1,5 +1,6 @@
 #= This file holds the nonlinear model functions =#
 using NLopt
+using ForwardDiff
 include("nonlinear_material_parameters.jl")
 
 
@@ -406,6 +407,11 @@ function elastic_residual_function(state_new_u, args)
 end
 
 
+function elastic_wrapper_function(x, grad, args)
+    ForwardDiff.gradient!(grad, x -> elastic_residual_function(x, ar), x, args_vec)
+end
+
+
 function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector)
     # Allocate all strain elastically
     γ_e_new = γ_e + h_step*γ_t_dot
@@ -487,7 +493,6 @@ function minimal_scalar_residual(solver_variables, args_vec)
         resi_vec[resi_control_vector] = σ_residual_controlled
     end
     residual = sqrt(sum(resi_vec.^2))
-    #println("resi_vec = ", resi_vec)
     return residual
 end
 

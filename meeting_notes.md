@@ -1,3 +1,15 @@
+# Meeting notes 2024.08.14
+
+ - Title could be something like volumetric response of cataclastic faults due to pore collapse, dilation, grain crushing, competition between these things, maybe don't mention permeability reduction because there are other ways of knowing about that. Basically a little bit more technical to convey what the results actually are in the paper
+ - In affiliations, remove ParisTech, check Institute
+ - No need to go too into details for energetic conjugate of $\phi$, can sort of just mention in passing
+ - Take $\varepsilon_{v}^{e}$ out of C and D expressions and just multiply through for the energy, because it's a common factor. Also D definition missing an $^{e}$
+ - Give more details on what $n_{\phi}$ and $n_{\varepsilon}$ actually are, their function (i.e. can better replicate the density and pressure dependence observed in wave speeds)
+ - For each type of test, look at the conjugate behaviour i.e. $p$ for the constant volume test and $\varepsilon_{v}$ for the constant pressure
+ - Try have some preliminary results for the next meeting i.e. make sure we recover the old model in the limiting case, see if there are any experimental results on grain crushing along a convenient (e.g. pure volumetric compaction) load path to see how the model does
+ - Tentatively have the paper done by the end of the year
+ 
+
 # Meeting notes 2024.07.10
 
  - Think of titles that are better for geophysics, can think faults, shear bands etc. Maybe think of several and send to supervisors
@@ -15,7 +27,7 @@
  - Move porosity back up to state variable section, sell the section like "how to describe the state of a fault"
  - Prove that Itai mode is equivalent to Coussy mode (so write this in the same notation)
  - Use solid fraction rather than porosity
- - Use c from Ebrahim rather than Alessandro, if still releveant use "grains themselves" or similar, rather than "granular skeleton"
+ - Use c from Ebrahim rather than Alessandro, if still relevant use "grains themselves" or similar, rather than "granular skeleton"
  - Calibration -> parametric study (i.e. the range of values that we will explore, need to pull from the literature I guess, because experimental calibration not so possible when thinking about 10km depth)
  - Polish paper structure, contstant volume -> pressure changes and permeability changes (a priori no porosity changes associated with it), constant confining stress show contribution of porosity and breakage to permeability changes
 
