@@ -381,7 +381,7 @@ function reduced_stress_rate_function(state_new_u, args)
 end
 
 
-function elastic_residual_function(state_new_u, args)
+function elastic_residual_function(state_new_u::AbstractVector{T}, args) where T
     # Small reduction in complexity for sake of predictor-corrector method, we assume a fully-elastic step. First extract the known terms from the arguments
     ε_new = args[1]
     ε_current = args[2]
@@ -392,9 +392,9 @@ function elastic_residual_function(state_new_u, args)
     elastic_residual_vector = args[7]
     # Extract the terms that the solver is varying to minimise the residual
     φ_new = state_new_u[1]
-    ε_new[stress_control_vector] = @view state_new_u[2:end]
+    #ε_new[stress_control_vector] = @view state_new_u[2:end]
     # Calculate the φ part of the residual
-    elastic_residual_vector[1] = φ_new - φ_current - φ_new*(1 - χ(B, φ_new))*(ε_v_e(ε_new) - ε_v_e(ε_current))
+    elastic_residual_vector[1] = φ_new - φ_current# - φ_new*(1 - χ(B, φ_new))*(ε_v_e(ε_new) - ε_v_e(ε_current))
     # Calculate the stress and couple-stress part of the residual if it exists
     if sum(stress_control_vector) > 0
         # Calculate the stress residual
@@ -407,8 +407,9 @@ function elastic_residual_function(state_new_u, args)
 end
 
 
-function elastic_wrapper_function(x, grad, args)
-    ForwardDiff.gradient!(grad, x -> elastic_residual_function(x, ar), x, args_vec)
+function elastic_wrapper_function(state_variables, grad, args)
+    grad = ForwardDiff.gradient(state_variables -> elastic_residual_function(state_variables, args), state_variables)
+    return grad
 end
 
 

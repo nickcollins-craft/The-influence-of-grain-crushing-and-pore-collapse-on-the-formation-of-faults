@@ -74,6 +74,10 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     resi_control_vector = vcat([false, false], stress_control_vector, [false])
     # Construct the corrected state vector
     corrected_state = zeros(Float64, (21))
+    # Construct the elastic residual vector
+    elastic_residual_vector = zeros(Float64, (1 + sum(stress_control_vector)))
+    # Construct the elastic gradient vector
+    gradient_vector = zeros(Float64, (1 + sum(stress_control_vector)))
     for time_step in ProgressBar(1:n_timesteps + 1)
         # Use a predictor-corrector method, starting with the prediction
         elastic_trial_state = elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector)
@@ -81,6 +85,13 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         φ_trial = elastic_trial_state[2]
         γ_e_trial = elastic_trial_state[3:11]
         κ_e_trial = elastic_trial_state[12:20]
+        println("state = ", vcat([B], [φ], γ_e, κ_e))
+        arguments_to_residual = [vcat(γ_e_trial, κ_e_trial), vcat(γ_e, κ_e), σ_dot, stress_control_vector, φ, B, elastic_residual_vector]
+        state_to_residual = vcat([φ], vcat(γ_e, κ_e)[stress_control_vector])
+        println("residual = ", elastic_residual_function(state_to_residual, arguments_to_residual))
+        elastic_wrapper_function(state_to_residual, gradient_vector, arguments_to_residual)
+        println("gradient = ", gradient_vector)
+        readline()
         # Then check if correction required, and do it if necessary
         if y(B_trial, φ_trial, γ_e_trial, κ_e_trial) < 0.0
             # Successful elastic prediction
