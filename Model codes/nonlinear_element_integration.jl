@@ -4,6 +4,7 @@ using LaTeXStrings
 using FileIO
 using LinearAlgebra
 using ProgressBars
+using NonlinearSolve
 include("nonlinear_material_parameters.jl")
 include("nonlinear_model_functions.jl")
 
@@ -85,12 +86,21 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         φ_trial = elastic_trial_state[2]
         γ_e_trial = elastic_trial_state[3:11]
         κ_e_trial = elastic_trial_state[12:20]
-        println("state = ", vcat([B], [φ], γ_e, κ_e))
-        arguments_to_residual = [vcat(γ_e_trial, κ_e_trial), vcat(γ_e, κ_e), σ_dot, stress_control_vector, φ, B, elastic_residual_vector]
-        state_to_residual = vcat([φ], vcat(γ_e, κ_e)[stress_control_vector])
-        println("residual = ", elastic_residual_function(state_to_residual, arguments_to_residual))
-        elastic_wrapper_function(state_to_residual, gradient_vector, arguments_to_residual)
-        println("gradient = ", gradient_vector)
+        arguments_to_residual = (vcat(γ_e_trial, κ_e_trial), vcat(γ_e, κ_e), σ_dot, stress_control_vector, φ, B, elastic_residual_vector)
+        state_to_residual = vcat([φ], vcat(γ_e, κ_e))
+        #println("residual = ", elastic_residual_function(state_to_residual, arguments_to_residual))
+        println("residual_vector (before) = ", elastic_residual_vector_function(state_to_residual, arguments_to_residual))
+        problem = NonlinearProblem(elastic_residual_vector_function, state_to_residual, arguments_to_residual)
+        sol = solve(problem, LevenbergMarquardt(), abstol = 1e-10, maxiters = 100000)
+        println("return_code = ", sol.retcode)
+        println("residual_vector (after) = ", sol.resid)
+        println("result = ", sol.u)
+        println("φmin = ", φmin(B))
+        println("φmax = ", φMax(B))
+        println("χ = ", χ(B, φ))
+        println("ε_v_e(γ_e_trial) - ε_v_e(γ_e) = ", ε_v_e(γ_e_trial) - ε_v_e(γ_e))
+        #elastic_wrapper_function(state_to_residual, gradient_vector, arguments_to_residual)
+        #println("gradient = ", gradient_vector)
         readline()
         # Then check if correction required, and do it if necessary
         if y(B_trial, φ_trial, γ_e_trial, κ_e_trial) < 0.0

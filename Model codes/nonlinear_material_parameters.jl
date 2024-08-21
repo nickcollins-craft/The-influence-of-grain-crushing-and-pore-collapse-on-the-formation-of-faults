@@ -7,8 +7,8 @@ const α::Float64 = 2.6  # Power law term (between 2 and 3) for the ultimate gra
 const dmax::Float64 = 0.105  # Maximum grain size
 
 # Set the quantities we require to calculate the minimum and maximum solid fractions
-const α_u::Float64 = 0.4  # Leading term for the upper bound of the solid fraction
-const α_l::Float64 = 0.6  # Leading term for the lower bound of the solid fraction
+const α_upper::Float64 = 0.4  # Leading term for the upper bound of the solid fraction
+const α_lower::Float64 = 0.6  # Leading term for the lower bound of the solid fraction
 const u_index::Float64 = 0.3  # Index for the upper bound of the solid fraction
 const l_index::Float64 = 0.3  # Index for the lower bound of the solid fraction
 
@@ -40,7 +40,7 @@ B_nought::Float64 = 0.0  # Initial breakage value
 φ_nought::Float64 = (α_u*(1 - B_nought)^u_index)*(exp(-u_index*B_nought)) - χ_nought*((α_u*(1 - B_nought)^u_index)*(exp(-u_index*B_nought)) - (α_l*(1 - B_nought)^l_index)*(exp(-l_index*B_nought)))  # Initial porosity value
 uniformity::Int = 3  # Uniformity of the initial confining strains (1 means all strain is applied to γ_11, 2 it is allocated between γ_11 and γ_22, while 3 means it is allocated between γ_11, γ_22 and γ_33)
 γ_t_dot_applied::Float64 = 0.0025  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+load_type::String = "drained_triaxial"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 
 # Set the time integration parameters
 tmax::Float64 = 80.0  # Maximum integration time

@@ -132,7 +132,7 @@ function φmin(B)
     else
         B_use = B
     end
-    φ_min = 1 - α_l*((1 - B_use)^l_index)*exp(-l_index*B_use)
+    φ_min = 1 - α_lower*((1 - B_use)^l_index)*exp(-l_index*B_use)
     return φ_min
 end
 
@@ -148,7 +148,7 @@ function φMax(B)
     else
         B_use = B
     end
-    φ_max = 1 - α_u*((1 - B_use)^u_index)*exp(-u_index*B_use)
+    φ_max = 1 - α_upper*((1 - B_use)^u_index)*exp(-u_index*B_use)
     return φ_max
 end
 
@@ -378,6 +378,35 @@ function reduced_stress_rate_function(state_new_u, args)
     residual_strains = residual_full[stress_control_vector]
     residual = 0. + sqrt(sum(residual_strains.^2))  # Add a zero just for the case where there are no stress-controlled entries
     return residual
+end
+
+
+function elastic_residual_vector_function(state_new_u, args)
+    # Small reduction in complexity for sake of predictor-corrector method, we assume a fully-elastic step. First extract the known terms from the arguments
+    #ε_new = args[1]
+    ε_current = args[2]
+    σ_dot = args[3]
+    stress_control_vector = args[4]
+    φ_current = args[5]
+    B = args[6]
+    #elastic_residual_vector = args[7]
+    #elastic_residual_vector = zeros(Float64, (3))
+    # Extract the terms that the solver is varying to minimise the residual
+    φ_new = state_new_u[1]
+    #ε_internal = zeros(Float64, (18))
+    ε_new = state_new_u[2:end]
+    #ε_internal[.!stress_control_vector] = ε_new[.!stress_control_vector]
+    # Calculate the φ part of the residual
+    φ_term = φ_new - φ_current - φ_new*(1 - χ(B, φ_new))*(ε_v_e(ε_new) - ε_v_e(ε_current))
+    # Calculate the stress and couple-stress part of the residual if it exists
+    if sum(stress_control_vector) > 0
+        # Calculate the stress residual
+        residual_full = ((σ(B, φ_new, ε_new) - σ(B, φ_current, ε_current))/h_step) - σ_dot
+        residual_strains = residual_full#[stress_control_vector]
+        return vcat(φ_term, residual_strains)
+    else
+        return [φ_term]
+    end
 end
 
 
