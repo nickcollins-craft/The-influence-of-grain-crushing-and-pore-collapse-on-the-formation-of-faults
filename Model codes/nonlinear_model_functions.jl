@@ -410,27 +410,31 @@ function elastic_residual_vector_function(state_new_u, args)
 end
 
 
-function elastic_residual_function(state_new_u::AbstractVector{T}, args) where T
+function elastic_residual_function(state_new_u, args)
     # Small reduction in complexity for sake of predictor-corrector method, we assume a fully-elastic step. First extract the known terms from the arguments
-    ε_new = args[1]
+    #ε_new = args[1]
     ε_current = args[2]
     σ_dot = args[3]
     stress_control_vector = args[4]
     φ_current = args[5]
     B = args[6]
-    elastic_residual_vector = args[7]
+    #elastic_residual_vector = args[7]
     # Extract the terms that the solver is varying to minimise the residual
     φ_new = state_new_u[1]
     #ε_new[stress_control_vector] = @view state_new_u[2:end]
+    #ε_new = state_new_u[2:end]
     # Calculate the φ part of the residual
-    elastic_residual_vector[1] = φ_new - φ_current# - φ_new*(1 - χ(B, φ_new))*(ε_v_e(ε_new) - ε_v_e(ε_current))
+    φ_term = φ_new - φ_current# - φ_new*(1 - χ(B, φ_new))*(ε_v_e(ε_new) - ε_v_e(ε_current))
+    #println("φ_term = ", φ_term)
     # Calculate the stress and couple-stress part of the residual if it exists
-    if sum(stress_control_vector) > 0
+    #if sum(stress_control_vector) > 0
         # Calculate the stress residual
-        residual_full = ((σ(B, φ_new, ε_new) - σ(B, φ_current, ε_current))/h_step) - σ_dot
-        residual_strains = residual_full[stress_control_vector]
-        elastic_residual_vector[2:end] = residual_strains
-    end
+    #    residual_full = ((σ(B, φ_new, ε_new) - σ(B, φ_current, ε_current))/h_step) - σ_dot
+    #    residual_strains = residual_full[stress_control_vector]
+    #    elastic_residual_vector = vcat(φ_term, residual_strains)
+    #else
+    elastic_residual_vector = φ_term
+    #end
     residual = norm(elastic_residual_vector)
     return residual
 end
@@ -450,8 +454,11 @@ function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress
     ε_e_new = vcat(γ_e_new, κ_e_new)
     # Make a guess for φ via explicit projection 
     ε_v_e_inc = ε_v_e(γ_e_new) - ε_v_e(γ_e)
+    println("ε_v_e_inc = ", ε_v_e_inc)
     φ_inc = φ*(1 - χ(B, φ))*ε_v_e_inc
+    println("φ_inc = ", φ_inc)
     φ_guess = φ + φ_inc
+    println("φ_guess = ", φ_guess)
     # Check if stress-controlled entries
     if sum(stress_control_vector) >= 1
         # Specify the variable to be modified (dofs subject to stress control + φ)
@@ -467,6 +474,7 @@ function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress
         # Optimise and get the result
         (minf, state_nl, ret) = optimize(opt, state_guess)
         φ_new = state_nl[1]
+        println("φ_new = ", φ_new)
         ε_e_new[stress_control_vector] = @view state_nl[2:end]
         γ_e_new = ε_e_new[1:9]
         κ_e_new = ε_e_new[10:18]
@@ -478,6 +486,7 @@ function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress
         κ_e = κ_e_new
     end
     results = vcat([B], [φ_new], γ_e, κ_e)
+    readline()
     return results
 end
 
