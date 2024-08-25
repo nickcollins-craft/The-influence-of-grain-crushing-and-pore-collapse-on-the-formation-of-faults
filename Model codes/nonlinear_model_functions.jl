@@ -299,12 +299,6 @@ function dyΦdEB(B, φ, γ_e, κ_e)
         cos_omega_use = cos(ω(B, φ, γ_e, κ_e))
     end
     B_flow_val = Mac(F(B, φ, γ_e, κ_e))*(2*((1 - B))*cos_omega_use^2)/sqrt(EB_use*Ec)
-    #println("EB_use = ", EB_use)
-    #println("cos_omega_use = ", cos_omega_use)
-    #println("F(B, φ, γ_e, κ_e) = ", F(B, φ, γ_e, κ_e))
-    #println("ω(B, φ, γ_e, κ_e) = ", ω(B, φ, γ_e, κ_e))
-    #println("B = ", B)
-    #println("B_flow_val = ", B_flow_val)
     return B_flow_val
 end
 
@@ -356,96 +350,51 @@ function flow_rates(λΔt, state_vec)
     # Negatives for the B part, because it evolves positively with λ (whereas γ_e and κ_e will reduce in a given time step)
     flow_set = vcat([-λΔt*dyΦdEB(B, φ, γ_e, κ_e)], φ*ε_v_e(λΔt*dyΦdτ(B, φ, γ_e, κ_e)), λΔt*dyΦdτ(B, φ, γ_e, κ_e), λΔt*dyΦdμ(B, φ, γ_e, κ_e))
     # Put a check on the φ part to ensure it doesn't go negative
-    if flow_set[2] < 0.0
-        flow_set[2] = 0.0
-    end
+    #if flow_set[2] < 0.0
+    #    flow_set[2] = 0.0
+    #end
     return flow_set
 end
 
 
-function reduced_stress_rate_function(state_new_u, args)
-    # Small reduction in complexity for sake of predictor-corrector method, we assume a fully-elastic step
-    ε_new = args[1]
-    ε_current = args[2]
-    σ_dot = args[3]
-    stress_control_vector = args[4]
-    φ_current = args[5]
-    B = args[6]
-    φ_new = state_new_u[1]
-    ε_new[stress_control_vector] = @view state_new_u[2:end]
-    # Calculate the stress residual
-    residual_full = ((σ(B, φ_new, ε_new) - σ(B, φ_current, ε_current))/h_step) - σ_dot
-    residual_strains = residual_full[stress_control_vector]
-    residual = 0. + sqrt(sum(residual_strains.^2))  # Add a zero just for the case where there are no stress-controlled entries
-    return residual
-end
-
-
-function elastic_residual_vector_function(state_new_u, args)
+# Write the function that returns the scalar residual of the elastic evolution problem
+function elastic_residual_function(state_new_u, args)
     # Small reduction in complexity for sake of predictor-corrector method, we assume a fully-elastic step. First extract the known terms from the arguments
-    #ε_new = args[1]
-    ε_current = args[2]
-    σ_dot = args[3]
-    stress_control_vector = args[4]
-    φ_current = args[5]
-    B = args[6]
-    #elastic_residual_vector = args[7]
-    #elastic_residual_vector = zeros(Float64, (3))
+    ε_current = args[1]
+    σ_dot = args[2]
+    stress_control_vector = args[3]
+    φ_current = args[4]
+    B = args[5]
     # Extract the terms that the solver is varying to minimise the residual
     φ_new = state_new_u[1]
-    #ε_internal = zeros(Float64, (18))
     ε_new = state_new_u[2:end]
-    #ε_internal[.!stress_control_vector] = ε_new[.!stress_control_vector]
     # Calculate the φ part of the residual
     φ_term = φ_new - φ_current - φ_new*(1 - χ(B, φ_new))*(ε_v_e(ε_new) - ε_v_e(ε_current))
     # Calculate the stress and couple-stress part of the residual if it exists
     if sum(stress_control_vector) > 0
         # Calculate the stress residual
         residual_full = ((σ(B, φ_new, ε_new) - σ(B, φ_current, ε_current))/h_step) - σ_dot
-        residual_strains = residual_full#[stress_control_vector]
-        return vcat(φ_term, residual_strains)
+        # Take only the stress-controlled entries, and norm the stress-rate residual by a stiffness to get a residual with units of strain
+        residual_strains = residual_full[stress_control_vector]./(K_bar*(ε_v_e(ε_new)^n_ε))
+        elastic_residual_vector = vcat(φ_term, residual_strains)
     else
-        return [φ_term]
+        elastic_residual_vector = φ_term
     end
-end
-
-
-function elastic_residual_function(state_new_u, args)
-    # Small reduction in complexity for sake of predictor-corrector method, we assume a fully-elastic step. First extract the known terms from the arguments
-    #ε_new = args[1]
-    ε_current = args[2]
-    σ_dot = args[3]
-    stress_control_vector = args[4]
-    φ_current = args[5]
-    B = args[6]
-    #elastic_residual_vector = args[7]
-    # Extract the terms that the solver is varying to minimise the residual
-    φ_new = state_new_u[1]
-    #ε_new[stress_control_vector] = @view state_new_u[2:end]
-    #ε_new = state_new_u[2:end]
-    # Calculate the φ part of the residual
-    φ_term = φ_new - φ_current# - φ_new*(1 - χ(B, φ_new))*(ε_v_e(ε_new) - ε_v_e(ε_current))
-    #println("φ_term = ", φ_term)
-    # Calculate the stress and couple-stress part of the residual if it exists
-    #if sum(stress_control_vector) > 0
-        # Calculate the stress residual
-    #    residual_full = ((σ(B, φ_new, ε_new) - σ(B, φ_current, ε_current))/h_step) - σ_dot
-    #    residual_strains = residual_full[stress_control_vector]
-    #    elastic_residual_vector = vcat(φ_term, residual_strains)
-    #else
-    elastic_residual_vector = φ_term
-    #end
     residual = norm(elastic_residual_vector)
     return residual
 end
 
 
-function elastic_wrapper_function(state_variables, grad, args)
-    grad = ForwardDiff.gradient(state_variables -> elastic_residual_function(state_variables, args), state_variables)
-    return grad
+# Write a function that calculates the elastic residual and its gradient, returning the function and modifying the gradient in place
+function nlopt_elastic_function(state_variables::Vector, grad::Vector, args)
+    if length(grad) > 0
+        ForwardDiff.gradient!(grad, state_variables -> elastic_residual_function(state_variables, args), state_variables)
+    end
+    return elastic_residual_function(state_variables, args)
 end
 
 
+# Write a function that predicts the elastic evolution of the system
 function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector)
     # Allocate all strain elastically
     γ_e_new = γ_e + h_step*γ_t_dot
@@ -454,40 +403,145 @@ function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress
     ε_e_new = vcat(γ_e_new, κ_e_new)
     # Make a guess for φ via explicit projection 
     ε_v_e_inc = ε_v_e(γ_e_new) - ε_v_e(γ_e)
-    println("ε_v_e_inc = ", ε_v_e_inc)
     φ_inc = φ*(1 - χ(B, φ))*ε_v_e_inc
-    println("φ_inc = ", φ_inc)
     φ_guess = φ + φ_inc
-    println("φ_guess = ", φ_guess)
+    # Assemble the vector of arguments that the optimisation function requries
+    args_vec = [ε_e, σ_dot, stress_control_vector, φ, B]
     # Check if stress-controlled entries
     if sum(stress_control_vector) >= 1
-        # Specify the variable to be modified (dofs subject to stress control + φ)
-        state_guess = vcat([φ_guess], ε_e_new[stress_control_vector])
-        # Assemble the vector of arguments that the stress rate function requries
-        args_vec = [ε_e_new, ε_e, σ_dot, stress_control_vector, φ, B]
+        # In this case we need to optimise the stress-controlled entries to match the stress rate
+        state_guess = vcat(φ_guess, ε_e_new)[:]
+        gradient = zeros(Float64, (19))
+        state = zeros(Float64, (19))
         # Solve the function such that the γ_e of the dofs under stress rate control respect that stress rate
         # Declare the optimisation object, the algorithm and tolerance
-        opt = Opt(:LN_NELDERMEAD, 1 + sum(stress_control_vector))
-        # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLOpt syntax)
-        opt.min_objective = (x, grad) -> reduced_stress_rate_function(x, args_vec)
+        opt = Opt(:LD_MMA, 19)
+        # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
+        opt.min_objective = (state, gradient) -> nlopt_elastic_function(state, gradient, args_vec)
+        # Get the bounds on the optimisation (Infs for the stress-controlled entries, exact values for the strain-controlled entries and the φ bounds for φ)
+        lower_bounds = -Inf*ones(18)
+        lower_bounds[.!stress_control_vector] .= ε_e_new[.!stress_control_vector]
+        lower_bounds = vcat([φmin(B)], lower_bounds)
+        upper_bounds = Inf*ones(18)
+        upper_bounds[.!stress_control_vector] .= ε_e_new[.!stress_control_vector]
+        upper_bounds = vcat([φMax(B)], upper_bounds)
+        opt.lower_bounds = lower_bounds
+        opt.upper_bounds = upper_bounds
         opt.ftol_abs = 1e-11
         # Optimise and get the result
         (minf, state_nl, ret) = optimize(opt, state_guess)
         φ_new = state_nl[1]
-        println("φ_new = ", φ_new)
-        ε_e_new[stress_control_vector] = @view state_nl[2:end]
+        ε_e_new = @view state_nl[2:end]
         γ_e_new = ε_e_new[1:9]
         κ_e_new = ε_e_new[10:18]
         γ_e = γ_e_new
         κ_e = κ_e_new
     else
-        φ_new = φ_guess
+        """THIS BRANCH HAS NOT BEEN TESTED YET"""
+        # In this case we only need to solve for φ
+        state_guess = [φ_guess]
+        gradient = zeros(Float64, (1))
+        state = [0.]
+        # Solve the function such that the γ_e of the dofs under stress rate control respect that stress rate
+        # Declare the optimisation object, the algorithm and tolerance
+        opt = Opt(:LD_MMA, 1)
+        # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
+        opt.min_objective = (state, gradient) -> nlopt_elastic_function(state, gradient, args_vec)
+        # Get the bounds on the optimisation
+        opt.lower_bounds = [φmin(B)]
+        opt.upper_bounds = [φMax(B)]
+        opt.ftol_abs = 1e-11
+        # Optimise and get the result
+        (minf, state_nl, ret) = optimize(opt, state_guess)
+        φ_new = state_nl[1]
         γ_e = γ_e_new
         κ_e = κ_e_new
     end
     results = vcat([B], [φ_new], γ_e, κ_e)
-    readline()
     return results
+end
+
+
+# Write a function that returns the scalar residual of the plastic evolution problem
+function plastic_residual_function(state_new_u, args)
+    # Extract the known terms from the arguments
+    current_state = args[1]
+    σ_dot = args[2]
+    ε_t_dot = args[3]
+    stress_control_vector = args[4]
+    residual_weights = args[5]
+    # Extract the terms that the solver is varying to minimise the residual
+    B_new = state_new_u[1]
+    φ_new = state_new_u[2]
+    ε_new = state_new_u[3:20]
+    λ = state_new_u[end]
+    # Extract the known terms from the current state
+    B_current = current_state[1]
+    φ_current = current_state[2]
+    ε_current = current_state[3:20]
+    # Get the elastic part of the variable evolution
+    elastic_inc = vcat([0.], [φ_new - φ_current - φ_new*(1 - χ(B_new, φ_new))*(ε_v_e(ε_new) - ε_v_e(ε_current))], h_step*ε_t_dot)
+    # Calculate the residual assuming full strain control
+    residual_vector = state_new_u[1:20] .- current_state .- elastic_inc .- flow_rates(h_step*λ, state_new_u[1:20])
+    # Now replace any stress-controlled entries with the stress rate residuals
+    if sum(stress_control_vector) > 0
+        # Calculate the stress residual of the guess state
+        σ_residual_full = ((σ(B_new, φ_new, ε_new) - σ(B_current, φ_current, ε_current))/h_step) - σ_dot
+        # Take only the stress-controlled entries, and norm the stress-rate residual by a stiffness to get a residual with units of strain
+        residual_strains = σ_residual_full[stress_control_vector]./(K_bar*(ε_v_e(ε_new)^n_ε))
+        # Replace the stress controlled entries of the residual vector with the stress residuals
+        residual_vector[vcat(false, false, stress_control_vector)] = residual_strains
+    end
+    # Append the value of the yield surface to the residual vector
+    residual_vector = vcat(residual_vector, y(B_new, φ_new, ε_new[1:9], ε_new[10:18]))
+    # Multiply the residual vector by the weights
+    residual_vector = residual_vector.*residual_weights
+    # Norm and return the residual
+    residual = norm(residual_vector)
+    return residual 
+end
+
+
+# Write a function that calculates the plastic residual and its gradient, returning the function and modifying the gradient in place
+function nlopt_plastic_function(state_variables::Vector, grad::Vector, args)
+    if length(grad) > 0
+        ForwardDiff.gradient!(grad, state_variables -> plastic_residual_function(state_variables, args), state_variables)
+    end
+    return plastic_residual_function(state_variables, args)
+end
+
+
+# Write a function that predicts the plastic evolution of the system
+function plastic_predictor(current_state, trial_state, σ_dot, ε_t_dot, stress_control_vector, residual_weights, plastic_residual_stress_control_vector)
+    # Assemble the arguments that the optimisation function requries
+    args = (current_state, σ_dot, ε_t_dot, stress_control_vector, residual_weights)
+    # In initialise the gradient and state vectors
+    gradient = zeros(Float64, (21))
+    state = zeros(Float64, (21))
+    # Declare the optimisation object, the algorithm and tolerance
+    opt = Opt(:LD_MMA, 21)
+    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
+    opt.min_objective = (state, gradient) -> nlopt_plastic_function(state, gradient, args)
+    # Get the bounds on the optimisation
+    # Start with the current state as the lower bounds and the trial state as the upper bounds
+    lower_bounds = current_state[:]
+    upper_bounds = trial_state[:]
+    # The stress-controlled entries are unbounded, so we need to replace them with +/- Inf
+    lower_bounds[plastic_residual_stress_control_vector] .= -Inf*ones(sum(stress_control_vector))
+    upper_bounds[plastic_residual_stress_control_vector] .= Inf*ones(sum(stress_control_vector))
+    # The lower bound on φ is the minimum value with the current B, the upper bound of B and φ is 1.0
+    lower_bounds[2] = φmin(B)
+    upper_bounds[1] = 1.0
+    upper_bounds[2] = 1.0
+    # The lower bound on λ is 0.0, the upper bound is Inf
+    lower_bounds[end] = 0.0
+    upper_bounds[end] = Inf
+    opt.lower_bounds = lower_bounds
+    opt.upper_bounds = upper_bounds
+    opt.ftol_abs = 1e-11
+    # Optimise and get the result (and return it directly)
+    (minf, state_nl, ret) = optimize(opt, state_guess)
+    return state_nl
 end
 
 

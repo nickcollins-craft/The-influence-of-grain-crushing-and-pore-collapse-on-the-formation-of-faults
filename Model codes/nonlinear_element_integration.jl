@@ -4,7 +4,6 @@ using LaTeXStrings
 using FileIO
 using LinearAlgebra
 using ProgressBars
-using NonlinearSolve
 include("nonlinear_material_parameters.jl")
 include("nonlinear_model_functions.jl")
 
@@ -75,10 +74,6 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     resi_control_vector = vcat([false, false], stress_control_vector, [false])
     # Construct the corrected state vector
     corrected_state = zeros(Float64, (21))
-    # Construct the elastic residual vector
-    elastic_residual_vector = zeros(Float64, (1 + sum(stress_control_vector)))
-    # Construct the elastic gradient vector
-    gradient_vector = zeros(Float64, (1 + sum(stress_control_vector)))
     for time_step in ProgressBar(1:n_timesteps + 1)
         # Use a predictor-corrector method, starting with the prediction
         elastic_trial_state = elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector)
@@ -86,19 +81,6 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         φ_trial = elastic_trial_state[2]
         γ_e_trial = elastic_trial_state[3:11]
         κ_e_trial = elastic_trial_state[12:20]
-        arguments_to_residual = (vcat(γ_e_trial, κ_e_trial), vcat(γ_e, κ_e), σ_dot, stress_control_vector, φ, B, elastic_residual_vector)
-        state_to_residual = vcat([φ], γ_e, κ_e)
-        println("size of state_to_residual = ", size(state_to_residual))
-        #println("residual = ", elastic_residual_function(state_to_residual, arguments_to_residual))
-        #println("residual_vector (before) = ", elastic_residual_vector_function(state_to_residual, arguments_to_residual))
-        #problem = NonlinearProblem(elastic_residual_vector_function, state_to_residual, arguments_to_residual)
-        #sol = solve(problem, LevenbergMarquardt(), abstol = 1e-10, maxiters = 100000)
-        #println("return_code = ", sol.retcode)
-        #println("residual_vector (after) = ", sol.resid)
-        println("state = ", state_to_residual)
-        elastic_wrapper_function(state_to_residual, gradient_vector, arguments_to_residual)
-        println("gradient = ", gradient_vector)
-        readline()
         # Then check if correction required, and do it if necessary
         if y(B_trial, φ_trial, γ_e_trial, κ_e_trial) < 0.0
             # Successful elastic prediction
@@ -132,6 +114,10 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             # Plastic correction required
             # Note the current state
             current_state = vcat([B], [φ], γ_e, κ_e)
+            state_for_plastic_residual = vcat([B_trial], [φ_trial], γ_e_trial, κ_e_trial, [λ])
+            args_for_plastic_residual = (current_state, σ_dot, vcat(γ_t_dot, κ_t_dot), stress_control_vector, ones(Float64, (21)))
+            println("plastic_residual_function = ", plastic_residual_function(state_for_plastic_residual, args_for_plastic_residual))
+            readline()
             # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
             minimal_guess_state = vcat(γ_e_trial[stress_control_vector[1:9]], κ_e_trial[stress_control_vector[10:18]], [λ])
             corrected_state = minimal_scalar_plastic_corrector(elastic_trial_state, minimal_guess_state, current_state, corrected_state, σ_dot, stress_control_vector, resi_vec, resi_control_vector)
@@ -168,7 +154,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             #Mep = Mep_func(B, φ, γ_e, κ_e)
         end
 
-        println("B = ", B, " φ = ", φ, " γ_e = ", γ_e, " κ_e = ", κ_e, " λ = ", λ)
+        #println("B = ", B, " φ = ", φ, " γ_e = ", γ_e, " κ_e = ", κ_e, " λ = ", λ)
 
 
         # Save everything
