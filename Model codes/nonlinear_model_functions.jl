@@ -560,7 +560,6 @@ function minimal_plastic_residual_function(state_new_u, args)
     ε_t_dot = args[4]
     stress_control_vector = args[5]
     residual_weights = args[6]
-    plastic_residual_stress_control_vector = args[7]
     # Extract the terms that the solver is varying to minimise the residual
     φ_new = state_new_u[1]
     ε_new_stress_controlled = state_new_u[2:end - 1]
@@ -571,15 +570,30 @@ function minimal_plastic_residual_function(state_new_u, args)
     ε_current = current_state[3:20]
     # Initiliase a guess for the strain-controlled part of the state and B
     state_new = trial_state[:]
-    state_new[plastic_residual_stress_control_vector] = ε_new_stress_controlled
+    (state_new[3:20])[stress_control_vector] = ε_new_stress_controlled
     state_new[2] = φ_new
     state_new[1] = state_new[1] + h_step*λ*dyΦdEB(state_new[1], state_new[2], state_new[3:11], state_new[12:20])
     state_new[3:11] = state_new[3:11] - h_step*λ*dyΦdτ(state_new[1], state_new[2], state_new[3:11], state_new[12:20])
     state_new[12:20] = state_new[12:20] - h_step*λ*dyΦdμ(state_new[1], state_new[2], state_new[3:11], state_new[12:20])
-    # Get an error measure that will let us know when the strain-controlled (+B) entries have converged
-    error_measure = max(abs(state_new))
+    # Get an error measure that will let us know when the strain-controlled entries have converged
+    error_measure = 10.0
     # Enter into a loop to converge the values of the strain-controlled entries
-    while
+    loop_index = 0
+    while error_measure > 1e-6
+        # Store the old values of the strain-controlled entries
+        ε_old = state_new[3:end]
+        # Calculate the new values of the strain-controlled entries
+        state_new[1] = trial_state[1] + h_step*λ*dyΦdEB(state_new[1], state_new[2], state_new[3:11], state_new[12:20])
+        state_new[3:11] = trial_state[3:end] - h_step*λ*dyΦdτ(state_new[1], state_new[2], state_new[3:11], state_new[12:20])
+        state_new[12:20] = trial_state[12:end] - h_step*λ*dyΦdμ(state_new[1], state_new[2], state_new[3:11], state_new[12:20])
+        state_new[2] = φ_new
+        (state_new[3:20])[.!stress_control_vector] .= ε_new_stress_controlled
+        # Calculate the error measure
+        error_measure = norm(state_new[3:end] - ε_old)
+        println("loop_index is: ", loop_index)
+        println("error_measure is: ", error_measure)
+        readline()
+    end
     # Get the elastic part of the variable evolution
     elastic_inc = vcat([0.], [φ_new - φ_current - φ_new*(1 - χ(B_new, φ_new))*(ε_v_e(ε_new) - ε_v_e(ε_current))], h_step*ε_t_dot)
     # Calculate the residual assuming full strain control
@@ -603,17 +617,52 @@ function minimal_plastic_residual_function(state_new_u, args)
 end
 
 
+# Write a function that calculates the plastic residual and its gradient, returning the function and modifying the gradient in place
+function nlopt_minimal_plastic_function(state_variables::Vector, grad::Vector, args)
+    if length(grad) > 0
+        ForwardDiff.gradient!(grad, state_variables -> minimal_plastic_residual_function(state_variables, args), state_variables)
+    end
+    return minimal_plastic_residual_function(state_variables, args)
+end
+
+
 # Write a function that only uses λ, φ and the stress-controlled entries to calculate the plastic residual
 function minimal_plastic_predictor(current_state, trial_state, σ_dot, ε_t_dot, stress_control_vector, residual_weights, plastic_residual_stress_control_vector, plastic_lower_bounds_vector, plastic_upper_bounds_vector)
     # Assemble the arguments that the optimisation function requries
     args = (current_state, σ_dot, ε_t_dot, stress_control_vector, residual_weights)
     # In initialise the gradient and state vectors
-    gradient = zeros(Float64, (21))
-    state = zeros(Float64, (21))
+    gradient = zeros(Float64, (2 + sum(stress_control_vector)))
+    state = zeros(Float64, (2 + sum(stress_control_vector)))
     # Declare the optimisation object, the algorithm and tolerance
-    opt = Opt(:LD_LBFGS, 21)
+    opt = Opt(:LD_LBFGS, 2 + sum(stress_control_vector))
     # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
-    opt.min_objective = (state, gradient) -> nlopt_plastic_function(state, gradient, args)
+    opt.min_objective = (state, gradient) -> nlopt_minimal_plastic_function(state, gradient, args)
+    # Get the bounds on the optimisation
+    # Start with the current state as the lower bounds and the trial state as the upper bounds
+    plastic_lower_bounds_vector[1:20] = zeros(Float64, (2 + sum(stress_control_vector)))
+    plastic_upper_bounds_vector[1:20] = ones(Float64, (2 + sum(stress_control_vector)))
+    # The stress-controlled entries are unbounded, so we need to replace them with +/- Inf
+    plastic_lower_bounds_vector[plastic_residual_stress_control_vector] .= -Inf*ones(sum(stress_control_vector))
+    plastic_upper_bounds_vector[plastic_residual_stress_control_vector] .= Inf*ones(sum(stress_control_vector))
+    # The lower bound on φ is the minimum value with the current B, the upper bound of B and φ is 1.0
+    plastic_lower_bounds_vector[2] = φmin(B)
+    plastic_upper_bounds_vector[1] = 1.0
+    plastic_upper_bounds_vector[2] = 1.0
+    # The lower bound on λ is 0.0, the upper bound is Inf
+    plastic_lower_bounds_vector[end] = 0.0
+    plastic_upper_bounds_vector[end] = Inf
+    opt.lower_bounds = plastic_lower_bounds_vector
+    opt.upper_bounds = plastic_upper_bounds_vector
+    opt.ftol_abs = 1e-7
+    # Initialise the state guess with the trial state
+    state_guess = vcat(trial_state, [1.0])
+    # Optimise and get the result (and return it directly)
+    (minf, state_nl, ret) = optimize(opt, state_guess)
+    println("The optimisation result is: ", minf)
+    println("state_nl is: ", state_nl)
+    println("ret is: ", ret)
+    #readline()
+end
 
 
 # Write a scalar predictor-corrector that only uses λ and the stress-controlled entries
