@@ -71,7 +71,10 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     # Create the residual vector we will use to hold the residual of the solves
     resi_vec = zeros(Float64, (21))
     # Create an additional control vector for the residual
-    resi_control_vector = vcat([false, false], stress_control_vector, [false])
+    plastic_residual_stress_control_vector = vcat([false, false], stress_control_vector, [false])
+    residual_weights = ones(Float64, (21))
+    plastic_lower_bounds_vector = zeros(Float64, (21))
+    plastic_upper_bounds_vector = zeros(Float64, (21))
     # Construct the corrected state vector
     corrected_state = zeros(Float64, (21))
     for time_step in ProgressBar(1:n_timesteps + 1)
@@ -112,15 +115,16 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             #Mep = dμdκ(B, φ)
         else
             # Plastic correction required
+            println("plastic correction required")
             # Note the current state
             current_state = vcat([B], [φ], γ_e, κ_e)
+            ε_dot = vcat(γ_t_dot, κ_t_dot)
             state_for_plastic_residual = vcat([B_trial], [φ_trial], γ_e_trial, κ_e_trial, [λ])
             args_for_plastic_residual = (current_state, σ_dot, vcat(γ_t_dot, κ_t_dot), stress_control_vector, ones(Float64, (21)))
-            println("plastic_residual_function = ", plastic_residual_function(state_for_plastic_residual, args_for_plastic_residual))
-            readline()
             # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
-            minimal_guess_state = vcat(γ_e_trial[stress_control_vector[1:9]], κ_e_trial[stress_control_vector[10:18]], [λ])
-            corrected_state = minimal_scalar_plastic_corrector(elastic_trial_state, minimal_guess_state, current_state, corrected_state, σ_dot, stress_control_vector, resi_vec, resi_control_vector)
+            #minimal_guess_state = vcat(γ_e_trial[stress_control_vector[1:9]], κ_e_trial[stress_control_vector[10:18]], [λ])
+            #corrected_state = minimal_scalar_plastic_corrector(elastic_trial_state, minimal_guess_state, current_state, corrected_state, σ_dot, stress_control_vector, resi_vec, resi_control_vector)
+            corrected_state = plastic_predictor(current_state, elastic_trial_state, σ_dot, ε_dot, stress_control_vector, residual_weights, plastic_residual_stress_control_vector, plastic_lower_bounds_vector, plastic_upper_bounds_vector)
             B_update = corrected_state[1]
             φ_update = corrected_state[2]
             γ_e_update = corrected_state[3:11]
@@ -128,6 +132,9 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             λ = corrected_state[21]
             γ_e_dot = (γ_e_update - γ_e)/h_step
             γ_p_dot_val = (γ_e_trial - γ_e_update)/h_step
+            println("γ_e_dot = ", γ_e_dot)
+            println("γ_p_dot_val = ", γ_p_dot_val)
+            println("γ_t_dot = ", γ_e_dot + γ_p_dot_val)
             κ_e_dot = (κ_e_update - κ_e)/h_step
             κ_p_dot_val = (κ_e_trial - κ_e_update)/h_step
             #φ_e_dot_val = φ_e_dot_prefactor(φ_update)*ε_v_e(γ_e_dot)
@@ -154,7 +161,14 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             #Mep = Mep_func(B, φ, γ_e, κ_e)
         end
 
-        #println("B = ", B, " φ = ", φ, " γ_e = ", γ_e, " κ_e = ", κ_e, " λ = ", λ)
+        println("B = ", B)
+        println("φ = ", φ)
+        println("γ_e = ", γ_e)
+        println("κ_e = ", κ_e)
+        println("λ = ", λ)
+        y_val = y(B, φ, γ_e, κ_e)
+        println("y = ", y_val)
+        readline()
 
 
         # Save everything

@@ -44,7 +44,7 @@ load_type::String = "drained_triaxial"  # The type of loading that is being appl
 
 # Set the time integration parameters
 tmax::Float64 = 80.0  # Maximum integration time
-h_step::Float64 = 0.1  # Time step size
+h_step::Float64 = 0.5  # Time step size
 n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
 
 # Optimisation parameters for finding the values of n and Λ
