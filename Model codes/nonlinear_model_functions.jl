@@ -560,6 +560,7 @@ function minimal_plastic_residual_function(state_new_u, args)
     ε_t_dot = args[4]
     stress_control_vector = args[5]
     residual_weights = args[6]
+    state_stress_control_vector = vcat(false, false, stress_control_vector)
     # Extract the terms that the solver is varying to minimise the residual
     φ_new = state_new_u[1]
     ε_new_stress_controlled = state_new_u[2:end - 1]
@@ -570,7 +571,7 @@ function minimal_plastic_residual_function(state_new_u, args)
     ε_current = current_state[3:20]
     # Initiliase a guess for the strain-controlled part of the state and B
     state_new = trial_state[:]
-    (state_new[3:20])[stress_control_vector] = ε_new_stress_controlled
+    state_new[state_stress_control_vector] = ε_new_stress_controlled
     state_new[2] = φ_new
     state_new[1] = state_new[1] + h_step*λ*dyΦdEB(state_new[1], state_new[2], state_new[3:11], state_new[12:20])
     state_new[3:11] = state_new[3:11] - h_step*λ*dyΦdτ(state_new[1], state_new[2], state_new[3:11], state_new[12:20])
@@ -584,31 +585,34 @@ function minimal_plastic_residual_function(state_new_u, args)
         ε_old = state_new[3:end]
         # Calculate the new values of the strain-controlled entries
         state_new[1] = trial_state[1] + h_step*λ*dyΦdEB(state_new[1], state_new[2], state_new[3:11], state_new[12:20])
-        state_new[3:11] = trial_state[3:end] - h_step*λ*dyΦdτ(state_new[1], state_new[2], state_new[3:11], state_new[12:20])
+        state_new[3:11] = trial_state[3:11] - h_step*λ*dyΦdτ(state_new[1], state_new[2], state_new[3:11], state_new[12:20])
         state_new[12:20] = trial_state[12:end] - h_step*λ*dyΦdμ(state_new[1], state_new[2], state_new[3:11], state_new[12:20])
+        # Reimpose the values passed by the optimisation function
         state_new[2] = φ_new
-        (state_new[3:20])[.!stress_control_vector] .= ε_new_stress_controlled
+        state_new[state_stress_control_vector] .= ε_new_stress_controlled
         # Calculate the error measure
         error_measure = norm(state_new[3:end] - ε_old)
         println("loop_index is: ", loop_index)
         println("error_measure is: ", error_measure)
+        println("state_new is: ", state_new)
         readline()
+        loop_index += 1
     end
     # Get the elastic part of the variable evolution
-    elastic_inc = vcat([0.], [φ_new - φ_current - φ_new*(1 - χ(B_new, φ_new))*(ε_v_e(ε_new) - ε_v_e(ε_current))], h_step*ε_t_dot)
+    elastic_inc = vcat([0.], [φ_new - φ_current - φ_new*(1 - χ(state_new[1], φ_new))*(ε_v_e(state_new[3:11]) - ε_v_e(ε_current))], h_step*ε_t_dot)
     # Calculate the residual assuming full strain control
-    residual_vector = state_new_u[1:20] .- current_state .- elastic_inc .- flow_rates(h_step*λ, state_new_u[1:20])
+    residual_vector = state_new[1:20] .- current_state .- elastic_inc .- flow_rates(h_step*λ, state_new[1:20])
     # Now replace any stress-controlled entries with the stress rate residuals
     if sum(stress_control_vector) > 0
         # Calculate the stress residual of the guess state
-        σ_residual_full = ((σ(B_new, φ_new, ε_new) - σ(B_current, φ_current, ε_current))/h_step) - σ_dot
+        σ_residual_full = ((σ(state_new[1], φ_new, state_new[3:20]) - σ(B_current, φ_current, ε_current))/h_step) - σ_dot
         # Take only the stress-controlled entries, and norm the stress-rate residual by a stiffness to get a residual with units of strain
-        residual_strains = σ_residual_full[stress_control_vector]./(K_bar*(ε_v_e(ε_new)^n_ε))
+        residual_strains = σ_residual_full[stress_control_vector]./(K_bar*(ε_v_e(state_new[3:11])^n_ε))
         # Replace the stress controlled entries of the residual vector with the stress residuals
         residual_vector[vcat(false, false, stress_control_vector)] = residual_strains
     end
     # Append the value of the yield surface to the residual vector
-    residual_vector = vcat(residual_vector, y(B_new, φ_new, ε_new[1:9], ε_new[10:18]))
+    residual_vector = vcat(residual_vector, y(state_new[1], φ_new, state_new[3:11], state_new[12:20]))
     # Multiply the residual vector by the weights
     residual_vector = residual_vector.*residual_weights
     # Norm and return the residual

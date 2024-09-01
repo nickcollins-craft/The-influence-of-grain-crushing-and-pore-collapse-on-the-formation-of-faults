@@ -84,6 +84,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         φ_trial = elastic_trial_state[2]
         γ_e_trial = elastic_trial_state[3:11]
         κ_e_trial = elastic_trial_state[12:20]
+        ε_e_trial = elastic_trial_state[3:20]
         # Then check if correction required, and do it if necessary
         if y(B_trial, φ_trial, γ_e_trial, κ_e_trial) < 0.0
             # Successful elastic prediction
@@ -120,7 +121,10 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             current_state = vcat([B], [φ], γ_e, κ_e)
             ε_dot = vcat(γ_t_dot, κ_t_dot)
             state_for_plastic_residual = vcat([B_trial], [φ_trial], γ_e_trial, κ_e_trial, [λ])
-            args_for_plastic_residual = (current_state, σ_dot, vcat(γ_t_dot, κ_t_dot), stress_control_vector, ones(Float64, (21)))
+            args_for_plastic_residual = (current_state, elastic_trial_state, σ_dot, ε_dot, stress_control_vector, ones(Float64, (21)))
+            minimal_state = vcat([φ], ε_e_trial[stress_control_vector], [λ])
+            println("minimal_plastic_residual_function = ", minimal_plastic_residual_function(minimal_state, args_for_plastic_residual))
+            readline()
             # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
             #minimal_guess_state = vcat(γ_e_trial[stress_control_vector[1:9]], κ_e_trial[stress_control_vector[10:18]], [λ])
             #corrected_state = minimal_scalar_plastic_corrector(elastic_trial_state, minimal_guess_state, current_state, corrected_state, σ_dot, stress_control_vector, resi_vec, resi_control_vector)
