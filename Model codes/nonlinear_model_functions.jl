@@ -621,6 +621,13 @@ function minimal_plastic_residual_function(state_new_u, args)
 end
 
 
+function testing_a_residual(state_variables)
+    """Here I am testing the residual vector, following equation 45 in the Tamagnini and Oliynyk chapter of ALERT doctoral school 2021. I want to make it a scalar so that I can use automatic differentiation on it"""
+    R = 0.0
+    return R
+end
+
+
 # Write a function that calculates the plastic residual and its gradient, returning the function and modifying the gradient in place
 function nlopt_minimal_plastic_function(state_variables::Vector, grad::Vector, args)
     if length(grad) > 0
