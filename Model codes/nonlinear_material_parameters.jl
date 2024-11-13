@@ -40,12 +40,15 @@ B_nought::Float64 = 0.0  # Initial breakage value
 φ_nought::Float64 = (α_upper*(1 - B_nought)^u_index)*(exp(-u_index*B_nought)) - χ_nought*((α_upper*(1 - B_nought)^u_index)*(exp(-u_index*B_nought)) - (α_lower*(1 - B_nought)^l_index)*(exp(-l_index*B_nought)))  # Initial porosity value
 uniformity::Int = 3  # Uniformity of the initial confining strains (1 means all strain is applied to γ_11, 2 it is allocated between γ_11 and γ_22, while 3 means it is allocated between γ_11, γ_22 and γ_33)
 γ_t_dot_applied::Float64 = 0.0025  # The applied straining rate along which ever directions are being strained
-load_type::String = "drained_triaxial"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 
 # Set the time integration parameters
 tmax::Float64 = 80.0  # Maximum integration time
-h_step::Float64 = 0.5  # Time step size
+h_step::Float64 = 0.005  # Time step size
 n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
+
+# Set the numerical tolerance on the norm of the residual
+const residual_tol = 1e-10
 
 # Optimisation parameters for finding the values of n and Λ
 const Λmax_limit::Float64 = 200.0  # Largest wavelength to consider for localisation

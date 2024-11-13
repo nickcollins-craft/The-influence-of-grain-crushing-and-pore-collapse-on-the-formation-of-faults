@@ -408,55 +408,55 @@ function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress
     # Assemble the vector of arguments that the optimisation function requries
     args_vec = [ε_e, σ_dot, stress_control_vector, φ, B]
     # Check if stress-controlled entries
-    if sum(stress_control_vector) >= 1
-        # In this case we need to optimise the stress-controlled entries to match the stress rate
-        state_guess = vcat(φ_guess, ε_e_new)[:]
-        gradient = zeros(Float64, (19))
-        state = zeros(Float64, (19))
-        # Solve the function such that the γ_e of the dofs under stress rate control respect that stress rate
-        # Declare the optimisation object, the algorithm and tolerance
-        opt = Opt(:LD_MMA, 19)
-        # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
-        opt.min_objective = (state, gradient) -> nlopt_elastic_function(state, gradient, args_vec)
-        # Get the bounds on the optimisation (Infs for the stress-controlled entries, exact values for the strain-controlled entries and the φ bounds for φ)
-        lower_bounds = -Inf*ones(18)
-        lower_bounds[.!stress_control_vector] .= ε_e_new[.!stress_control_vector]
-        lower_bounds = vcat([φmin(B)], lower_bounds)
-        upper_bounds = Inf*ones(18)
-        upper_bounds[.!stress_control_vector] .= ε_e_new[.!stress_control_vector]
-        upper_bounds = vcat([φMax(B)], upper_bounds)
-        opt.lower_bounds = lower_bounds
-        opt.upper_bounds = upper_bounds
-        opt.ftol_abs = 1e-11
-        # Optimise and get the result
-        (minf, state_nl, ret) = optimize(opt, state_guess)
-        φ_new = state_nl[1]
-        ε_e_new = @view state_nl[2:end]
-        γ_e_new = ε_e_new[1:9]
-        κ_e_new = ε_e_new[10:18]
-        γ_e = γ_e_new
-        κ_e = κ_e_new
-    else
-        """THIS BRANCH HAS NOT BEEN TESTED YET"""
+    #if sum(stress_control_vector) >= 1
+    # In this case we need to optimise the stress-controlled entries to match the stress rate
+    state_guess = vcat(φ_guess, ε_e_new)[:]
+    gradient = zeros(Float64, (19))
+    state = zeros(Float64, (19))
+    # Solve the function such that the γ_e of the dofs under stress rate control respect that stress rate
+    # Declare the optimisation object, the algorithm and tolerance
+    opt = Opt(:LD_MMA, 19)
+    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
+    opt.min_objective = (state, gradient) -> nlopt_elastic_function(state, gradient, args_vec)
+    # Get the bounds on the optimisation (Infs for the stress-controlled entries, exact values for the strain-controlled entries and the φ bounds for φ)
+    lower_bounds = -Inf*ones(18)
+    lower_bounds[.!stress_control_vector] .= ε_e_new[.!stress_control_vector]
+    lower_bounds = vcat([φmin(B)], lower_bounds)
+    upper_bounds = Inf*ones(18)
+    upper_bounds[.!stress_control_vector] .= ε_e_new[.!stress_control_vector]
+    upper_bounds = vcat([φMax(B)], upper_bounds)
+    opt.lower_bounds = lower_bounds
+    opt.upper_bounds = upper_bounds
+    opt.ftol_abs = 1e-11
+    # Optimise and get the result
+    (minf, state_nl, ret) = optimize(opt, state_guess)
+    φ_new = state_nl[1]
+    ε_e_new = @view state_nl[2:end]
+    γ_e_new = ε_e_new[1:9]
+    κ_e_new = ε_e_new[10:18]
+    γ_e = γ_e_new
+    κ_e = κ_e_new
+    #else
+    #    """THIS BRANCH HAS NOT BEEN TESTED YET"""
         # In this case we only need to solve for φ
-        state_guess = [φ_guess]
-        gradient = zeros(Float64, (1))
-        state = [0.]
+    #    state_guess = [φ_guess]
+    #    gradient = zeros(Float64, (1))
+    #    state = [0.]
         # Solve the function such that the γ_e of the dofs under stress rate control respect that stress rate
         # Declare the optimisation object, the algorithm and tolerance
-        opt = Opt(:LD_MMA, 1)
+    #    opt = Opt(:LD_MMA, 1)
         # Declare the function to optimise, using an anonymous function to turn it into a function of one vector
-        opt.min_objective = (state, gradient) -> nlopt_elastic_function(state, gradient, args_vec)
+    #    opt.min_objective = (state, gradient) -> nlopt_elastic_function(state, gradient, args_vec)
         # Get the bounds on the optimisation
-        opt.lower_bounds = [φmin(B)]
-        opt.upper_bounds = [φMax(B)]
-        opt.ftol_abs = 1e-11
+    #    opt.lower_bounds = [φmin(B)]
+    #    opt.upper_bounds = [φMax(B)]
+    #    opt.ftol_abs = 1e-11
         # Optimise and get the result
-        (minf, state_nl, ret) = optimize(opt, state_guess)
-        φ_new = state_nl[1]
-        γ_e = γ_e_new
-        κ_e = κ_e_new
-    end
+    #    (minf, state_nl, ret) = optimize(opt, state_guess)
+    #    φ_new = state_nl[1]
+    #    γ_e = γ_e_new
+    #    κ_e = κ_e_new
+    #end
     results = vcat([B], [φ_new], γ_e, κ_e)
     return results
 end
@@ -621,10 +621,56 @@ function minimal_plastic_residual_function(state_new_u, args)
 end
 
 
-function testing_a_residual(state_variables)
-    """Here I am testing the residual vector, following equation 45 in the Tamagnini and Oliynyk chapter of ALERT doctoral school 2021. I want to make it a scalar so that I can use automatic differentiation on it"""
-    R = 0.0
-    return R
+function state_variable_residual_vec(new_state_variables, trial_state_variables, current_state_variables)
+    R_B = -new_state_variables[1] + trial_state_variables[1] + new_state_variables[21]*dyΦdEB(new_state_variables[1], new_state_variables[2], new_state_variables[3:11], new_state_variables[12:20])
+    R_φ = -new_state_variables[2] + trial_state_variables[2] + h_step*new_state_variables[2]*(1 - χ(new_state_variables[1], new_state_variables[2]))*ε_v_e(new_state_variables[3:11] - current_state_variables[3:11]) + new_state_variables[21]*new_state_variables[2]*χ(new_state_variables[1], new_state_variables[2])*ε_v_e(dyΦdτ(new_state_variables[1], new_state_variables[2], new_state_variables[3:11], new_state_variables[12:20]))
+    R_ε = -new_state_variables[3:11] + trial_state_variables[3:11] - new_state_variables[21]*dyΦdτ(new_state_variables[1], new_state_variables[2], new_state_variables[3:11], new_state_variables[12:20])
+    R_κ = -new_state_variables[12:20] + trial_state_variables[12:20] - new_state_variables[21]*dyΦdμ(new_state_variables[1], new_state_variables[2], new_state_variables[3:11], new_state_variables[12:20])
+    residual_vector = vcat(R_B, R_φ, R_ε, R_κ, [y(new_state_variables[1], new_state_variables[2], new_state_variables[3:11], new_state_variables[12:20])])
+    return residual_vector
+end
+
+
+function state_variable_residual_norm(new_state_variables, trial_state_variables, current_state_variables)
+    residual_vector = state_variable_residual_vec(new_state_variables, trial_state_variables, current_state_variables)
+    return norm(residual_vector)
+end
+
+
+function state_variable_residual_norm_hessian_inv(new_state_variables, trial_state_variables, current_state_variables)
+    hessian = ForwardDiff.hessian(new_state_variables -> state_variable_residual_norm(new_state_variables, trial_state_variables, current_state_variables), new_state_variables)
+    hessian_inv = inv(hessian)
+    return hessian_inv
+end
+
+
+function state_variable_update_loop(trial_state_variables, current_state_variables)
+    new_state_variables = vcat(trial_state_variables, [0.0])
+    while state_variable_residual_norm(new_state_variables, trial_state_variables, current_state_variables) > residual_tol
+        hessian_inv = state_variable_residual_norm_hessian_inv(new_state_variables, trial_state_variables, current_state_variables)
+        println("hessian_inv is: ", hessian_inv)
+        println("state_variable_residual_vec is: ", state_variable_residual_vec(new_state_variables, trial_state_variables, current_state_variables))
+        println("hessian_inv*state_variable_residual_vec is: ", hessian_inv*state_variable_residual_vec(new_state_variables, trial_state_variables, current_state_variables))
+        new_state_variables = new_state_variables - hessian_inv*state_variable_residual_vec(new_state_variables, trial_state_variables, current_state_variables)
+        println("new_state_variables is: ", new_state_variables)
+        # Put guards on the values of the state variables
+        if new_state_variables[1] < 0.0
+            new_state_variables[1] = 0.0
+        elseif new_state_variables[1] > 1.0
+            new_state_variables[1] = 1.0
+        end
+        if new_state_variables[2] < φmin(new_state_variables[1])
+            new_state_variables[2] = φmin(new_state_variables[1])
+        elseif new_state_variables[2] > φMax(new_state_variables[1])
+            new_state_variables[2] = φMax(new_state_variables[1])
+        end
+        if new_state_variables[end] < 0.0
+            new_state_variables[end] = 0.0
+        end
+        println("new_state_variables (after guarding) is: ", new_state_variables)
+        println("norm of residual is: ", state_variable_residual_norm(new_state_variables, trial_state_variables, current_state_variables))
+        readline()
+    end
 end
 
 
