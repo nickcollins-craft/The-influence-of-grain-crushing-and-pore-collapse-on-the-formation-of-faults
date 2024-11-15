@@ -124,8 +124,6 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             args_for_plastic_residual = (current_state, elastic_trial_state, σ_dot, ε_dot, stress_control_vector, ones(Float64, (21)))
             minimal_state = vcat([φ], ε_e_trial[stress_control_vector], [λ])
             #println("minimal_plastic_residual_function = ", minimal_plastic_residual_function(minimal_state, args_for_plastic_residual))
-            wooby = state_variable_update_loop(elastic_trial_state, current_state)
-            readline()
             # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
             #minimal_guess_state = vcat(γ_e_trial[stress_control_vector[1:9]], κ_e_trial[stress_control_vector[10:18]], [λ])
             #corrected_state = minimal_scalar_plastic_corrector(elastic_trial_state, minimal_guess_state, current_state, corrected_state, σ_dot, stress_control_vector, resi_vec, resi_control_vector)

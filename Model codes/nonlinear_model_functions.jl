@@ -462,6 +462,44 @@ function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress
 end
 
 
+"""HERE WE WILL DEFINE SOME FUNCTIONS THAT WILL BE USED IN THE CUTTING PLANE ALGORITHM"""
+# First, let's write Ψ
+function Ψ(state_variables)
+    Ψ_val = state_variables[2]^n_φ*(0.5*(1 - θ_γ*state_variables[1])*state_variables[3:11]*C_e(state_variables[3:11])*state_variables[3:11] + 0.5*(1 - θ_κ*state_variables[1])*(dmax^2)*state_variables[12:20]*D_e(state_variables[3:11])*state_variables[12:20])
+    return Ψ_val
+end
+
+
+# Then, the first derivatives
+function dΨ(state_variables)
+    dΨdγ_val = ForwardDiff.gradient(Ψ, state_variables)
+    return dΨdγ_val
+end
+
+
+# Then, the second derivatives
+function d²Ψ(state_variables)
+    d²Ψdγ²_val = ForwardDiff.hessian(Ψ, state_variables)
+    return d²Ψdγ²_val
+end
+
+
+# First, a function that gives d²Ψ/dγ²
+
+function cutting_plane_algorithm(trial_state)
+    """HERE WE ARE STARTING A CUTTING PLANE ALGORITHM, FOLLOWING ORTIZ & SIMO (1986). I AM NOT SURE ABOUT:
+    1. THE ABILITY TO TAKE INTO ACCOUNT THE ELASTIC INCREMENT IN Φ;
+    2, WHETHER THE FACT THAT I AM EVALUATING YMIX BUT USING FLOW RULES FROM Y_PHI IS A PROBLEM; AND
+    3. HOW TO TAKE INTO ACCOUNT STRESS CONTROL (WHICH IS A PROBLEM FOR LATER)"""
+    # Set the initial state to the trial state
+    current_state = trial_state
+    # Get the various parts of the denominator
+    strain_part = dyΦdτ(current_state[1], current_state[2], current_state[3:11], current_state[12:20])*C_e(current_state[3:11])*dyΦdτ(current_state[1], current_state[2], current_state[3:11], current_state[12:20])
+    couple_part = dyΦdμ(current_state[1], current_state[2], current_state[3:11], current_state[12:20])*D_e(current_state[3:11])*dyΦdμ(current_state[1], current_state[2], current_state[3:11], current_state[12:20])
+    Δλ = y(current_state[1], current_state[2], current_state[3:11], current_state[12:20])/
+    
+
+
 # Write a function that returns the scalar residual of the plastic evolution problem
 function plastic_residual_function(state_new_u, args)
     # Extract the known terms from the arguments
@@ -618,59 +656,6 @@ function minimal_plastic_residual_function(state_new_u, args)
     # Norm and return the residual
     residual = norm(residual_vector)
     return residual 
-end
-
-
-function state_variable_residual_vec(new_state_variables, trial_state_variables, current_state_variables)
-    R_B = -new_state_variables[1] + trial_state_variables[1] + new_state_variables[21]*dyΦdEB(new_state_variables[1], new_state_variables[2], new_state_variables[3:11], new_state_variables[12:20])
-    R_φ = -new_state_variables[2] + trial_state_variables[2] + h_step*new_state_variables[2]*(1 - χ(new_state_variables[1], new_state_variables[2]))*ε_v_e(new_state_variables[3:11] - current_state_variables[3:11]) + new_state_variables[21]*new_state_variables[2]*χ(new_state_variables[1], new_state_variables[2])*ε_v_e(dyΦdτ(new_state_variables[1], new_state_variables[2], new_state_variables[3:11], new_state_variables[12:20]))
-    R_ε = -new_state_variables[3:11] + trial_state_variables[3:11] - new_state_variables[21]*dyΦdτ(new_state_variables[1], new_state_variables[2], new_state_variables[3:11], new_state_variables[12:20])
-    R_κ = -new_state_variables[12:20] + trial_state_variables[12:20] - new_state_variables[21]*dyΦdμ(new_state_variables[1], new_state_variables[2], new_state_variables[3:11], new_state_variables[12:20])
-    residual_vector = vcat(R_B, R_φ, R_ε, R_κ, [y(new_state_variables[1], new_state_variables[2], new_state_variables[3:11], new_state_variables[12:20])])
-    return residual_vector
-end
-
-
-function state_variable_residual_norm(new_state_variables, trial_state_variables, current_state_variables)
-    residual_vector = state_variable_residual_vec(new_state_variables, trial_state_variables, current_state_variables)
-    return norm(residual_vector)
-end
-
-
-function state_variable_residual_norm_hessian_inv(new_state_variables, trial_state_variables, current_state_variables)
-    hessian = ForwardDiff.hessian(new_state_variables -> state_variable_residual_norm(new_state_variables, trial_state_variables, current_state_variables), new_state_variables)
-    hessian_inv = inv(hessian)
-    return hessian_inv
-end
-
-
-function state_variable_update_loop(trial_state_variables, current_state_variables)
-    new_state_variables = vcat(trial_state_variables, [0.0])
-    while state_variable_residual_norm(new_state_variables, trial_state_variables, current_state_variables) > residual_tol
-        hessian_inv = state_variable_residual_norm_hessian_inv(new_state_variables, trial_state_variables, current_state_variables)
-        println("hessian_inv is: ", hessian_inv)
-        println("state_variable_residual_vec is: ", state_variable_residual_vec(new_state_variables, trial_state_variables, current_state_variables))
-        println("hessian_inv*state_variable_residual_vec is: ", hessian_inv*state_variable_residual_vec(new_state_variables, trial_state_variables, current_state_variables))
-        new_state_variables = new_state_variables - hessian_inv*state_variable_residual_vec(new_state_variables, trial_state_variables, current_state_variables)
-        println("new_state_variables is: ", new_state_variables)
-        # Put guards on the values of the state variables
-        if new_state_variables[1] < 0.0
-            new_state_variables[1] = 0.0
-        elseif new_state_variables[1] > 1.0
-            new_state_variables[1] = 1.0
-        end
-        if new_state_variables[2] < φmin(new_state_variables[1])
-            new_state_variables[2] = φmin(new_state_variables[1])
-        elseif new_state_variables[2] > φMax(new_state_variables[1])
-            new_state_variables[2] = φMax(new_state_variables[1])
-        end
-        if new_state_variables[end] < 0.0
-            new_state_variables[end] = 0.0
-        end
-        println("new_state_variables (after guarding) is: ", new_state_variables)
-        println("norm of residual is: ", state_variable_residual_norm(new_state_variables, trial_state_variables, current_state_variables))
-        readline()
-    end
 end
 
 
