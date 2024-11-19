@@ -16,154 +16,153 @@
 \def\sf{\mathsf}
 \newcommand\notencc[1]{\todo[author=NCC, fancyline, backgroundcolor=blue!20!white]{#1}}
 \begin{document}
-	\author[1,2]{N.A. Collins-Craft}
-	\author[3]{I. Stefanou}
-	\author[2]{J. Sulem}
-	\author[4]{I. Einav}
-	\affil[1]{Univ. Grenoble Alpes, Inria, CNRS, Grenoble INP, LJK, 38000, Grenoble, France}
-	\affil[2]{Laboratoire Navier, École des Ponts, Université Gustave Eiffel, CNRS, Champs-sur-Marne, France}
-	\affil[3]{GeM (Institute de Recherche en Genie Civile et Mécanique), École Centrale de Nantes, Université de Nantes, CNRS, Nantes, France}
-	\affil[4]{Particles and Grains Laboratory, The School of Civil Engineering, The University of Sydney, Sydney, Australia}
-	\title{Mystery title}
-	\date{}
-	\maketitle
-	\section*{Possible titles I have thought of}
-	\begin{itemize}
-		\item Cataclasis and permeability reduction during fault formation
-		\item Solid fraction and grain size distribution in shear bands control the properties of faults
-		\item Fault slip localisation depends on the evolution of the granular material in narrow shear bands
-	\end{itemize}
-	\section*{Abstract}\label{sec:abstract}
-	The physics governing the formation of faults is extremely complex, entailing complex interactions between the host rock and pore fluids that can be mechanical, thermal or chemical in nature. These interactions are themselves tightly coupled and evolve as fault formation progresses. In order to further our understanding of these complicated objects, we simplify the problem we study to a purely mechanical one, that of the interaction of the grains of a granular rock (such as sandstone) with each other and with the pore space around and between them. To this end, we present a model of crushable granular media that synthesises and generalises several models in the literature, and importantly is equipped with the capacity to model strain localisation, the process that forms faults. We use this model to conduct a parametric study of the material constants using linear stability analysis, finding:\\
-	\textcolor{blue}{INSERT RESULTS HERE}\\
-	We then use the finite element method to study certain key parameter values, \textcolor{blue}{LEADING TO THE RESULTS THAT REMAIN TO BE SEEN}\\
-	These results allow us to explain the initial formation of faults as being largely controlled by \textcolor{blue}{SOLID FRACTION AND GRAIN SIZE DISTRIBUTION PRESUMPTIVELY, BUT WE WILL SEE IF MAYBE IT'S INSENSITIVE TO ONE OR THE OTHER}.
-	\section{Introduction}\label{sec:introduction}
-	The problem of accurately modelling the formation of faults is notoriously difficult, as it involves the interaction of a variety of physical processes. We can enumerate mechanical behaviours such as sliding, rotation and crushing of the grains of the host rock, hydrological behaviours such as changes to pore fluid pressure, thermal changes such as flash melting and chemical phenomena such as phase changes as being the most prominent processes involved in fault formation. These physical processes are strongly coupled in multiple ways. Grain rearrangement and crushing changes the permeability of the system, making it harder for pore fluids to diffuse away, generates heat via frictional dissipation, and creates more surface area for chemical reactions to occur. Chemical reactions can either consume or release heat, and temperature increases will induce thermal pressurisation of the pore fluid, decreasing the effective confining stress experienced by the solid skeleton, in turn inducing more grain rearrangement and crushing. The structural consequence of these co-evolving physical processes is the localisation of deformation into a thin band, that in geology is typically referred to as the principal slip zone (PSZ) of the fault, and that mechanicians typically refer to as a shear band. The intensity of these processes is strongly controlled by the thickness of the PSZ \citep{Brantut2011,Platt2015,Sulem2016,Veveakis2013}, meaning that an accurate prediction of the evolution of this thickness is essential for the development of an accurate model of the fault behaviour.\notencc{I intend on adding more citations liberally throughout, just focusing on the general ideas at the moment} \\\\
-	Even in cases of shallow burial depth and slow deformation (meaning thermal and chemical effects do not play any significant role), shear band formation is observed. These bands can also be observed in laboratory experiments performed in a wide variety of apparatuses, including in tests that are conducted without any pore fluid. This leads inevitably to the conclusion that shear band formation is a pervasive feature of deforming granular rocks and soils, regardless of the presence of multiphysical couplings. This fact was demonstrated theoretically in the classic paper of \citet{Rudnicki1975} by studying the bifurcation behaviour of a general class of constitutive models appropriate for frictional materials such as soil and rocks. In further studies of this behaviour \textit{via} linear stability analysis (LSA), it has further been shown that the deformation mode that grows fastest is associated with a localisation into a band of infinitely small thickness. In numerical simulations such as those performed with the finite element method (FEM) this will result in a band of one element width, regardless of the mesh refinement.\\\\
-	The ultimate reason for this infinitely thin localisation is the absence of an internal length scale in the material model \citep{Muhlhaus1987}. As a consequence, the means of rectifying this problem is to specify a model that does have such a length scale. We can characterise three broad approaches to obtaining such a model:
-	\begin{itemize}
-		\item rate-dependent plasticity where viscosity is generally added on an \textit{ad-hoc} basis to stabilise the integration \citep{Das2013a} and the length scale is linked to the viscosity,
-		\item the inclusion of additional physics such as thermal, hydrological and chemical interactions where the length scale is linked to diffusion processes (see \citet{Rice2006} and \citet{Brantut2017}), or
-		\item \textit{via} a higher order continuum such as the second gradient \citep{Zervos2001} or Cosserat continuum \citep{Muhlhaus1987}, where the length scale is an inherent property of the system, and in geomechanics is typically related to the mean grain size of the material.
-	\end{itemize}
-	Rate-dependent plasticity is not always sufficient and can still demonstrate localisation in a single element \citep{Stathas2022}. Similarly, multi-physical processes are also not guaranteed to correctly regularise the system \citep{Gerolymatou2024}, although as discussed above there is still considerable interest in including them in general models of faults as they play important roles in the overall behaviour \citep{Rattez2018b,Rattez2018c}. As such, we are left with higher-order continuum approaches as the necessary choice to produce a model that can guarantee regularisation even in the absence of rate-dependent and multiphysical effects, although attention must be paid to the loading conditions (the Cosserat continuum cannot regularise pure compaction bands, for instance).\\\\
-	In geomechanics, higher-order continuum models are most often developed in the Cosserat continuum, as there is a clear physical interpretation of the additional kinetic variable (couple-stress) and the additional kinematic variable (rigid body micro-rotations) closely resembles the observed behaviour of grains inside shear bands \citep{Ando2012}. Historically the internal length scale of the continuum is assumed to be a constant and unchanging multiple of the mean grain size $d_{50}$ \citep{Papanastasiou1992}. However, examination of shear bands in crushable granular media, in either field or laboratory samples demonstrates the presence of a very wide range of grain sizes that evolve under loading, meaning that this assumption is not physically realistic.
-	\begin{figure}[H]
-		\centering
-		\includegraphics[scale=1.0]{./Images/concept/processes_grains.pdf}
-		\caption{A conceptual illustration of the two evolution paths captured by the model. The system can dilate and decrease the solid fraction in a representative elementary volume, in which case the grains will not crush, or it can compact and increase the solid fraction, which will be accompanied by significant grain crushing.}
-		\label{fig:evolution_concept}
-	\end{figure}
-	\notencc{Definitely still some polishing to do of the arrangement of the individual RVEs, but I just wanted to get them done and in the draft to show you before fussing around with details} In a previous paper \citep{Collins-Craft2020}, we combined the theory of Breakage Mechanics \citep{Einav2007,Einav2007a} with the Cosserat continuum, to develop a model describing shear bands in crushable granular media. This model features an evolving internal length scale that takes into account the entire grain size distribution, thus rectifying the problem of an unrealistic fixed grain size. In this paper we further refine this approach in two substantial ways. Firstly, we add a general nonlinear elasticity to the formulation that captures the observed dependence of the apparent stiffness on the confining pressure and solid fraction. Secondly, we substantially improve the plastic volumetric behaviour of the system in a way that allows us to capture dilation at low confining stresses, as well as a more refined description for highly crushed and compacted material. These two qualitatively different behaviours are illustrated in \figref{fig:evolution_concept}. Our new model is able to recover the previous model as a limiting case, allowing a direct comparison that highlights the importance of these changes. Of particular importance in the context of fault mechanics, the internal variable that allows us to capture dilation also gives us sufficient information to calculate the permeability of the system, which in turn allows us to show the extent of induced permeability changes due to grain crushing at the formation of a shear band. While we leave consideration of the thermal, chemical and hydraulic interactions with this mechanical model to future work, we emphasise that the model that we present below is suitable for coupling with these physical processes, in order to a develop a comprehensive model of fault behaviour.
-	\section{Characterising the state of a fault}\label{sec:state_characterisation}
-	Here, we present the set of state variables that we need to characterise the state of a fault in the Cosserat Breakage Mechanics framework. We will limit ourselves to considering faulting in brittle rocks and soils with distinct and crushable grains such as sands and sandstones. As we consider the behaviour that is important to our application to be primarily governed by the solid fraction and the grain size distribution, we will not draw any distinction between soils and rocks, although we note that it is conceptually possible to add a damage variable to the formulation to account for the effect of cementation between the grains (see \citet{Tengattini2014,Das2014,Tengattini2022a,Tengattini2022,Rossi2024} for models considering this aspect in concert with Breakage Mechanics). We will also introduce the kinetic variables that are the energetic conjugates to the kinematic variables, as well as the equilibrium and boundary conditions that must be respected. All of the state variables and their dependent quantities depend on the spatial position and time, but for the sake of notational simplicity we will not write this dependence explicitly.
-	\subsection{Breakage state variable}\label{sec:breakage_state_variable}
-	In order to express the evolution of the grain size distribution under loading, we make use of the breakage state variable $B$, which is defined by the ratio of the area between the current grain size distribution (GSD), and the initial GSD to the area between the ultimate and initial cumulative GSDs. The concept is illustrated in \figref{fig:breakage_plot}.
-	\begin{figure}[H]
-		\centering
-		\includegraphics{concept/breakage_definition.pdf}
-		\caption{The ratio of two grading areas is used to define the internal breakage variable $B$, as per \citet{Einav2007a,Buscarnera2012}. $\hat{F}_{0}(w), \hat{F}_{u}(w)$ and $\hat{F}(w)=(1-B)\hat{F}_{0}(w)+B\hat{F}_{u}$ are the initial, ultimate and current cumulative GSDs respectively for a given grain size $w$. $d_{\textrm{min}}$ and $d_{\textrm{\textrm{Max}}}$ are the minimum and maximum grain sizes present in the GSDs.}
-		\label{fig:breakage_plot}
-	\end{figure}
-	The maximum grain size $d_{\textrm{\textrm{Max}}}$ remains constant between the initial and ultimate distributions, and $d_{\textrm{min}}$ is the smallest grain size in the distribution. We take this to be the smallest grain that it is possible to obtain due to comminution, typically understood to be one micron \citep{Kendall1978}.\\\\
-	As it is mathematically favourable, we make use of the universal initial distribution from \citet{Buscarnera2012}, that entails the selection of a Heaviside step function about $d_{\textrm{\textrm{Max}}}$ to express the cumulative initial distribution. Following directly from this, the corresponding probability density function of the initial distribution is given by
-	\begin{equation}
-		\hat{p}_{0}(w)=\delta(w-d_{\textrm{Max}}), \label{eq:initial_gsd_function}
-	\end{equation}
-	where $\delta$ represents the Dirac delta function and $w$ a given grain size. We assume that the ultimate grain size distribution follows a power law for its probability density function given by
-	\begin{equation}
-		\hat{p}_{u}(w)=\frac{(3-\alpha)}{{d_{\textrm{Max}}}^{3-\alpha}-d_{\textrm{min}}^{3-\alpha}}w^{2-\alpha},\label{eq:ultimate_distribution}
-	\end{equation}
-	where $\alpha$ is a dimensionless constant with typical values of $2.5-2.7$.\\\\
-	The probability density function for the current GSD can be expressed as a linear function of $B$, that expresses the current GSD in relation to the initial and ultimate GSDs:
-	\begin{equation}
-		\hat{p}(w,B)=\hat{p}_{0}(w)(1-B)+\hat{p}_{u}(w)B. \label{eq:p(x,B)}
-	\end{equation}
-	As $B$ plays the role of a thermodynamic internal variable, there is also a corresponding thermodynamic conjugate, the breakage energy $E_{B}$, per \citet{Einav2007a,Einav2007b}.\\\\
-	Finally, we also obtain three grading constants, $\theta_{\gamma}$, $\theta_{\kappa}$ and $\theta_{I}$, which express the ``how far apart'' the initial and ultimate grain size distributions are, and that are given by
-	\begin{align}
-		\theta_{\gamma}&=1-\frac{3-\alpha}{5-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{5-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_gamma_def}\\
-		\theta_{\kappa}&=1-\frac{3-\alpha}{7-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{7-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_kappa_def}\\
-		\theta_{I}&=1-\frac{3-\alpha}{8-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{8-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right).\label{eq:theta_I_def}
-	\end{align}
-	The terms depend successively on the second, third and fifth moments of the GSD about the origin, and so give increasingly greater weight to the larger grain sizes present in the distribution. The $\theta_{\gamma}$ term controls the energy stored due to elastic straining, the $\theta_{\kappa}$ controls the energy stored to elastic curvatures, and the $\theta_{I}$ term controls the angular micro-rotational inertia balance.
-	\subsection{Solid fraction state variable}\label{sec:solid_fraction_state_variable}
-	In addition to the above variables, we adopt also the solid fraction $\phi$ as a state variable, defined by
-	\begin{equation}
-		\phi=\frac{\rho}{\rho_{s}},\label{eq:phi_def}
-	\end{equation}
-	where $\rho$ is the bulk density of the material and $\rho_{s}$ is solid density. It is convenient to also define an auxiliary state variable $\chi$, which we call the relative solid density. This variable describes the solid density in terms of its position relative to the minimum and maximum values that are possible for a given grain size distribution. In \citet{Rubin2011} this variable is given as a relative porosity, but we may convert it to the relative solid fraction where the value given by
-	\begin{equation}
-		\chi=\frac{\phi-\phi_{\textrm{\textrm{min}}}}{\phi_{\textrm{\textrm{Max}}}-\phi_{\textrm{min}}}, \label{eq:relative_solid_fraction}
-	\end{equation}
-	where $\phi_{\textrm{min}}$ and $\phi_{\textrm{\textrm{Max}}}$ are the minimum and maximum solid fractions for a given value of $B$. We use the particular expressions given in \citet{Cil2020}, suitably adapted for use with solid fraction as the corresponding state variable:
-	\begin{align}
-		\phi_{\textrm{min}}&=1-\alpha_{\textrm{lower}}(1-B)^{l_{\phi}}\exp({-l_{\phi}B}),\label{eq:phi_min}\\
-		\phi_{\textrm{\textrm{Max}}}&=1-\alpha_{\textrm{upper}}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{eq:phi_max}
-	\end{align}
-	where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are terms constraining the lower and upper limiting solid densities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally.\\\\
-	Following \citet{Alaei2021}, we specify the rate of change of the solid fraction as a function of the elastic and plastic volumetric strain rates:
-	\begin{equation}
-		\dot{\phi}=\left(\dot{\varepsilon}_{v}^{p}+(1-\chi)\dot{\varepsilon}_{v}^{e}\right)\phi. \label{eq:phi_rate}
-	\end{equation}
-	\notencc{Do I need to note a thermodynamic conjugate variable here? Or we're fine to leave it? To be returned to.}\\ 
-	\subsection{Strain and curvature rates}\label{sec:strain_and_curvature_definitions}
-	For the sake of relative simplicity, we will make use of the small-strain assumption, which remains appropriate for the deformation range we consider. We also make use of index notation and followed the Einstein summation convention and indices appearing after a comma represent a differentiation with respect to the spatial variable of that index \textit{i.e.} $a_{i,j}=\frac{\partial a_{i}}{\partial x_{j}}$. An overdot represents a derivative with respect to time \textit{i.e.} $\dot{a}_{i}=\frac{\partial a_{i}}{\partial t}$, with two overdots representing the second derivative.\\\\
-	We define the infinitesimal (nonsymmetric) strain rate tensor in the Cosserat continuum by
-	\begin{equation}
-		\dot{\gamma}_{ij}=\dot{u}_{i,j}+\epsilon_{ijk}\dot{\omega}^{c}_{k}, \label{eq:compact_strain_rate}
-	\end{equation}
-	and the infinitesimal (nonsymmetric) curvature rate tensor is by
-	\begin{equation}
-		\dot{\kappa}_{ij}=\dot{\omega}^{c}_{i,j} \label{eq:compact_curvature_rate},
-	\end{equation}
-	where $\dot{u}_{i}$ and $\dot{\omega}_{i}^{c}$ are the rates of translation and rotation along and about the $x_{i}$ axes and $\epsilon_{ijk}$ is the Levi--Civita symbol that returns the sign of the permutation of the indices $i$, $j$ and $k$. These tensors may be decomposed into symmetric and anti-symmetric parts, with the symmetric part of the strain rate tensor being the Cauchy strain rate $\dot{\varepsilon}_{ij}$.\\\\
-	Both strain and curvature rate tensors can also be split into trace and deviatoric parts:
-	\begin{align}
-		\dot{\gamma}_{ij}&=\frac{1}{3}\dot{\varepsilon}_{kk}\delta_{ij}+\dot{e}_{ij}, \label{eq:gamma_dot_vol_dev}\\
-		\dot{\kappa}_{ij}&=\frac{1}{3}\dot{\kappa}_{kk}\delta_{ij}+\dot{z}_{ij}, \label{eq:kappa_dot_vol_dev}
-	\end{align}
-	where $\delta_{ij}$ is the Kronecker delta, $\dot{\varepsilon}_{kk}=\dot{\varepsilon}_{v}$ and $\dot{\kappa}_{kk}=\dot{\kappa}_{v}$.\\\\
-	The strain and curvature rates can be decomposed into elastic (recoverable) and plastic (nonrecoverable) parts within the framework of rate-independent plasticity:
-	\begin{align}
-		\dot{\gamma}_{ij}&=\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}, \label{eq:gamma_dot_e_p}\\
-		\dot{\kappa}_{ij}&=\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}. \label{eq:kappa_dot_e_p}
-	\end{align}
-	The elastic and plastic parts may be decomposed into their respective trace and volumetric parts in the same way as the total rate tensors.
-	\subsection{Stresses and couple-stresses}\label{sec:stress_and_couple-stresses}
-	We denote the (nonsymmetric) stress tensor in the Cosserat continuum as $\tau_{ij}$, and the couple-stress tensor $\mu_{ij}$, which are conjugate in power with the strain and curvature rates respectively.\\\\
-	Both of these tensors can also be decomposed into trace and deviatoric parts:
-	\begin{align}
-		\tau_{ij}&=\frac{1}{3}\tau_{kk}\delta_{ij}+s_{ij}, \label{eq:tau_vol_dev}\\
-		\mu_{ij}&=\frac{1}{3}\mu_{kk}\delta_{ij}+m_{ij}, \label{eq:mu_vol_dev}
-	\end{align}
-	where $\frac{1}{3}\tau_{kk}$ is equivalent to the mean stress $p$. As with the strain, the deviatoric stresses and couple-stresses can be further split into symmetric and anti-symmetric parts. The symmetric part of the stress tensor coincides with the Cauchy stress tensor $\sigma_{ij}$.\\\\
-	In addition to the mean stress $p$, which retains the same definition as in the classical continuum, we also have the deviatoric stress invariant $q$, and its corresponding deviatoric plastic strain rate invariant $\dot{\gamma}^{p}$. We make use of the formulation given in \citet{Muhlhaus1987, Vardoulakis1995, Rattez2018a} with the appropriate modifications for Breakage mechanics outlined in \citet{Collins-Craft2020}:
-	\begin{align}
-		\dot{\gamma}^{p}&=\sqrt{g_{1}^{\star}\dot{e}_{ij}^{p}\dot{e}_{ij}^{p}+g_{2}^{\star}\dot{e}_{ij}^{p}\dot{e}_{ji}^{p}+{\ell^{e}}^{2}(g_{3}^{\star}\dot{z}_{ij}^{p}\dot{z}_{ij}^{p}+g_{4}^{\star}\dot{z}_{ij}^{p}\dot{z}_{ji}^{p})}, \label{eq:gamma_inv}\\
-		q&=\sqrt{h_{1}^{\star}s_{ij}s_{ij}+h_{2}^{\star}s_{ij}s_{ji}+\frac{1}{{\ell^{e}}^{2}}(h_{3}^{\star}m_{ij}m_{ij}+h_{4}^{\star}m_{ij}m_{ji})}, \label{eq:q_inv}
-	\end{align}
-	where $g_{i}^{*}$ and $h_{i}^{*}$ are weighting factors. The expression $\ell^{e}$ is the energetic length scale defined in \citet{Collins-Craft2020} and given by
-	\begin{equation}
-		\ell^{e}=d_{\textrm{\textrm{Max}}}\sqrt{1-\theta_{\kappa}B}, \label{eq:ell_cosserat}
-	\end{equation}
-	where $B$ is as defined in \secref{sec:breakage_state_variable}. The values of the weighting factors are given in Table \ref{tab:weighting_factors}:
-	\begin{table}[H]
-		\centering
-		\begin{tabular}{lll}
-			\hline
-			& 2D model & 3D model \\\hline				
-			Static model& $g_{i}^{*}=\{1/2,1/6,1/3,0\}$ & $g_{i}^{*}=\{8/15,2/15,8/15,2/15\}$ \\
-			& $h_{i}^{*}=\{9/4,-3/4,3,0\}$ & $h_{i}^{*}=\{2,-1/2,2,-1/2\}$ \\ \hline
-			Kinematic model & $g_{i}^{*}=\{1,-1/3,4/3,0\}$ & $g_{i}^{*}=\{8/9,-2/9,8/9,-2/9\}$ \\
-			& $h_{i}^{*}=\{9/8,3/8,3/4,0\}$ & $h_{i}^{*}=\{6/5,3/10,6/5,3/10\}$ \\ \hline
-		\end{tabular}
-		\caption{Values of the coefficients for stress and plastic strain rate invariants in a Cosserat continuum depending on choice of dimension and static or kinematic model.}
-		\label{tab:weighting_factors}
-	\end{table}
-	In this work we adopt the kinematic model in three dimensions.
-	\subsection{Equilibrium and boundary conditions}\label{sec:equilibrium_and_boundary_conditions}
+\author[1,2]{N.A. Collins-Craft}
+\author[3]{I. Stefanou}
+\author[2]{J. Sulem}
+\author[4]{I. Einav}
+\affil[1]{Univ. Grenoble Alpes, Inria, CNRS, Grenoble INP, LJK, 38000, Grenoble, France}
+\affil[2]{Laboratoire Navier, École des Ponts, Université Gustave Eiffel, CNRS, Champs-sur-Marne, France}
+\affil[3]{GeM (Institute de Recherche en Genie Civile et Mécanique), École Centrale de Nantes, Université de Nantes, CNRS, Nantes, France}
+\affil[4]{Particles and Grains Laboratory, The School of Civil Engineering, The University of Sydney, Sydney, Australia}
+\title{Mystery title}
+\date{}
+\maketitle
+\section*{Possible titles I have thought of}
+\begin{itemize}
+	\item Cataclasis and permeability reduction during fault formation
+	\item Solid fraction and grain size distribution in shear bands control the properties of faults
+	\item Fault slip localisation depends on the evolution of the granular material in narrow shear bands
+\end{itemize}
+\section*{Abstract}\label{sec:abstract}
+The physics governing the formation of faults is extremely complex, entailing complex interactions between the host rock and pore fluids that can be mechanical, thermal or chemical in nature. These interactions are themselves tightly coupled and evolve as fault formation progresses. In order to further our understanding of these complicated objects, we simplify the problem we study to a purely mechanical one, that of the interaction of the grains of a granular rock (such as sandstone) with each other and with the pore space around and between them. To this end, we present a model of crushable granular media that synthesises and generalises several models in the literature, and importantly is equipped with the capacity to model strain localisation, the process that forms faults. We use this model to conduct a parametric study of the material constants using linear stability analysis, finding:\\
+\textcolor{blue}{INSERT RESULTS HERE}\\
+We then use the finite element method to study certain key parameter values, \textcolor{blue}{LEADING TO THE RESULTS THAT REMAIN TO BE SEEN}\\
+These results allow us to explain the initial formation of faults as being largely controlled by \textcolor{blue}{SOLID FRACTION AND GRAIN SIZE DISTRIBUTION PRESUMPTIVELY, BUT WE WILL SEE IF MAYBE IT'S INSENSITIVE TO ONE OR THE OTHER}.
+\section{Introduction}\label{sec:introduction}
+The problem of accurately modelling the formation of faults is notoriously difficult, as it involves the interaction of a variety of physical processes. We can enumerate mechanical behaviours such as sliding, rotation and crushing of the grains of the host rock, hydrological behaviours such as changes to pore fluid pressure, thermal changes such as flash melting and chemical phenomena such as phase changes as being the most prominent processes involved in fault formation. These physical processes are strongly coupled in multiple ways. Grain rearrangement and crushing changes the permeability of the system, making it harder for pore fluids to diffuse away, generates heat via frictional dissipation, and creates more surface area for chemical reactions to occur. Chemical reactions can either consume or release heat, and temperature increases will induce thermal pressurisation of the pore fluid, decreasing the effective confining stress experienced by the solid skeleton, in turn inducing more grain rearrangement and crushing. The structural consequence of these co-evolving physical processes is the localisation of deformation into a thin band, that in geology is typically referred to as the principal slip zone (PSZ) of the fault, and that mechanicians typically refer to as a shear band. The intensity of these processes is strongly controlled by the thickness of the PSZ \citep{Brantut2011,Platt2015,Sulem2016,Veveakis2013}, meaning that an accurate prediction of the evolution of this thickness is essential for the development of an accurate model of the fault behaviour.\notencc{I intend on adding more citations liberally throughout, just focusing on the general ideas at the moment} \\\\
+Even in cases of shallow burial depth and slow deformation (meaning thermal and chemical effects do not play any significant role), shear band formation is observed. These bands can also be observed in laboratory experiments performed in a wide variety of apparatuses, including in tests that are conducted without any pore fluid. This leads inevitably to the conclusion that shear band formation is a pervasive feature of deforming granular rocks and soils, regardless of the presence of multiphysical couplings. This fact was demonstrated theoretically in the classic paper of \citet{Rudnicki1975} by studying the bifurcation behaviour of a general class of constitutive models appropriate for frictional materials such as soil and rocks. In further studies of this behaviour \textit{via} linear stability analysis (LSA), it has further been shown that the deformation mode that grows fastest is associated with a localisation into a band of infinitely small thickness. In numerical simulations such as those performed with the finite element method (FEM) this will result in a band of one element width, regardless of the mesh refinement.\\\\
+The ultimate reason for this infinitely thin localisation is the absence of an internal length scale in the material model \citep{Muhlhaus1987}. As a consequence, the means of rectifying this problem is to specify a model that does have such a length scale. We can characterise three broad approaches to obtaining such a model:
+\begin{itemize}
+	\item rate-dependent plasticity where viscosity is generally added on an \textit{ad-hoc} basis to stabilise the integration \citep{Das2013a} and the length scale is linked to the viscosity,
+	\item the inclusion of additional physics such as thermal, hydrological and chemical interactions where the length scale is linked to diffusion processes (see \citet{Rice2006} and \citet{Brantut2017}), or
+	\item \textit{via} a higher order continuum such as the second gradient \citep{Zervos2001} or Cosserat continuum \citep{Muhlhaus1987}, where the length scale is an inherent property of the system, and in geomechanics is typically related to the mean grain size of the material.
+\end{itemize}
+Rate-dependent plasticity is not always sufficient and can still demonstrate localisation in a single element \citep{Stathas2022}. Similarly, multi-physical processes are also not guaranteed to correctly regularise the system \citep{Gerolymatou2024}, although as discussed above there is still considerable interest in including them in general models of faults as they play important roles in the overall behaviour \citep{Rattez2018b,Rattez2018c}. As such, we are left with higher-order continuum approaches as the necessary choice to produce a model that can guarantee regularisation even in the absence of rate-dependent and multiphysical effects, although attention must be paid to the loading conditions (the Cosserat continuum cannot regularise pure compaction bands, for instance).\\\\
+In geomechanics, higher-order continuum models are most often developed in the Cosserat continuum, as there is a clear physical interpretation of the additional kinetic variable (couple-stress) and the additional kinematic variable (rigid body micro-rotations) closely resembles the observed behaviour of grains inside shear bands \citep{Ando2012}. Historically the internal length scale of the continuum is assumed to be a constant and unchanging multiple of the mean grain size $d_{50}$ \citep{Papanastasiou1992}. However, examination of shear bands in crushable granular media, in either field or laboratory samples demonstrates the presence of a very wide range of grain sizes that evolve under loading, meaning that this assumption is not physically realistic.
+\begin{figure}[H]
+	\centering
+	\includegraphics[scale=1.0]{./Images/concept/processes_grains.pdf}
+	\caption{A conceptual illustration of the two evolution paths captured by the model. The system can dilate and decrease the solid fraction in a representative elementary volume, in which case the grains will not crush, or it can compact and increase the solid fraction, which will be accompanied by significant grain crushing.}
+	\label{fig:evolution_concept}
+\end{figure}
+\notencc{Definitely still some polishing to do of the arrangement of the individual RVEs, but I just wanted to get them done and in the draft to show you before fussing around with details} In a previous paper \citep{Collins-Craft2020}, we combined the theory of Breakage Mechanics \citep{Einav2007,Einav2007a} with the Cosserat continuum, to develop a model describing shear bands in crushable granular media. This model features an evolving internal length scale that takes into account the entire grain size distribution, thus rectifying the problem of an unrealistic fixed grain size. In this paper we further refine this approach in two substantial ways. Firstly, we add a general nonlinear elasticity to the formulation that captures the observed dependence of the apparent stiffness on the confining pressure and solid fraction. Secondly, we substantially improve the plastic volumetric behaviour of the system in a way that allows us to capture dilation at low confining stresses, as well as a more refined description for highly crushed and compacted material. These two qualitatively different behaviours are illustrated in \figref{fig:evolution_concept}. Our new model is able to recover the previous model as a limiting case, allowing a direct comparison that highlights the importance of these changes. Of particular importance in the context of fault mechanics, the internal variable that allows us to capture dilation also gives us sufficient information to calculate the permeability of the system, which in turn allows us to show the extent of induced permeability changes due to grain crushing at the formation of a shear band. While we leave consideration of the thermal, chemical and hydraulic interactions with this mechanical model to future work, we emphasise that the model that we present below is suitable for coupling with these physical processes, in order to a develop a comprehensive model of fault behaviour.
+\section{Characterising the state of a fault}\label{sec:state_characterisation}
+Here, we present the set of state variables that we need to characterise the state of a fault in the Cosserat Breakage Mechanics framework. We will limit ourselves to considering faulting in brittle rocks and soils with distinct and crushable grains such as sands and sandstones. As we consider the behaviour that is important to our application to be primarily governed by the solid fraction and the grain size distribution, we will not draw any distinction between soils and rocks, although we note that it is conceptually possible to add a damage variable to the formulation to account for the effect of cementation between the grains (see \citet{Tengattini2014,Das2014,Tengattini2022a,Tengattini2022,Rossi2024} for models considering this aspect in concert with Breakage Mechanics). We will also introduce the kinetic variables that are the energetic conjugates to the kinematic variables, as well as the equilibrium and boundary conditions that must be respected. All of the state variables and their dependent quantities depend on the spatial position and time, but for the sake of notational simplicity we will not write this dependence explicitly.
+\subsection{Breakage state variable}\label{sec:breakage_state_variable}
+In order to express the evolution of the grain size distribution under loading, we make use of the breakage state variable $B$, which is defined by the ratio of the area between the current grain size distribution (GSD), and the initial GSD to the area between the ultimate and initial cumulative GSDs. The concept is illustrated in \figref{fig:breakage_plot}.
+\begin{figure}[H]
+	\centering
+	\includegraphics{concept/breakage_definition.pdf}
+	\caption{The ratio of two grading areas is used to define the internal breakage variable $B$, as per \citet{Einav2007a,Buscarnera2012}. $\hat{F}_{0}(w), \hat{F}_{u}(w)$ and $\hat{F}(w)=(1-B)\hat{F}_{0}(w)+B\hat{F}_{u}$ are the initial, ultimate and current cumulative GSDs respectively for a given grain size $w$. $d_{\textrm{min}}$ and $d_{\textrm{\textrm{Max}}}$ are the minimum and maximum grain sizes present in the GSDs.}
+	\label{fig:breakage_plot}
+\end{figure}
+The maximum grain size $d_{\textrm{\textrm{Max}}}$ remains constant between the initial and ultimate distributions, and $d_{\textrm{min}}$ is the smallest grain size in the distribution. We take this to be the smallest grain that it is possible to obtain due to comminution, typically understood to be one micron \citep{Kendall1978}.\\\\
+As it is mathematically favourable, we make use of the universal initial distribution from \citet{Buscarnera2012}, that entails the selection of a Heaviside step function about $d_{\textrm{\textrm{Max}}}$ to express the cumulative initial distribution. Following directly from this, the corresponding probability density function of the initial distribution is given by
+\begin{equation}
+	\hat{p}_{0}(w)=\delta(w-d_{\textrm{Max}}), \label{eq:initial_gsd_function}
+\end{equation}
+where $\delta$ represents the Dirac delta function and $w$ a given grain size. We assume that the ultimate grain size distribution follows a power law for its probability density function given by
+\begin{equation}
+	\hat{p}_{u}(w)=\frac{(3-\alpha)}{{d_{\textrm{Max}}}^{3-\alpha}-d_{\textrm{min}}^{3-\alpha}}w^{2-\alpha},\label{eq:ultimate_distribution}
+\end{equation}
+where $\alpha$ is a dimensionless constant with typical values of $2.5-2.7$.\\\\
+The probability density function for the current GSD can be expressed as a linear function of $B$, that expresses the current GSD in relation to the initial and ultimate GSDs:
+\begin{equation}
+	\hat{p}(w,B)=\hat{p}_{0}(w)(1-B)+\hat{p}_{u}(w)B. \label{eq:p(x,B)}
+\end{equation}
+As $B$ plays the role of a thermodynamic internal variable, there is also a corresponding thermodynamic conjugate, the breakage energy $E_{B}$, per \citet{Einav2007a,Einav2007b}.\\\\
+Finally, we also obtain three grading constants, $\theta_{\gamma}$, $\theta_{\kappa}$ and $\theta_{I}$, which express the ``how far apart'' the initial and ultimate grain size distributions are, and that are given by
+\begin{align}
+	\theta_{\gamma}&=1-\frac{3-\alpha}{5-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{5-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_gamma_def}\\		\theta_{\kappa}&=1-\frac{3-\alpha}{7-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{7-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_kappa_def}\\
+	\theta_{I}&=1-\frac{3-\alpha}{8-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{8-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right).\label{eq:theta_I_def}
+\end{align}
+The terms depend successively on the second, third and fifth moments of the GSD about the origin, and so give increasingly greater weight to the larger grain sizes present in the distribution. The $\theta_{\gamma}$ term controls the energy stored due to elastic straining, the $\theta_{\kappa}$ controls the energy stored to elastic curvatures, and the $\theta_{I}$ term controls the angular micro-rotational inertia balance.
+\subsection{Solid fraction state variable}\label{sec:solid_fraction_state_variable}
+In addition to the above variables, we adopt also the solid fraction $\phi$ as a state variable, defined by
+\begin{equation}
+	\phi=\frac{\rho}{\rho_{s}},\label{eq:phi_def}
+\end{equation}
+where $\rho$ is the bulk density of the material and $\rho_{s}$ is solid density. It is convenient to also define an auxiliary state variable $\chi$, which we call the relative solid density. This variable describes the solid density in terms of its position relative to the minimum and maximum values that are possible for a given grain size distribution. In \citet{Rubin2011} this variable is given as a relative porosity, but we may convert it to the relative solid fraction where the value given by
+\begin{equation}
+	\chi=\frac{\phi-\phi_{\textrm{\textrm{min}}}}{\phi_{\textrm{\textrm{Max}}}-\phi_{\textrm{min}}}, \label{eq:relative_solid_fraction}
+\end{equation}
+where $\phi_{\textrm{min}}$ and $\phi_{\textrm{\textrm{Max}}}$ are the minimum and maximum solid fractions for a given value of $B$. We use the particular expressions given in \citet{Cil2020}, suitably adapted for use with solid fraction as the corresponding state variable:
+\begin{align}
+	\phi_{\textrm{min}}&=1-\alpha_{\textrm{lower}}(1-B)^{l_{\phi}}\exp({-l_{\phi}B}),\label{eq:phi_min}\\
+	\phi_{\textrm{\textrm{Max}}}&=1-\alpha_{\textrm{upper}}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{eq:phi_max}
+\end{align}
+where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are terms constraining the lower and upper limiting solid densities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally.\\\\
+Following \citet{Alaei2021}, we specify the rate of change of the solid fraction as a function of the elastic and plastic volumetric strain rates:
+\begin{equation}
+	\dot{\phi}=\left(\dot{\varepsilon}_{v}^{p}+(1-\chi)\dot{\varepsilon}_{v}^{e}\right)\phi. \label{eq:phi_rate}
+\end{equation}
+\notencc{Do I need to note a thermodynamic conjugate variable here? Or we're fine to leave it? To be returned to.}\\ 
+\subsection{Strain and curvature rates}\label{sec:strain_and_curvature_definitions}
+For the sake of relative simplicity, we will make use of the small-strain assumption, which remains appropriate for the deformation range we consider. We also make use of index notation and followed the Einstein summation convention and indices appearing after a comma represent a differentiation with respect to the spatial variable of that index \textit{i.e.} $a_{i,j}=\frac{\partial a_{i}}{\partial x_{j}}$. An overdot represents a derivative with respect to time \textit{i.e.} $\dot{a}_{i}=\frac{\partial a_{i}}{\partial t}$, with two overdots representing the second derivative.\\\\
+We define the infinitesimal (nonsymmetric) strain rate tensor in the Cosserat continuum by
+\begin{equation}
+	\dot{\gamma}_{ij}=\dot{u}_{i,j}+\epsilon_{ijk}\dot{\omega}^{c}_{k}, \label{eq:compact_strain_rate}
+\end{equation}
+and the infinitesimal (nonsymmetric) curvature rate tensor is by
+\begin{equation}
+	\dot{\kappa}_{ij}=\dot{\omega}^{c}_{i,j} \label{eq:compact_curvature_rate},
+\end{equation}
+where $\dot{u}_{i}$ and $\dot{\omega}_{i}^{c}$ are the rates of translation and rotation along and about the $x_{i}$ axes and $\epsilon_{ijk}$ is the Levi--Civita symbol that returns the sign of the permutation of the indices $i$, $j$ and $k$. These tensors may be decomposed into symmetric and anti-symmetric parts, with the symmetric part of the strain rate tensor being the Cauchy strain rate $\dot{\varepsilon}_{ij}$.\\\\
+Both strain and curvature rate tensors can also be split into trace and deviatoric parts:
+\begin{align}
+	\dot{\gamma}_{ij}&=\frac{1}{3}\dot{\varepsilon}_{kk}\delta_{ij}+\dot{e}_{ij}, \label{eq:gamma_dot_vol_dev}\\
+	\dot{\kappa}_{ij}&=\frac{1}{3}\dot{\kappa}_{kk}\delta_{ij}+\dot{z}_{ij}, \label{eq:kappa_dot_vol_dev}
+\end{align}
+where $\delta_{ij}$ is the Kronecker delta, $\dot{\varepsilon}_{kk}=\dot{\varepsilon}_{v}$ and $\dot{\kappa}_{kk}=\dot{\kappa}_{v}$.\\\\
+The strain and curvature rates can be decomposed into elastic (recoverable) and plastic (nonrecoverable) parts within the framework of rate-independent plasticity:
+\begin{align}
+	\dot{\gamma}_{ij}&=\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}, \label{eq:gamma_dot_e_p}\\
+	\dot{\kappa}_{ij}&=\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}. \label{eq:kappa_dot_e_p}
+\end{align}
+The elastic and plastic parts may be decomposed into their respective trace and volumetric parts in the same way as the total rate tensors.
+\subsection{Stresses and couple-stresses}\label{sec:stress_and_couple-stresses}
+We denote the (nonsymmetric) stress tensor in the Cosserat continuum as $\tau_{ij}$, and the couple-stress tensor $\mu_{ij}$, which are conjugate in power with the strain and curvature rates respectively.\\\\
+Both of these tensors can also be decomposed into trace and deviatoric parts:
+\begin{align}
+	\tau_{ij}&=\frac{1}{3}\tau_{kk}\delta_{ij}+s_{ij}, \label{eq:tau_vol_dev}\\
+	\mu_{ij}&=\frac{1}{3}\mu_{kk}\delta_{ij}+m_{ij}, \label{eq:mu_vol_dev}
+\end{align}
+where $\frac{1}{3}\tau_{kk}$ is equivalent to the mean stress $p$. As with the strain, the deviatoric stresses and couple-stresses can be further split into symmetric and anti-symmetric parts. The symmetric part of the stress tensor coincides with the Cauchy stress tensor $\sigma_{ij}$.\\\\
+In addition to the mean stress $p$, which retains the same definition as in the classical continuum, we also have the deviatoric stress invariant $q$, and its corresponding deviatoric plastic strain rate invariant $\dot{\gamma}^{p}$. We make use of the formulation given in \citet{Muhlhaus1987, Vardoulakis1995, Rattez2018a} with the appropriate modifications for Breakage mechanics outlined in \citet{Collins-Craft2020}:
+\begin{align}
+	\dot{\gamma}^{p}&=\sqrt{g_{1}^{\star}\dot{e}_{ij}^{p}\dot{e}_{ij}^{p}+g_{2}^{\star}\dot{e}_{ij}^{p}\dot{e}_{ji}^{p}+{\ell^{e}}^{2}(g_{3}^{\star}\dot{z}_{ij}^{p}\dot{z}_{ij}^{p}+g_{4}^{\star}\dot{z}_{ij}^{p}\dot{z}_{ji}^{p})}, \label{eq:gamma_inv}\\
+	q&=\sqrt{h_{1}^{\star}s_{ij}s_{ij}+h_{2}^{\star}s_{ij}s_{ji}+\frac{1}{{\ell^{e}}^{2}}(h_{3}^{\star}m_{ij}m_{ij}+h_{4}^{\star}m_{ij}m_{ji})}, \label{eq:q_inv}
+\end{align}
+where $g_{i}^{*}$ and $h_{i}^{*}$ are weighting factors. The expression $\ell^{e}$ is the energetic length scale defined in \citet{Collins-Craft2020} and given by
+\begin{equation}
+	\ell^{e}=d_{\textrm{\textrm{Max}}}\sqrt{1-\theta_{\kappa}B}, \label{eq:ell_cosserat}
+\end{equation}
+where $B$ is as defined in \secref{sec:breakage_state_variable}. The values of the weighting factors are given in Table \ref{tab:weighting_factors}:
+\begin{table}[H]
+	\centering
+	\begin{tabular}{lll}
+		\hline
+		& 2D model & 3D model \\\hline				
+		Static model& $g_{i}^{*}=\{1/2,1/6,1/3,0\}$ & $g_{i}^{*}=\{8/15,2/15,8/15,2/15\}$ \\
+		& $h_{i}^{*}=\{9/4,-3/4,3,0\}$ & $h_{i}^{*}=\{2,-1/2,2,-1/2\}$ \\ \hline
+		Kinematic model & $g_{i}^{*}=\{1,-1/3,4/3,0\}$ & $g_{i}^{*}=\{8/9,-2/9,8/9,-2/9\}$ \\
+		& $h_{i}^{*}=\{9/8,3/8,3/4,0\}$ & $h_{i}^{*}=\{6/5,3/10,6/5,3/10\}$ \\ \hline
+	\end{tabular}
+	\caption{Values of the coefficients for stress and plastic strain rate invariants in a Cosserat continuum depending on choice of dimension and static or kinematic model.}
+	\label{tab:weighting_factors}
+\end{table}
+In this work we adopt the kinematic model in three dimensions.
+\subsection{Equilibrium and boundary conditions}\label{sec:equilibrium_and_boundary_conditions}
 	We consider a thee-dimensional body $\mathcal{V}$, with a boundary $\partial\mathcal{V}$ and a moment of micro-rotational inertia $I_{ij}$. We denote the part of the boundary with Dirichlet boundary conditions as $\partial\mathcal{V}_{D}$, with prescribed velocities $\bar{\dot{u}}_{i}$ and rotation rates $\bar{\dot{\omega}}^{c}_{i}$, while the part of the boundary with Neumann boundary conditions is denoted as $\partial\mathcal{V}_{N}$, with prescribed surface tractions $\bar{\tau}_{i}$ and surface couples $\bar{\mu}_{i}$. Body forces $f_{i}$ and body couples $b_{i}$ apply everywhere in $\mathcal{V}$.\\\\
 	By means of the principle of virtual power for the Cosserat continuum, applied on $\mathcal{V}$, we arrive at the equations of motion and equilibrium equations on $\mathcal{V}$, per \citet{Germain1973}:
 	\begin{equation}
@@ -505,7 +504,80 @@
 	\end{equation}
 	where the elastic strains and curvatures for the stress- and couple-stress-controlled entries are once again unbounded. We do not need to include the strain- and curvature-controlled entities in the minimisation problem as we know their value by assumption. We are able to tighten the upper bound on the solid fraction relative to the plastic evolution optimisation problem, as its value is no longer being actively solved for (as $B^{\sf{k+1}}=B^{\sf{k}}$ is known in advance, so is the maximum solid fraction which depends only on this value).\\\\
 	For reasons of practicality, we apply a predictor--corrector method, assuming firstly an elastic step (solving \eqref{eq:elastic_minimisation_problem}), then check that $y\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)<0$. If it is, we move to the next time step, if it isn't, we instead solve \eqref{eq:minimisation_problem} to correct the system and return the system to the yield surface.
-	\section{Linear stability analysis}\label{sec:linear_stability_analysis}
+\subsection{A different attempt at the numerical method}
+We're going to try fully strain-controlled predictor-corrector using the cutting-plane algorithm to return to the yield surface. We are also going to treat $E_{B}$ and $\chi$ like the stress and couple-stress in terms of how we update them.\\\\
+The full set of evolution equations is
+\begin{equation}
+	\label{eq:total_evolution_equations}
+	\begin{cases}
+		\dot{\gamma}_{ij}=&\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}=f_{1}(t),\\
+		\dot{\kappa}_{ij}=&\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}=f_{2}(t),\\
+		\dot{\phi}=&\phi\left[(1-\chi)\dot{\varepsilon}_{v}^{e}+\dot{\varepsilon}_{v}^{p}\right],\\
+		\dot{\gamma}_{ij}^{p}=&\lambda\frac{\partial y_{\Phi}}{\partial\tau_{ij}},\\
+		\dot{\kappa}_{ij}=&\lambda\frac{\partial y_{\Phi}}{\partial\mu_{ij}},\\
+		\dot{B}=&\lambda\frac{\partial y_{\Phi}}{\partial E_{B}},\\
+		\dot{\chi}=&\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\dot{\gamma}_{kl}^{e}+\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\varepsilon_{v}^{p}}{\partial\gamma_{kl}^{p}}\dot{\gamma}_{kl}^{p}+\frac{\partial\chi}{\partial B}\dot{B},\\
+		\dot{\tau}_{ij}=&\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}^{e}+\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{e}+\frac{\partial\tau_{ij}}{\partial B}\dot{B},\\
+		\dot{\mu}_{ij}=&\left(\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}^{e}+\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{e}+\frac{\partial\mu_{ij}}{\partial B}\dot{B},\\
+		\dot{E}_{B}=&\left(\frac{\partial E_{B}}{\partial\gamma_{kl}^{e}}+\frac{\partial E_{B}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}^{e}+\frac{\partial E_{B}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{e},
+	\end{cases}
+\end{equation}
+where $f_{1}(t)$ and $f_{2}(t)$ are two functions giving the applied strain and curvature rates in time. Then, we apply the operator split principle to separate the problem into an elastic and a plastic part. Firstly, the elastic part
+\begin{equation}
+	\label{eq:elastic_evolution_equations}
+	\begin{cases}
+		\dot{\gamma}_{ij}=&\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}=f_{1}(t),\\
+		\dot{\kappa}_{ij}=&\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}=f_{2}(t),\\
+		\dot{\phi}=&\phi(1-\chi)\dot{\varepsilon}_{v},\\
+		\dot{\gamma}_{ij}^{p}=&0,\\
+		\dot{\kappa}_{ij}^{p}=&0,\\
+		\dot{B}=&0,\\
+		\dot{\chi}=&\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\dot{\gamma}_{kl},\\
+		\dot{\tau}_{ij}=&\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}+\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl},\\
+		\dot{\mu}_{ij}=&\left(\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}+\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl},\\
+		\dot{E}_{B}=&\left(\frac{\partial E_{B}}{\partial\gamma_{kl}^{e}}+\frac{\partial E_{B}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}+\frac{\partial E_{B}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}.
+	\end{cases}
+\end{equation}
+where we solve the $\phi$ evolution equation implicitly, using the known strains, and then update everything else using that. We can then check $y$, and if it is $<0$, move to the next step. If it is $\geq0$, then we apply the plastic part:
+\begin{equation}
+	\label{eq:plastic_evolution_equations}
+	\begin{cases}
+		\dot{\gamma}_{ij}=&\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}=0,\\
+		\dot{\kappa}_{ij}=&\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}=0,\\
+		\dot{\phi}=&\phi\chi\dot{\varepsilon}_{v}^{p},\\
+		\dot{\gamma}_{ij}^{p}=&\lambda\frac{\partial y_{\Phi}}{\partial\tau_{ij}},\\
+		\dot{\kappa}_{ij}=&\lambda\frac{\partial y_{\Phi}}{\partial\mu_{ij}},\\
+		\dot{B}=&\lambda\frac{\partial y_{\Phi}}{\partial E_{B}},\\
+		\dot{\chi}=&\left(-\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}+\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\varepsilon_{v}^{p}}{\partial\gamma_{kl}^{p}}\right)\dot{\gamma}_{kl}^{p}+\frac{\partial\chi}{\partial B}\dot{B},\\
+		\dot{\tau}_{ij}=&-\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}^{p}-\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{p}+\frac{\partial\tau_{ij}}{\partial B}\dot{B},\\
+		\dot{\mu}_{ij}=&-\left(\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}^{p}-\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{p}+\frac{\partial\mu_{ij}}{\partial B}\dot{B},\\
+		\dot{E}_{B}=&-\left(\frac{\partial E_{B}}{\partial\gamma_{kl}^{e}}+\frac{\partial E_{B}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}^{p}-\frac{\partial E_{B}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{p}.
+	\end{cases}
+\end{equation}
+Substituting the flow rules into the evolution expressions for $\chi$, $\tau_{ij}$, $\mu_{ij}$ and $E_{B}$ in \eqref{eq:plastic_evolution_equations}, we get
+\begin{equation}
+	\label{eq:fully_substituted_evolution_equation}
+	\begin{cases}
+		\dot{\chi}=&\left(-\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}+\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\varepsilon_{v}^{p}}{\partial\gamma_{kl}^{p}}\right)\lambda\frac{\partial y_{\Phi}}{\partial\tau_{kl}}+\frac{\partial\chi}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial E_{B}},\\
+		\dot{\tau}_{ij}=&-\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\lambda\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\lambda\frac{\partial y_{\Phi}}{\partial\mu_{kl}}+\frac{\partial\tau_{ij}}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial E_{B}},\\
+		\dot{\mu}_{ij}=&-\left(\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\lambda\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\lambda\frac{\partial y_{\Phi}}{\partial\mu_{kl}}+\frac{\partial\mu_{ij}}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial E_{B}},\\
+		\dot{E}_{B}=&-\left(\frac{\partial E_{B}}{\partial\gamma_{kl}^{e}}+\frac{\partial E_{B}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\lambda\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial E_{B}}{\partial\kappa_{kl}^{e}}\lambda\frac{\partial y_{\Phi}}{\partial\mu_{kl}}
+	\end{cases}
+\end{equation}
+Now, we calculate the increment given by these expressions explicitly \textit{i.e.} $x^{(\mathsf{n}+1)}=x^{\mathsf{n}}+(\Delta t)^{(\mathsf{n})}\left(\frac{\dif x}{\dif t}\right)^{(\mathsf{n})}$ and rearrange slightly to obtain:
+\begin{equation}
+	\label{eq:explicit_internal_increments}
+	\begin{cases}
+		\chi^{(\mathsf{n}+1)}-\chi^{(\mathsf{n})}=&(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left[\left(-\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}+\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\varepsilon_{v}^{p}}{\partial\gamma_{kl}^{p}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}+\frac{\partial\chi}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right]^{(\mathsf{n})},\\
+		\tau_{ij}^{(\mathsf{n}+1)}-\tau_{ij}^{(\mathsf{n})}=&(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left[-\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}+\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right]^{(\mathsf{n})},\\
+		\mu_{ij}^{(\mathsf{n}+1)}-\mu_{ij}^{(\mathsf{n})}=&(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left[-\left(\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}+\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right]^{(\mathsf{n})},\\
+		E_{B}^{(\mathsf{n}+1)}-E_{B}^{(\mathsf{n})}=&(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left[-\left(\frac{\partial E_{B}}{\partial\gamma_{kl}^{e}}+\frac{\partial E_{B}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial E_{B}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}\right]^{(\mathsf{n})},
+	\end{cases}
+\end{equation}
+where the $(\mathsf{n})$ superscript indicates the iterate number $\mathsf{n}$ rather than an exponent, and all of the terms inside the brackets with the $(\mathsf{n})$ superscript are themselves evaluated at iterate $\mathsf{n}$.\\\\
+We now perform a Taylor expansion of the yield surface about its value at iterate $\mathsf{n}$:
+\textcolor{blue}{I AM UP TO HERE!}
+\section{Linear stability analysis}\label{sec:linear_stability_analysis}
 	\textcolor{blue}{I HAVEN'T TOUCHED ANYTHING BELOW HERE EITHER}\\\\
 	In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as
 	\begin{align}
