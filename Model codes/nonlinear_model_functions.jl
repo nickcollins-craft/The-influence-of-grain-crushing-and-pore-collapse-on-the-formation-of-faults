@@ -462,10 +462,54 @@ function elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress
 end
 
 
+# Write a function that gives the derivative of the mixed yield surface with respect to the stresses
+function dymixdτ(B, φ, γ_e, κ_e)
+    dymixdp = -2*(q(B, φ, γ_e, κ_e)^2)/((M^2)*(p(B, φ, γ_e, κ_e)^3))
+    dymixdq = 2*q(B, φ, γ_e, κ_e)/((M*p(B, φ, γ_e, κ_e))^2)
+    dpdτ = (1/3)*vectorised_I()
+    s_dev_val = reshape(s_dev(B, φ, γ_e, κ_e), (3, 3))
+    dqdτ = reshape((1/(2*q(B, φ, γ_e, κ_e)))*(h1*s_dev_val + h2*transpose(s_dev_val)), (1, 9))
+    dymixdτ_val = dymixdp*dpdτ + dymixdq*dqdτ
+    return dymixdτ_val
+end
+
+
+# Write a function that gives the derivative of the mixed yield surface with respect to the couple-stresses
+function dymixdμ(B, φ, γ_e, κ_e)
+    dymixdq = 2*q(B, φ, γ_e, κ_e)/((M*p(B, φ, γ_e, κ_e))^2)
+    m_dev_val = reshape(m_dev(B, φ, γ_e, κ_e), (3, 3))
+    dqdμ = reshape((1/(2*q(B, φ, γ_e, κ_e)))*(h3*m_dev_val + h4*transpose(m_dev_val)), (1, 9))
+    dymixdμ_val = dymixdq*dqdμ
+    return dymixdμ_val
+end
+
+
+# Write a function that gives the derivative of the mixed yield surface with respect to the breakage energy
+function dymixdEB(B, φ, γ_e, κ_e)
+    dymixdEB_val = ((1 - B)/sqrt(Ec*EB(φ, γ_e, κ_e)))*F(B, φ, γ_e, κ_e)
+    return dymixdEB_val
+end
+
+
+# Write a function that gives the derivative of the mixed yield surface with respect to the relative solid fraction
+function dymixdχ(B, φ, γ_e, κ_e)
+    dymixdχ_val = -2*ζ*F(B, φ, γ_e, κ_e)
+    return dymixdχ_val
+end
+
+
+# Write a function that gives the derivative of the mixed yield surface with respect to the breakage
+function dymixdB(B, φ, γ_e, κ_e)
+    dymixdB = -2*sqrt(EB(φ, γ_e, κ_e)/Ec)*F(B, φ, γ_e, κ_e)
+    return dymixdB
+end
+
+
+
 """HERE WE WILL DEFINE SOME FUNCTIONS THAT WILL BE USED IN THE CUTTING PLANE ALGORITHM"""
 # First, let's write Ψ
 function Ψ(state_variables)
-    Ψ_val = state_variables[2]^n_φ*(0.5*(1 - θ_γ*state_variables[1])*state_variables[3:11]*C_e(state_variables[3:11])*state_variables[3:11] + 0.5*(1 - θ_κ*state_variables[1])*(dmax^2)*state_variables[12:20]*D_e(state_variables[3:11])*state_variables[12:20])
+    Ψ_val = state_variables[2]^n_φ*(0.5*(1 - θ_γ*state_variables[1])*transpose(state_variables[3:11])*C_e(state_variables[3:11])*state_variables[3:11] + 0.5*(1 - θ_κ*state_variables[1])*(dmax^2)*transpose(state_variables[12:20])*D_e(state_variables[3:11])*state_variables[12:20])
     return Ψ_val
 end
 
@@ -484,7 +528,49 @@ function d²Ψ(state_variables)
 end
 
 
-# First, a function that gives d²Ψ/dγ²
+# Get τ from the energy potential
+function τ_from_Ψ(state_variables)
+    τ_val = dΨ(state_variables)[3:11] + transpose(state_variables[2]*(1 - χ(state_variables[1], state_variables[2]))*dΨ(state_variables)[2]*vectorised_I())
+    return τ_val
+end
+
+
+# Get μ from the energy potential
+function μ_from_Ψ(state_variables)
+    μ_val = dΨ(state_variables)[12:20]
+    return μ_val
+end
+
+
+# Get the breakage energy from the energy potential
+function EB_from_Ψ(state_variables)
+    EB_val = -1*dΨ(state_variables)[1]
+    return EB_val
+end
+
+
+# Now get the derivatives of τ with autodifferentiation
+function dτ(state_variables)
+    dτdγ_val = ForwardDiff.jacobian(τ_from_Ψ, state_variables)
+    return dτdγ_val
+end
+
+
+# Write a function that returns A_τ
+function A_τ(state_variables)
+    dτ_val = dτ(state_variables)
+    A_τ_val = dymixdτ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])*(-(dτ_val[1:9, 3:11] + transpose(dτ_val[1:9, 2]*(1 - χ(state_variables[1], state_variables[2]))*state_variables[2]*vectorised_I()))*dyΦdτ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]) - dτ_val[1:9, 12:20]*dyΦdμ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]) + dτ_val[1:9, 1]*dyΦdEB(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]))
+    return A_τ_val
+end
+
+
+# Write a function that returs A_μ
+function A_μ(state_variables)
+    dμ_val = d²Ψ(state_variables)[12:20, 1:20]
+    A_μ_val = dymixdμ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])*(-(dμ_val[1:9, 3:11] + transpose(dμ_val[1:9, 2]*(1 - χ(state_variables[1], state_variables[2]))*state_variables[2]*vectorised_I()))*dyΦdτ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]) - dμ_val[1:9, 12:20]*dyΦdμ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]) + dμ_val[1:9, 1]*dyΦdEB(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]))
+    return A_μ_val
+end
+
 
 function cutting_plane_algorithm(trial_state)
     """HERE WE ARE STARTING A CUTTING PLANE ALGORITHM, FOLLOWING ORTIZ & SIMO (1986). I AM NOT SURE ABOUT:
@@ -496,8 +582,8 @@ function cutting_plane_algorithm(trial_state)
     # Get the various parts of the denominator
     strain_part = dyΦdτ(current_state[1], current_state[2], current_state[3:11], current_state[12:20])*C_e(current_state[3:11])*dyΦdτ(current_state[1], current_state[2], current_state[3:11], current_state[12:20])
     couple_part = dyΦdμ(current_state[1], current_state[2], current_state[3:11], current_state[12:20])*D_e(current_state[3:11])*dyΦdμ(current_state[1], current_state[2], current_state[3:11], current_state[12:20])
-    Δλ = y(current_state[1], current_state[2], current_state[3:11], current_state[12:20])/
-    
+    Δλ = y(current_state[1], current_state[2], current_state[3:11], current_state[12:20])
+end
 
 
 # Write a function that returns the scalar residual of the plastic evolution problem
