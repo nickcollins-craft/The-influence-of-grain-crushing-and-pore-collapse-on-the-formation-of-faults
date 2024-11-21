@@ -542,6 +542,13 @@ function μ_from_Ψ(state_variables)
 end
 
 
+# Write the total stress and couple stress vectors together for convenience
+function σ_from_Ψ(state_variables)
+    σ_val = vcat(τ_from_Ψ(state_variables), μ_from_Ψ(state_variables))
+    return σ_val
+end
+
+
 # Get the breakage energy from the energy potential
 function EB_from_Ψ(state_variables)
     EB_val = -1*dΨ(state_variables)[1]
@@ -556,11 +563,25 @@ function dτ(state_variables)
 end
 
 
+# Write χ in terms of the state variables vector
+function χ_from_state(state_variables)
+    χ_val = χ(state_variables[1], state_variables[2])
+    return χ_val
+end
+
+
+# Now differentiate χ
+function dχ(state_variables)
+    dχ_val = ForwardDiff.gradient(χ_from_state, state_variables)
+    return dχ_val
+end
+
+
 # Write a function that returns A_τ
 function A_τ(state_variables)
     dτ_val = dτ(state_variables)
     A_τ_val = dymixdτ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])*(-(dτ_val[1:9, 3:11] + transpose(dτ_val[1:9, 2]*(1 - χ(state_variables[1], state_variables[2]))*state_variables[2]*vectorised_I()))*dyΦdτ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]) - dτ_val[1:9, 12:20]*dyΦdμ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]) + dτ_val[1:9, 1]*dyΦdEB(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]))
-    return A_τ_val
+    return A_τ_val[1]
 end
 
 
@@ -568,21 +589,108 @@ end
 function A_μ(state_variables)
     dμ_val = d²Ψ(state_variables)[12:20, 1:20]
     A_μ_val = dymixdμ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])*(-(dμ_val[1:9, 3:11] + transpose(dμ_val[1:9, 2]*(1 - χ(state_variables[1], state_variables[2]))*state_variables[2]*vectorised_I()))*dyΦdτ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]) - dμ_val[1:9, 12:20]*dyΦdμ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]) + dμ_val[1:9, 1]*dyΦdEB(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]))
-    return A_μ_val
+    return A_μ_val[1]
 end
 
 
-function cutting_plane_algorithm(trial_state)
-    """HERE WE ARE STARTING A CUTTING PLANE ALGORITHM, FOLLOWING ORTIZ & SIMO (1986). I AM NOT SURE ABOUT:
-    1. THE ABILITY TO TAKE INTO ACCOUNT THE ELASTIC INCREMENT IN Φ;
-    2, WHETHER THE FACT THAT I AM EVALUATING YMIX BUT USING FLOW RULES FROM Y_PHI IS A PROBLEM; AND
-    3. HOW TO TAKE INTO ACCOUNT STRESS CONTROL (WHICH IS A PROBLEM FOR LATER)"""
-    # Set the initial state to the trial state
-    current_state = trial_state
-    # Get the various parts of the denominator
-    strain_part = dyΦdτ(current_state[1], current_state[2], current_state[3:11], current_state[12:20])*C_e(current_state[3:11])*dyΦdτ(current_state[1], current_state[2], current_state[3:11], current_state[12:20])
-    couple_part = dyΦdμ(current_state[1], current_state[2], current_state[3:11], current_state[12:20])*D_e(current_state[3:11])*dyΦdμ(current_state[1], current_state[2], current_state[3:11], current_state[12:20])
-    Δλ = y(current_state[1], current_state[2], current_state[3:11], current_state[12:20])
+# Write a function that returns A_EB
+function A_EB(state_variables)
+    dEB_val = d²Ψ(state_variables)[1, 1:20]
+    A_EB_val = dymixdEB(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])*(-transpose(dEB_val[3:11] + transpose(dEB_val[2]*(1 - χ(state_variables[1], state_variables[2]))*state_variables[2]*vectorised_I()))*dyΦdτ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]) - [transpose(dEB_val[12:20])*dyΦdμ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])])
+    return A_EB_val[1]
+end
+
+
+# Write a function that retunrs A_χ
+function A_χ(state_variables)
+    dχ_val = dχ(state_variables)
+    A_χ_val = dymixdχ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])*(-(dχ_val[2]*(1 - χ_from_state(state_variables))*state_variables[2]*vectorised_I() + dχ_val[2]*state_variables[2]*vectorised_I())*dyΦdτ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]) + [dχ_val[1]*dyΦdEB(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])])
+    return A_χ_val[1]
+end
+
+
+# Write a function that retunrs A_B
+function A_B(state_variables)
+    A_B_val = dymixdB(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])*(-dyΦdEB(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]))
+    return A_B_val
+end
+
+
+# Write the cutting-plane algorithm, assuming all entries are strain-controlled
+function cutting_plane_algorithm(trial_state, max_iterations)
+    # The first step is to set the initial state to the trial state
+    state_variables = trial_state
+    # Now we need to set the initial value of the yield surface
+    y_val = y(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])
+    # Set the iteration counter to 0
+    iteration_counter = 0
+    # Now loop until the yield surface is less than 0, so long as we haven't exceeded the maximum number of iterations
+    while y_val >= 0. && iteration_counter <= max_iterations
+        # Get the value of λΔt
+        λΔt = -y_val/(A_τ(state_variables) + A_μ(state_variables) + A_EB(state_variables) + A_χ(state_variables) + A_B(state_variables))
+        # Update the state variables
+        B_new = state_variables[1] + λΔt*dyΦdEB(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])
+        φ_new = state_variables[2] - λΔt*state_variables[2]*χ(state_variables[1], state_variables[2])*(vectorised_I()*dyΦdτ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20]))[1]
+        γ_e_new = state_variables[3:11] - λΔt*dyΦdτ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])
+        κ_e_new = state_variables[12:20] - λΔt*dyΦdμ(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])
+        # Replace the state variables with the new values
+        state_variables[1] = B_new
+        state_variables[2] = φ_new
+        state_variables[3:11] = γ_e_new
+        state_variables[12:20] = κ_e_new
+        # Update the value of the yield surface
+        y_val = y(state_variables[1], state_variables[2], state_variables[3:11], state_variables[12:20])
+        # Increment the iteration counter
+        iteration_counter += 1
+    end
+    # If the iteration counter was exceeded, return a failure
+    if iteration_counter > max_iterations
+        success = false
+    else
+        success = true
+    end
+    return state_variables, success
+end
+
+
+# Write a function that returns the residual of the stress-rate controlled entries
+function stress_rate_residual_function(new_state_variables, current_state_variables, stress_control_vector, σ_dot)
+    # Calculate the residual vector of the stresses
+    σ_residual_full = σ_from_Ψ(new_state_variables) - σ_from_Ψ(current_state_variables) - h_step*σ_dot
+    # Get the norm of the stress-controlled entries
+    residual = norm(σ_residual_full[stress_control_vector])
+    return residual
+end
+
+
+# Combine the cutting-plane algorithm with the stress-rate residual function to get a function to minimise
+function function_to_minimise(stress_controlled_entries, trial_state, current_state, max_iterations, stress_control_vector, σ_dot)
+    # Replace the stress-controlled entries of the trial state with the stress-controlled entries that are being optimised
+    trial_state[vcat(false, false, stress_control_vector)] = stress_controlled_entries
+    # Now, run the cutting-plane algorithm
+    new_state_variables, success = cutting_plane_algorithm(trial_state, max_iterations)
+    # Then calculate the stress rate residual
+    residual = stress_rate_residual_function(new_state_variables, current_state, stress_control_vector, σ_dot)
+    return residual
+end
+
+
+# Write a wrapper function to make the cutting-plane algorithm work in the case of stress-controlled entries
+function cutting_plane_wrapper_function(trial_state, current_state, max_iterations, stress_control_vector, σ_dot)
+    # Define the function to minimise
+    function_to_minimise_wrapper = stress_controlled_entries -> function_to_minimise(stress_controlled_entries, trial_state, current_state, max_iterations, stress_control_vector, σ_dot)
+    initial_guess = current_state[vcat(false, false, stress_control_vector)]
+    # Now run the optimisation
+    opt = Opt(:LD_MMA, sum(stress_control_vector))
+    opt.min_objective = function_to_minimise_wrapper
+    opt.lower_bounds = -Inf*ones(sum(stress_control_vector))
+    opt.upper_bounds = Inf*ones(sum(stress_control_vector))
+    opt.ftol_abs = 1e-11
+    (minf, state_nl, ret) = optimize(opt, initial_guess)
+    # Take the optimised stress-controlled entries and replace them in the trial state, then run the cutting-plane algorithm to get the final state
+    trial_state[vcat(false, false, stress_control_vector)] = state_nl
+    final_state, success = cutting_plane_algorithm(trial_state, max_iterations)
+    return final_state, success
 end
 
 

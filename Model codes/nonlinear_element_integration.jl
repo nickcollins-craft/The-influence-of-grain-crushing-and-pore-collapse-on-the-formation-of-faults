@@ -57,6 +57,9 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     γ_t_accumulated = zeros(Float64, (9))
     κ_p_accumulated = zeros(Float64, (9))
     κ_t_accumulated = zeros(Float64, (9))
+
+    # Initialise the current state
+    current_state = vcat([B], [φ], γ_e, κ_e)
     # Declare matrices for the instantaneous incremental stiffnesses
     #Eep = zeros(Float64, (9, 9))
     #Fep = zeros(Float64, (9, 9))
@@ -109,9 +112,11 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             κ_p_accumulated = κ_p_accumulated + h_step*κ_p_dot_val
             κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
 
-            println("A_τ_from_AD = ", A_τ(elastic_trial_state))
-            println("A_μ_from_AD = ", A_μ(elastic_trial_state))
-            readline()
+            # Update the current state
+            current_state[1] = B
+            current_state[2] = φ
+            current_state[3:11] = γ_e
+            current_state[12:20] = κ_e
 
             # The value of the the secondary quantities that we will use in our LSA depends on whether plasticity has occurred, so here we calculate the purely elastic values
             #Eep = Eel_func(B, φ, γ_e)
@@ -120,28 +125,20 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             #Mep = dμdκ(B, φ)
         else
             # Plastic correction required
-            println("plastic correction required")
-            # Note the current state
-            current_state = vcat([B], [φ], γ_e, κ_e)
-            ε_dot = vcat(γ_t_dot, κ_t_dot)
-            state_for_plastic_residual = vcat([B_trial], [φ_trial], γ_e_trial, κ_e_trial, [λ])
-            args_for_plastic_residual = (current_state, elastic_trial_state, σ_dot, ε_dot, stress_control_vector, ones(Float64, (21)))
-            minimal_state = vcat([φ], ε_e_trial[stress_control_vector], [λ])
-            #println("minimal_plastic_residual_function = ", minimal_plastic_residual_function(minimal_state, args_for_plastic_residual))
-            # Use a scalar predictor-corrector. This allows us to enforce bounds which stops the solver from trying illegal values and causing errors to be thrown
-            #minimal_guess_state = vcat(γ_e_trial[stress_control_vector[1:9]], κ_e_trial[stress_control_vector[10:18]], [λ])
-            #corrected_state = minimal_scalar_plastic_corrector(elastic_trial_state, minimal_guess_state, current_state, corrected_state, σ_dot, stress_control_vector, resi_vec, resi_control_vector)
-            corrected_state = plastic_predictor(current_state, elastic_trial_state, σ_dot, ε_dot, stress_control_vector, residual_weights, plastic_residual_stress_control_vector, plastic_lower_bounds_vector, plastic_upper_bounds_vector)
-            B_update = corrected_state[1]
-            φ_update = corrected_state[2]
-            γ_e_update = corrected_state[3:11]
-            κ_e_update = corrected_state[12:20]
-            λ = corrected_state[21]
+            #println("plastic correction required")
+            new_state_from_cutting_plane, success = cutting_plane_wrapper_function(elastic_trial_state, current_state, 100, stress_control_vector, σ_dot)
+            if success == false
+                println("Cutting plane algorithm failed")
+                break
+            end
+            readline()
+            B_update = new_state_from_cutting_plane[1]
+            φ_update = new_state_from_cutting_plane[2]
+            γ_e_update = new_state_from_cutting_plane[3:11]
+            κ_e_update = new_state_from_cutting_plane[12:20]
+            #λ = λΔt/h_step
             γ_e_dot = (γ_e_update - γ_e)/h_step
             γ_p_dot_val = (γ_e_trial - γ_e_update)/h_step
-            println("γ_e_dot = ", γ_e_dot)
-            println("γ_p_dot_val = ", γ_p_dot_val)
-            println("γ_t_dot = ", γ_e_dot + γ_p_dot_val)
             κ_e_dot = (κ_e_update - κ_e)/h_step
             κ_p_dot_val = (κ_e_trial - κ_e_update)/h_step
             #φ_e_dot_val = φ_e_dot_prefactor(φ_update)*ε_v_e(γ_e_dot)
@@ -168,13 +165,13 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             #Mep = Mep_func(B, φ, γ_e, κ_e)
         end
 
-        println("B = ", B)
-        println("φ = ", φ)
-        println("γ_e = ", γ_e)
-        println("κ_e = ", κ_e)
-        println("λ = ", λ)
+        #println("B = ", B)
+        #println("φ = ", φ)
+        #println("γ_e = ", γ_e)
+        #println("κ_e = ", κ_e)
+        #println("λ = ", λ)
         y_val = y(B, φ, γ_e, κ_e)
-        println("y = ", y_val)
+        #println("y = ", y_val)
 
 
         # Save everything
