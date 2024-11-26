@@ -1,6 +1,7 @@
 #= This file holds the nonlinear model functions =#
 using NLopt
 using ForwardDiff
+using NonlinearSolve
 include("nonlinear_material_parameters.jl")
 
 
@@ -691,6 +692,91 @@ function cutting_plane_wrapper_function(trial_state, current_state, max_iteratio
     trial_state[vcat(false, false, stress_control_vector)] = state_nl
     final_state, success = cutting_plane_algorithm(trial_state, max_iterations)
     return final_state, success
+end
+
+
+"""HERE WE WILL DEFINE SOME FUNCTIONS THAT WILL BE USED IN THE FULLY IMPLICIT ALGORITHM"""
+function F_from_state(state_variables)
+    F = sqrt(EB_from_Ψ(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ_from_state(state_variables)
+    return F
+end
+
+
+function ω_from_state(state_variables)
+    ω = (π/2)*(1 - χ_from_state(state_variables)*Heaviside(F_from_state(state_variables)))
+    return ω
+end
+
+
+function p_from_state(state_variables)
+    p_val = (1/3)*(τ_from_Ψ(state_variables)[1] + τ_from_Ψ(state_variables)[5] + τ_from_Ψ(state_variables)[9])
+    return p_val
+end
+
+
+function μ_p_from_state(state_variables)
+    μ_p_val = (1/3)*(μ_from_Ψ(state_variables)[1] + μ_from_Ψ(state_variables)[5] + μ_from_Ψ(state_variables)[9])
+    return μ_p_val
+end
+
+
+function s_from_state(state_variables)
+    s_dev_val = reshape(τ_from_Ψ(state_variables) - reshape(p_from_state(state_variables)*vectorised_I(), (9, 1)), (3, 3))
+    return s_dev_val
+end
+
+
+function m_from_state(state_variables)
+    m_dev_val = reshape(μ_from_Ψ(state_variables) - μ_p_from_state(state_variables)*vectorised_I(), (3, 3))
+    return m_dev_val
+end
+
+
+function dyΦdEB_from_state(state_variables)
+    dyΦdEB_val = Mac(F_from_state(state_variables))*(2*(1 - state_variables[1])/sqrt(EB_from_Ψ(state_variables)*Ec))*(cos(ω_from_state(state_variables))^2)
+    return dyΦdEB_val
+end
+
+
+function dyΦdτ_from_state(state_variables)
+    dyΦdτ_val = F_from_state(state_variables)*(2*(1 - state_variables[1])/(3*p_from_state(state_variables)))*sqrt(EB_from_Ψ(state_variables)/Ec)*(sin(ω_from_state(state_variables))^2)*vectorised_I() + (2/((M*p_from_state(state_variables))^2))*reshape(h1*s_from_state(state_variables) + h2*transpose(s_from_state(state_variables)), (9))
+    return dyΦdτ_val
+end
+
+
+function dyΦdμ_from_state(state_variables)
+    dyΦdμ_val = (2/((l_e(state_variables[1])*M*p_from_state(state_variables))^2))*reshape(h3*m_from_state(state_variables) + h4*transpose(m_from_state(state_variables)), (9))
+    return dyΦdμ_val
+end
+
+
+function volumetric_part_of_plastic_flow(state_variables)
+    φ_part = dyΦdτ_from_state(state_variables)[1] + dyΦdτ_from_state(state_variables)[5] + dyΦdτ_from_state(state_variables)[9]
+    return φ_part
+end
+
+
+# Write a function that evaluates the residual of the fully implicit problem in-place
+function inplace_implicit_return_map_residual!(residual, new_state, trial_state)
+    residual[1] = new_state[1] - trial_state[1] - h_step*new_state[21]*dyΦdEB_from_state(new_state)
+    residual[2] = new_state[2] - trial_state[2] + h_step*new_state[21]*new_state[2]*χ(new_state[1], new_state[2])*volumetric_part_of_plastic_flow(new_state)
+    residual[3:11] = new_state[3:11] - trial_state[3:11] + h_step*new_state[21]*dyΦdτ_from_state(new_state)
+    residual[12:20] = new_state[12:20] - trial_state[12:20] + h_step*new_state[21]*dyΦdμ_from_state(new_state)
+    residual[21] = y(new_state[1], new_state[2], new_state[3:11], new_state[12:20])
+    return nothing
+end
+
+
+# Write a function that returns the solution from the fully implicit problem
+function implicit_return_map(trial_state)
+    # Set the initial state to the trial state
+    new_state = vcat(trial_state, [1.0])
+    trial_state_extended = vcat(trial_state, [0.0])
+    prob = NonlinearProblem(inplace_implicit_return_map_residual!, new_state, trial_state_extended)
+    sol = solve(prob, NewtonRaphson())
+    println(sol)
+    readline()
+    return new_state, success
 end
 
 

@@ -613,8 +613,28 @@ The value of $(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}$ is used to update
 	\phi^{(\mathsf{n}+1)}&=\phi^{(\mathsf{n})}+(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\phi^{(\mathsf{n})}\chi^{(\mathsf{n})}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\frac{\partial\dot{\varepsilon}_{v}^{p}}{\partial\dot{\gamma}_{ij}^{p}}\right)^{(\mathsf{n})},\\
 	B^{(\mathsf{n}+1)}&=B^{(\mathsf{n})}+(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n})}.
 \end{align}
-This process continues to iterate until $y^{(\mathsf{n}+1)}$ is less than or equal to some tolerance, at which point the value at iterate $\mathsf{n}+1$ is accepted as the final value for time $t+\Delta t$, the system values are definitively updated, and the next time step commences.
-\notencc{Need to double check this and make sure it works.}
+This process continues to iterate until $y^{(\mathsf{n}+1)}$ is less than or equal to some tolerance, at which point the value at iterate $\mathsf{n}+1$ is accepted as the final value for time $t+\Delta t$, the system values are definitively updated, and the next time step commences.\\\\
+\textcolor{blue}{I HAVE THIS WORKING FOR FULLY STRAIN-CONTROLLED, HOWEVER THE REQUIRED STEP SIZES ARE QUITE SMALL AND WEIRDLY IT ALWAYS ``CONVERGES'' IN ONE STEP BECAUSE THE CALCULATED $\Delta\lambda$ ALWAYS TAKES IT BELOW THE YIELD SURFACE. STRESS-CONTROLLED IS A WORK-IN-PROGRESS, TO BE DONE BY USING AN OPTIMISATION SOLVER TO TRY DIFFERENT VALUES OF STRAIN AND CREATING A RESIDUAL FOR THE STRESSES.}
+\subsection{Yet another attempt at a numerical method}
+As detailed in the comment above, the cutting-plane method works for strain-controlled problems, however I don't find the results very satisfying and so I will see if I can get the classical fully implicit return map to behave itself. According to the book of de Souza Neto et al., it can work for damage mechanics models, but in general we expect the performance to degrade for more damage (breakage) and so may need to provide better guesses, or augment the Newton--Raphson with line search, or using the ``projected stress'' (described on page 484--485 of their book).\\\\
+In any case, the problem we wish to solve is
+\begin{equation}
+	\label{eq:pure_implicit_return_mapping}
+	\begin{bmatrix}
+		B^{(\mathsf{n}+1)}-B^{\mathsf{trial}}-(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n}+1)}\\
+		\phi^{(\mathsf{n}+1)}-\phi^{(\mathsf{trial})}+(\Delta\lambda)^{(\mathsf{n}+1)}\phi^{(\mathsf{n}+1)}\chi^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)_{\varepsilon_{v}}^{(\mathsf{n}+1)}\\
+		{\gamma_{ij}^{e}}^{(\mathsf{n}+1)}-{\gamma_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)^{(\mathsf{n}+1)}\\
+		{\kappa_{ij}^{e}}^{(\mathsf{n}+1)}-{\kappa_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\mathsf{n}+1)}\\
+		y^{(\mathsf{n}+1)}
+	\end{bmatrix}=\begin{bmatrix}
+		0\\
+		0\\
+		0\\
+		0\\
+		0\\
+	\end{bmatrix}
+\end{equation}
+\notencc{The positive sign on the plastic flow for $\phi$ is provisional, maybe it should be negative, we will see.}\\ 
 \section{Linear stability analysis}\label{sec:linear_stability_analysis}
 	\textcolor{blue}{I HAVEN'T TOUCHED ANYTHING BELOW HERE EITHER}\\\\
 	In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as

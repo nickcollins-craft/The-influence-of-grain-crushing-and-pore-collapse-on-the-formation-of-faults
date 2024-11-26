@@ -126,12 +126,13 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         else
             # Plastic correction required
             #println("plastic correction required")
-            new_state_from_cutting_plane, success = cutting_plane_wrapper_function(elastic_trial_state, current_state, 100, stress_control_vector, σ_dot)
-            if success == false
-                println("Cutting plane algorithm failed")
-                break
-            end
-            readline()
+            #new_state_from_cutting_plane, success = cutting_plane_wrapper_function(elastic_trial_state, current_state, 100, stress_control_vector, σ_dot)
+            #if success == false
+            #    println("Cutting plane algorithm failed")
+            #    break
+            #end
+            #readline()
+            new_state, success = implicit_return_map(elastic_trial_state)
             B_update = new_state_from_cutting_plane[1]
             φ_update = new_state_from_cutting_plane[2]
             γ_e_update = new_state_from_cutting_plane[3:11]
