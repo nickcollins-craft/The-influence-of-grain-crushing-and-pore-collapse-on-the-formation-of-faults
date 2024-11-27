@@ -14,8 +14,11 @@ println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_frac = 
 # Initialise the model, setting ε_crush to be ε_ref
 B, φ, γ_e, κ_e, σ_dot, γ_t_dot, κ_t_dot, stress_control_vector = initialise_system(0.0075, p_frac, 3, B_nought, φ_nought, load_type, γ_t_dot_applied)
 λ = 0.0
-println("y = ", y(B, φ, γ_e, κ_e))
-println("F = ", F(B, φ, γ_e, κ_e))
+#println("y = ", y(B, φ, γ_e, κ_e))
+#println("F = ", F(B, φ, γ_e, κ_e))
+state = vcat([B], [φ], γ_e, κ_e)
+println("y = ", y_from_state(state))
+println("F = ", F_from_state(state))
 println("target strain = ", γ_t_dot_applied*tmax)
 
 
@@ -89,7 +92,7 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         κ_e_trial = elastic_trial_state[12:20]
         ε_e_trial = elastic_trial_state[3:20]
         # Then check if correction required, and do it if necessary
-        if y(B_trial, φ_trial, γ_e_trial, κ_e_trial) < 0.0
+        if y_from_state(elastic_trial_state) < 0.0 #y(B_trial, φ_trial, γ_e_trial, κ_e_trial) < 0.0
             # Successful elastic prediction
             B = B_trial
             #φ_e_dot_val = (φ_trial - φ)/h_step
@@ -133,11 +136,15 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             #end
             #readline()
             new_state, success = implicit_return_map(elastic_trial_state)
-            B_update = new_state_from_cutting_plane[1]
-            φ_update = new_state_from_cutting_plane[2]
-            γ_e_update = new_state_from_cutting_plane[3:11]
-            κ_e_update = new_state_from_cutting_plane[12:20]
-            #λ = λΔt/h_step
+            if success == false
+                println("Implicit return map failed")
+                break
+            end
+            B_update = new_state[1]
+            φ_update = new_state[2]
+            γ_e_update = new_state[3:11]
+            κ_e_update = new_state[12:20]
+            λ = new_state[21]
             γ_e_dot = (γ_e_update - γ_e)/h_step
             γ_p_dot_val = (γ_e_trial - γ_e_update)/h_step
             κ_e_dot = (κ_e_update - κ_e)/h_step
@@ -159,6 +166,10 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             κ_p_accumulated = κ_p_accumulated + h_step*κ_p_dot_val
             κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
 
+            # Update current state
+            current_state[1:20] = new_state[1:20]
+
+
             # Now calculate the the incremental elasto-plastic stiffnesses when plasticity has occurred
             #Eep = Eep_func(B, φ, γ_e, κ_e)
             #Fep = Fep_func(B, φ, γ_e, κ_e)
@@ -171,17 +182,18 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         #println("γ_e = ", γ_e)
         #println("κ_e = ", κ_e)
         #println("λ = ", λ)
-        y_val = y(B, φ, γ_e, κ_e)
+        #y_val = y(B, φ, γ_e, κ_e)
+        #println("y = ", y_from_state(current_state))
         #println("y = ", y_val)
 
 
         # Save everything
-        τ_vals[:, time_step] = τ(B, φ, γ_e, κ_e)
-        μ_vals[:, time_step] = μ(B, φ, γ_e, κ_e)
+        τ_vals[:, time_step] = τ_from_Ψ(current_state)#τ(B, φ, γ_e, κ_e)
+        μ_vals[:, time_step] = μ_from_Ψ(current_state)#μ(B, φ, γ_e, κ_e)
         γ_e_vals[:, time_step] = γ_e
         γ_e_v_vals[time_step] = ε_v_e(γ_e)
         κ_e_vals[:, time_step] = κ_e
-        y_vals[time_step] = y(B, φ, γ_e, κ_e)
+        y_vals[time_step] = y_from_state(current_state)#y(B, φ, γ_e, κ_e)
         γ_e_dot_vals[:, time_step] = γ_e_dot
         γ_p_dot_vals[:, time_step] = γ_p_dot_val
         γ_t_dot_vals[:, time_step] = γ_t_dot
@@ -192,15 +204,15 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
         κ_t_dot_vals[:, time_step] = κ_t_dot
         κ_p_acc_vals[:, time_step] = κ_p_accumulated
         κ_t_acc_vals[:, time_step] = κ_t_accumulated
-        p_vals[time_step] = p(B, φ, γ_e, κ_e)
-        q_vals[time_step] = q(B, φ, γ_e, κ_e)
+        p_vals[time_step] = p_from_state(current_state)#p(B, φ, γ_e, κ_e)
+        q_vals[time_step] = q_from_state(current_state)#q(B, φ, γ_e, κ_e)
         B_vals[time_step] = B
         B_dot_vals[time_step] = B_dot_val
         φ_vals[time_step] = φ
-        χ_vals[time_step] = χ(B, φ)
-        F_vals[time_step] = F(B, φ, γ_e, κ_e)
-        EB_vals[time_step] = EB(φ, γ_e, κ_e)
-        ω_vals[time_step] = ω(B, φ, γ_e, κ_e)
+        χ_vals[time_step] = χ_from_state(current_state)#χ(B, φ)
+        F_vals[time_step] = F_from_state(current_state)#F(B, φ, γ_e, κ_e)
+        EB_vals[time_step] = EB_from_Ψ(current_state)#EB(φ, γ_e, κ_e)
+        ω_vals[time_step] = ω_from_state(current_state)#ω(B, φ, γ_e, κ_e)
         λ_vals[time_step] = λ
         φ_dot_vals[time_step] = φ_dot_val
         #φ_e_dot_vals[time_step] = φ_e_dot_val
@@ -278,6 +290,6 @@ p6 = plot(time_vec, yres, xlabel=L"$t$", ylabel=L"$y$", label="")
 p7 = plot(time_vec, φres, xlabel=L"$t$", ylabel=L"$\phi$",label="")
 p8 = plot(time_vec, χres, xlabel=L"$t$", ylabel=L"$\chi$", label="")
 p9 = plot(time_vec, λres, xlabel=L"$t$", ylabel=L"$\lambda$",label="")
-p10 = plot(time_vec, [γeres[1, 1, :], γeres[1, 2, :], γeres[1, 3, :], γeres[2, 1, :], γeres[2, 2, :], γeres[2, 3, :], γeres[3, 1, :], γeres[3, 2, :], γeres[3, 3, :]], xlabel=L"$t$", ylabel=L"$\varepsilon^{e}_{11}$", label="")
+p10 = plot(time_vec, [γeres[1, 1, :], γeres[1, 2, :], γeres[1, 3, :], γeres[2, 1, :], γeres[2, 2, :], γeres[2, 3, :], γeres[3, 1, :], γeres[3, 2, :], γeres[3, 3, :]], xlabel=L"$t$", ylabel=L"$\gamma^{e}$", label=[L"γ11" "γ12" "γ13" "γ21" "γ22" "γ23" "γ31" "γ32" "γ33"])
 
 plot(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, layout = (5, 2))

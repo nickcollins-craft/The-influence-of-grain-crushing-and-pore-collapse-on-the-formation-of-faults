@@ -44,7 +44,7 @@ load_type::String = "constant_volume_shear"  # The type of loading that is being
 
 # Set the time integration parameters
 tmax::Float64 = 80.0  # Maximum integration time
-h_step::Float64 = 0.01  # Time step size
+h_step::Float64 = 1.0  # Time step size
 n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
 
 # Set the numerical tolerance on the norm of the residual

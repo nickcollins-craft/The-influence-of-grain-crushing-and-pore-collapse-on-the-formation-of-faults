@@ -2,6 +2,8 @@
 using NLopt
 using ForwardDiff
 using NonlinearSolve
+# Add BenchmarkTools for performance testing
+using BenchmarkTools
 include("nonlinear_material_parameters.jl")
 
 
@@ -18,7 +20,7 @@ end
 
 # Create the vectorised Kronecker delta function for multiplication purposes
 function vectorised_I()
-    return [1 0 0 0 1 0 0 0 1]
+    return [1; 0; 0; 0; 1; 0; 0; 0; 1]
 end
 
 
@@ -531,7 +533,7 @@ end
 
 # Get τ from the energy potential
 function τ_from_Ψ(state_variables)
-    τ_val = dΨ(state_variables)[3:11] + transpose(state_variables[2]*(1 - χ(state_variables[1], state_variables[2]))*dΨ(state_variables)[2]*vectorised_I())
+    τ_val = dΨ(state_variables)[3:11] + state_variables[2]*(1 - χ(state_variables[1], state_variables[2]))*dΨ(state_variables)[2]*vectorised_I()
     return τ_val
 end
 
@@ -566,6 +568,13 @@ end
 
 # Write χ in terms of the state variables vector
 function χ_from_state(state_variables)
+    if state_variables[1] < 0.0
+        state_variables[1] = 0.0
+    elseif state_variables[1] >= 1.0
+        state_variables[1] = 0.9999
+    elseif state_variables[1] == NaN
+        state_variables[1] = 0.0
+    end
     χ_val = χ(state_variables[1], state_variables[2])
     return χ_val
 end
@@ -695,8 +704,15 @@ function cutting_plane_wrapper_function(trial_state, current_state, max_iteratio
 end
 
 
-"""HERE WE WILL DEFINE SOME FUNCTIONS THAT WILL BE USED IN THE FULLY IMPLICIT ALGORITHM"""
+# Define some functions that will be used in the fully implicit return map
 function F_from_state(state_variables)
+    if state_variables[1] < 0.0
+        state_variables[1] = 0.0
+    elseif state_variables[1] > 1.0
+        state_variables[1] = 1.0
+    elseif state_variables[1] == NaN
+        state_variables[1] = 0.0
+    end
     F = sqrt(EB_from_Ψ(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ_from_state(state_variables)
     return F
 end
@@ -732,6 +748,20 @@ function m_from_state(state_variables)
 end
 
 
+function q_from_state(state_variables)
+    s_part = s_from_state(state_variables)
+    m_part = m_from_state(state_variables)
+    q_val = sqrt(h1*dot(s_part, s_part) + h2*dot(s_part, transpose(s_part)) + (1/l_e(state_variables[1]))^2*(h3*dot(m_part, m_part) + h4*dot(m_part, transpose(m_part))))
+    return q_val
+end
+
+
+function y_from_state(state_variables)
+    y_val = (F_from_state(state_variables))^2 + (q_from_state(state_variables)/(M*p_from_state(state_variables)))^2 - 1
+    return y_val
+end
+
+
 function dyΦdEB_from_state(state_variables)
     dyΦdEB_val = Mac(F_from_state(state_variables))*(2*(1 - state_variables[1])/sqrt(EB_from_Ψ(state_variables)*Ec))*(cos(ω_from_state(state_variables))^2)
     return dyΦdEB_val
@@ -762,7 +792,7 @@ function inplace_implicit_return_map_residual!(residual, new_state, trial_state)
     residual[2] = new_state[2] - trial_state[2] + h_step*new_state[21]*new_state[2]*χ(new_state[1], new_state[2])*volumetric_part_of_plastic_flow(new_state)
     residual[3:11] = new_state[3:11] - trial_state[3:11] + h_step*new_state[21]*dyΦdτ_from_state(new_state)
     residual[12:20] = new_state[12:20] - trial_state[12:20] + h_step*new_state[21]*dyΦdμ_from_state(new_state)
-    residual[21] = y(new_state[1], new_state[2], new_state[3:11], new_state[12:20])
+    residual[21] = y_from_state(new_state)
     return nothing
 end
 
@@ -771,13 +801,26 @@ end
 function implicit_return_map(trial_state)
     # Set the initial state to the trial state
     new_state = vcat(trial_state, [1.0])
-    trial_state_extended = vcat(trial_state, [0.0])
-    prob = NonlinearProblem(inplace_implicit_return_map_residual!, new_state, trial_state_extended)
-    sol = solve(prob, NewtonRaphson())
-    println(sol)
-    readline()
-    return new_state, success
+    prob = NonlinearProblem(inplace_implicit_return_map_residual!, new_state, trial_state)
+    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))))
+    return sol.u, sol.retcode
 end
+
+
+# Write a function that returns a residual of the stress-controlled entries after the fully implicit return map
+function implicit_return_map_stress_residual(trial_state, current_state, stress_control_vector, σ_dot)
+    # Run the fully implicit return map
+    new_state, success = implicit_return_map(trial_state)
+    # Calculate the stress rate residual
+    σ_residual_full = σ_from_Ψ(new_state) - σ_from_Ψ(current_state) - h_step*σ_dot
+    # Get the norm of the stress-controlled entries
+    residual = norm(σ_residual_full[stress_control_vector])
+    return residual
+end
+
+
+"""UP TO HERE. I THINK THE FUNCTION UNDER STRESS CONTROL ALSO NEEDS TO RE-CALCULATE THE ELASTIC TRIAL STATE, AND THEN RUN THE ELASTIC PREDICTOR-CORRECTOR FUNCTION"""
+# Write a function that can be used for stress-control. 
 
 
 # Write a function that returns the scalar residual of the plastic evolution problem
