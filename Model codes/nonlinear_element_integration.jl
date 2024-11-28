@@ -61,8 +61,12 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     κ_p_accumulated = zeros(Float64, (9))
     κ_t_accumulated = zeros(Float64, (9))
 
-    # Initialise the current state
-    current_state = vcat([B], [φ], γ_e, κ_e)
+    # Initialise the current state, the new state and the trial state
+    current_state_variables = vcat([B], [φ], γ_e, κ_e, [λ])
+    new_state_variables = zeros(Float64, (21))
+    trial_state_variables = zeros(Float64, (21))
+    # Define ε_t_dot
+    ε_t_dot = vcat(γ_t_dot, κ_t_dot)
     # Declare matrices for the instantaneous incremental stiffnesses
     #Eep = zeros(Float64, (9, 9))
     #Fep = zeros(Float64, (9, 9))
@@ -84,13 +88,10 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
     # Construct the corrected state vector
     corrected_state = zeros(Float64, (21))
     for time_step in ProgressBar(1:n_timesteps + 1)
-        # Use a predictor-corrector method, starting with the prediction
-        elastic_trial_state = elastic_predictor(B, φ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector)
-        B_trial = elastic_trial_state[1]
-        φ_trial = elastic_trial_state[2]
-        γ_e_trial = elastic_trial_state[3:11]
-        κ_e_trial = elastic_trial_state[12:20]
-        ε_e_trial = elastic_trial_state[3:20]
+        # Apply the predictor-corrector method
+        new_state_variables = implicit_return_map_stress_control_wrapper_function(new_state_variables, current_state_variables, ε_t_dot, stress_control_vector, σ_dot)
+        println("new_state_variables = ", new_state_variables)
+        readline()
         # Then check if correction required, and do it if necessary
         if y_from_state(elastic_trial_state) < 0.0 #y(B_trial, φ_trial, γ_e_trial, κ_e_trial) < 0.0
             # Successful elastic prediction
@@ -128,18 +129,25 @@ function loading_protocol(τ, γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_con
             #Mep = dμdκ(B, φ)
         else
             # Plastic correction required
-            #println("plastic correction required")
-            #new_state_from_cutting_plane, success = cutting_plane_wrapper_function(elastic_trial_state, current_state, 100, stress_control_vector, σ_dot)
-            #if success == false
-            #    println("Cutting plane algorithm failed")
+            new_state_values = zeros(Float64, (21))
+            current_state_values = zeros(Float64, (21))
+            current_state_values[1] = B
+            current_state_values[2] = φ
+            current_state_values[3:11] = γ_e
+            current_state_values[12:20] = κ_e
+            current_state_values[21] = λ
+            ε_t_dot = vcat(γ_t_dot, κ_t_dot)
+            # Check the implicit wrapper function
+            wooby = implicit_return_map_stress_control_wrapper_function(new_state_values, current_state_values, ε_t_dot, stress_control_vector, σ_dot)
+            println("wooby: ", wooby)
+            readline()
+            solution = implicit_return_map(elastic_trial_state)
+            #if SciMLBase.successful_retcode(solution)
+            #    new_state = solution.u
+            #else
+            #    println("Implicit return map failed")
             #    break
             #end
-            #readline()
-            new_state, success = implicit_return_map(elastic_trial_state)
-            if success == false
-                println("Implicit return map failed")
-                break
-            end
             B_update = new_state[1]
             φ_update = new_state[2]
             γ_e_update = new_state[3:11]
@@ -290,6 +298,6 @@ p6 = plot(time_vec, yres, xlabel=L"$t$", ylabel=L"$y$", label="")
 p7 = plot(time_vec, φres, xlabel=L"$t$", ylabel=L"$\phi$",label="")
 p8 = plot(time_vec, χres, xlabel=L"$t$", ylabel=L"$\chi$", label="")
 p9 = plot(time_vec, λres, xlabel=L"$t$", ylabel=L"$\lambda$",label="")
-p10 = plot(time_vec, [γeres[1, 1, :], γeres[1, 2, :], γeres[1, 3, :], γeres[2, 1, :], γeres[2, 2, :], γeres[2, 3, :], γeres[3, 1, :], γeres[3, 2, :], γeres[3, 3, :]], xlabel=L"$t$", ylabel=L"$\gamma^{e}$", label=[L"γ11" "γ12" "γ13" "γ21" "γ22" "γ23" "γ31" "γ32" "γ33"])
+p10 = plot(time_vec, [γeres[1, 1, :], γeres[1, 2, :], γeres[1, 3, :], γeres[2, 1, :], γeres[2, 2, :], γeres[2, 3, :], γeres[3, 1, :], γeres[3, 2, :], γeres[3, 3, :]], xlabel=L"$t$", ylabel=L"$\gamma^{e}$", label=[L"\gamma_{11}" L"\gamma_{12}" L"\gamma_{13}" L"\gamma_{21}" L"\gamma_{22}" L"\gamma_{23}" L"\gamma_{31}" L"\gamma_{32}" L"\gamma_{33}"])
 
 plot(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, layout = (5, 2))

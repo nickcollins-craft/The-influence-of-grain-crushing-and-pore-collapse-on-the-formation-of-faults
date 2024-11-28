@@ -706,6 +706,7 @@ end
 
 # Define some functions that will be used in the fully implicit return map
 function F_from_state(state_variables)
+    # Protect from nonsenical B values
     if state_variables[1] < 0.0
         state_variables[1] = 0.0
     elseif state_variables[1] > 1.0
@@ -713,7 +714,15 @@ function F_from_state(state_variables)
     elseif state_variables[1] == NaN
         state_variables[1] = 0.0
     end
-    F = sqrt(EB_from_Ψ(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ_from_state(state_variables)
+    # Protect from nonsensical EB values
+    if EB_from_Ψ(state_variables) < 0.0
+        EB_use = Inf
+    elseif EB_from_Ψ(state_variables) == NaN
+        EB_use = Inf
+    else
+        EB_use = EB_from_Ψ(state_variables)
+    end
+    F = sqrt(EB_use/Ec)*(1 - state_variables[1]) - ζ*χ_from_state(state_variables)
     return F
 end
 
@@ -763,13 +772,29 @@ end
 
 
 function dyΦdEB_from_state(state_variables)
-    dyΦdEB_val = Mac(F_from_state(state_variables))*(2*(1 - state_variables[1])/sqrt(EB_from_Ψ(state_variables)*Ec))*(cos(ω_from_state(state_variables))^2)
+    # Protect from nonsensical EB values
+    if EB_from_Ψ(state_variables) < 0.0
+        EB_use = Inf
+    elseif EB_from_Ψ(state_variables) == NaN
+        EB_use = Inf
+    else
+        EB_use = EB_from_Ψ(state_variables)
+    end
+    dyΦdEB_val = Mac(F_from_state(state_variables))*(2*(1 - state_variables[1])/sqrt(EB_use*Ec))*(cos(ω_from_state(state_variables))^2)
     return dyΦdEB_val
 end
 
 
 function dyΦdτ_from_state(state_variables)
-    dyΦdτ_val = F_from_state(state_variables)*(2*(1 - state_variables[1])/(3*p_from_state(state_variables)))*sqrt(EB_from_Ψ(state_variables)/Ec)*(sin(ω_from_state(state_variables))^2)*vectorised_I() + (2/((M*p_from_state(state_variables))^2))*reshape(h1*s_from_state(state_variables) + h2*transpose(s_from_state(state_variables)), (9))
+    # Protect from nonsensical EB values
+    if EB_from_Ψ(state_variables) < 0.0
+        EB_use = Inf
+    elseif EB_from_Ψ(state_variables) == NaN
+        EB_use = Inf
+    else
+        EB_use = EB_from_Ψ(state_variables)
+    end
+    dyΦdτ_val = F_from_state(state_variables)*(2*(1 - state_variables[1])/(3*p_from_state(state_variables)))*sqrt(EB_use/Ec)*(sin(ω_from_state(state_variables))^2)*vectorised_I() + (2/((M*p_from_state(state_variables))^2))*reshape(h1*s_from_state(state_variables) + h2*transpose(s_from_state(state_variables)), (9))
     return dyΦdτ_val
 end
 
@@ -786,10 +811,35 @@ function volumetric_part_of_plastic_flow(state_variables)
 end
 
 
+function φ_elastic_evolution_func(new_φ, arguments)
+    # First part of the arguments is the new state variables, second part is the current state variables
+    new_φ = new_φ*(1 - χ_from_state([arguments[1][1], new_φ]))*(ε_v_e(arguments[1][3:11]) - ε_v_e(arguments[2][3:11]))
+    return new_φ
+end
+
+
+function elastic_prediction(new_state_variables, current_state_variables, ε_t_dot)
+    # The breakage doesn't change during an elastic step
+    new_state_variables[1] = current_state_variables[1]
+    # The strains and curvatures evolve elastically straighforwardly
+    new_state_variables[3:20] = current_state_variables[3:20] + h_step*ε_t_dot
+    # The plastic multiplier is identically zero during elastic evolution
+    new_state_variables[21] = 0.0
+    # Initialise a guess for the new φ based on its current value
+    new_φ = current_state_variables[2]
+    # Run a root-finding algorithm to get the new φ by solving the elastic porosity evolution equation
+    prob = NonlinearProblem(φ_elastic_evolution_func, new_φ, [new_state_variables, current_state_variables])
+    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))))
+    # Replace the φ in the new state variables
+    new_state_variables[2] = sol.u
+    return new_state_variables
+end
+
+
 # Write a function that evaluates the residual of the fully implicit problem in-place
 function inplace_implicit_return_map_residual!(residual, new_state, trial_state)
     residual[1] = new_state[1] - trial_state[1] - h_step*new_state[21]*dyΦdEB_from_state(new_state)
-    residual[2] = new_state[2] - trial_state[2] + h_step*new_state[21]*new_state[2]*χ(new_state[1], new_state[2])*volumetric_part_of_plastic_flow(new_state)
+    residual[2] = new_state[2] - trial_state[2] - h_step*new_state[21]*new_state[2]*χ(new_state[1], new_state[2])*volumetric_part_of_plastic_flow(new_state)
     residual[3:11] = new_state[3:11] - trial_state[3:11] + h_step*new_state[21]*dyΦdτ_from_state(new_state)
     residual[12:20] = new_state[12:20] - trial_state[12:20] + h_step*new_state[21]*dyΦdμ_from_state(new_state)
     residual[21] = y_from_state(new_state)
@@ -798,19 +848,38 @@ end
 
 
 # Write a function that returns the solution from the fully implicit problem
-function implicit_return_map(trial_state)
-    # Set the initial state to the trial state
-    new_state = vcat(trial_state, [1.0])
+function implicit_return_map(new_state, trial_state)
+    # Set the initial state to the trial state, but with λ = 1
+    new_state[1:20] = trial_state[1:20]
+    new_state[21] = 1.0
     prob = NonlinearProblem(inplace_implicit_return_map_residual!, new_state, trial_state)
     sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))))
-    return sol.u, sol.retcode
+    return sol.u
+end
+
+
+# Write the one-step predictor-corrector algorithm
+function one_step_predictor_corrector(new_state_variables, current_state_variables, ε_t_dot)
+    # First, predict the elastic evolution
+    trial_state_variables = elastic_prediction(new_state_variables, current_state_variables, ε_t_dot)
+    # Check the yield surface
+    if y_from_state(trial_state_variables) < 0.0
+        # If the yield surface is negative, we can return the trial state as the new state
+        new_state_variables = trial_state_variables
+    else
+        # If the yield surface is positive, we need to run the fully implicit return map
+        new_state_variables = implicit_return_map(new_state_variables, trial_state_variables)
+    end
+    return new_state_variables
 end
 
 
 # Write a function that returns a residual of the stress-controlled entries after the fully implicit return map
-function implicit_return_map_stress_residual(trial_state, current_state, stress_control_vector, σ_dot)
-    # Run the fully implicit return map
-    new_state, success = implicit_return_map(trial_state)
+function implicit_return_map_stress_residual(stress_entries, new_state, current_state, ε_t_dot, stress_control_vector, σ_dot)
+    # Insert the stress-controlled entries into the ε_t_dot vector
+    ε_t_dot[stress_control_vector] = stress_entries
+    # Run the predictor-corrector algorithm
+    new_state = one_step_predictor_corrector(new_state, current_state, ε_t_dot)
     # Calculate the stress rate residual
     σ_residual_full = σ_from_Ψ(new_state) - σ_from_Ψ(current_state) - h_step*σ_dot
     # Get the norm of the stress-controlled entries
@@ -819,8 +888,32 @@ function implicit_return_map_stress_residual(trial_state, current_state, stress_
 end
 
 
-"""UP TO HERE. I THINK THE FUNCTION UNDER STRESS CONTROL ALSO NEEDS TO RE-CALCULATE THE ELASTIC TRIAL STATE, AND THEN RUN THE ELASTIC PREDICTOR-CORRECTOR FUNCTION"""
 # Write a function that can be used for stress-control. 
+function implicit_return_map_stress_control_wrapper_function(new_state, current_state, ε_t_dot, stress_control_vector, σ_dot)
+    if sum(stress_control_vector) == 0
+        # If the stress control vector is all false, we can directly apply the one-step predictor-corrector algorithm
+        new_state = one_step_predictor_corrector(new_state, current_state, ε_t_dot)
+    else
+        # In the case of stress control, we need to use optimisation to find the strain rates thtat satisfy the stress rate
+        # The initial guess is simply the current values of the stress-controlled entries
+        initial_guess = ε_t_dot[stress_control_vector]
+        # Now run the optimisation
+        opt = Opt(:LN_NELDERMEAD, sum(stress_control_vector))
+        # Define the function to minimise
+        opt.min_objective = (stress_entries, grad) -> implicit_return_map_stress_residual(stress_entries, new_state, current_state, ε_t_dot, stress_control_vector, σ_dot)
+        opt.ftol_abs = 1e-11
+        # Do some printing beforehand
+        println("ε_t_dot (before optimisation): ", ε_t_dot)
+        println("new_state (before optimisation): ", new_state)
+        (minf, optimal_ε_t, ret) = optimize(opt, initial_guess)
+        # Print the optimal ε_t
+        println("optimal_ε_t: ", optimal_ε_t)
+        println("ε_t_dot (after optimisation but no replacement): ", ε_t_dot)
+        println("new_state (after optimisation but no replacement): ", new_state)
+        readline()
+    end
+    return nothing
+end
 
 
 # Write a function that returns the scalar residual of the plastic evolution problem
