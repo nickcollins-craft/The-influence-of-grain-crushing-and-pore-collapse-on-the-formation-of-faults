@@ -622,7 +622,7 @@ In any case, the problem we wish to solve is
 	\label{eq:pure_implicit_return_mapping}
 	\begin{bmatrix}
 		B^{(\mathsf{n}+1)}-B^{\mathsf{trial}}-(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n}+1)}\\
-		\phi^{(\mathsf{n}+1)}-\phi^{(\mathsf{trial})}+(\Delta\lambda)^{(\mathsf{n}+1)}\phi^{(\mathsf{n}+1)}\chi^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)_{\varepsilon_{v}}^{(\mathsf{n}+1)}\\
+		\phi^{(\mathsf{n}+1)}-\phi^{(\mathsf{trial})}-(\Delta\lambda)^{(\mathsf{n}+1)}\phi^{(\mathsf{n}+1)}\chi^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)_{\varepsilon_{v}}^{(\mathsf{n}+1)}\\
 		{\gamma_{ij}^{e}}^{(\mathsf{n}+1)}-{\gamma_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)^{(\mathsf{n}+1)}\\
 		{\kappa_{ij}^{e}}^{(\mathsf{n}+1)}-{\kappa_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\mathsf{n}+1)}\\
 		y^{(\mathsf{n}+1)}
@@ -634,7 +634,27 @@ In any case, the problem we wish to solve is
 		0\\
 	\end{bmatrix}
 \end{equation}
-\notencc{The positive sign on the plastic flow for $\phi$ is provisional, maybe it should be negative, we will see.}\\ 
+\textcolor{blue}{OK THIS SEEMS TO WORK, AT LEAST UNDER STRAIN-CONTROL}\\
+Here is a list of the kinematic\_variable vector entries, so I can keep it straight:\\
+$[1] = \ell^{e}$\\
+$[2] = \phi_{min}$\\
+$[3] = \phi_{max}$\\
+$[4] = \chi$\\
+$[5] = E_{B}$\\
+$[6:14] = \tau_{ij}$\\
+$[15:23] = \mu_{ij}$\\
+$[24] = p$\\
+$[25:33] = s_{ij}$\\
+$[34] = p_{\mu}$\\
+$[35:43] = m_{ij}$\\
+$[44] = q$\\
+$[45] = F$\\
+$[46] = y$\\
+$[47] = \omega$\\
+$[48] = \frac{\partial y_{\Phi}}{\partial E_{B}}$\\
+$[49:57] = \frac{\partial y_{\Phi}}{\partial\tau_{ij}}$\\
+$[58:66] = \frac{\partial y_{\Phi}}{\partial\mu_{ij}}$\\
+$[67] = \varepsilon_{v}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)$
 \section{Linear stability analysis}\label{sec:linear_stability_analysis}
 	\textcolor{blue}{I HAVEN'T TOUCHED ANYTHING BELOW HERE EITHER}\\\\
 	In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as
