@@ -82,6 +82,7 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
 
     # Create the residual vector we will use to hold the residual of the solves
     """ATTENTION: I HAVE GIVEN THIS THE TYPE OF ForwardDiff.DUAL WHILE EXPERIMENTING WITH REWRITING THE CODE. IT SEEMS TO WORK WHEN I CALL THE FUNCTION inplace_implicit_return_map_residual! WITH RESI_VEC AS DUAL, AND KINETIC VARIABLES AS DUAL."""
+    dΨ_val = zeros(ForwardDiff.Dual, (21))
     resi_vec = zeros(ForwardDiff.Dual, (21))
     # Create an additional control vector for the residual
     plastic_residual_stress_control_vector = vcat([false, false], stress_control_vector, [false])
@@ -102,10 +103,13 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
         #γ_e_new = new_state_variables[3:11]
         #κ_e_new = new_state_variables[12:20]
         #λ_new = new_state_variables[21]
-        @btime implicit_return_map($new_state_variables, $kinetic_variables, $trial_state_variables)
+        trial_state_dual = zeros(ForwardDiff.Dual, (21))
+        parameters = (dΨ_val, kinetic_variables, current_state_variables)
+        porosity_residual = zeros(ForwardDiff.Dual, (1))
+        @btime elastic_prediction_alt($new_state_variables, $dΨ_val, $kinetic_variables, $current_state_variables, $ε_t_dot)
         
-        println("new_state_variables = ", new_state_variables)
-        println("ε_t_dot = ", ε_t_dot)
+        #println("new_state_variables = ", new_state_variables)
+        #println("ε_t_dot = ", ε_t_dot)
         readline()
         current_state_variables = new_state_variables
         # Then check if correction required, and do it if necessary

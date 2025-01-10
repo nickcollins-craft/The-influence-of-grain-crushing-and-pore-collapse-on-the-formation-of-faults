@@ -117,6 +117,17 @@ function d²Ψ(state_variables)
 end
 
 
+"""TRYING TO SEE IF I CAN AUTODIFF Ψ WHILE NO LONGER CALLING THE STIFFNESS MATRIX FUNCTIONS. THIS IS TO TRY AND AVOID ALLOCATING THE STIFFNESS MATRICES EVERY TIME I CALL Ψ"""
+function Ψ_with_matrices(state_variables)
+    Ψ_val = (state_variables[2]^n_φ)*(0.5*(1 - θ_γ*state_variables[1])*((state_variables[3] + state_variables[7] + state_variables[11])^n_ε)*transpose(state_variables[3:11])*C_matrix*state_variables[3:11] + 0.5*(1 - θ_κ*state_variables[1])*(dmax^2)*((state_variables[3] + state_variables[7] + state_variables[11])^n_ε)*transpose(state_variables[12:20])*D_matrix*state_variables[12:20])
+    return Ψ_val
+end
+
+
+function dΨ_with_matrices!(dΨ_val, state_variables)
+    dΨ_val = ForwardDiff.gradient!(dΨ_val, Ψ_with_matrices, state_variables)
+end
+
 # ----------------------------------------------------------------------------------------------- #
 # ----- Now the functions that modify all the other variables in-place, depending on state  ----- #
 # ----------------------------------------------------------------------------------------------- #
@@ -168,8 +179,8 @@ end
 
 
 # Get the breakage energy from the energy potential
-function EB!(kinetic_variables, state_variables)
-    kinetic_variables[5] = -1*dΨ(state_variables)[1]
+function EB!(kinetic_variables, dΨ_val)
+    kinetic_variables[5] = -1*dΨ_val[1]
     # Put protection against nonsensical values
     if kinetic_variables[5] < 0.0
         kinetic_variables[5] = 0.0
@@ -180,14 +191,14 @@ end
 
 
 # Get τ from the energy potential
-function τ!(kinetic_variables, state_variables)
-    kinetic_variables[6:14] = dΨ(state_variables)[3:11] + state_variables[2]*(1 - kinetic_variables[4])*dΨ(state_variables)[2]*vectorised_I()
+function τ!(kinetic_variables, dΨ_val, state_variables)
+    kinetic_variables[6:14] = dΨ_val[3:11] + state_variables[2]*(1 - kinetic_variables[4])*dΨ_val[2]*vectorised_I()
 end
 
 
 # Get μ from the energy potential
-function μ!(kinetic_variables, state_variables)
-    kinetic_variables[15:23] = dΨ(state_variables)[12:20]
+function μ!(kinetic_variables, dΨ_val)
+    kinetic_variables[15:23] = dΨ_val[12:20]
 end
 
 
@@ -212,7 +223,7 @@ end
 
 
 function q!(kinetic_variables)
-    kinetic_variables[44] = sqrt(h1*dot(kinetic_variables[25:33], kinetic_variables[25:33]) + h2*dot(kinetic_variables[25:33], kinetic_variables[25:33][transpose_9x1]) + (1/kinetic_variables[1])^2*(h3*dot(kinetic_variables[35:43], kinetic_variables[35:43]) + h4*dot(kinetic_variables[35:43], kinetic_variables[35:43][transpose_9x1])))
+    kinetic_variables[44] = sqrt(h1*dot(kinetic_variables[25:33], kinetic_variables[25:33]) + h2*dot(kinetic_variables[25:33], kinetic_variables[25:33][transpose_9x1]) + (1/kinetic_variables[1]^2)*(h3*dot(kinetic_variables[35:43], kinetic_variables[35:43]) + h4*dot(kinetic_variables[35:43], kinetic_variables[35:43][transpose_9x1])))
 end
 
 
@@ -261,16 +272,16 @@ end
 
 
 # Write the kinetic variable update function
-function new_kinetic_variables!(kinetic_variables, state_variables)
+function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
     # We start by updating the internal length scale, the minimum and maximum solid fractions, and the relative solid fraction
     l_e!(kinetic_variables, state_variables)
     φmin!(kinetic_variables, state_variables)
     φMax!(kinetic_variables, state_variables)
     χ!(kinetic_variables, state_variables)
     # Entry 5 is the breakage energy, entries 6:15 are the stress components and entries 16:23 are the couple stress components
-    EB!(kinetic_variables, state_variables)
-    τ!(kinetic_variables, state_variables)
-    μ!(kinetic_variables, state_variables)
+    EB!(kinetic_variables, dΨ_val)
+    τ!(kinetic_variables, dΨ_val, state_variables)
+    μ!(kinetic_variables, dΨ_val)
     # Then, the mean stress is entry 24, and the deviatoric stress is entries 25:33
     p!(kinetic_variables)
     s!(kinetic_variables)
@@ -291,9 +302,14 @@ function new_kinetic_variables!(kinetic_variables, state_variables)
 end
 
 
-function φ_elastic_evolution_func(new_φ, arguments)
-    # First part of the arguments is the new state variables, second part is the current state variables
-    new_φ = new_φ*(1 - χ!(([arguments[1][1], new_φ])))*(ε_v_e(arguments[1][3:11]) - ε_v_e(arguments[2][3:11]))
+function φ_elastic_evolution_func(new_φ, parameters)
+    # First element of the parameters is gradient of Ψ, second element is the kinetic_variables, third is the new state variables and fourth is the current state variables.
+    # Insert the new φ into the new state variables
+    parameters[3][2] = new_φ
+    # Update the kinetic variables with the new state variables
+    new_kinetic_variables!(parameters[2], parameters[1], parameters[3])
+    # Calculate the new φ using the elastic porosity evolution equation
+    new_φ = arguments[2][2] + new_φ*(1 - parameters[1][4])*(ε_v_e(arguments[1][3:11]) - ε_v_e(arguments[2][3:11]))
     return new_φ
 end
 
@@ -316,33 +332,63 @@ function elastic_prediction(new_state_variables, current_state_variables, ε_t_d
 end
 
 
+# Write a function that evaluates the resdidual of the elastic porosity evolution equation
+function inplace_implicit_porosity_residual!(porosity_residual, new_φ, parameters)
+    # Insert the new φ into the new state variables (third element of the parameters)
+    parameters[3][2] = new_φ[1]
+    # Update the gradient of Ψ (first element of the parameters) with the new state variables
+    dΨ_with_matrices!(parameters[1], parameters[3])
+    # Update the kinetic variables (second element of the parameters) with the new state variables
+    new_kinetic_variables!(parameters[2], parameters[1], parameters[3])
+    # Calculate the residual of the elastic porosity evolution equation, using the new state variables, kinetic variables and the current state (fourth element of the parameters)
+    porosity_residual[1] = parameters[3][2] - parameters[4][2] - parameters[3][2]*(1 - parameters[2][4])*(parameters[3][3] + parameters[3][7] + parameters[3][11] - parameters[4][3] - parameters[4][7] - parameters[4][11])
+end
+
+
+# Write a function that makes the elastic prediction
+function elastic_prediction_alt(new_state, dΨ_val, kinetic_variables, current_state, ε_t_dot)
+    # Set the initial state to the current state and set λ = 0
+    new_state[1:20] = current_state[1:20]
+    new_state[21] = 0.0
+    # Increment the strains and curvatures by the strain rates
+    new_state[3:20] = current_state[3:20] + h_step*ε_t_dot
+    new_φ = zeros(ForwardDiff.Dual, (1))
+    # Run the elastic porosity evolution equation
+    prob = NonlinearProblem(inplace_implicit_porosity_residual!, new_φ, (dΨ_val, kinetic_variables, new_state, current_state))
+    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))))
+    return sol.u
+end
+
+
 # Write a function that evaluates the residual of the fully implicit problem in-place
 function inplace_implicit_return_map_residual!(residual, new_state, parameters)
-    # Update the kinetic variables (first element of the parameters) with the new state variables
-    new_kinetic_variables!(parameters[1], new_state)
-    # Calculate the residual of the fully implicit problem using the trial state (second element of the parameters)
-    residual[1] = new_state[1] - parameters[2][1] - h_step*new_state[21]*parameters[1][48]
-    residual[2] = new_state[2] - parameters[2][2] - h_step*new_state[21]*new_state[2]*parameters[1][4]*parameters[1][67]
-    residual[3:11] = new_state[3:11] - parameters[2][3:11] + h_step*new_state[21]*parameters[1][49:57]
-    residual[12:20] = new_state[12:20] - parameters[2][12:20] + h_step*new_state[21]*parameters[1][58:66]
-    residual[21] = parameters[1][46]
+    # Update the gradient of Ψ (first element of the parameters) with the new state variables
+    dΨ_with_matrices!(parameters[1], new_state)
+    # Update the kinetic variables (second element of the parameters) with the new state variables
+    new_kinetic_variables!(parameters[2], parameters[1], new_state)
+    # Calculate the residual of the fully implicit problem using the trial state (third element of the parameters)
+    residual[1] = new_state[1] - parameters[3][1] - h_step*new_state[21]*parameters[2][48]
+    residual[2] = new_state[2] - parameters[3][2] - h_step*new_state[21]*new_state[2]*parameters[2][4]*parameters[2][67]
+    residual[3:11] = new_state[3:11] - parameters[3][3:11] + h_step*new_state[21]*parameters[2][49:57]
+    residual[12:20] = new_state[12:20] - parameters[3][12:20] + h_step*new_state[21]*parameters[2][58:66]
+    residual[21] = parameters[2][46]
     return nothing
 end
 
 
 # Write a function that returns the solution from the fully implicit problem
-function implicit_return_map(new_state, kinetic_variables, trial_state)
+function implicit_return_map(new_state, dΨ_val, kinetic_variables, trial_state)
     # Set the initial state to the trial state, but with λ = 1
     new_state[1:20] = trial_state[1:20]
     new_state[21] = 1.0
-    prob = NonlinearProblem(inplace_implicit_return_map_residual!, eltype(kinetic_variables).(new_state), (kinetic_variables, trial_state))
+    prob = NonlinearProblem(inplace_implicit_return_map_residual!, eltype(kinetic_variables).(new_state), (dΨ_val, kinetic_variables, trial_state))
     sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))))
     return sol.u
 end
 
 
 # Write the one-step predictor-corrector algorithm
-function one_step_predictor_corrector(new_state_variables, current_state_variables, kinetic_variables, ε_t_dot)
+function one_step_predictor_corrector(new_state_variables, current_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
     # First, predict the elastic evolution
     trial_state_variables = elastic_prediction(new_state_variables, current_state_variables, ε_t_dot)
     # Check the yield surface
@@ -351,7 +397,7 @@ function one_step_predictor_corrector(new_state_variables, current_state_variabl
         new_state_variables = trial_state_variables
     else
         # If the yield surface is positive, we need to run the fully implicit return map
-        new_state_variables = implicit_return_map(new_state_variables, kinetic_variables, trial_state_variables)
+        new_state_variables = implicit_return_map(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables)
     end
     return new_state_variables
 end
