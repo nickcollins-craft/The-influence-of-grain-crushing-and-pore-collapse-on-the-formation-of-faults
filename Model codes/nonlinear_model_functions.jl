@@ -379,9 +379,7 @@ function inplace_implicit_porosity_residual_version_2!(porosity_residual, new_st
     # Get the allocating version of χ
     χ_val = χ_allocating(parameters[2], new_state)
     porosity_residual[:] = zeros(Float64, (21))
-    porosity_residual[1] = new_state[2] - parameters[3][2] - new_state[2]*(1 - χ_val)*(new_state[3] + new_state[7] + new_state[11] - parameters[3][3] - parameters[3][7] - parameters[3][11])
-    #println("porosity residual: ", porosity_residual)
-    #readline()
+    porosity_residual[2] = new_state[2] - parameters[3][2] - new_state[2]*(1 - χ_val)*(new_state[3] + new_state[7] + new_state[11] - parameters[3][3] - parameters[3][7] - parameters[3][11])
     return nothing
 end
 
@@ -402,10 +400,16 @@ end
 
 # Write a function that evaluates the residual of the fully implicit problem in-place
 function inplace_implicit_return_map_residual!(residual, new_state, parameters)
+    println("residual = ", residual)
+    println("new_state = ", new_state)
     # Update the gradient of Ψ (first element of the parameters) with the new state variables
     dΨ_with_matrices!(parameters[1], new_state)
+    #println("parameters[1] = ", parameters[1])
     # Update the kinetic variables (second element of the parameters) with the new state variables
-    new_kinetic_variables!(parameters[2], parameters[1], new_state)
+    #new_kinetic_variables!(parameters[2], parameters[1], new_state)
+    #println("parameters[2] = ", parameters[2])
+    #println("parameters[3] = ", parameters[3])
+    readline()
     # Calculate the residual of the fully implicit problem using the trial state (third element of the parameters)
     residual[1] = new_state[1] - parameters[3][1] - h_step*new_state[21]*parameters[2][48]
     residual[2] = new_state[2] - parameters[3][2] - h_step*new_state[21]*new_state[2]*parameters[2][4]*parameters[2][67]
@@ -421,7 +425,7 @@ function implicit_return_map(new_state, dΨ_val, kinetic_variables, trial_state)
     # Set the initial state to the trial state, but with λ = 1
     new_state[1:20] = trial_state[1:20]
     new_state[21] = 1.0
-    prob = NonlinearProblem(inplace_implicit_return_map_residual!, eltype(kinetic_variables).(new_state), (dΨ_val, kinetic_variables, trial_state))
+    prob = NonlinearProblem(inplace_implicit_return_map_residual!, new_state, (dΨ_val, kinetic_variables, trial_state))
     sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))))
     return sol.u
 end
@@ -430,12 +434,17 @@ end
 # Write the one-step predictor-corrector algorithm
 function one_step_predictor_corrector(new_state_variables, current_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
     # First, predict the elastic evolution
-    trial_state_variables = elastic_prediction(new_state_variables, current_state_variables, ε_t_dot)
+    trial_state_variables = elastic_prediction_alt_version_2(new_state_variables, dΨ_val, kinetic_variables, current_state_variables, ε_t_dot)
+    # Update the gradient of with the trial state variables
+    dΨ_with_matrices!(dΨ_val, trial_state_variables)
+    # Update the kinetic variables with the trial state variables
+    new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
     # Check the yield surface
     if kinetic_variables[46] < 0.0
         # If the yield surface is negative, we can return the trial state as the new state
         new_state_variables = trial_state_variables
     else
+        println("yield surface is positive")
         # If the yield surface is positive, we need to run the fully implicit return map
         new_state_variables = implicit_return_map(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables)
     end

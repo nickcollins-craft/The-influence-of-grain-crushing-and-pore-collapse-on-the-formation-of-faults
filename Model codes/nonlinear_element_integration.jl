@@ -1,4 +1,5 @@
 #=This file instantiates a particular loading protocol and solves the model equations for the given loading protocol, saves the results, then plots them=#
+using Revise
 using Plots
 using LaTeXStrings
 using FileIO
@@ -103,14 +104,8 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
         #γ_e_new = new_state_variables[3:11]
         #κ_e_new = new_state_variables[12:20]
         #λ_new = new_state_variables[21]
-        trial_state_dual = zeros(ForwardDiff.Dual, (21))
-        new_state_variables = zeros(Float64, (21))#zeros(ForwardDiff.Dual{Nothing, Float64, 0}, (21))
-        current_state_variables_dual = zeros(ForwardDiff.Dual{Nothing, Float64, 0}, (21))
-        parameters = (dΨ_val, kinetic_variables, new_state_variables, current_state_variables_dual)
-        @btime elastic_prediction_alt_version_2($new_state_variables, $dΨ_val, $kinetic_variables, $current_state_variables, $ε_t_dot)
-        
-        #println("new_state_variables = ", new_state_variables)
-        #println("ε_t_dot = ", ε_t_dot)
+        new_state_variables = one_step_predictor_corrector(new_state_variables, current_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
+        println("new_state_variables = ", new_state_variables)
         readline()
         current_state_variables = new_state_variables
         # Then check if correction required, and do it if necessary
@@ -203,12 +198,12 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
 
 
         # Save everything
-        τ_vals[:, time_step] = τ_from_Ψ(current_state_variables)#τ(B, φ, γ_e, κ_e)
-        μ_vals[:, time_step] = μ_from_Ψ(current_state_variables)#μ(B, φ, γ_e, κ_e)
-        γ_e_vals[:, time_step] = current_state_variables[3:11]
-        γ_e_v_vals[time_step] = ε_v_e(current_state_variables[3:11])
-        κ_e_vals[:, time_step] = current_state_variables[12:20]
-        y_vals[time_step] = y_from_state(current_state_variables)#y(B, φ, γ_e, κ_e)
+        #τ_vals[:, time_step] = τ_from_Ψ(current_state_variables)#τ(B, φ, γ_e, κ_e)
+        #μ_vals[:, time_step] = μ_from_Ψ(current_state_variables)#μ(B, φ, γ_e, κ_e)
+        #γ_e_vals[:, time_step] = current_state_variables[3:11]
+        #γ_e_v_vals[time_step] = ε_v_e(current_state_variables[3:11])
+        #κ_e_vals[:, time_step] = current_state_variables[12:20]
+        #y_vals[time_step] = y_from_state(current_state_variables)#y(B, φ, γ_e, κ_e)
         #γ_e_dot_vals[:, time_step] = γ_e_dot
         #γ_p_dot_vals[:, time_step] = γ_p_dot_val
         #γ_t_dot_vals[:, time_step] = γ_t_dot
@@ -219,21 +214,21 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
         #κ_t_dot_vals[:, time_step] = κ_t_dot
         #κ_p_acc_vals[:, time_step] = κ_p_accumulated
         #κ_t_acc_vals[:, time_step] = κ_t_accumulated
-        p_vals[time_step] = p_from_state(current_state_variables)#p(B, φ, γ_e, κ_e)
-        q_vals[time_step] = q_from_state(current_state_variables)#q(B, φ, γ_e, κ_e)
-        B_vals[time_step] = current_state_variables[1]
+        #p_vals[time_step] = p_from_state(current_state_variables)#p(B, φ, γ_e, κ_e)
+        #q_vals[time_step] = q_from_state(current_state_variables)#q(B, φ, γ_e, κ_e)
+        #B_vals[time_step] = current_state_variables[1]
         #B_dot_vals[time_step] = B_dot_val
-        φ_vals[time_step] = current_state_variables[2]
-        χ_vals[time_step] = χ_from_state(current_state_variables)#χ(B, φ)
-        F_vals[time_step] = F_from_state(current_state_variables)#F(B, φ, γ_e, κ_e)
-        EB_vals[time_step] = EB_from_Ψ(current_state_variables)#EB(φ, γ_e, κ_e)
-        ω_vals[time_step] = ω_from_state(current_state_variables)#ω(B, φ, γ_e, κ_e)
-        λ_vals[time_step] = current_state_variables[21]
+        #φ_vals[time_step] = current_state_variables[2]
+        #χ_vals[time_step] = χ_from_state(current_state_variables)#χ(B, φ)
+        #F_vals[time_step] = F_from_state(current_state_variables)#F(B, φ, γ_e, κ_e)
+        #EB_vals[time_step] = EB_from_Ψ(current_state_variables)#EB(φ, γ_e, κ_e)
+        #ω_vals[time_step] = ω_from_state(current_state_variables)#ω(B, φ, γ_e, κ_e)
+        #λ_vals[time_step] = current_state_variables[21]
         #φ_dot_vals[time_step] = φ_dot_val
         #φ_e_dot_vals[time_step] = φ_e_dot_val
         #φ_p_dot_vals[time_step] = φ_p_dot_val
-        I_vals[:, :, time_step] = (π/60)*current_state_variables[2]*(1 - θ_I*current_state_variables[1])*ρ_s*(dmax^5)*I(3)
-        ρ_vals[time_step] = current_state_variables[2]*ρ_s
+        #I_vals[:, :, time_step] = (π/60)*current_state_variables[2]*(1 - θ_I*current_state_variables[1])*ρ_s*(dmax^5)*I(3)
+        #ρ_vals[time_step] = current_state_variables[2]*ρ_s
         #Eep_vals[:, :, time_step] = Eep
         #Fep_vals[:, :, time_step] = Fep
         #Kep_vals[:, :, time_step] = Kep
