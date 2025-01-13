@@ -82,7 +82,7 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
 
     # Create the residual vector we will use to hold the residual of the solves
     """ATTENTION: I HAVE GIVEN THIS THE TYPE OF ForwardDiff.DUAL WHILE EXPERIMENTING WITH REWRITING THE CODE. IT SEEMS TO WORK WHEN I CALL THE FUNCTION inplace_implicit_return_map_residual! WITH RESI_VEC AS DUAL, AND KINETIC VARIABLES AS DUAL."""
-    dΨ_val = zeros(ForwardDiff.Dual, (21))
+    dΨ_val = zeros(Float64, (21))#zeros(ForwardDiff.Dual{Nothing, Float64, 0}, (21))
     resi_vec = zeros(ForwardDiff.Dual, (21))
     # Create an additional control vector for the residual
     plastic_residual_stress_control_vector = vcat([false, false], stress_control_vector, [false])
@@ -93,7 +93,7 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
     corrected_state = zeros(Float64, (21))
     # Construct the kinetic variables vector
     """ATTENTION: I HAVE GIVEN THIS THE TYPE OF ForwardDiff.DUAL, WHILE EXPERIMENTING WITH REWRITING THE CODE. IT SEEMS TO WORK WHEN I CALL THE FUNCTION implicit_return_map WITH KINETIC VARIABLES AS DUAL. IN THIS CASE I DON'T THINK THE FUNCTION NEEDS TO KNOW ANYTHING ABOUT THE TYPE OF THE RESIDUAL VECTOR (I.E. IT ALLOCATES IT ITSELF). HOWEVER, IT IS POSSIBLE (PROBABLE?) THAT THE CORRECT THING TO DO IS NOT HAVE THE KINETIC VARIABLES AS DUAL, BUT INSTEAD TO USE GET_TMP FROM PreallocationTools.jl. THIS HAS NOT BEEN TESTED YET."""
-    kinetic_variables = zeros(ForwardDiff.Dual, (67))
+    kinetic_variables = zeros(Float64, (67))#zeros(ForwardDiff.Dual{Nothing, Float64, 0}, (67))
     for time_step in ProgressBar(1:n_timesteps + 1)
         # Apply the predictor-corrector method
         #new_state_variables, ε_t_dot = implicit_return_map_stress_control_wrapper_function(new_state_variables, current_state_variables, ε_t_dot, #stress_control_vector, σ_dot)
@@ -104,9 +104,10 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
         #κ_e_new = new_state_variables[12:20]
         #λ_new = new_state_variables[21]
         trial_state_dual = zeros(ForwardDiff.Dual, (21))
-        parameters = (dΨ_val, kinetic_variables, current_state_variables)
-        porosity_residual = zeros(ForwardDiff.Dual, (1))
-        @btime elastic_prediction_alt($new_state_variables, $dΨ_val, $kinetic_variables, $current_state_variables, $ε_t_dot)
+        new_state_variables = zeros(Float64, (21))#zeros(ForwardDiff.Dual{Nothing, Float64, 0}, (21))
+        current_state_variables_dual = zeros(ForwardDiff.Dual{Nothing, Float64, 0}, (21))
+        parameters = (dΨ_val, kinetic_variables, new_state_variables, current_state_variables_dual)
+        @btime elastic_prediction_alt_version_2($new_state_variables, $dΨ_val, $kinetic_variables, $current_state_variables, $ε_t_dot)
         
         #println("new_state_variables = ", new_state_variables)
         #println("ε_t_dot = ", ε_t_dot)

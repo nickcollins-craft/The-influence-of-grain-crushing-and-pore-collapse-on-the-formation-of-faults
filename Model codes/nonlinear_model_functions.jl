@@ -178,6 +178,19 @@ function χ!(kinetic_variables, state_variables)
 end
 
 
+# Write an allocating version of χ
+function χ_allocating(kinetic_variables, state_variables)
+    if state_variables[1] == 1.0
+        """NEED TO CHECK THIS ONE USING L'HÔPITAL'S RULE"""
+        # In this case, the solid fraction is 1, so we should not be able to compact anymore, but can still dilate, so we want χ = 1
+        χ_val = 1.0
+    else
+        χ_val = (state_variables[2] - kinetic_variables[2])/(kinetic_variables[3] - kinetic_variables[2])
+    end
+    return χ_val
+end
+
+
 # Get the breakage energy from the energy potential
 function EB!(kinetic_variables, dΨ_val)
     kinetic_variables[5] = -1*dΨ_val[1]
@@ -335,13 +348,14 @@ end
 # Write a function that evaluates the resdidual of the elastic porosity evolution equation
 function inplace_implicit_porosity_residual!(porosity_residual, new_φ, parameters)
     # Insert the new φ into the new state variables (third element of the parameters)
-    parameters[3][2] = new_φ[1]
+    #parameters[3][2] = new_φ[1]
     # Update the gradient of Ψ (first element of the parameters) with the new state variables
     dΨ_with_matrices!(parameters[1], parameters[3])
     # Update the kinetic variables (second element of the parameters) with the new state variables
     new_kinetic_variables!(parameters[2], parameters[1], parameters[3])
     # Calculate the residual of the elastic porosity evolution equation, using the new state variables, kinetic variables and the current state (fourth element of the parameters)
-    porosity_residual[1] = parameters[3][2] - parameters[4][2] - parameters[3][2]*(1 - parameters[2][4])*(parameters[3][3] + parameters[3][7] + parameters[3][11] - parameters[4][3] - parameters[4][7] - parameters[4][11])
+    porosity_residual[1] = new_φ[1] - parameters[4][2] - new_φ[1]*(1 - parameters[2][4])*(parameters[3][3] + parameters[3][7] + parameters[3][11] - parameters[4][3] - parameters[4][7] - parameters[4][11])
+    return nothing
 end
 
 
@@ -352,9 +366,35 @@ function elastic_prediction_alt(new_state, dΨ_val, kinetic_variables, current_s
     new_state[21] = 0.0
     # Increment the strains and curvatures by the strain rates
     new_state[3:20] = current_state[3:20] + h_step*ε_t_dot
-    new_φ = zeros(ForwardDiff.Dual, (1))
+    new_φ = zeros(Float64, (1))  # Ensure new_φ is of the same type as new_state
     # Run the elastic porosity evolution equation
-    prob = NonlinearProblem(inplace_implicit_porosity_residual!, new_φ, (dΨ_val, kinetic_variables, new_state, current_state))
+    prob = NonlinearProblem(inplace_implicit_porosity_residual!,  new_φ, (dΨ_val, kinetic_variables, new_state, current_state))
+    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))))
+    return sol.u
+end
+
+
+# Write a function that evaluates the resdidual of the elastic porosity evolution equation
+function inplace_implicit_porosity_residual_version_2!(porosity_residual, new_state, parameters)
+    # Get the allocating version of χ
+    χ_val = χ_allocating(parameters[2], new_state)
+    porosity_residual[:] = zeros(Float64, (21))
+    porosity_residual[1] = new_state[2] - parameters[3][2] - new_state[2]*(1 - χ_val)*(new_state[3] + new_state[7] + new_state[11] - parameters[3][3] - parameters[3][7] - parameters[3][11])
+    #println("porosity residual: ", porosity_residual)
+    #readline()
+    return nothing
+end
+
+
+# Write a function that makes the elastic prediction
+function elastic_prediction_alt_version_2(new_state, dΨ_val, kinetic_variables, current_state, ε_t_dot)
+    # Set the initial state to the current state and set λ = 0
+    new_state[1:20] = current_state[1:20]
+    new_state[21] = 0.0
+    # Increment the strains and curvatures by the strain rates
+    new_state[3:20] = current_state[3:20] + h_step*ε_t_dot
+    # Run the elastic porosity evolution equation
+    prob = NonlinearProblem(inplace_implicit_porosity_residual_version_2!,  new_state, (dΨ_val, kinetic_variables, current_state))
     sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))))
     return sol.u
 end
