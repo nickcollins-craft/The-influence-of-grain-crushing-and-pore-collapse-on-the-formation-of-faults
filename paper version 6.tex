@@ -632,7 +632,7 @@ In any case, the problem we wish to solve is
 		0\\
 		0\\
 		0\\
-	\end{bmatrix}
+	\end{bmatrix}.
 \end{equation}
 \textcolor{blue}{OK THIS SEEMS TO WORK, AT LEAST UNDER STRAIN-CONTROL}\\
 Here is a list of the kinematic\_variable vector entries, so I can keep it straight:\\
@@ -654,44 +654,69 @@ $[47] = \omega$\\
 $[48] = \frac{\partial y_{\Phi}}{\partial E_{B}}$\\
 $[49:57] = \frac{\partial y_{\Phi}}{\partial\tau_{ij}}$\\
 $[58:66] = \frac{\partial y_{\Phi}}{\partial\mu_{ij}}$\\
-$[67] = \varepsilon_{v}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)$
+$[67] = \varepsilon_{v}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)$\\\\
+\textcolor{blue}{OK I AM GOING TO TRY WRITING A RETURN-MAPPING FOR STRESS-CONTROL LIKE IN ABOVE}\\
+In the case of some entries being under stress control, the problem we wish to solve is
+\begin{equation}
+	\label{eq:pure_implicit_return_mapping_stress_control}
+	\begin{bmatrix}
+		B^{(\mathsf{n}+1)}-B^{\mathsf{trial}}-(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n}+1)}\\
+		\phi^{(\mathsf{n}+1)}-\phi^{(\mathsf{trial})}-(\Delta\lambda)^{(\mathsf{n}+1)}\phi^{(\mathsf{n}+1)}\chi^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)_{\varepsilon_{v}}^{(\mathsf{n}+1)}\\
+		\textsf{strain-controlled}\begin{cases}
+			{\gamma_{ij}^{e}}^{(\mathsf{n}+1)}-{\gamma_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)^{(\mathsf{n}+1)}\\
+			{\kappa_{ij}^{e}}^{(\mathsf{n}+1)}-{\kappa_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\mathsf{n}+1)}\end{cases}\\
+		\textsf{stress-controlled}\begin{cases}
+			\tau_{ij}^{(\mathsf{n}+1)}-\tau_{ij}^{(\mathsf{n})}-\Delta t^{(\mathsf{n}+1)}\dot{\tau}_{ij}^{(\mathsf{n}+1)}\\
+			\mu_{ij}^{(\mathsf{n}+1)}-\mu_{ij}^{(\mathsf{n})}-\Delta t^{(\mathsf{n}+1)}\dot{\mu}_{ij}^{(\mathsf{n}+1)}\end{cases}\\
+		y^{(\mathsf{n}+1)}
+	\end{bmatrix}=\begin{bmatrix}
+		0\\
+		0\\
+		\textsf{strain-controlled}\begin{cases}0\\
+		0\end{cases}\\
+	\textsf{stress-controlled}\begin{cases}0\\
+		0\end{cases}\\
+		0\\
+	\end{bmatrix},
+\end{equation}
+where by the grouping of stress-controlled and strain-controlled we mean where a given entry is subject to a stress/couple-stress rate or a strain/curvature rate. The strains in the stress-controlled entries still contribute to the value of $\frac{\partial y_{\Phi}}{\partial\tau_{ij}}$ (similar for the curvatures and couple-stresses), but do not have to fulfil the strain balance, and \textit{vice versa}. As an example, for a system where a constant confining stress is applied on the $\tau_{11}$ entry, but all other entries are strain-controlled, we must strictly have $\tau_{11}^{(\mathsf{n}+1)}-\tau_{11}^{(\mathsf{n})}-\Delta t^{(\mathsf{n}+1)}\dot{\tau}_{11}^{(\mathsf{n}+1)}=0$ but ${\gamma_{11}^{e}}^{(\mathsf{n}+1)}-{\gamma_{11}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{11}}\right)^{(\mathsf{n}+1)}\neq0$ (in general, it may incidentally be equal to zero).
 \section{Linear stability analysis}\label{sec:linear_stability_analysis}
-	\textcolor{blue}{I HAVEN'T TOUCHED ANYTHING BELOW HERE EITHER}\\\\
-	In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as
-	\begin{align}
-		u_{i}(x_{j}, t)&=u_{i}^{0}(x_{j}, t)+\tilde{u}_{i}(x_{j}, t), \label{eq:u_perturbation}\\
-		\omega^{c}_{i}(x_{j}, t)&={\omega^{c}}^{0}_{i}(x_{j}, t)+\tilde{\omega}^{c}_{i}(x_{j}, t), \label{eq:omega_perturbation}
-	\end{align}
-	where the 0 superscript indicates the homogeneous solution and tilde the perturbation of the fields. In order to linearise the system, we assume that the perturbations follow the incremental constitutive relationship in \eqref{eq:incremental_constitutive_partial_tensors}.\\\\
-	Recalling \eqref{eq:momentum_balance_and_boundary_conditions}, the momentum balance equations of the Cosserat continuum are given by
-	\notencc{Here downwards needs to be reworked in light of change to solid fraction etc, don't need to redefine terms.}
-	\begin{align}
-		\tau_{ij,j}-f_{i}-\rho\ddot{u}_{i}=0,\label{eq:linear_momentum_balance}\\
-		\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-b_{i}-I\ddot{\omega}_{i}=0\label{eq:angular_momentum_balance},
-	\end{align}
-	where $\rho$ is the mass density and $I$ is the rotational moment of inertia of the RVE, which we have assumed is isotropic. As we assume the density of the grains remains constant, but the solid fraction of the RVE can change, the expression for the density is
-	\begin{equation}
-		\rho=(1-\phi)\rho_{s},\label{eq:rho_expression}
-	\end{equation}
-	where $\rho_{s}$ is the mass density of the grains \citep{Vardoulakis1995}. We apply this expression for the density of the RVE to the expression for $I$ that was derived via an inertial upscaling in \citet{Collins-Craft2020}, which we adopt (in the three dimensional case) here:
-	\begin{equation}
-		I=\frac{\pi}{60}(1-\phi)(1-\theta_{I}B)\rho_{s}{d_{\textrm{Max}}}^{5}. \label{eq:I_def}
-	\end{equation}
-	The governing equations \eqref{eq:linear_momentum_balance} and \eqref{eq:angular_momentum_balance} are satisfied by the full kinematic fields, as well as the homogeneous solution. Thus, by subtraction they must also be satisfied by the perturbation terms. We assume the body forces do not experience any perturbation and so do not appear in the perturbative part of the balance equations. \notencc{Is this a reasonable thing to say to remove these from consideration in the below equations?} Hence, we may insert the incremental constitutive relationships \eqref{eq:incremental_constitutive_partial_tensors} and the definitions of the strain and curvature rates \eqref{eq:compact_strain_rate} and \eqref{eq:compact_curvature_rate} into \eqref{eq:linear_momentum_balance} and \eqref{eq:angular_momentum_balance} to obtain
-	\begin{align}
-		E_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+F_{ijkl}^{ep}\tilde{\omega}^{c}_{k,lj}-\rho\ddot{\tilde{u}}_{i}&=0,\label{unsolved_momentum}\\ 
-		K_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+M_{ijkl}^{ep}\tilde{\omega}^{c}_{k, lj}-\epsilon_{ijk}\left(E_{jklo}^{ep}\left(\tilde{u}_{l,o}+\epsilon_{lor}\tilde{\omega}^{c}_{r}\right)+F_{jklo}^{ep}\tilde{\omega}^{c}_{l,o}\right)-I_{ij}\ddot{\tilde{\omega}}^{c}_{j}&=0. \label{unsolved_rotation_momentum}
-	\end{align}
-	This results in a set of 6 equations with 6 unknowns, $\tilde{u}_{j}$ and $\tilde{\omega}^{c}_{j}$, that admits solutions of the form:
-	\begin{align}
-		U_{i}^{\star}(x_{j},t)&=\bar{U}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda} x_{j}n_{j}}, \label{solution_u_time_space}\\
-		\Omega_{i}^{\star}(x_{j},t)&=\bar{\Omega}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda}x_{j}n_{j}}, \label{solution_omega_time_space}
-	\end{align}
-	where $\bar{U}_{i}$ and $\bar{\Omega}_{i}$ are the components of the vectors of coefficients, $\beta$ is the (potentially complex-valued) Lyapunov exponent, $\rm{i}^{2}=-1$ defines the imaginary unit, $\Lambda$ is the perturbation wavelength, $n_{j}$ the components of the polarisation vector and $U_{i}^{\star}(x_{j},t)$ and $\Omega_{i}^{\star}(x_{j},t)$ are the components of the vectors that contain the unknown perturbation fields.\\\\
-	We may insert \eqref{solution_u_time_space} and \eqref{solution_omega_time_space} into \eqref{unsolved_momentum} and \eqref{unsolved_rotation_momentum} to obtain two sets of equations that may be re-written in terms of a matrix acting on the coefficient vectors $\bar{U}_{i}$ and $\bar{\Omega}_{i}$. The existence of non-trivial solutions implies that the matrix is singular. If $\Re(\beta)<0$, the homogeneous system is stable as the perturbation dissipates with time. If $\Re(\beta)>0$, the perturbation grows in time and localisation takes place. Hence, a bifurcation from the unstable homogeneous system to a stable perturbation-dominated system occurs. If $\Re(\beta)>0$ and $\Im(\beta)\neq0$, travelling instabilities may appear (see \citet{Stathas2023}). If $\Re(\beta)=0$, we cannot draw any conclusions.\\\\
-	Given a particular set of state variables describing the system, we search over a range of wavelengths $\Lambda$ and orientations $n_{j}$ to find the largest value of real positive $\beta$, corresponding to the fastest growing perturbation. The wavelength at which this occurs is denoted $\Lambda_{\textrm{Max}}$, which we interpret as twice the width of the shear band.\\\\
-	\textcolor{blue}{INSERT FORMALISATION OF THE OPTIMISATION PROBLEM WE SOLVE HERE.}\\\\
-	Numerically, we perform the optimisation using the NLopt software package \citep{NLopt} in the Julia programming language \citep{Bezanson2017}, in particular using the gradient-free Nelder--Mead algorithm \citep{Nelder1965}\notencc{This may change, in particular I may end up autodiffing these, but for the time being this works sufficiently}, other than in the case of the general problem (where we do not presuppose any simplifications on the orientation of the shear band), in which case we use the COBYLA algorithm \citep{Powell1994,Powell1998} \notencc{Again, subject to change, also I haven't actually used the fully general code for any of the simulations I did (which may be wrong, depending on your feedback)} (which is also gradient-free) to enforce the constraint that ${n_{1}}^{2}+{n_{2}}^{2}+{n_{3}}^{2}=1$. We allow the algorithm to make 25 iterations, to have a tolerance in the objective function of $1\times10^{-11}$ and a tolerance in the optimisation variables of $1\times10^{-5}$\notencc{I'm not sure that these two tolerances can be jointly satisfied (i.e. it may just take the looser one), I will investigate}\\\\
-	Finally, we emphasise that this analysis is only strictly valid up to and including the moment of localisation, as we are assuming a bifurcation from a homogeneous state, and once the shear band appears this is no longer the case. However, the results can be taken as indicative of the expected future behaviour of the system, as the shear band system is still relatively close to the homogeneous system in the state-space.
-	\printbibliography
+\textcolor{blue}{I HAVEN'T TOUCHED ANYTHING BELOW HERE EITHER}\\\\
+In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as
+\begin{align}
+	u_{i}(x_{j}, t)&=u_{i}^{0}(x_{j}, t)+\tilde{u}_{i}(x_{j}, t), \label{eq:u_perturbation}\\
+	\omega^{c}_{i}(x_{j}, t)&={\omega^{c}}^{0}_{i}(x_{j}, t)+\tilde{\omega}^{c}_{i}(x_{j}, t), \label{eq:omega_perturbation}
+\end{align}
+where the 0 superscript indicates the homogeneous solution and tilde the perturbation of the fields. In order to linearise the system, we assume that the perturbations follow the incremental constitutive relationship in \eqref{eq:incremental_constitutive_partial_tensors}.\\\\
+Recalling \eqref{eq:momentum_balance_and_boundary_conditions}, the momentum balance equations of the Cosserat continuum are given by
+\notencc{Here downwards needs to be reworked in light of change to solid fraction etc, don't need to redefine terms.}
+\begin{align}
+	\tau_{ij,j}-f_{i}-\rho\ddot{u}_{i}=0,\label{eq:linear_momentum_balance}\\
+	\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-b_{i}-I\ddot{\omega}_{i}=0\label{eq:angular_momentum_balance},
+\end{align}
+where $\rho$ is the mass density and $I$ is the rotational moment of inertia of the RVE, which we have assumed is isotropic. As we assume the density of the grains remains constant, but the solid fraction of the RVE can change, the expression for the density is
+\begin{equation}
+	\rho=(1-\phi)\rho_{s},\label{eq:rho_expression}
+\end{equation}
+where $\rho_{s}$ is the mass density of the grains \citep{Vardoulakis1995}. We apply this expression for the density of the RVE to the expression for $I$ that was derived via an inertial upscaling in \citet{Collins-Craft2020}, which we adopt (in the three dimensional case) here:
+\begin{equation}
+	I=\frac{\pi}{60}(1-\phi)(1-\theta_{I}B)\rho_{s}{d_{\textrm{Max}}}^{5}. \label{eq:I_def}
+\end{equation}
+The governing equations \eqref{eq:linear_momentum_balance} and \eqref{eq:angular_momentum_balance} are satisfied by the full kinematic fields, as well as the homogeneous solution. Thus, by subtraction they must also be satisfied by the perturbation terms. We assume the body forces do not experience any perturbation and so do not appear in the perturbative part of the balance equations. \notencc{Is this a reasonable thing to say to remove these from consideration in the below equations?} Hence, we may insert the incremental constitutive relationships \eqref{eq:incremental_constitutive_partial_tensors} and the definitions of the strain and curvature rates \eqref{eq:compact_strain_rate} and \eqref{eq:compact_curvature_rate} into \eqref{eq:linear_momentum_balance} and \eqref{eq:angular_momentum_balance} to obtain
+\begin{align}
+	E_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+F_{ijkl}^{ep}\tilde{\omega}^{c}_{k,lj}-\rho\ddot{\tilde{u}}_{i}&=0,\label{unsolved_momentum}\\ 
+	K_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+M_{ijkl}^{ep}\tilde{\omega}^{c}_{k, lj}-\epsilon_{ijk}\left(E_{jklo}^{ep}\left(\tilde{u}_{l,o}+\epsilon_{lor}\tilde{\omega}^{c}_{r}\right)+F_{jklo}^{ep}\tilde{\omega}^{c}_{l,o}\right)-I_{ij}\ddot{\tilde{\omega}}^{c}_{j}&=0. \label{unsolved_rotation_momentum}
+\end{align}
+This results in a set of 6 equations with 6 unknowns, $\tilde{u}_{j}$ and $\tilde{\omega}^{c}_{j}$, that admits solutions of the form:
+\begin{align}
+	U_{i}^{\star}(x_{j},t)&=\bar{U}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda} x_{j}n_{j}}, \label{solution_u_time_space}\\
+	\Omega_{i}^{\star}(x_{j},t)&=\bar{\Omega}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda}x_{j}n_{j}}, \label{solution_omega_time_space}
+\end{align}
+where $\bar{U}_{i}$ and $\bar{\Omega}_{i}$ are the components of the vectors of coefficients, $\beta$ is the (potentially complex-valued) Lyapunov exponent, $\rm{i}^{2}=-1$ defines the imaginary unit, $\Lambda$ is the perturbation wavelength, $n_{j}$ the components of the polarisation vector and $U_{i}^{\star}(x_{j},t)$ and $\Omega_{i}^{\star}(x_{j},t)$ are the components of the vectors that contain the unknown perturbation fields.\\\\
+We may insert \eqref{solution_u_time_space} and \eqref{solution_omega_time_space} into \eqref{unsolved_momentum} and \eqref{unsolved_rotation_momentum} to obtain two sets of equations that may be re-written in terms of a matrix acting on the coefficient vectors $\bar{U}_{i}$ and $\bar{\Omega}_{i}$. The existence of non-trivial solutions implies that the matrix is singular. If $\Re(\beta)<0$, the homogeneous system is stable as the perturbation dissipates with time. If $\Re(\beta)>0$, the perturbation grows in time and localisation takes place. Hence, a bifurcation from the unstable homogeneous system to a stable perturbation-dominated system occurs. If $\Re(\beta)>0$ and $\Im(\beta)\neq0$, travelling instabilities may appear (see \citet{Stathas2023}). If $\Re(\beta)=0$, we cannot draw any conclusions.\\\\
+Given a particular set of state variables describing the system, we search over a range of wavelengths $\Lambda$ and orientations $n_{j}$ to find the largest value of real positive $\beta$, corresponding to the fastest growing perturbation. The wavelength at which this occurs is denoted $\Lambda_{\textrm{Max}}$, which we interpret as twice the width of the shear band.\\\\
+\textcolor{blue}{INSERT FORMALISATION OF THE OPTIMISATION PROBLEM WE SOLVE HERE.}\\\\
+Numerically, we perform the optimisation using the NLopt software package \citep{NLopt} in the Julia programming language \citep{Bezanson2017}, in particular using the gradient-free Nelder--Mead algorithm \citep{Nelder1965}\notencc{This may change, in particular I may end up autodiffing these, but for the time being this works sufficiently}, other than in the case of the general problem (where we do not presuppose any simplifications on the orientation of the shear band), in which case we use the COBYLA algorithm \citep{Powell1994,Powell1998} \notencc{Again, subject to change, also I haven't actually used the fully general code for any of the simulations I did (which may be wrong, depending on your feedback)} (which is also gradient-free) to enforce the constraint that ${n_{1}}^{2}+{n_{2}}^{2}+{n_{3}}^{2}=1$. We allow the algorithm to make 25 iterations, to have a tolerance in the objective function of $1\times10^{-11}$ and a tolerance in the optimisation variables of $1\times10^{-5}$\notencc{I'm not sure that these two tolerances can be jointly satisfied (i.e. it may just take the looser one), I will investigate}\\\\
+Finally, we emphasise that this analysis is only strictly valid up to and including the moment of localisation, as we are assuming a bifurcation from a homogeneous state, and once the shear band appears this is no longer the case. However, the results can be taken as indicative of the expected future behaviour of the system, as the shear band system is still relatively close to the homogeneous system in the state-space.
+\printbibliography
 \end{document}

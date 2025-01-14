@@ -450,14 +450,47 @@ function one_step_predictor_corrector(new_state_variables, current_state_variabl
 end
 
 
+# Write a function that gets the residual of the elastic problem under stress control
+function inplace_implicit_porosity_and_stress_residual(porosity_residual, new_state, parameters)
+    # Parameters contains the gradient of Ψ, the kinetic variables, the current_state, the stress control vector, the stress at the previous time step and the stress rate
+    # Try using preallocation tools to get the right types
+    dΨ_from_preallocation = get_tmp(parameters[1], new_state)
+    kinetic_variables_from_preallocation = get_tmp(parameters[2], new_state)
+    # Update the gradient of Ψ with the new state variables
+    dΨ_with_matrices!(dΨ_from_preallocation, new_state)
+    # Update the kinetic variables with the new state variables
+    new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state)
+    # Calculate the residual of the elastic porosity evolution equation
+    porosity_residual[:] = zeros(Float64, (21))
+    porosity_residual[2] = new_state[2] - parameters[3][2] - new_state[2]*(1 - kinetic_variables_from_preallocation[4])*(new_state[3] + new_state[7] + new_state[11] - parameters[3][3] - parameters[3][7] - parameters[3][11])
+    # Calculate the residual of the stress-controlled entries
+    porosity_residual[3:20][parameters[4]] = kinetic_variables_from_preallocation[6:23][parameters[4]] - parameters[5][parameters[4]] - h_step*parameters[6][parameters[4]]
+    return nothing
+end
+
+
+# Write a function that makes the elastic prediction under stress control
+function elastic_prediction_alt_version_2(new_state, dΨ_val, kinetic_variables, current_state, ε_t_dot, stress_control_vector, σ_dot, σ_at_previous_time_step)
+    # Set the initial state to the current state and set λ = 0
+    new_state[1:20] = current_state[1:20]
+    new_state[21] = 0.0
+    # Increment the strains and curvatures by the strain rates
+    new_state[3:20] = current_state[3:20] + h_step*ε_t_dot
+    # Run the elastic porosity evolution equation
+    prob = NonlinearProblem(inplace_implicit_porosity_residual_version_2!,  new_state, (DiffCache(dΨ_val), DiffCache(kinetic_variables), current_state, stress_control_vector, σ_at_previous_time_step, σ_dot))
+    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))))
+    return sol.u
+end
+
+
 # Write a function that returns a residual of the stress-controlled entries after the fully implicit return map
-function implicit_return_map_stress_residual(stress_entries, new_state, current_state, new_kinetic_variables, current_kinetic_variables, ε_t_dot, stress_control_vector, σ_dot)
+function implicit_return_map_stress_residual(stress_entries, new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_dot, σ_at_previous_time_step)
     # Insert the stress-controlled entries into the ε_t_dot vector
     ε_t_dot[stress_control_vector] = stress_entries
     # Run the predictor-corrector algorithm
-    new_state = one_step_predictor_corrector(new_state, current_state, new_kinetic_variables, ε_t_dot)
+    new_state_variables = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
     # Calculate the stress rate residual
-    σ_residual_full = σ_from_Ψ(new_kinetic_variables, new_state) - σ_from_Ψ(current_kinetic_variables, current_state) - h_step*σ_dot
+    σ_residual_full = kinetic_variables[6:23] - σ_at_previous_time_step - h_step*σ_dot
     # Get the norm of the stress-controlled entries
     residual = norm(σ_residual_full[stress_control_vector])
     return residual
@@ -465,10 +498,10 @@ end
 
 
 # Write a function that can be used for stress-control. 
-function implicit_return_map_stress_control_wrapper_function(new_state, current_state, new_kinetic_variables, current_kinetic_variables, ε_t_dot, stress_control_vector, σ_dot)
+function implicit_return_map_stress_control_wrapper_function(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_dot, σ_at_previous_time_step)
     if sum(stress_control_vector) == 0
         # If the stress control vector is all false, we can directly apply the one-step predictor-corrector algorithm
-        new_state = one_step_predictor_corrector(new_state, current_state, new_kinetic_variables, ε_t_dot)
+        new_state_variables = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
     else
         # In the case of stress control, we need to use optimisation to find the strain rates thtat satisfy the stress rate
         # The initial guess is simply the current values of the stress-controlled entries
@@ -476,14 +509,14 @@ function implicit_return_map_stress_control_wrapper_function(new_state, current_
         # Now run the optimisation
         opt = Opt(:LN_NELDERMEAD, sum(stress_control_vector))
         # Define the function to minimise
-        opt.min_objective = (stress_entries, grad) -> implicit_return_map_stress_residual(stress_entries, new_state, current_state, new_kinetic_variables, current_kinetic_variables, ε_t_dot, stress_control_vector, σ_dot)
+        opt.min_objective = (stress_entries, grad) -> implicit_return_map_stress_residual(stress_entries, new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_dot, σ_at_previous_time_step)
         opt.ftol_abs = 1e-11
         (minf, optimal_ε_t, ret) = optimize(opt, initial_guess)
         # Inser the optimal value of the stress-controlled entries into the ε_t_dot vector and run the predictor-corrector algorithm one final time
         ε_t_dot[stress_control_vector] = optimal_ε_t
-        new_state = one_step_predictor_corrector(new_state, current_state, new_kinetic_variables, ε_t_dot)
+        new_state_variables = one_step_predictor_corrector(new_state, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
     end
-    return new_state, ε_t_dot
+    return new_state_variables, ε_t_dot
 end
 
 
@@ -494,6 +527,7 @@ function initialise_system(ε_crush, p_frac, uniformity, B_nought, φ_nought, lo
     φ = φ_nought
     γ_e = zeros(Float64, (9, 1))
     κ_e = zeros(Float64, (9, 1))
+    λ = 0.0
     # Work out the ε_v_e that gives the target p_frac
     ε_v_e_target = sqrt(p_frac)*ε_crush
     if uniformity == 1
@@ -508,11 +542,12 @@ function initialise_system(ε_crush, p_frac, uniformity, B_nought, φ_nought, lo
     else
         ErrorException("Invalid uniformity value, it must be 1, 2 or 3")
     end
-    # Set the initial stress rate
-    σ_dot = zeros(Float64, (18, 1))
     # Set the initial strain and curvature rates
     γ_t_dot = zeros(Float64, (9, 1))
     κ_t_dot = zeros(Float64, (9, 1))
+    # Set the initial stress and couple-stress rates
+    τ_dot = zeros(Float64, (9, 1))
+    μ_dot = zeros(Float64, (9, 1))
     # Set the initial stress control vector
     stress_control_vector = falses(18)
     # Now specify some common geotechnical loading types
@@ -537,5 +572,5 @@ function initialise_system(ε_crush, p_frac, uniformity, B_nought, φ_nought, lo
     elseif load_type == "oedometric"
         γ_t_dot[1] = γ_t_dot_applied
     end
-    return B, φ, γ_e, κ_e, σ_dot, γ_t_dot, κ_t_dot, stress_control_vector
+    return B, φ, γ_e, κ_e, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector
 end

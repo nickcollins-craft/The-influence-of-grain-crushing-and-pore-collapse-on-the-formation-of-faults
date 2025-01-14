@@ -15,17 +15,11 @@ println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_frac = 
 
 
 # Initialise the model, setting ε_crush to be ε_ref
-B, φ, γ_e, κ_e, σ_dot, γ_t_dot, κ_t_dot, stress_control_vector = initialise_system(0.0075, p_frac, 3, B_nought, φ_nought, load_type, γ_t_dot_applied)
-λ = 0.0
-#println("y = ", y(B, φ, γ_e, κ_e))
-#println("F = ", F(B, φ, γ_e, κ_e))
-state = vcat([B], [φ], γ_e, κ_e)
-#println("y = ", y_from_state(state))
-#println("F = ", F_from_state(state))
+B, φ, γ_e, κ_e, λ, σ_dot, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector = initialise_system(0.0075, p_frac, 3, B_nought, φ_nought, load_type, γ_t_dot_applied)
 println("target strain = ", γ_t_dot_applied*tmax)
 
 
-function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
+function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector, B, φ, λ)
     # Declare storage vectors for the various quantities
     τ_vals = zeros(Float64, (9, n_timesteps + 1))
     μ_vals = zeros(Float64, (9, n_timesteps + 1))
@@ -66,8 +60,9 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
     current_state_variables = vcat([B], [φ], γ_e, κ_e, [λ])
     new_state_variables = zeros(Float64, (21))
     trial_state_variables = zeros(Float64, (21))
-    # Define ε_t_dot
+    # Define ε_t_dot and σ_dot
     ε_t_dot = vcat(γ_t_dot, κ_t_dot)
+    σ_dot = vcat(τ_dot, μ_dot)
     # Declare matrices for the instantaneous incremental stiffnesses
     #Eep = zeros(Float64, (9, 9))
     #Fep = zeros(Float64, (9, 9))
@@ -155,7 +150,7 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
 end
 
 
-results = loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control_vector, B, φ, λ)
+results = loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector, B, φ, λ)
 # Unpack the results and reshape them to the tensor form
 τres = reshape(results[1], (3, 3, n_timesteps + 1))
 μres = reshape(results[2], (3, 3, n_timesteps + 1))
