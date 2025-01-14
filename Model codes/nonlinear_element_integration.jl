@@ -54,8 +54,6 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
     ω_vals = zeros(Float64, (n_timesteps + 1))
     λ_vals = zeros(Float64, (n_timesteps + 1))
     φ_dot_vals = zeros(Float64, (n_timesteps + 1))
-    #φ_e_dot_vals = zeros(Float64, (n_timesteps + 1))
-    #φ_p_dot_vals = zeros(Float64, (n_timesteps + 1))
     I_vals = zeros(Float64, (3, 3, n_timesteps + 1))
     ρ_vals = zeros(Float64, (n_timesteps + 1))
     # Declare a holding value for the plastic and total strains and curvatures
@@ -82,8 +80,6 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
     #Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 
     # Create the residual vector we will use to hold the residual of the solves
-    """ATTENTION: I HAVE GIVEN THIS THE TYPE OF ForwardDiff.DUAL WHILE EXPERIMENTING WITH REWRITING THE CODE. IT SEEMS TO WORK WHEN I CALL THE FUNCTION inplace_implicit_return_map_residual! WITH RESI_VEC AS DUAL, AND KINETIC VARIABLES AS DUAL."""
-    dΨ_val = zeros(Float64, (21))#zeros(ForwardDiff.Dual{Nothing, Float64, 0}, (21))
     resi_vec = zeros(ForwardDiff.Dual, (21))
     # Create an additional control vector for the residual
     plastic_residual_stress_control_vector = vcat([false, false], stress_control_vector, [false])
@@ -92,150 +88,70 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
     plastic_upper_bounds_vector = zeros(Float64, (21))
     # Construct the corrected state vector
     corrected_state = zeros(Float64, (21))
-    # Construct the kinetic variables vector
-    """ATTENTION: I HAVE GIVEN THIS THE TYPE OF ForwardDiff.DUAL, WHILE EXPERIMENTING WITH REWRITING THE CODE. IT SEEMS TO WORK WHEN I CALL THE FUNCTION implicit_return_map WITH KINETIC VARIABLES AS DUAL. IN THIS CASE I DON'T THINK THE FUNCTION NEEDS TO KNOW ANYTHING ABOUT THE TYPE OF THE RESIDUAL VECTOR (I.E. IT ALLOCATES IT ITSELF). HOWEVER, IT IS POSSIBLE (PROBABLE?) THAT THE CORRECT THING TO DO IS NOT HAVE THE KINETIC VARIABLES AS DUAL, BUT INSTEAD TO USE GET_TMP FROM PreallocationTools.jl. THIS HAS NOT BEEN TESTED YET."""
-    kinetic_variables = zeros(Float64, (67))#zeros(ForwardDiff.Dual{Nothing, Float64, 0}, (67))
+    # Construct the dΨ and kinetic variables vectors
+    dΨ_val = zeros(Float64, (21))
+    kinetic_variables = zeros(Float64, (67))
     for time_step in ProgressBar(1:n_timesteps + 1)
-        # Apply the predictor-corrector method
-        #new_state_variables, ε_t_dot = implicit_return_map_stress_control_wrapper_function(new_state_variables, current_state_variables, ε_t_dot, #stress_control_vector, σ_dot)
-        # Get the variables out of the state vector and update the system
-        #B_new = new_state_variables[1]
-        #φ_new = new_state_variables[2]
-        #γ_e_new = new_state_variables[3:11]
-        #κ_e_new = new_state_variables[12:20]
-        #λ_new = new_state_variables[21]
-        new_state_variables = one_step_predictor_corrector(new_state_variables, current_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
-        println("new_state_variables = ", new_state_variables)
-        readline()
+        # Apply the predictor-corrector method to find the new state variables
+        new_state_variables = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
+
+        # Get the increments of the state variables
+        B_dot = (new_state_variables[1] - current_state_variables[1])/h_step
+        φ_dot = (new_state_variables[2] - current_state_variables[2])/h_step
+        γ_e_dot = (new_state_variables[3:11] - current_state_variables[3:11])/h_step
+        κ_e_dot = (new_state_variables[12:20] - current_state_variables[12:20])/h_step
+        # Get the increments of the plastic parts
+        γ_p_dot = new_state_variables[21]*kinetic_variables[49:57]
+        κ_p_dot = new_state_variables[21]*kinetic_variables[58:66]
+        # Get the total increments
+        γ_t_dot = γ_e_dot + γ_p_dot
+        κ_t_dot = κ_e_dot + κ_p_dot
+        # Accumulate the plastic and total parts
+        γ_p_accumulated = γ_p_accumulated + h_step*γ_p_dot
+        γ_t_accumulated = γ_t_accumulated + h_step*γ_t_dot
+        κ_p_accumulated = κ_p_accumulated + h_step*κ_p_dot
+        κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
+
+        # Update the system
         current_state_variables = new_state_variables
-        # Then check if correction required, and do it if necessary
-        #if y_from_state(elastic_trial_state) < 0.0 #y(B_trial, φ_trial, γ_e_trial, κ_e_trial) < 0.0
-            # Successful elastic prediction
-        #    B = B_trial
-            #φ_e_dot_val = (φ_trial - φ)/h_step
-        #    φ_dot_val = (φ_trial - φ)/h_step#φ_e_dot_val
-        #    φ = φ_trial
-        #    γ_e_dot = (γ_e_trial - γ_e)/h_step
-        #    γ_e = γ_e_trial
-        #    γ_p_dot_val = zeros(Float64, (9))
-        #    κ_e_dot = (κ_e_trial - κ_e)/h_step
-        #    κ_e = κ_e_trial
-        #    κ_p_dot_val = zeros(Float64, (9))
-            #φ_p_dot_val = 0.0
-        #    B_dot_val = 0.0
-        #    if sum(stress_control_vector) >= 1
-        #        γ_t_dot[stress_control_vector[1:9]] = γ_e_dot[stress_control_vector[1:9]] + γ_p_dot_val[stress_control_vector[1:9]]
-        #        κ_t_dot[stress_control_vector[10:18]] = κ_e_dot[stress_control_vector[10:18]] + κ_p_dot_val[stress_control_vector[10:18]]
-        #    end
-        #    γ_p_accumulated = γ_p_accumulated + h_step*γ_p_dot_val
-        #    γ_t_accumulated = γ_t_accumulated + h_step*γ_t_dot
-        #    κ_p_accumulated = κ_p_accumulated + h_step*κ_p_dot_val
-        #    κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
-
-            # Update the current state
-        #    current_state[1] = B
-        #    current_state[2] = φ
-        #    current_state[3:11] = γ_e
-        #    current_state[12:20] = κ_e
-
-            # The value of the the secondary quantities that we will use in our LSA depends on whether plasticity has occurred, so here we calculate the purely elastic values
-            #Eep = Eel_func(B, φ, γ_e)
-            #Fep = zeros(Float64, (9, 9))
-            #Kep = Kel_func(B, φ, κ_e)
-            #Mep = dμdκ(B, φ)
-        #else
-            #if SciMLBase.successful_retcode(solution)
-            #    new_state = solution.u
-            #else
-            #    println("Implicit return map failed")
-            #    break
-            #end
-        #    B_update = new_state[1]
-        #    φ_update = new_state[2]
-        #    γ_e_update = new_state[3:11]
-        #    κ_e_update = new_state[12:20]
-        #    λ = new_state[21]
-        #    γ_e_dot = (γ_e_update - γ_e)/h_step
-        #    γ_p_dot_val = (γ_e_trial - γ_e_update)/h_step
-        #    κ_e_dot = (κ_e_update - κ_e)/h_step
-        #    κ_p_dot_val = (κ_e_trial - κ_e_update)/h_step
-            #φ_e_dot_val = φ_e_dot_prefactor(φ_update)*ε_v_e(γ_e_dot)
-        #    φ_dot_val = (φ_update - φ)/h_step
-            #φ_p_dot_val = φ_dot_val - φ_e_dot_val
-        #    B_dot_val = (B_update - B)/h_step
-        #    B = B_update
-        #    φ = φ_update
-        #    γ_e = γ_e_update
-        #    κ_e = κ_e_update
-        #    if sum(stress_control_vector) >= 1
-        #        γ_t_dot[stress_control_vector[1:9]] = γ_e_dot[stress_control_vector[1:9]] + γ_p_dot_val[stress_control_vector[1:9]]
-        #        κ_t_dot[stress_control_vector[10:18]] = κ_e_dot[stress_control_vector[10:18]] + κ_p_dot_val[stress_control_vector[10:18]]
-        #    end
-        #    γ_p_accumulated = γ_p_accumulated + h_step*γ_p_dot_val
-        #    γ_t_accumulated = γ_t_accumulated + h_step*γ_t_dot
-        #    κ_p_accumulated = κ_p_accumulated + h_step*κ_p_dot_val
-        #    κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
-
-            # Update current state
-        #    current_state[1:20] = new_state[1:20]
-
-
-            # Now calculate the the incremental elasto-plastic stiffnesses when plasticity has occurred
-            #Eep = Eep_func(B, φ, γ_e, κ_e)
-            #Fep = Fep_func(B, φ, γ_e, κ_e)
-            #Kep = Kep_func(B, φ, γ_e, κ_e)
-            #Mep = Mep_func(B, φ, γ_e, κ_e)
-        #end
-
-        #println("B = ", B)
-        #println("φ = ", φ)
-        #println("γ_e = ", γ_e)
-        #println("κ_e = ", κ_e)
-        #println("λ = ", λ)
-        #y_val = y(B, φ, γ_e, κ_e)
-        #println("y = ", y_from_state(current_state))
-        #println("y = ", y_val)
-
 
         # Save everything
-        #τ_vals[:, time_step] = τ_from_Ψ(current_state_variables)#τ(B, φ, γ_e, κ_e)
-        #μ_vals[:, time_step] = μ_from_Ψ(current_state_variables)#μ(B, φ, γ_e, κ_e)
-        #γ_e_vals[:, time_step] = current_state_variables[3:11]
-        #γ_e_v_vals[time_step] = ε_v_e(current_state_variables[3:11])
-        #κ_e_vals[:, time_step] = current_state_variables[12:20]
-        #y_vals[time_step] = y_from_state(current_state_variables)#y(B, φ, γ_e, κ_e)
-        #γ_e_dot_vals[:, time_step] = γ_e_dot
-        #γ_p_dot_vals[:, time_step] = γ_p_dot_val
-        #γ_t_dot_vals[:, time_step] = γ_t_dot
-        #γ_p_acc_vals[:, time_step] = γ_p_accumulated
-        #γ_t_acc_vals[:, time_step] = γ_t_accumulated
-        #κ_e_dot_vals[:, time_step] = κ_e_dot
-        #κ_p_dot_vals[:, time_step] = κ_p_dot_val
-        #κ_t_dot_vals[:, time_step] = κ_t_dot
-        #κ_p_acc_vals[:, time_step] = κ_p_accumulated
-        #κ_t_acc_vals[:, time_step] = κ_t_accumulated
-        #p_vals[time_step] = p_from_state(current_state_variables)#p(B, φ, γ_e, κ_e)
-        #q_vals[time_step] = q_from_state(current_state_variables)#q(B, φ, γ_e, κ_e)
-        #B_vals[time_step] = current_state_variables[1]
-        #B_dot_vals[time_step] = B_dot_val
-        #φ_vals[time_step] = current_state_variables[2]
-        #χ_vals[time_step] = χ_from_state(current_state_variables)#χ(B, φ)
-        #F_vals[time_step] = F_from_state(current_state_variables)#F(B, φ, γ_e, κ_e)
-        #EB_vals[time_step] = EB_from_Ψ(current_state_variables)#EB(φ, γ_e, κ_e)
-        #ω_vals[time_step] = ω_from_state(current_state_variables)#ω(B, φ, γ_e, κ_e)
-        #λ_vals[time_step] = current_state_variables[21]
-        #φ_dot_vals[time_step] = φ_dot_val
-        #φ_e_dot_vals[time_step] = φ_e_dot_val
-        #φ_p_dot_vals[time_step] = φ_p_dot_val
-        #I_vals[:, :, time_step] = (π/60)*current_state_variables[2]*(1 - θ_I*current_state_variables[1])*ρ_s*(dmax^5)*I(3)
-        #ρ_vals[time_step] = current_state_variables[2]*ρ_s
+        B_vals[time_step] = current_state_variables[1]
+        φ_vals[time_step] = current_state_variables[2]
+        γ_e_vals[:, time_step] = current_state_variables[3:11]
+        κ_e_vals[:, time_step] = current_state_variables[12:20]
+        λ_vals[time_step] = current_state_variables[21]
+        γ_e_v_vals[time_step] = ε_v_e(current_state_variables)
+        χ_vals[time_step] = kinetic_variables[4]
+        EB_vals[time_step] = kinetic_variables[5]
+        τ_vals[:, time_step] = kinetic_variables[6:14]
+        μ_vals[:, time_step] = kinetic_variables[15:23]
+        p_vals[time_step] = kinetic_variables[24]
+        q_vals[time_step] = kinetic_variables[44]
+        F_vals[time_step] = kinetic_variables[45]
+        y_vals[time_step] = kinetic_variables[46]
+        ω_vals[time_step] = kinetic_variables[47]
+        ρ_vals[time_step] = current_state_variables[2]*ρ_s
+        I_vals[:, :, time_step] = (π/60)*current_state_variables[2]*(1 - θ_I*current_state_variables[1])*ρ_s*(dmax^5)*I(3)
+        B_dot_vals[time_step] = B_dot
+        φ_dot_vals[time_step] = φ_dot
+        γ_e_dot_vals[:, time_step] = γ_e_dot
+        γ_p_dot_vals[:, time_step] = γ_p_dot
+        γ_t_dot_vals[:, time_step] = γ_t_dot
+        γ_p_acc_vals[:, time_step] = γ_p_accumulated
+        γ_t_acc_vals[:, time_step] = γ_t_accumulated
+        κ_e_dot_vals[:, time_step] = κ_e_dot
+        κ_p_dot_vals[:, time_step] = κ_p_dot
+        κ_t_dot_vals[:, time_step] = κ_t_dot
+        κ_p_acc_vals[:, time_step] = κ_p_accumulated
+        κ_t_acc_vals[:, time_step] = κ_t_accumulated
         #Eep_vals[:, :, time_step] = Eep
         #Fep_vals[:, :, time_step] = Fep
         #Kep_vals[:, :, time_step] = Kep
         #Mep_vals[:, :, time_step] = Mep
     end
     return τ_vals, μ_vals, γ_e_vals, γ_e_v_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, λ_vals, I_vals, ρ_vals
-    #τ_vals, μ_vals, γ_e_vals, γ_e_v_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, φ_e_dot_vals, φ_p_dot_vals, λ_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals, I_vals, ρ_vals
+    #τ_vals, μ_vals, γ_e_vals, γ_e_v_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, λ_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals, I_vals, ρ_vals
 end
 
 
@@ -267,8 +183,6 @@ Fres = results[23]
 EBres = results[24]
 ωres = results[25]
 φdotres = results[26]
-#φedotres = results[27]
-#φpdotres = results[28]
 λres = results[27]
 #Eepres = reshape(results[30], (3, 3, 3, 3, n_timesteps + 1))
 #Fepres = reshape(results[31], (3, 3, 3, 3, n_timesteps + 1))

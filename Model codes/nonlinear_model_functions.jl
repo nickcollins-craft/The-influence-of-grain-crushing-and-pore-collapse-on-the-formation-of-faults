@@ -2,6 +2,7 @@
 using NLopt
 using ForwardDiff
 using NonlinearSolve
+using PreallocationTools
 include("nonlinear_material_parameters.jl")
 
 # ----------------------------------------------------------------------------------------------- #
@@ -400,22 +401,19 @@ end
 
 # Write a function that evaluates the residual of the fully implicit problem in-place
 function inplace_implicit_return_map_residual!(residual, new_state, parameters)
-    println("residual = ", residual)
-    println("new_state = ", new_state)
-    # Update the gradient of Ψ (first element of the parameters) with the new state variables
-    dΨ_with_matrices!(parameters[1], new_state)
-    #println("parameters[1] = ", parameters[1])
-    # Update the kinetic variables (second element of the parameters) with the new state variables
-    #new_kinetic_variables!(parameters[2], parameters[1], new_state)
-    #println("parameters[2] = ", parameters[2])
-    #println("parameters[3] = ", parameters[3])
-    readline()
+    # Try using preallocation tools to get the right types
+    dΨ_from_preallocation = get_tmp(parameters[1], new_state)
+    kinetic_variables_from_preallocation = get_tmp(parameters[2], new_state)
+    # Update the gradient of Ψ with the new state variables
+    dΨ_with_matrices!(dΨ_from_preallocation, new_state)
+    # Update the kinetic variables with the new state variables
+    new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state)
     # Calculate the residual of the fully implicit problem using the trial state (third element of the parameters)
-    residual[1] = new_state[1] - parameters[3][1] - h_step*new_state[21]*parameters[2][48]
-    residual[2] = new_state[2] - parameters[3][2] - h_step*new_state[21]*new_state[2]*parameters[2][4]*parameters[2][67]
-    residual[3:11] = new_state[3:11] - parameters[3][3:11] + h_step*new_state[21]*parameters[2][49:57]
-    residual[12:20] = new_state[12:20] - parameters[3][12:20] + h_step*new_state[21]*parameters[2][58:66]
-    residual[21] = parameters[2][46]
+    residual[1] = new_state[1] - parameters[3][1] - h_step*new_state[21]*kinetic_variables_from_preallocation[48]
+    residual[2] = new_state[2] - parameters[3][2] - h_step*new_state[21]*new_state[2]*kinetic_variables_from_preallocation[4]*kinetic_variables_from_preallocation[67]
+    residual[3:11] = new_state[3:11] - parameters[3][3:11] + h_step*new_state[21]*kinetic_variables_from_preallocation[49:57]
+    residual[12:20] = new_state[12:20] - parameters[3][12:20] + h_step*new_state[21]*kinetic_variables_from_preallocation[58:66]
+    residual[21] = kinetic_variables_from_preallocation[46]
     return nothing
 end
 
@@ -425,14 +423,14 @@ function implicit_return_map(new_state, dΨ_val, kinetic_variables, trial_state)
     # Set the initial state to the trial state, but with λ = 1
     new_state[1:20] = trial_state[1:20]
     new_state[21] = 1.0
-    prob = NonlinearProblem(inplace_implicit_return_map_residual!, new_state, (dΨ_val, kinetic_variables, trial_state))
+    prob = NonlinearProblem(inplace_implicit_return_map_residual!, new_state, (DiffCache(dΨ_val), DiffCache(kinetic_variables), trial_state))
     sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))))
     return sol.u
 end
 
 
 # Write the one-step predictor-corrector algorithm
-function one_step_predictor_corrector(new_state_variables, current_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
+function one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
     # First, predict the elastic evolution
     trial_state_variables = elastic_prediction_alt_version_2(new_state_variables, dΨ_val, kinetic_variables, current_state_variables, ε_t_dot)
     # Update the gradient of with the trial state variables
