@@ -622,7 +622,7 @@ In any case, the problem we wish to solve is
 	\label{eq:pure_implicit_return_mapping}
 	\begin{bmatrix}
 		B^{(\mathsf{n}+1)}-B^{\mathsf{trial}}-(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n}+1)}\\
-		\phi^{(\mathsf{n}+1)}-\phi^{(\mathsf{trial})}-(\Delta\lambda)^{(\mathsf{n}+1)}\phi^{(\mathsf{n}+1)}\chi^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)_{\varepsilon_{v}}^{(\mathsf{n}+1)}\\
+		\phi^{(\mathsf{n}+1)}-\phi^{\mathsf{trial}}-(\Delta\lambda)^{(\mathsf{n}+1)}\phi^{(\mathsf{n}+1)}\chi^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)_{\varepsilon_{v}}^{(\mathsf{n}+1)}\\
 		{\gamma_{ij}^{e}}^{(\mathsf{n}+1)}-{\gamma_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)^{(\mathsf{n}+1)}\\
 		{\kappa_{ij}^{e}}^{(\mathsf{n}+1)}-{\kappa_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\mathsf{n}+1)}\\
 		y^{(\mathsf{n}+1)}
@@ -661,7 +661,7 @@ In the case of some entries being under stress control, the problem we wish to s
 	\label{eq:pure_implicit_return_mapping_stress_control}
 	\begin{bmatrix}
 		B^{(\mathsf{n}+1)}-B^{\mathsf{trial}}-(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n}+1)}\\
-		\phi^{(\mathsf{n}+1)}-\phi^{(\mathsf{trial})}-(\Delta\lambda)^{(\mathsf{n}+1)}\phi^{(\mathsf{n}+1)}\chi^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)_{\varepsilon_{v}}^{(\mathsf{n}+1)}\\
+		\left[1-\left(1-\chi^{(\mathsf{n}+1)}\right)\left({\varepsilon_{v}^{e}}^{(\mathsf{n}+1)}-{\varepsilon_{v}^{e}}^{(\mathsf{n})}\right)\right]\phi^{(\mathsf{n}+1)}-\phi^{(\mathsf{n})}-(\Delta\lambda)^{(\mathsf{n}+1)}\phi^{(\mathsf{n}+1)}\chi^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)_{\varepsilon_{v}}^{(\mathsf{n}+1)}\\
 		\textsf{strain-controlled}\begin{cases}
 			{\gamma_{ij}^{e}}^{(\mathsf{n}+1)}-{\gamma_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)^{(\mathsf{n}+1)}\\
 			{\kappa_{ij}^{e}}^{(\mathsf{n}+1)}-{\kappa_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\mathsf{n}+1)}\end{cases}\\
@@ -679,7 +679,7 @@ In the case of some entries being under stress control, the problem we wish to s
 		0\\
 	\end{bmatrix},
 \end{equation}
-where by the grouping of stress-controlled and strain-controlled we mean where a given entry is subject to a stress/couple-stress rate or a strain/curvature rate. The strains in the stress-controlled entries still contribute to the value of $\frac{\partial y_{\Phi}}{\partial\tau_{ij}}$ (similar for the curvatures and couple-stresses), but do not have to fulfil the strain balance, and \textit{vice versa}. As an example, for a system where a constant confining stress is applied on the $\tau_{11}$ entry, but all other entries are strain-controlled, we must strictly have $\tau_{11}^{(\mathsf{n}+1)}-\tau_{11}^{(\mathsf{n})}-\Delta t^{(\mathsf{n}+1)}\dot{\tau}_{11}^{(\mathsf{n}+1)}=0$ but ${\gamma_{11}^{e}}^{(\mathsf{n}+1)}-{\gamma_{11}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{11}}\right)^{(\mathsf{n}+1)}\neq0$ (in general, it may incidentally be equal to zero).
+where by the grouping of stress-controlled and strain-controlled we mean where a given entry is subject to a stress/couple-stress rate or a strain/curvature rate. The strains in the stress-controlled entries still contribute to the value of $\frac{\partial y_{\Phi}}{\partial\tau_{ij}}$ (similar for the curvatures and couple-stresses), but do not have to fulfil the strain balance, and \textit{vice versa}. As an example, for a system where a constant confining stress is applied on the $\tau_{11}$ entry, but all other entries are strain-controlled, we must strictly have $\tau_{11}^{(\mathsf{n}+1)}-\tau_{11}^{(\mathsf{n})}-\Delta t^{(\mathsf{n}+1)}\dot{\tau}_{11}^{(\mathsf{n}+1)}=0$ but ${\gamma_{11}^{e}}^{(\mathsf{n}+1)}-{\gamma_{11}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{11}}\right)^{(\mathsf{n}+1)}\neq0$ (in general, it may incidentally be equal to zero). It is also important to note that the solid fraction balance has to change compared to the strain-controlled case, because the return to the yield surface is no longer a ``constant strain'' process, so as $\gamma_{11}^{e}$ (for example) is varied to respect the stress conditions, the elastic solid fraction rate also changes, so the ``effective trial state'' from which the system is relaxed to the yield surface also changes.
 \section{Linear stability analysis}\label{sec:linear_stability_analysis}
 \textcolor{blue}{I HAVEN'T TOUCHED ANYTHING BELOW HERE EITHER}\\\\
 In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as

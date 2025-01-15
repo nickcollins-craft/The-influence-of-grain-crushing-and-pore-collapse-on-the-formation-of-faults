@@ -1,3 +1,57 @@
+#= This file hols functions that are used in the linear stability analysis of the model, and not for temporal integration =#
+using ForwardDiff
+include("nonlinear_material_parameters.jl")
+include("nonlinear_model_functions.jl")
+
+
+# Get an allocating version of dΨ
+function dΨ(state_variables)
+    dΨ_val = ForwardDiff.gradient(Ψ, state_variables)
+    return dΨ_val
+end
+
+
+# Get an allocating version of d²Ψ
+function d²Ψ(state_variables)
+    d²Ψ_val = ForwardDiff.hessian(Ψ, state_variables)
+    return d²Ψ_val
+end
+
+
+# Similarly, allocating versions of φmin, φmax and χ
+function φmin(state_variables)
+    φmin_val = 1 - α_lower*((1 - state_variables[1])^l_index)*exp(-l_index*state_variables[1])
+    return φmin_val
+end
+
+
+function φmax(state_variables)
+    φmax_val = 1 - α_upper*((1 - state_variables[1])^u_index)*exp(-u_index*state_variables[1])
+    return φmax_val
+end
+
+
+function χ_allocating_LSA(state_variables)
+    χ_val = (state_variables[1] - φmin(state_variables))/(φmax(state_variables) - φmin(state_variables))
+    return χ_val
+end
+
+
+# Get the stress
+function τfunc(state_variables)
+    τ_val = dΨ(state_variables)[3:11] + state_variables[2]*(1 - χ_allocating_LSA(state_variables))*dΨ(state_variables)[2]*vectorised_I()
+    return τ_val
+end
+
+
+# Now, differentiate the stress with respect to the state variables
+function dτ(state_variables)
+    dτ_val = ForwardDiff.jacobian(τfunc, state_variables)
+    return dτ_val
+end
+
+
+
 # Now write some helper functions to make our life easier, starting with the derivatives of the stress and couple stress
 function dτdγ(B, φ, γ_e)
     dτdγ_val = (2 + 3*c_func(φ)*ε_v_e(γ_e))*((1 - φ)^3)*(1 - θ_γ*B)*(ε_v_e(γ_e)/ε_ref)*C_matrix

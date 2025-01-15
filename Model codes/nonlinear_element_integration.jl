@@ -9,13 +9,14 @@ using ProgressBars
 using BenchmarkTools
 include("nonlinear_material_parameters.jl")
 include("nonlinear_model_functions.jl")
+include("lsa_functions.jl")
 
 # Print what we're doing
 println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_frac = ", p_frac)
 
 
 # Initialise the model, setting ε_crush to be ε_ref
-B, φ, γ_e, κ_e, λ, σ_dot, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector = initialise_system(0.0075, p_frac, 3, B_nought, φ_nought, load_type, γ_t_dot_applied)
+B, φ, γ_e, κ_e, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector = initialise_system(0.0075, p_frac, 3, B_nought, φ_nought, load_type, γ_t_dot_applied)
 println("target strain = ", γ_t_dot_applied*tmax)
 
 
@@ -74,33 +75,35 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
     #Kep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
     #Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 
-    # Create the residual vector we will use to hold the residual of the solves
-    resi_vec = zeros(ForwardDiff.Dual, (21))
-    # Create an additional control vector for the residual
-    plastic_residual_stress_control_vector = vcat([false, false], stress_control_vector, [false])
-    residual_weights = ones(Float64, (21))
-    plastic_lower_bounds_vector = zeros(Float64, (21))
-    plastic_upper_bounds_vector = zeros(Float64, (21))
-    # Construct the corrected state vector
-    corrected_state = zeros(Float64, (21))
-    # Construct the dΨ and kinetic variables vectors
+    # Construct the dΨ and kinetic variables vectors and initialise them
     dΨ_val = zeros(Float64, (21))
     kinetic_variables = zeros(Float64, (67))
+    dΨ!(dΨ_val, current_state_variables)
+    new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
+    # Construct the extended stress control vector
+    extended_stress_control_vector = vcat([false, false], stress_control_vector, [false])
     for time_step in ProgressBar(1:n_timesteps + 1)
+        # Get the (generalised) stresses at the previous time step
+        σ_at_previous_time_step = kinetic_variables[6:23]
         # Apply the predictor-corrector method to find the new state variables
-        new_state_variables = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
-
+        #new_state_variables = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
+        new_state_variables = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
         # Get the increments of the state variables
         B_dot = (new_state_variables[1] - current_state_variables[1])/h_step
         φ_dot = (new_state_variables[2] - current_state_variables[2])/h_step
         γ_e_dot = (new_state_variables[3:11] - current_state_variables[3:11])/h_step
         κ_e_dot = (new_state_variables[12:20] - current_state_variables[12:20])/h_step
+        # Make sure that dΨ and kinetic variables are updated (should be anyway, this is insurance)
+        dΨ!(dΨ_val, new_state_variables)
+        new_kinetic_variables!(kinetic_variables, dΨ_val, new_state_variables)
         # Get the increments of the plastic parts
         γ_p_dot = new_state_variables[21]*kinetic_variables[49:57]
         κ_p_dot = new_state_variables[21]*kinetic_variables[58:66]
-        # Get the total increments
+        # Get the total increments and insert into ε_t_dot (taking care only to replace the unknown values)
         γ_t_dot = γ_e_dot + γ_p_dot
         κ_t_dot = κ_e_dot + κ_p_dot
+        ε_t_dot_composed = vcat(γ_t_dot, κ_t_dot)
+        ε_t_dot[stress_control_vector] = ε_t_dot_composed[stress_control_vector]
         # Accumulate the plastic and total parts
         γ_p_accumulated = γ_p_accumulated + h_step*γ_p_dot
         γ_t_accumulated = γ_t_accumulated + h_step*γ_t_dot
@@ -108,7 +111,7 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
         κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
 
         # Update the system
-        current_state_variables = new_state_variables
+        current_state_variables[:] = new_state_variables[:]
 
         # Save everything
         B_vals[time_step] = current_state_variables[1]
@@ -179,12 +182,12 @@ EBres = results[24]
 ωres = results[25]
 φdotres = results[26]
 λres = results[27]
+Ires = results[28]
+ρres = results[29]
 #Eepres = reshape(results[30], (3, 3, 3, 3, n_timesteps + 1))
 #Fepres = reshape(results[31], (3, 3, 3, 3, n_timesteps + 1))
 #Kepres = reshape(results[32], (3, 3, 3, 3, n_timesteps + 1))
 #Mepres = reshape(results[33], (3, 3, 3, 3, n_timesteps + 1))
-Ires = results[28]
-ρres = results[29]
 time_vec = 1:n_timesteps + 1
 
 # Now save them
