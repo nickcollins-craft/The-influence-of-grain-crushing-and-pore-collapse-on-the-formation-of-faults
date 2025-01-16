@@ -143,6 +143,11 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
         κ_t_dot_vals[:, time_step] = κ_t_dot
         κ_p_acc_vals[:, time_step] = κ_p_accumulated
         κ_t_acc_vals[:, time_step] = κ_t_accumulated
+        println("λ = ", λ_func(current_state_variables, γ_t_dot, κ_t_dot))
+        #println("dχdφ = ", dχdφ(current_state_variables))
+        #println("dEBdγ = ", dEBdγ(current_state_variables))
+        #println("dEBdκ = ", dEBdκ(current_state_variables))
+        readline()
         #Eep_vals[:, :, time_step] = Eep
         #Fep_vals[:, :, time_step] = Fep
         #Kep_vals[:, :, time_step] = Kep
