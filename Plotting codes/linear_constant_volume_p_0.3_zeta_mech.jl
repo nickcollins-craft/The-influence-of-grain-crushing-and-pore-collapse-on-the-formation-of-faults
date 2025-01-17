@@ -1,19 +1,19 @@
-#= This is a code to plot the outputs of the constant confining stress integrations and save the figure for sensitivity on the ζ parameter =#
+#= This is a code to plot the outputs of the constant volume integrations and save the figure for sensitivity on the ζ parameter =#
 
 using FileIO
 using PyPlot
 using LaTeXStrings
 
-load_folder = "../Data/constant_confining_stress_shear/nonlinear/zeta_"
-load_filename_zeta_0_0 = load_folder * "0.0_p_frac_0.3/integration_results.jld2"
-load_filename_zeta_1_0 = load_folder * "1.0_p_frac_0.3/integration_results.jld2"
-load_filename_zeta_0_5 = "../Data/constant_confining_stress_shear/nonlinear/calibrated_p_frac_0.3/integration_results.jld2"
+load_folder = "../Data/constant_volume_shear/n_epsilon_0.0_n_phi_0.0_zeta_"
+load_filename_zeta_0_0 = load_folder * "0.0_chi_0.5_p_frac_0.3/integration_results.jld2"
+load_filename_zeta_0_5 = load_folder * "0.5_chi_0.5_p_frac_0.3/integration_results.jld2"
+load_filename_zeta_1_0 = load_folder * "1.0_chi_0.5_p_frac_0.3/integration_results.jld2"
 
-figure_folder = "../Images/constant_confining_stress/"
-figure_filename = figure_folder * "nonlinear_zeta_sensitivity_mechanical.pdf"
+figure_folder = "../Images/constant_volume/"
+figure_filename = figure_folder * "linear_zeta_sensitivity_p_0.3_mechanical.pdf"
 
-int_res_0_5 = load(load_filename_zeta_0_5)
 int_res_0_0 = load(load_filename_zeta_0_0)
+int_res_0_5 = load(load_filename_zeta_0_5)
 int_res_1_0 = load(load_filename_zeta_1_0)
 
 # Plot the results
@@ -37,7 +37,7 @@ ax0.plot(int_res_0_5["γtotres"][1, 2, :], int_res_0_5["Bres"], color=colour_map
 ax0.plot(int_res_1_0["γtotres"][1, 2, :], int_res_1_0["Bres"], color=colour_map(colour_vec[3]), linestyle=line_split[3], label=L"$\zeta=1.0$")
 ax0.set_xlim(0.0, 0.2)
 ax0.set_xlabel(L"$\Delta\gamma_{12}$")
-ax0.set_ylim(0, 0.45)
+ax0.set_ylim(0, 0.3)
 ax0.set_ylabel(L"$B$")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
@@ -49,8 +49,8 @@ ax1.plot(int_res_0_5["γtotres"][1, 2, :], int_res_0_5["τres"][1, 2, :], color=
 ax1.plot(int_res_1_0["γtotres"][1, 2, :], int_res_1_0["τres"][1, 2, :], color=colour_map(colour_vec[3]), linestyle=line_split[3])
 ax1.set_xlim(0.0, 0.2)
 ax1.set_xlabel(L"$\Delta\gamma_{12}$")
-ax1.set_ylim(0, 300)
-ax1.set_ylabel(L"$\tau_{12} \quad (\textrm{MPa})$")
+ax1.set_ylim(0, 125)
+ax1.set_ylabel(L"$\tau_{12}$ (MPa)")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)
 
@@ -85,8 +85,8 @@ ax4.plot(int_res_0_5["γtotres"][1, 2, :], int_res_0_5["qres"], color=colour_map
 ax4.plot(int_res_1_0["γtotres"][1, 2, :], int_res_1_0["qres"], color=colour_map(colour_vec[3]), linestyle=line_split[3])
 ax4.set_xlim(0.0, 0.2)
 ax4.set_xlabel(L"$\Delta\gamma_{12}$")
-ax4.set_ylim(0, 525)
-ax4.set_ylabel(L"$q \quad (\textrm{MPa})$")
+ax4.set_ylim(0, 220)
+ax4.set_ylabel(L"$q$ (MPa)")
 ax4.minorticks_on()
 ax4.text(text_x_pos, text_y_pos, L"$(e)$", transform=ax4.transAxes, fontsize=10)
 
@@ -95,10 +95,10 @@ ax5 = plt.subplot(326)
 ax5.plot(int_res_0_0["pres"], int_res_0_0["qres"], color=colour_map(colour_vec[2]), linestyle=line_split[2])
 ax5.plot(int_res_0_5["pres"], int_res_0_5["qres"], color=colour_map(colour_vec[1]), linestyle=line_split[1])
 ax5.plot(int_res_1_0["pres"], int_res_1_0["qres"], color=colour_map(colour_vec[3]), linestyle=line_split[3])
-ax5.set_xlim(0, 285)
-ax5.set_xlabel(L"$p \quad (\textrm{MPa})$")
-ax5.set_ylim(0, 475)
-ax5.set_ylabel(L"$q \quad (\textrm{MPa})$")
+ax5.set_xlim(10, 125)
+ax5.set_xlabel(L"$p$ (MPa)")
+ax5.set_ylim(0, 220)
+ax5.set_ylabel(L"$q$ (MPa)")
 ax5.minorticks_on()
 ax5.text(text_x_pos, text_y_pos, L"$(f)$", transform=ax5.transAxes, fontsize=10)
 
@@ -110,4 +110,4 @@ fig.subplots_adjust(top=0.93)
 fig.legend(loc=9, ncol=3, borderaxespad=0.)
 
 # Save it
-plt.savefig(figure_filename) 
+#plt.savefig(figure_filename) 

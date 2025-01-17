@@ -33,7 +33,7 @@ end
 
 
 function χ_allocating_LSA(state_variables)
-    χ_val = (state_variables[1] - φmin(state_variables))/(φmax(state_variables) - φmin(state_variables))
+    χ_val = (state_variables[2] - φmin(state_variables))/(φmax(state_variables) - φmin(state_variables))
     return χ_val
 end
 
@@ -109,7 +109,7 @@ end
 
 # F function
 function Ffunc(state_variables)
-    F_val = (sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ_allocating_LSA(state_variables))^2
+    F_val = (sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ_allocating_LSA(state_variables))
     return F_val
 end
 
@@ -118,6 +118,13 @@ end
 function ωfunc(state_variables)
     ωfunc_val = (π/2)*(1 - χ_allocating_LSA(state_variables)*Heaviside(Ffunc(state_variables)))
     return ωfunc_val
+end
+
+
+# Yield function
+function yfunc(state_variables)
+    yfunc_val = (Ffunc(state_variables)^2) - ((qfunc(state_variables)/(M*pfunc(state_variables)))^2) - 1
+    return yfunc_val
 end
 
 
@@ -209,19 +216,19 @@ end
 
 # Now we (manually) write the derivatives with respect to the yield surface in mixed space
 function dydEB(state_variables)
-    dymixdEB_val = (1/sqrt(Ec*EBfunc(state_variables)))*Ffunc(state_variables)
+    dymixdEB_val = ((1 - state_variables[1])/sqrt(Ec*EBfunc(state_variables)))*Ffunc(state_variables)
     return dymixdEB_val
 end
 
 
 function dydB(state_variables)
-    dymixdB_val = -sqrt(EBfunc(state_variables)/Ec)*Ffunc(state_variables)
+    dymixdB_val = -2*sqrt(EBfunc(state_variables)/Ec)*Ffunc(state_variables)
     return dymixdB_val
 end
 
 
 function dydχ(state_variables)
-    dymixdχ_val = -ζ*Ffunc(state_variables)
+    dymixdχ_val = -2*ζ*Ffunc(state_variables)
     return dymixdχ_val
 end
 
@@ -312,7 +319,7 @@ end
 
 # Now write helper terms for the denominator of λ
 function λ_den_EB_part(state_variables)
-    λ_den_EB_val = dydEB(state_variables)*((dEBdφ(state_variables)*(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dEBdγ(state_variables))*dyΦdτfunc(state_variables) + dEBdκ(state_variables)*dyΦdμfunc(state_variables))
+    λ_den_EB_val = dydEB(state_variables)*(transpose(dEBdφ(state_variables)*(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dEBdγ(state_variables))*dyΦdτfunc(state_variables) + transpose(dEBdκ(state_variables))*dyΦdμfunc(state_variables))
     return λ_den_EB_val
 end
 
@@ -324,19 +331,19 @@ end
 
 
 function λ_den_χ_part(state_variables)
-    λ_den_χ_val = dydχ(state_variables)*(dχdφ(state_variables)*(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables))*dyΦdτfunc(state_variables) - dχdB(state_variables)*dyΦdEBfunc(state_variables))
+    λ_den_χ_val = dydχ(state_variables)*(dχdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables))*dyΦdτfunc(state_variables) - dχdB(state_variables)*dyΦdEBfunc(state_variables))
     return λ_den_χ_val
 end
 
 
 function λ_den_τ_part(state_variables)
-    λ_den_τ_val = dydτ(state_variables)*((dτdφ(state_variables)*(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dτdγ(state_variables))*dyΦdτfunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) - dτdB(state_variables)*dyΦdEBfunc(state_variables))
+    λ_den_τ_val = transpose(dydτ(state_variables))*((dτdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dτdγ(state_variables))*dyΦdτfunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) - dτdB(state_variables)*dyΦdEBfunc(state_variables))
     return λ_den_τ_val
 end
 
 
 function λ_den_μ_part(state_variables)
-    λ_den_μ_val = dydμ(state_variables)*((dμdφ(state_variables)*(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dμdγ(state_variables))*dyΦdτfunc(state_variables) + dμdκ(state_variables)*dyΦdμfunc(state_variables) - dμdB(state_variables)*dyΦdEBfunc(state_variables))
+    λ_den_μ_val = transpose(dydμ(state_variables))*((dμdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dμdγ(state_variables))*dyΦdτfunc(state_variables) + dμdκ(state_variables)*dyΦdμfunc(state_variables) - dμdB(state_variables)*dyΦdEBfunc(state_variables))
     return λ_den_μ_val
 end
 
@@ -380,14 +387,14 @@ end
 
 
 function λ_κ_τ_part(state_variables)
-    λ_κ_τ_val = dydτ(state_variables)*dτdκ(state_variables)
-    return λ_κ_τ_val
+    λ_κ_τ_val = transpose(dydτ(state_variables))*dτdκ(state_variables)
+    return λ_κ_τ_val[:]
 end
 
 
 function λ_κ_μ_part(state_variables)
-    λ_κ_μ_val = dydμ(state_variables)*dμdκ(state_variables)
-    return λ_κ_μ_val
+    λ_κ_μ_val = transpose(dydμ(state_variables))*dμdκ(state_variables)
+    return λ_κ_μ_val[:]
 end
 
 
@@ -417,36 +424,56 @@ end
 
 
 # Get λ for the sake of completeness
-function λ_func(state_variables, γ_t_dot, κ_t_dot)
-    λ_val = λ_γ(state_variables)*γ_t_dot + λ_κ(state_variables)*κ_t_dot
-    return λ_val[1]
+function λfunc(state_variables, γ_t_dot, κ_t_dot)
+    λ_val = transpose(λ_γ(state_variables))*γ_t_dot + transpose(λ_κ(state_variables))*κ_t_dot
+    return λ_val
 end
 
 
 # Now write some functions giving us the components of the bifurcation matrix
-function Eep_func(B, φ, γ_e, κ_e)
-    first_product = (A_ij(B, φ, γ_e, κ_e) + B_ij(B, φ, γ_e, κ_e) - C_ij(B, φ, γ_e, κ_e) - D_ij(B, φ, γ_e, κ_e))*λ_γ(B, φ, γ_e, κ_e)
-    Eep_val = Eel_func(B, φ, γ_e) - first_product
+function Eepfunc(state_variables)
+    elastic_part = dτdγ(state_variables) + dτdφ(state_variables)*dφedotdεvedot(state_variables)*transpose(dεvedotdγedot(state_variables))
+    # Use the (numerical) value of λ to check plasticity
+    if state_variables[21] > 0.0
+        Eep_val = elastic_part - ((dτdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dτdγ(state_variables))*dyΦdτfunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) - dτdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_γ(state_variables))
+    else
+        Eep_val = elastic_part
+    end
     return Eep_val
 end
 
 
-function Fep_func(B, φ, γ_e, κ_e)
-    first_product = (A_ij(B, φ, γ_e, κ_e) + B_ij(B, φ, γ_e, κ_e) - C_ij(B, φ, γ_e, κ_e) - D_ij(B, φ, γ_e, κ_e))*λ_κ(B, φ, γ_e, κ_e)
-    Fep_val = dτdκ(B, φ, κ_e) - first_product
+function Fepfunc(state_variables)
+    elastic_part = dτdκ(state_variables)
+    # Use the (numerical) value of λ to check plasticity
+    if state_variables[21] > 0.0
+        Fep_val = elastic_part - (dτdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables))*dyΦdτfunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) - dτdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_κ(state_variables))
+    else
+        Fep_val = elastic_part
+    end
     return Fep_val
 end
 
 
-function Kep_func(B, φ, γ_e, κ_e)
-    first_product = (D_ij(B, φ, γ_e, κ_e) + E_ij(B, φ, γ_e, κ_e) - F_ij(B, φ, γ_e, κ_e) - G_ij(B, φ, γ_e, κ_e))*λ_γ(B, φ, γ_e, κ_e)
-    Kep_val = Kel_func(B, φ, κ_e) - first_product
+function Kepfunc(state_variables)
+    elastic_part = dμdγ(state_variables) + dμdφ(state_variables)*dφedotdεvedot(state_variables)*transpose(dεvedotdγedot(state_variables))
+    # Use the (numerical) value of λ to check plasticity
+    if state_variables[21] > 0.0
+        Kep_val = elastic_part - ((dμdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dμdγ(state_variables))*dyΦdτfunc(state_variables) + dμdκ(state_variables)*dyΦdμfunc(state_variables) - dμdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_γ(state_variables))
+    else
+        Kep_val = elastic_part
+    end
     return Kep_val
 end
 
 
-function Mep_func(B, φ, γ_e, κ_e)
-    first_product = (D_ij(B, φ, γ_e, κ_e) + E_ij(B, φ, γ_e, κ_e) - F_ij(B, φ, γ_e, κ_e) - G_ij(B, φ, γ_e, κ_e))*λ_κ(B, φ, γ_e, κ_e)
-    Mep_val = dμdκ(B, φ) - first_product
+function Mepfunc(state_variables)
+    elastic_part = dμdκ(state_variables)
+    # Use the (numerical) value of λ to check plasticity
+    if state_variables[21] > 0.0
+        Mep_val = elastic_part - ((dμdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dμdγ(state_variables))*dyΦdτfunc(state_variables) + dμdκ(state_variables)*dyΦdμfunc(state_variables) - dμdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_κ(state_variables))
+    else
+        Mep_val = elastic_part
+    end
     return Mep_val
 end

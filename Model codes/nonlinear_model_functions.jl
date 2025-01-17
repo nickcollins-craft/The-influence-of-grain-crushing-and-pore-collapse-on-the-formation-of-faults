@@ -83,7 +83,7 @@ end
 
 # Potential energy function
 function Ψ(state_variables)
-    Ψ_val = (state_variables[2]^n_φ)*(0.5*(1 - θ_γ*state_variables[1])*((state_variables[3] + state_variables[7] + state_variables[11])^n_ε)*transpose(state_variables[3:11])*C_matrix*state_variables[3:11] + 0.5*(1 - θ_κ*state_variables[1])*(dmax^2)*((state_variables[3] + state_variables[7] + state_variables[11])^n_ε)*transpose(state_variables[12:20])*D_matrix*state_variables[12:20])
+    Ψ_val = (state_variables[2]^n_φ)*((state_variables[3] + state_variables[7] + state_variables[11])^n_ε)*(0.5*(1 - θ_γ*state_variables[1])*transpose(state_variables[3:11])*C_matrix*state_variables[3:11] + 0.5*(1 - θ_κ*state_variables[1])*(dmax^2)*transpose(state_variables[12:20])*D_matrix*state_variables[12:20])
     return Ψ_val
 end
 

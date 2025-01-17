@@ -13,14 +13,14 @@ const u_index::Float64 = 0.3  # Index for the upper bound of the solid fraction
 const l_index::Float64 = 0.3  # Index for the lower bound of the solid fraction
 
 # Set the material values
-const K_bar::Float64 = 259389.9  # Nonlinear bulk stiffness (MPa)
-const G_bar::Float64 = 142286.6  # Nonlinear shear stiffness (MPa)
+const K_bar::Float64 = 13833.0  # Nonlinear bulk stiffness (MPa)
+const G_bar::Float64 = 7588.0  # Nonlinear shear stiffness (MPa)
 const h1::Float64 = 6/5.  # First 3D Cosserat kinematic model parameter
 const h2::Float64 = 3/10.  # Second 3D Cosserat kinematic model parameter
 const h3::Float64 = 6/5.  # Third 3D Cosserat kinematic model parameter
 const h4::Float64 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
 const n_ε::Float64 = 0.0  # Index of nonlinearity in the volumetric elastic strains
-const n_φ::Float64 = 3.0  # Index of nonlinearity in the solid fraction
+const n_φ::Float64 = 0.0  # Index of nonlinearity in the solid fraction
 const L_bar::Float64 = 0.00001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
 const Gc_bar::Float64 = G_bar/((h1 - h2))  # First Cosserat shear stiffness (MPa)
 const H_bar::Float64 = 3*G_bar/(2*(h3 + h4)) # Second Cosserat shear stiffness (MPa)
@@ -40,7 +40,7 @@ B_nought::Float64 = 0.0  # Initial breakage value
 φ_nought::Float64 = (α_upper*(1 - B_nought)^u_index)*(exp(-u_index*B_nought)) - χ_nought*((α_upper*(1 - B_nought)^u_index)*(exp(-u_index*B_nought)) - (α_lower*(1 - B_nought)^l_index)*(exp(-l_index*B_nought)))  # Initial porosity value
 uniformity::Int = 3  # Uniformity of the initial confining strains (1 means all strain is applied to γ_11, 2 it is allocated between γ_11 and γ_22, while 3 means it is allocated between γ_11, γ_22 and γ_33)
 γ_t_dot_applied::Float64 = 0.0025  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_confining_stress_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 
 # Set the time integration parameters
 tmax::Float64 = 80.0  # Maximum integration time
@@ -59,14 +59,8 @@ const optimisation_iterations::Int = 25  # Number of iterations for the optimisa
 const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation solver in the x direction (Λ)
 
 # Set the save file for the data in julia's version of pickling
-if ζ == 0.5 && χ_nought == 0.5
-    subfolder = "calibrated" * "_p_frac_" * @sprintf("%.1f", p_frac)
-elseif ζ != 0.5
-    subfolder = "zeta_" * @sprintf("%.1f", ζ) * "_p_frac_" * @sprintf("%.1f", p_frac)
-elseif χ_nought != 0.5
-    subfolder = "chi_" * @sprintf("%.1f", χ_nought) * "_p_frac_" * @sprintf("%.1f", p_frac)
-end
-save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/" * load_type * "/nonlinear/" * subfolder * "/"
+subfolder = "/n_epsilon_" * @sprintf("%.1f", n_ε) * "_n_phi_" * @sprintf("%.1f", n_φ) * "_zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_frac_" * @sprintf("%.1f", p_frac) * "/"
+save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/" * load_type * subfolder
 # Make the folder if it doesn't exist
 if !isdir(save_folder)
     mkpath(save_folder)
