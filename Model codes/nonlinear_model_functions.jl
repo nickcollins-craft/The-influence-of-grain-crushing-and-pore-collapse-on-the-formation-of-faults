@@ -2,6 +2,7 @@
 using ForwardDiff
 using NonlinearSolve
 using PreallocationTools
+using NaNMath
 include("nonlinear_material_parameters.jl")
 
 # ----------------------------------------------------------------------------------------------- #
@@ -101,7 +102,7 @@ end
 
 # Internal length scale function
 function l_e!(kinetic_variables, state_variables)
-    kinetic_variables[1] = dmax*sqrt(1 - θ_κ*state_variables[1])
+    kinetic_variables[1] = dmax*NaNMath.sqrt(1 - θ_κ*state_variables[1])
 end
 
 
@@ -202,7 +203,7 @@ end
 
 
 function q!(kinetic_variables)
-    kinetic_variables[44] = sqrt(h1*dot(kinetic_variables[25:33], kinetic_variables[25:33]) + h2*dot(kinetic_variables[25:33], kinetic_variables[25:33][transpose_9x1]) + (1/kinetic_variables[1]^2)*(h3*dot(kinetic_variables[35:43], kinetic_variables[35:43]) + h4*dot(kinetic_variables[35:43], kinetic_variables[35:43][transpose_9x1])))
+    kinetic_variables[44] = NaNMath.sqrt(h1*dot(kinetic_variables[25:33], kinetic_variables[25:33]) + h2*dot(kinetic_variables[25:33], kinetic_variables[25:33][transpose_9x1]) + (1/kinetic_variables[1]^2)*(h3*dot(kinetic_variables[35:43], kinetic_variables[35:43]) + h4*dot(kinetic_variables[35:43], kinetic_variables[35:43][transpose_9x1])))
 end
 
 
@@ -216,7 +217,7 @@ function F!(kinetic_variables, state_variables)
     elseif state_variables[1] == NaN
         state_variables[1] = 0.0
     end
-    kinetic_variables[45] = sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1]) - ζ*kinetic_variables[4]
+    kinetic_variables[45] = NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1]) - ζ*kinetic_variables[4]
 end
 
 
@@ -231,12 +232,12 @@ end
 
 
 function dyΦdEB!(kinetic_variables, state_variables)
-    kinetic_variables[48] = Mac(kinetic_variables[45])*(2*(1 - state_variables[1])/sqrt(kinetic_variables[5]*Ec))*(cos(kinetic_variables[47])^2)
+    kinetic_variables[48] = Mac(kinetic_variables[45])*(2*(1 - state_variables[1])/NaNMath.sqrt(kinetic_variables[5]*Ec))*(cos(kinetic_variables[47])^2)
 end
 
 
 function dyΦdτ!(kinetic_variables, state_variables)
-    kinetic_variables[49:57] = kinetic_variables[45]*(2*(1 - state_variables[1])/(3*kinetic_variables[24]))*sqrt(kinetic_variables[5]/Ec)*(sin(kinetic_variables[47])^2)*vectorised_I() + (2/((M*kinetic_variables[24])^2))*(h1*kinetic_variables[25:33] + h2*kinetic_variables[25:33][transpose_9x1])
+    kinetic_variables[49:57] = kinetic_variables[45]*(2*(1 - state_variables[1])/(3*kinetic_variables[24]))*NaNMath.sqrt(kinetic_variables[5]/Ec)*(sin(kinetic_variables[47])^2)*vectorised_I() + (2/((M*kinetic_variables[24])^2))*(h1*kinetic_variables[25:33] + h2*kinetic_variables[25:33][transpose_9x1])
 end
 
 
