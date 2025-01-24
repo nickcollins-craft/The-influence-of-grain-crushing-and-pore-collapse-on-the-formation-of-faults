@@ -1,5 +1,5 @@
 \documentclass[UKenglish, a4paper]{article}
-\usepackage{amsmath,graphicx,commath,authblk,subcaption,float,dsfont,amssymb,booktabs,xcolor,accents}
+\usepackage{amsmath,graphicx,commath,authblk,subcaption,float,dsfont,amssymb,booktabs,xcolor,accents,algorithm,algpseudocode}
 \usepackage[utf8]{inputenc}
 \usepackage[UKenglish]{babel}
 \usepackage[a4paper,left=1.0cm,right=5cm,top=1.5cm,bottom=2cm]{geometry}
@@ -355,321 +355,54 @@ In this work we adopt the kinematic model in three dimensions.
 		G_{ij}&=\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}},\label{G_ij_nonlinear}\\
 		H_{ij}&=\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial y_{\Phi}}{\partial E_{\phi}},\label{H_ij_nonlinear}.
 	\end{align}
-	\section{Numerical method}\label{sec:numerical_method}
-	While the plastic multiplier is in-principle calculable analytically (and indeed we ultimately do so to calculate the terms in \eqref{eq:incremental_constitutive_partial_tensors}), in practice it is quite onerous, and doing so renders implicit numerical methods unworkably slow. In the event that some entries are under stress control, the model must strictly be solved implicitly as explicit methods will fail to respect the stress rate conditions. We thus make use of a predictor-corrector method, where the value of $\lambda$ is determined numerically to be that which best satisfies a minimisation problem.\\\\
-	We start by considering a time interval $t\in[t^{0},t^{\textrm{Max}}]$, which we discretise by the sequence $\{t^{\sf{0}},t^{\sf{1}},t^{\sf{2}},\dots,t^{\sf{k}},t^{\sf{k+1}},\dots,t^{\sf{Max}}\}$, where the difference between subsequent terms of the sequence is given by $\Delta t$ and the terms are indexed by $\sf{k}$. Then, we can discretise the underlying translational and rotational velocities by $\dot{u}^{\sf{k}}\approx\dot{u}(t^{\sf{k}})$ and ${\dot{\omega}^{c}}^{\sf{k}}\approx\dot{\omega}^{c}(t^{\sf{k}})$. The discretisation of all the other terms follows straightforwardly. We apply an implicit Euler time-stepping scheme, that is
-	\begin{equation}
-		\label{eq:implicit_Euler}
-		\int_{t^{\sf{k}}}^{t^{\sf{k+1}}}x(t)\dif t\approx\Delta tx^{\sf{k+1}},
-	\end{equation}
-	for some arbitrary quantity $x$.\notencc{To be returned to if it doesn't work that well!}\\\\
-	Then, we convert the tensorial variables $\gamma_{ij}^{e}$ and $\kappa_{ij}^{e}$ to columns $\gamma_{\sf{i}}^{e}$ and $\kappa_{\sf{i}}^{e}$ where the $\sf{i}$ index runs from 1 to 9 (we can apply the same rearrangement operation to the stresses and couple-stresses, the elastic and plastic rates of the strains and curvatures, and similarly reduce the fourth-order tensors to matrices). We consider the set of state variables $\{B^{\sf{k}},\phi^{\sf{k}},{\gamma_{\sf{i}}^{e}}^{\sf{k}},{\kappa_{\sf{i}}^{e}}^{\sf{k}}\}$, and their discrete-in-time evolution during plastic loading satisfies the implicit equation
-	\begin{equation}
-		\label{eq:discrete_state_variable_evolution}
-		\begin{bmatrix}
-			B^{\sf{k+1}}\\
-			\phi^{\sf{k+1}}\\
-			{\gamma_{\sf{i}}^{e}}^{\sf{k+1}}\\
-			{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}
-		\end{bmatrix}-\begin{bmatrix}
-			B^{\sf{k}}\\
-			\phi^{\sf{k}}\\
-			{\gamma_{\sf{i}}^{e}}^{\sf{k}}\\
-			{\kappa_{\sf{i}}^{e}}^{\sf{k}}
-		\end{bmatrix}-\Delta t\left(\begin{bmatrix}
-			0\\
-			\phi^{\sf{k+1}}(1-\chi(B^{\sf{k+1}},\phi^{\sf{k+1}}))\dot{\varepsilon}_{v}^{\sf{k+1}}\\
-			\dot{\gamma}_{\sf{i}}^{\sf{k+1}}\\
-			\dot{\kappa}_{\sf{i}}^{\sf{k+1}}
-		\end{bmatrix}-\lambda^{\sf{k+1}}\begin{bmatrix}
-			-f^{B}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)\\
-			\phi^{\sf{k+1}}\chi(B^{\sf{k+1}},\phi^{\sf{k+1}})f^{\varepsilon_{v}}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)\\
-			f^{\gamma}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)\\
-			f^{\kappa}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)
-		\end{bmatrix}\right)=\begin{bmatrix}
-			\sf{R}^{B}\\
-			\sf{R}^{\phi}\\
-			\sf{R}_{\sf{i}}^{\gamma}\\
-			\sf{R}_{\sf{i}}^{\kappa}
-		\end{bmatrix},
-	\end{equation}
-	where $f^{B}$, $f^{\gamma}$ and $f^{\kappa}$ indicate the non-$\lambda$ parts of the plastic flow rules \eqref{eq:B_dot}, \eqref{eq:gamma_p_dot} and \eqref{eq:kappa_p_dot}, $f^{\varepsilon_{v}}$ indicates the volumetric part of $f^{\gamma}$, $\dot{\gamma}_{\sf{i}}^{\sf{k+1}}$ the applied strain rate (and $\dot{\varepsilon}_{v}^{\sf{k+1}}$ its volumetric part) and $\dot{\kappa}_{\sf{i}}^{\sf{k+1}}$ the applied curvature rate, both assumed to be known, and $\sf{R}^{B}$, $\sf{R}^{\phi}$, $\sf{R}_{\sf{i}}^{\gamma}$, $\sf{R}_{\sf{i}}^{\kappa}$ are the residuals associated with the breakage, solid fraction, elastic strains and elastic curvatures respectively (all ideally are zero). $f^{B}$ has a minus sign in front as the value of $B$ grows with $\lambda^{\sf{k+1}}$ for a fixed strain increment, whereas the elastic parts of the other terms decrease with increasing $\lambda^{\sf{k+1}}$.\\\\
-	It is also possible that some of the stress and couple-stress rates are known (rather than the corresponding strain and curvature rates). In this case, the rate equilibrium equation must be satisfied:
-	\begin{equation}
-		\label{eq:rate_equilibrium_equation}
-		\begin{bmatrix}
-			\tau_{\sf{i}}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)\\
-			\mu_{\sf{i}}\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)
-		\end{bmatrix}-\begin{bmatrix}
-			\tau_{\sf{i}}\left(B^{\sf{k}},\phi^{\sf{k}},{\gamma_{\sf{i}}^{e}}^{\sf{k}},{\kappa_{\sf{i}}^{e}}^{\sf{k}}\right)\\
-			\mu_{\sf{i}}\left(B^{\sf{k}},\phi^{\sf{k}},{\gamma_{\sf{i}}^{e}}^{\sf{k}},{\kappa_{\sf{i}}^{e}}^{\sf{k}}\right)
-		\end{bmatrix}-\Delta t\begin{bmatrix}
-			\dot{\tau}_{\sf{i}}^{\sf{k+1}}\\
-			\dot{\mu}_{\sf{i}}^{\sf{k+1}}
-		\end{bmatrix}=\begin{bmatrix}
-			\sf{R}_{\sf{i}}^{\tau}\\
-			\sf{R}_{\sf{i}}^{\mu}
-		\end{bmatrix},
-	\end{equation}
-	where $\dot{\tau}_{\sf{i}}^{\sf{k+1}}$ indicates the applied stress rate and $\dot{\mu}_{\sf{i}}^{\sf{k+1}}$ indicates the applied couple-stress rate, and $\sf{R}_{\sf{i}}^{\tau}$ and $\sf{R}_{\sf{i}}^{\mu}$ are the residuals associated with the stresses and couple-stresses respectively (once again, these are ideally zero).\\\\
-	We can then form a residual vector $\sf{R}$ given by
-	\begin{equation}
-		\label{eq:residual_vector}
-		\sf{R}=\begin{bmatrix}
-			\eta^{B}\sf{R}^{B}\\
-			\eta^{\phi}\sf{R}^{\phi}\\
-			\eta_{\sf{i}}^{\gamma}\sf{R}_{\sf{i}}^{\gamma}\vee\eta_{\sf{i}}^{\tau}\sf{R}_{\sf{i}}^{\tau}\\
-			\eta_{\sf{i}}^{\kappa}\sf{R}_{\sf{i}}^{\kappa}\vee\eta_{\sf{i}}^{\mu}\sf{R}_{\sf{i}}^{\mu}\\
-			\eta^{y}y\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)
-		\end{bmatrix},
-	\end{equation}
-	where the $\vee$ symbol indicates that the strain or stress residual must be chosen depending on whether that entry is subject to known strain rate or known stress rate (and likewise for the curvatures and couple-stresses), and the $\eta$s are weighting terms that allow us to apply relatively heavier emphasis on certain residuals of our choosing. The yield surface can appear directly in this vector as during yielding its value is analytically zero, and hence its numerical value is necessarily also its residual. Finally, we may formalise an optimisation problem that we solve at each time-step:
-	\begin{equation}
-		\label{eq:minimisation_problem}
-		\begin{cases}
-			\begin{bmatrix}
-				B^{\sf{k+1}}\\
-				\phi^{\sf{k+1}}\\
-				{\gamma_{\sf{i}}^{e}}^{\sf{k+1}}\\
-				{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\\
-				\lambda^{\sf{k+1}}
-			\end{bmatrix}&=\argmin\|\sf{R}\|_{2},\\
-			\textrm{subject to }&B^{\sf{k}}\leq B^{\sf{k+1}}\leq 1,\\
-			&\phi_{\textrm{min}}^{\sf{k}}\leq\phi^{\sf{k+1}}\leq 1,\\
-			&{\gamma_{\sf{i}}^{e}}^{\sf{k}}\leq{\gamma_{\sf{i}}^{e}}^{\sf{k+1}}\leq{\gamma_{\sf{i}}^{e}}^{\sf{k}}+\Delta t\dot{\gamma}_{\sf{i}}^{\sf{k+1}}\textrm{ for strain-controlled entries,}\\
-			&{\kappa_{\sf{i}}^{e}}^{\sf{k}}\leq{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\leq{\kappa_{\sf{i}}^{e}}^{\sf{k}}+\Delta t\dot{\kappa}_{\sf{i}}^{\sf{k+1}}\textrm{ for curvature-controlled entries,}\\
-			&\lambda^{\sf{k+1}}\geq0,
-		\end{cases}	
-	\end{equation}
-	where $\|\cdot\|_{2}$ indicates the Euclidean norm and we have assumed a continued loading for the bounds on the strain and curvature terms (in the case of unloading the bounds would reverse). The strains and curvatures corresponding to the stress- and couple-stress-controlled entries are in principle unbounded.\\\\
-	This method also works equally well during elastic loading, where we can simplify the problem further by noting that $B^{\sf{k+1}}=B^{\sf{k}}$ and $\lambda^{\sf{k+1}}=0$, giving the elastic evolution implicit equation:
-	\begin{equation}
-		\label{eq:discrete_state_variable_elastic_evolution}
-		\begin{bmatrix}
-			\phi^{\sf{k+1}}\\
-			{\gamma_{\sf{i}}^{e}}^{\sf{k+1}}\\
-			{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}
-		\end{bmatrix}-\begin{bmatrix}
-			\phi^{\sf{k}}\\
-			{\gamma_{\sf{i}}^{e}}^{\sf{k}}\\
-			{\kappa_{\sf{i}}^{e}}^{\sf{k}}
-		\end{bmatrix}-\Delta t\begin{bmatrix}
-			\phi^{\sf{k+1}}(1-\chi(B^{\sf{k}},\phi^{\sf{k+1}}))\dot{\varepsilon}_{v}^{\sf{k+1}}\\
-			\dot{\gamma}_{\sf{i}}^{\sf{k+1}}\\
-			\dot{\kappa}_{\sf{i}}^{\sf{k+1}}
-		\end{bmatrix}=\begin{bmatrix}
-			\sf{R}^{\phi}\\
-			\sf{R}_{\sf{i}}^{\gamma}\\
-			\sf{R}_{\sf{i}}^{\kappa}
-		\end{bmatrix},
-	\end{equation}
-	the elastic stress rate equilibrium equation:
-	\begin{equation}
-		\label{eq:rate_equilibrium_elastic_equation}
-		\begin{bmatrix}
-			\tau_{\sf{i}}\left(B^{\sf{k}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)\\
-			\mu_{\sf{i}}\left(B^{\sf{k}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)
-		\end{bmatrix}-\begin{bmatrix}
-			\tau_{\sf{i}}\left(B^{\sf{k}},\phi^{\sf{k}},{\gamma_{\sf{i}}^{e}}^{\sf{k}},{\kappa_{\sf{i}}^{e}}^{\sf{k}}\right)\\
-			\mu_{\sf{i}}\left(B^{\sf{k}},\phi^{\sf{k}},{\gamma_{\sf{i}}^{e}}^{\sf{k}},{\kappa_{\sf{i}}^{e}}^{\sf{k}}\right)
-		\end{bmatrix}-\Delta t\begin{bmatrix}
-			\dot{\tau}_{\sf{i}}^{\sf{k+1}}\\
-			\dot{\mu}_{\sf{i}}^{\sf{k+1}}
-		\end{bmatrix}=\begin{bmatrix}
-			\sf{R}_{\sf{i}}^{\tau}\\
-			\sf{R}_{\sf{i}}^{\mu}
-		\end{bmatrix},
-	\end{equation}
-	and the elastic residual vector:
-	\begin{equation}
-		\label{eq:elastic_residual_vector}
-		\sf{R}^{e}=\begin{bmatrix}
-			\eta^{\phi}\sf{R}^{\phi}\\
-			\eta_{\sf{i}}^{\tau}\sf{R}_{\sf{i}}^{\tau}\\
-			\eta_{\sf{i}}^{\mu}\sf{R}_{\sf{i}}^{\mu}
-		\end{bmatrix}.
-	\end{equation}
-	Then, we can solve the elastic optimisation problem:
-	\begin{equation}
-		\label{eq:elastic_minimisation_problem}
-		\begin{cases}
-			\begin{bmatrix}
-				\phi^{\sf{k+1}}\\
-				{\gamma_{\sf{i}}^{e}}^{\sf{k+1}}\\
-				{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}
-			\end{bmatrix}&=\argmin\|\sf{R}^{e}\|_{2},\\
-			\textrm{subject to }&\phi_{\textrm{min}}^{\sf{k}}\leq\phi^{\sf{k+1}}\leq\phi_{\textrm{\textrm{Max}}}^{\sf{k}},\\
-			&{\gamma_{\sf{i}}^{e}}^{\sf{k+1}}={\gamma_{\sf{i}}^{e}}^{\sf{k}}+\Delta t\dot{\gamma}_{\sf{i}}^{\sf{k+1}}\textrm{ for strain-controlled entries,}\\
-			&{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}={\kappa_{\sf{i}}^{e}}^{\sf{k}}+\Delta t\dot{\kappa}_{\sf{i}}^{\sf{k+1}}\textrm{ for curvature-controlled entries,}
-		\end{cases}	
-	\end{equation}
-	where the elastic strains and curvatures for the stress- and couple-stress-controlled entries are once again unbounded. We do not need to include the strain- and curvature-controlled entities in the minimisation problem as we know their value by assumption. We are able to tighten the upper bound on the solid fraction relative to the plastic evolution optimisation problem, as its value is no longer being actively solved for (as $B^{\sf{k+1}}=B^{\sf{k}}$ is known in advance, so is the maximum solid fraction which depends only on this value).\\\\
-	For reasons of practicality, we apply a predictor--corrector method, assuming firstly an elastic step (solving \eqref{eq:elastic_minimisation_problem}), then check that $y\left(B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{\sf{i}}^{e}}^{\sf{k+1}},{\kappa_{\sf{i}}^{e}}^{\sf{k+1}}\right)<0$. If it is, we move to the next time step, if it isn't, we instead solve \eqref{eq:minimisation_problem} to correct the system and return the system to the yield surface.
-\subsection{A different attempt at the numerical method}
-We're going to try fully strain-controlled predictor-corrector using the cutting-plane algorithm to return to the yield surface. We are also going to treat $E_{B}$ and $\chi$ like the stress and couple-stress in terms of how we update them.\\\\
-The full set of evolution equations is
+\section{Numerical method}\label{sec:numerical_method}
+While the plastic multiplier is in-principle calculable analytically (and indeed we ultimately do so to calculate the terms in \eqref{eq:Eep},\eqref{eq:Fep},\eqref{eq:Kep},\eqref{eq:Mep}), in practice it is quite onerous, and doing so renders implicit numerical methods unworkably slow. In the event that some entries are under stress control, the model must strictly be solved implicitly as explicit methods will fail to respect the stress rate conditions. We thus make use of a predictor-corrector method, where the value of $\lambda$ is determined numerically to be that which best satisfies a root-finding problem.\\\\
+We start by considering a time interval $t\in[t^{0},t^{\textrm{Max}}]$, which we discretise by the sequence $\{t^{\sf{0}},t^{\sf{1}},t^{\sf{2}},\dots,t^{\sf{k}},t^{\sf{k+1}},\dots,t^{\sf{Max}}\}$, where the the terms are indexed by $\sf{k}$ and the difference between subsequent terms of the sequence is given by $(\Delta t)^{\sf{k}+1}$. Then, we can discretise the underlying translational and rotational velocities by $\dot{u}^{\sf{k}}\approx\dot{u}(t^{\sf{k}})$ and ${\dot{\omega}^{c}}^{\sf{k}}\approx\dot{\omega}^{c}(t^{\sf{k}})$. The discretisation of all the other terms follows straightforwardly. We apply an implicit Euler time-stepping scheme, that is
 \begin{equation}
-	\label{eq:total_evolution_equations}
-	\begin{cases}
-		\dot{\gamma}_{ij}=&\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}=f_{1}(t),\\
-		\dot{\kappa}_{ij}=&\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}=f_{2}(t),\\
-		\dot{\phi}=&\phi\left[(1-\chi)\dot{\varepsilon}_{v}^{e}+\dot{\varepsilon}_{v}^{p}\right],\\
-		\dot{\gamma}_{ij}^{p}=&\lambda\frac{\partial y_{\Phi}}{\partial\tau_{ij}},\\
-		\dot{\kappa}_{ij}=&\lambda\frac{\partial y_{\Phi}}{\partial\mu_{ij}},\\
-		\dot{B}=&\lambda\frac{\partial y_{\Phi}}{\partial E_{B}},\\
-		\dot{\chi}=&\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\dot{\gamma}_{kl}^{e}+\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\varepsilon_{v}^{p}}{\partial\gamma_{kl}^{p}}\dot{\gamma}_{kl}^{p}+\frac{\partial\chi}{\partial B}\dot{B},\\
-		\dot{\tau}_{ij}=&\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}^{e}+\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{e}+\frac{\partial\tau_{ij}}{\partial B}\dot{B},\\
-		\dot{\mu}_{ij}=&\left(\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}^{e}+\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{e}+\frac{\partial\mu_{ij}}{\partial B}\dot{B},\\
-		\dot{E}_{B}=&\left(\frac{\partial E_{B}}{\partial\gamma_{kl}^{e}}+\frac{\partial E_{B}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}^{e}+\frac{\partial E_{B}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{e},
-	\end{cases}
+	\label{eq:implicit_Euler}
+	\int_{t^{\sf{k}}}^{t^{\sf{k+1}}}x(t)\dif t\approx(\Delta t)^{\sf{k}+1}x^{\sf{k+1}},
 \end{equation}
-where $f_{1}(t)$ and $f_{2}(t)$ are two functions giving the applied strain and curvature rates in time. Then, we apply the operator split principle to separate the problem into an elastic and a plastic part. Firstly, the elastic part
+for some arbitrary quantity $x$. We consider the set of augmented state variables $\{B^{\sf{k}},\phi^{\sf{k}},{\gamma_{\sf{ij}}^{e}}^{\sf{k}},{\kappa_{\sf{ij}}^{e}}^{\sf{k}},\lambda^{\sf{k}}\}$ (that is to say we add the plastic multiplier), with all other quantities evaluated at this time using these variables also denoted with a $\sf{k}$ superscript (\textit{e.g.}$\tau_{ij}^{\sf{k}},\chi^{\sf{k}},y^{\sf{k}},\dots$). We consider the discrete-in-time evolution of the state variables by dividing the problem at each time step into two stages, an elastic predictor and a plastic corrector. First, we treat the case where all the strain and curvature rates are known (and the corresponding stress and couple-stress rates are unknown), then consider the modifications for the case where some of the stress and couple-stress rates are known (and the corresponding strain and curvature rates are unknown). For convenience, we will label the two cases fully strain-driven and partially strain-driven respectively.
+\subsection{Fully strain-driven}\label{eq:fully_strain_driven_algorithm}
+We initially assume that the step is elastic (\textit{i.e.} $\lambda^{\sf{trial}}=0$) and accumulate the elastic strains and curvatures to obtain trial values ${\gamma_{ij}^{e}}^{\sf{trial}}$ and ${\kappa_{ij}^{e}}^{\sf{trial}}$. The trial value of $B$ is set to be the current value, and the trial value of $\phi$ is obtained by solving the equation
 \begin{equation}
-	\label{eq:elastic_evolution_equations}
-	\begin{cases}
-		\dot{\gamma}_{ij}=&\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}=f_{1}(t),\\
-		\dot{\kappa}_{ij}=&\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}=f_{2}(t),\\
-		\dot{\phi}=&\phi(1-\chi)\dot{\varepsilon}_{v},\\
-		\dot{\gamma}_{ij}^{p}=&0,\\
-		\dot{\kappa}_{ij}^{p}=&0,\\
-		\dot{B}=&0,\\
-		\dot{\chi}=&\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\dot{\gamma}_{kl},\\
-		\dot{\tau}_{ij}=&\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}+\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl},\\
-		\dot{\mu}_{ij}=&\left(\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}+\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl},\\
-		\dot{E}_{B}=&\left(\frac{\partial E_{B}}{\partial\gamma_{kl}^{e}}+\frac{\partial E_{B}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}+\frac{\partial E_{B}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}.
-	\end{cases}
+	\phi^{\mathsf{trial}}-\phi^{\sf{k}}-\phi^{\sf{trial}}\left(1-\chi^{\sf{trial}}\right)({\varepsilon_{v}^{e}}^{\sf{trial}}-{\varepsilon_{v}^{e}}^{\sf{k}}),\label{eq:trial_elastic_solid_fraction_equation}
 \end{equation}
-where we solve the $\phi$ evolution equation implicitly, using the known strains, and then update everything else using that. We can then check $y$, and if it is $<0$, move to the next step. If it is $\geq0$, then we apply the plastic part:
-\begin{equation}
-	\label{eq:plastic_evolution_equations}
-	\begin{cases}
-		\dot{\gamma}_{ij}=&\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p}=0,\\
-		\dot{\kappa}_{ij}=&\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}=0,\\
-		\dot{\phi}=&\phi\chi\dot{\varepsilon}_{v}^{p},\\
-		\dot{\gamma}_{ij}^{p}=&\lambda\frac{\partial y_{\Phi}}{\partial\tau_{ij}},\\
-		\dot{\kappa}_{ij}=&\lambda\frac{\partial y_{\Phi}}{\partial\mu_{ij}},\\
-		\dot{B}=&\lambda\frac{\partial y_{\Phi}}{\partial E_{B}},\\
-		\dot{\chi}=&\left(-\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}+\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\varepsilon_{v}^{p}}{\partial\gamma_{kl}^{p}}\right)\dot{\gamma}_{kl}^{p}+\frac{\partial\chi}{\partial B}\dot{B},\\
-		\dot{\tau}_{ij}=&-\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}^{p}-\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{p}+\frac{\partial\tau_{ij}}{\partial B}\dot{B},\\
-		\dot{\mu}_{ij}=&-\left(\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}^{p}-\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{p}+\frac{\partial\mu_{ij}}{\partial B}\dot{B},\\
-		\dot{E}_{B}=&-\left(\frac{\partial E_{B}}{\partial\gamma_{kl}^{e}}+\frac{\partial E_{B}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\dot{\gamma}_{kl}^{p}-\frac{\partial E_{B}}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}^{p}.
-	\end{cases}
-\end{equation}
-Substituting the flow rules into the evolution expressions for $\chi$, $\tau_{ij}$, $\mu_{ij}$ and $E_{B}$ in \eqref{eq:plastic_evolution_equations}, we get
-\begin{equation}
-	\label{eq:fully_substituted_evolution_equation}
-	\begin{cases}
-		\dot{\chi}=&\left(-\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}+\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\varepsilon_{v}^{p}}{\partial\gamma_{kl}^{p}}\right)\lambda\frac{\partial y_{\Phi}}{\partial\tau_{kl}}+\frac{\partial\chi}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial E_{B}},\\
-		\dot{\tau}_{ij}=&-\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\lambda\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\lambda\frac{\partial y_{\Phi}}{\partial\mu_{kl}}+\frac{\partial\tau_{ij}}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial E_{B}},\\
-		\dot{\mu}_{ij}=&-\left(\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\lambda\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\lambda\frac{\partial y_{\Phi}}{\partial\mu_{kl}}+\frac{\partial\mu_{ij}}{\partial B}\lambda\frac{\partial y_{\Phi}}{\partial E_{B}},\\
-		\dot{E}_{B}=&-\left(\frac{\partial E_{B}}{\partial\gamma_{kl}^{e}}+\frac{\partial E_{B}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\lambda\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial E_{B}}{\partial\kappa_{kl}^{e}}\lambda\frac{\partial y_{\Phi}}{\partial\mu_{kl}}
-	\end{cases}
-\end{equation}
-Now, we calculate the increment given by these expressions (and the flow rule for $B$) explicitly \textit{i.e.} $x^{(\mathsf{n}+1)}=x^{\mathsf{n}}+(\Delta t)^{(\mathsf{n})}\left(\frac{\dif x}{\dif t}\right)^{(\mathsf{n})}$ and rearrange slightly to obtain:
-\begin{equation}
-	\label{eq:explicit_internal_increments}
-	\begin{cases}
-		\chi^{(\mathsf{n}+1)}-\chi^{(\mathsf{n})}=&(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left[\left(-\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}+\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\varepsilon_{v}^{p}}{\partial\gamma_{kl}^{p}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}+\frac{\partial\chi}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right]^{(\mathsf{n})},\\
-		\tau_{ij}^{(\mathsf{n}+1)}-\tau_{ij}^{(\mathsf{n})}=&(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left[-\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}+\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right]^{(\mathsf{n})},\\
-		\mu_{ij}^{(\mathsf{n}+1)}-\mu_{ij}^{(\mathsf{n})}=&(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left[-\left(\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}+\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right]^{(\mathsf{n})},\\
-		E_{B}^{(\mathsf{n}+1)}-E_{B}^{(\mathsf{n})}=&(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left[-\left(\frac{\partial E_{B}}{\partial\gamma_{kl}^{e}}+\frac{\partial E_{B}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial E_{B}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}\right]^{(\mathsf{n})},\\
-		B^{(\mathsf{n}+1)}-B^{(\mathsf{n})}=&(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n})},
-	\end{cases}
-\end{equation}
-where the $(\mathsf{n})$ superscript indicates the iterate number $\mathsf{n}$ rather than an exponent, and all of the terms inside the brackets with the $(\mathsf{n})$ superscript are themselves evaluated at iterate $\mathsf{n}$.\\\\
-We now perform a Taylor expansion of the yield surface about its value at iterate $\mathsf{n}$:
-\begin{align}
-	\label{eq:y_Taylor_about_iterate_n}
-	y\approx& y^{(\mathsf{n})}+\left(\frac{\partial y}{\partial\tau_{ij}}\right)^{(\mathsf{n})}\left(\tau_{ij}-\tau_{ij}^{(\mathsf{n})}\right)+\left(\frac{\partial y}{\partial\mu_{ij}}\right)^{(\mathsf{n})}\left(\mu_{ij}-\mu_{ij}^{(\mathsf{n})}\right)+\left(\frac{\partial y}{\partial E_{B}}\right)^{(\mathsf{n})}\left(E_{B}-E_{B}^{(\mathsf{n})}\right)\nonumber\\
-	&+\left(\frac{\partial y}{\partial\chi}\right)^{(\mathsf{n})}\left(\chi-\chi^{(\mathsf{n})}\right)+\left(\frac{\partial y}{\partial B}\right)^{(\mathsf{n})}\left(B-B^{(\mathsf{n})}\right).
-\end{align}
-Then, we evaluate this Taylor-expanded expression at the values at iterate $\mathsf{n}+1$:
-\begin{align}
-	\label{eq:y_Taylor_evaluated_at_n_plus_one}
-	y^{(\mathsf{n}+1)}\approx& y^{(\mathsf{n})}+\left(\frac{\partial y}{\partial\tau_{ij}}\right)^{(\mathsf{n})}\left(\tau_{ij}^{(\mathsf{n}+1)}-\tau_{ij}^{(\mathsf{n})}\right)+\left(\frac{\partial y}{\partial\mu_{ij}}\right)^{(\mathsf{n})}\left(\mu_{ij}^{(\mathsf{n}+1)}-\mu_{ij}^{(\mathsf{n})}\right)+\left(\frac{\partial y}{\partial E_{B}}\right)^{(\mathsf{n})}\left(E_{B}^{(\mathsf{n}+1)}-E_{B}^{(\mathsf{n})}\right)\nonumber\\
-	&+\left(\frac{\partial y}{\partial\chi}\right)^{(\mathsf{n})}\left(\chi^{(\mathsf{n}+1)}-\chi^{(\mathsf{n})}\right)+\left(\frac{\partial y}{\partial B}\right)^{(\mathsf{n})}\left(B^{(\mathsf{n}+1)}-B^{(\mathsf{n})}\right).
-\end{align}
-This allows us to substitute in the incremental expressions in \eqref{eq:explicit_internal_increments} and rearrange to find a closed-form expression for $(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}$:
-\begin{align}
-	y^{(\mathsf{n}+1)}\approx& y^{(\mathsf{n})}+\left(\frac{\partial y}{\partial\tau_{ij}}\right)^{(\mathsf{n})}(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left[-\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}+\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right]^{(\mathsf{n})}\nonumber\\
-	&+\left(\frac{\partial y}{\partial\mu_{ij}}\right)^{(\mathsf{n})}(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left[-\left(\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}+\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right]^{(\mathsf{n})}\nonumber\\
-	&+\left(\frac{\partial y}{\partial E_{B}}\right)^{(\mathsf{n})}(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left[-\left(\frac{\partial E_{B}}{\partial\gamma_{kl}^{e}}+\frac{\partial E_{B}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial E_{B}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}\right]^{(\mathsf{n})}\nonumber\\
-	&+\left(\frac{\partial y}{\partial\chi}\right)^{(\mathsf{n})}(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left[\left(-\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}+\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\varepsilon_{v}^{p}}{\partial\gamma_{kl}^{p}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}+\frac{\partial\chi}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right]^{(\mathsf{n})}\nonumber\\
-	&+\left(\frac{\partial y_{\Phi}}{\partial B}\right)^{(\mathsf{n})}(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n})},\nonumber\\
-	&\approx y^{(\mathsf{n})}+(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left(\mathsf{A}_{\tau}^{(\mathsf{n})}+\mathsf{A}_{\mu}^{(\mathsf{n})}+\mathsf{A}_{E_{B}}^{(\mathsf{n})}+\mathsf{A}_{\chi}^{(\mathsf{n})}+\mathsf{A}_{B}^{(\mathsf{n})}\right),\label{eq:y_evaluation_with_expressions_subbed_in}\\
-	(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}&=\frac{-y^{(\mathsf{n})}}{\mathsf{A}_{\tau}^{(\mathsf{n})}+\mathsf{A}_{\mu}^{(\mathsf{n})}+\mathsf{A}_{E_{B}}^{(\mathsf{n})}+\mathsf{A}_{\chi}^{(\mathsf{n})}+\mathsf{A}_{B}^{(\mathsf{n})}},\label{eq:Delta_t_lambda_n_expression}
-\end{align}
-where we have set $y^{(\mathsf{n}+1)}=0$, and where
-\begin{align}
-	\mathsf{A}_{\tau}^{(\mathsf{n})}&=\left(\frac{\partial y}{\partial\tau_{ij}}\right)^{(\mathsf{n})}\left(-\left(\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}+\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n})},\\
-	\mathsf{A}_{\mu}^{(\mathsf{n})}&=\left(\frac{\partial y}{\partial\mu_{ij}}\right)^{(\mathsf{n})}\left(-\left(\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}+\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n})},\\
-	\mathsf{A}_{E_{B}}^{(\mathsf{n})}&=\left(\frac{\partial y}{\partial E_{B}}\right)^{(\mathsf{n})}\left(-\left(\frac{\partial E_{B}}{\partial\gamma_{kl}^{e}}+\frac{\partial E_{B}}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}-\frac{\partial E_{B}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}\right)^{(\mathsf{n})},\\
-	\mathsf{A}_{\chi}^{(\mathsf{n})}&=\left(\frac{\partial y}{\partial\chi}\right)^{(\mathsf{n})}\left(\left(-\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\varepsilon_{v}^{e}}{\partial\gamma_{kl}^{e}}+\frac{\partial\chi}{\partial\phi}\frac{\partial\dot{\phi}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\varepsilon_{v}^{p}}{\partial\gamma_{kl}^{p}}\right)\frac{\partial y_{\Phi}}{\partial\tau_{kl}}+\frac{\partial\chi}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n})},\\
-	\mathsf{A}_{B}^{(\mathsf{n})}&=\left(\frac{\partial y}{\partial B}\right)^{(\mathsf{n})}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n})}.
-\end{align}
-The value of $(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}$ is used to update the kinematic state variables for iterate $(\mathsf{n}+1)$:
-\begin{align}
-	{\gamma_{ij}^{e}}^{(\mathsf{n}+1)}&={\gamma_{ij}^{e}}^{(\mathsf{n})}-(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)^{(\mathsf{n})},\\
-	{\kappa_{ij}^{e}}^{(\mathsf{n}+1)}&={\kappa_{ij}^{e}}^{(\mathsf{n})}-(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\mathsf{n})},\\
-	\phi^{(\mathsf{n}+1)}&=\phi^{(\mathsf{n})}+(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\phi^{(\mathsf{n})}\chi^{(\mathsf{n})}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\frac{\partial\dot{\varepsilon}_{v}^{p}}{\partial\dot{\gamma}_{ij}^{p}}\right)^{(\mathsf{n})},\\
-	B^{(\mathsf{n}+1)}&=B^{(\mathsf{n})}+(\Delta t)^{(\mathsf{n})}\lambda^{(\mathsf{n})}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n})}.
-\end{align}
-This process continues to iterate until $y^{(\mathsf{n}+1)}$ is less than or equal to some tolerance, at which point the value at iterate $\mathsf{n}+1$ is accepted as the final value for time $t+\Delta t$, the system values are definitively updated, and the next time step commences.\\\\
-\textcolor{blue}{I HAVE THIS WORKING FOR FULLY STRAIN-CONTROLLED, HOWEVER THE REQUIRED STEP SIZES ARE QUITE SMALL AND WEIRDLY IT ALWAYS ``CONVERGES'' IN ONE STEP BECAUSE THE CALCULATED $\Delta\lambda$ ALWAYS TAKES IT BELOW THE YIELD SURFACE. STRESS-CONTROLLED IS A WORK-IN-PROGRESS, TO BE DONE BY USING AN OPTIMISATION SOLVER TO TRY DIFFERENT VALUES OF STRAIN AND CREATING A RESIDUAL FOR THE STRESSES.}
-\subsection{Yet another attempt at a numerical method}
-As detailed in the comment above, the cutting-plane method works for strain-controlled problems, however I don't find the results very satisfying and so I will see if I can get the classical fully implicit return map to behave itself. According to the book of de Souza Neto et al., it can work for damage mechanics models, but in general we expect the performance to degrade for more damage (breakage) and so may need to provide better guesses, or augment the Newton--Raphson with line search, or using the ``projected stress'' (described on page 484--485 of their book).\\\\
-In any case, the problem we wish to solve is
+with a Newton--Raphson root finding method (we use the one implemented in the package NonlinearSolve.jl \citep{Pal2024} of the Julia programming language \citep{Bezanson2017}, with gradients calculated using forward-mode automatic differentiation through the package ForwardDiff.jl \citep{Revels2016}). Then, $y^{\sf{trial}}$ is evaluated, and if it is less than zero, the trial values are accepted as the values at $t^{\sf{k}+1}$ and the system advances to the next time step.\\\\
+In the event that $y^{\sf{trial}}\geq0$, plastic correction is applied by means of a classical return-mapping algorithm where the total strain is held constant within the correction step. The internal iterations of the correction step are denoted with the $(\sf{n}+1)$ superscript, and we set the initial internal iterate of the augmented state variables $\{B^{(1)},\phi^{(1)},{\gamma_{ij}^{e}}^{(1)},{\kappa{ij}^{e}}^{(1)},\lambda^{(1)}\}$ to $\{B^{\sf{trial}},\phi^{\sf{trial}},{\gamma_{ij}^{e}}^{\sf{trial}},{\kappa{ij}^{e}}^{\sf{trial}},1\}$. The initial iterate value of $\lambda^{(1)}=1$ is chosen to aid the convergence of the system. Then, the equation to be solved is
 \begin{equation}
 	\label{eq:pure_implicit_return_mapping}
 	\begin{bmatrix}
-		B^{(\mathsf{n}+1)}-B^{\mathsf{trial}}-(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n}+1)}\\
-		\phi^{(\mathsf{n}+1)}-\phi^{\mathsf{trial}}-(\Delta\lambda)^{(\mathsf{n}+1)}\phi^{(\mathsf{n}+1)}\chi^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)_{\varepsilon_{v}}^{(\mathsf{n}+1)}\\
-		{\gamma_{ij}^{e}}^{(\mathsf{n}+1)}-{\gamma_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)^{(\mathsf{n}+1)}\\
-		{\kappa_{ij}^{e}}^{(\mathsf{n}+1)}-{\kappa_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\mathsf{n}+1)}\\
-		y^{(\mathsf{n}+1)}
+		B^{(\sf{n}+1)}-B^{\mathsf{trial}}-(\Delta t)^{\sf{k}+1}\lambda^{(\sf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\sf{n}+1)}\\
+		\phi^{(\sf{n}+1)}-\phi^{\mathsf{trial}}-(\Delta t)^{\sf{k}+1}\lambda^{(\sf{n}+1)}\phi^{(\sf{n}+1)}\chi^{(\sf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n}+1)}\\
+		{\gamma_{ij}^{e}}^{(\sf{n}+1)}-{\gamma_{ij}^{e}}^{\mathsf{trial}}+(\Delta t)^{\sf{k}+1}\lambda^{(\sf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)^{(\sf{n}+1)}\\
+		{\kappa_{ij}^{e}}^{(\sf{n}+1)}-{\kappa_{ij}^{e}}^{\mathsf{trial}}+(\Delta t)^{\sf{k}+1}\lambda^{(\sf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\sf{n}+1)}\\
+		y^{(\sf{n}+1)}
 	\end{bmatrix}=\begin{bmatrix}
 		0\\
 		0\\
+		0_{ij}\\
+		0_{ij}\\
 		0\\
-		0\\
-		0\\
-	\end{bmatrix}.
+	\end{bmatrix},
 \end{equation}
-\textcolor{blue}{OK THIS SEEMS TO WORK, AT LEAST UNDER STRAIN-CONTROL}\\
-Here is a list of the kinematic\_variable vector entries, so I can keep it straight:\\
-$[1] = \ell^{e}$\\
-$[2] = \phi_{min}$\\
-$[3] = \phi_{max}$\\
-$[4] = \chi$\\
-$[5] = E_{B}$\\
-$[6:14] = \tau_{ij}$\\
-$[15:23] = \mu_{ij}$\\
-$[24] = p$\\
-$[25:33] = s_{ij}$\\
-$[34] = p_{\mu}$\\
-$[35:43] = m_{ij}$\\
-$[44] = q$\\
-$[45] = F$\\
-$[46] = y$\\
-$[47] = \omega$\\
-$[48] = \frac{\partial y_{\Phi}}{\partial E_{B}}$\\
-$[49:57] = \frac{\partial y_{\Phi}}{\partial\tau_{ij}}$\\
-$[58:66] = \frac{\partial y_{\Phi}}{\partial\mu_{ij}}$\\
-$[67] = \varepsilon_{v}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)$\\\\
-\textcolor{blue}{OK I AM GOING TO TRY WRITING A RETURN-MAPPING FOR STRESS-CONTROL LIKE IN ABOVE}\\
+where the $\varepsilon_{v}$ subscript indicates the volumetric part of the plastic strain rate flow rule. Once again, NonlinearSolve.jl and ForwardDiff.jl are exploited to obtain a solution using the Newton--Raphson method. In the event that the solver indicates successful convergence, the state variables are updated to the values of the internal iterates that converged \textit{i.e.} $\{B^{\sf{k}+1},\phi^{\sf{k}+1},{\gamma_{\sf{ij}}^{e}}^{\sf{k}+1},{\kappa_{\sf{ij}}^{e}}^{\sf{k}+1},\lambda^{\sf{k}+1}\}=B^{(\sf{n}+1)},\phi^{(\sf{n}+1)},{\gamma_{\sf{ij}}^{e}}^{(\sf{n}+1)},{\kappa_{\sf{ij}}^{e}}^{(\sf{n}+1)},\lambda^{(\sf{n}+1)}$.\\\\
+The plastic corrector resembles the closest-point projection algorithm, however as Breakage Mechanics models --- in common with Damage Mechanics models --- do not generally possess the requisite convexity, we don't have guarantees of convergence to a unique solution. In practice the method is known to work for Damage Mechanics, albeit with a degradation in performance as damage (or breakage in our case) increases, which can be mitigated with better initial guesses (smaller time steps in our case), augmenting the Newton--Raphson method with line search or using a ``projected stress'' method \citep{DeSouzaNeto1994,DeSouzaNeto2008}. For our single element simulations in \secref{sec:results} we find that constant time steps are perfectly adequate\notencc{To be confirmed}, but for our finite element simulations in \secref{sec:constant_volume_shearing} and \secref{sec:constant_confining_stress_shearing} we allow adaptive time-stepping where required to ensure convergence. Typically, the system requires small time steps during localisation as the solution is non-unique\notencc{Verify this once I have some simulations, but this is how it was for the published model}.
+\subsection{Partially strain-driven}
+\textcolor{blue}{OK I AM UP TO HERE, NEED TO REWRITE SIMILARLY TO ABOVE}\\
 In the case of some entries being under stress control, the problem we wish to solve is
 \begin{equation}
 	\label{eq:pure_implicit_return_mapping_stress_control}
 	\begin{bmatrix}
-		B^{(\mathsf{n}+1)}-B^{\mathsf{trial}}-(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\mathsf{n}+1)}\\
-		\left[1-\left(1-\chi^{(\mathsf{n}+1)}\right)\left({\varepsilon_{v}^{e}}^{(\mathsf{n}+1)}-{\varepsilon_{v}^{e}}^{(\mathsf{n})}\right)\right]\phi^{(\mathsf{n}+1)}-\phi^{(\mathsf{n})}-(\Delta\lambda)^{(\mathsf{n}+1)}\phi^{(\mathsf{n}+1)}\chi^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)_{\varepsilon_{v}}^{(\mathsf{n}+1)}\\
+		B^{(\sf{n}+1)}-B^{\mathsf{trial}}-(\Delta\lambda)^{(\sf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\sf{n}+1)}\\
+		\left[1-\left(1-\chi^{(\sf{n}+1)}\right)\left({\varepsilon_{v}^{e}}^{(\sf{n}+1)}-{\varepsilon_{v}^{e}}^{(\mathsf{n})}\right)\right]\phi^{(\sf{n}+1)}-\phi^{(\mathsf{n})}-(\Delta\lambda)^{(\sf{n}+1)}\phi^{(\sf{n}+1)}\chi^{(\sf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n}+1)}\\
 		\textsf{strain-controlled}\begin{cases}
-			{\gamma_{ij}^{e}}^{(\mathsf{n}+1)}-{\gamma_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)^{(\mathsf{n}+1)}\\
-			{\kappa_{ij}^{e}}^{(\mathsf{n}+1)}-{\kappa_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\mathsf{n}+1)}\end{cases}\\
+			{\gamma_{ij}^{e}}^{(\sf{n}+1)}-{\gamma_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\sf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)^{(\sf{n}+1)}\\
+			{\kappa_{ij}^{e}}^{(\sf{n}+1)}-{\kappa_{ij}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\sf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\sf{n}+1)}\end{cases}\\
 		\textsf{stress-controlled}\begin{cases}
-			\tau_{ij}^{(\mathsf{n}+1)}-\tau_{ij}^{(\mathsf{n})}-\Delta t^{(\mathsf{n}+1)}\dot{\tau}_{ij}^{(\mathsf{n}+1)}\\
-			\mu_{ij}^{(\mathsf{n}+1)}-\mu_{ij}^{(\mathsf{n})}-\Delta t^{(\mathsf{n}+1)}\dot{\mu}_{ij}^{(\mathsf{n}+1)}\end{cases}\\
-		y^{(\mathsf{n}+1)}
+			\tau_{ij}^{(\sf{n}+1)}-\tau_{ij}^{(\mathsf{n})}-\Delta t^{(\sf{n}+1)}\dot{\tau}_{ij}^{(\sf{n}+1)}\\
+			\mu_{ij}^{(\sf{n}+1)}-\mu_{ij}^{(\mathsf{n})}-\Delta t^{(\sf{n}+1)}\dot{\mu}_{ij}^{(\sf{n}+1)}\end{cases}\\
+		y^{(\sf{n}+1)}
 	\end{bmatrix}=\begin{bmatrix}
 		0\\
 		0\\
@@ -680,7 +413,7 @@ In the case of some entries being under stress control, the problem we wish to s
 		0\\
 	\end{bmatrix},
 \end{equation}
-where by the grouping of stress-controlled and strain-controlled we mean where a given entry is subject to a stress/couple-stress rate or a strain/curvature rate. The strains in the stress-controlled entries still contribute to the value of $\frac{\partial y_{\Phi}}{\partial\tau_{ij}}$ (similar for the curvatures and couple-stresses), but do not have to fulfil the strain balance, and \textit{vice versa}. As an example, for a system where a constant confining stress is applied on the $\tau_{11}$ entry, but all other entries are strain-controlled, we must strictly have $\tau_{11}^{(\mathsf{n}+1)}-\tau_{11}^{(\mathsf{n})}-\Delta t^{(\mathsf{n}+1)}\dot{\tau}_{11}^{(\mathsf{n}+1)}=0$ but ${\gamma_{11}^{e}}^{(\mathsf{n}+1)}-{\gamma_{11}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\mathsf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{11}}\right)^{(\mathsf{n}+1)}\neq0$ (in general, it may incidentally be equal to zero). It is also important to note that the solid fraction balance has to change compared to the strain-controlled case, because the return to the yield surface is no longer a ``constant strain'' process, so as $\gamma_{11}^{e}$ (for example) is varied to respect the stress conditions, the elastic solid fraction rate also changes, so the ``effective trial state'' from which the system is relaxed to the yield surface also changes.\\\\
+where by the grouping of stress-controlled and strain-controlled we mean where a given entry is subject to a stress/couple-stress rate or a strain/curvature rate. The strains in the stress-controlled entries still contribute to the value of $\frac{\partial y_{\Phi}}{\partial\tau_{ij}}$ (similar for the curvatures and couple-stresses), but do not have to fulfil the strain balance, and \textit{vice versa}. As an example, for a system where a constant confining stress is applied on the $\tau_{11}$ entry, but all other entries are strain-controlled, we must strictly have $\tau_{11}^{(\sf{n}+1)}-\tau_{11}^{(\mathsf{n})}-\Delta t^{(\sf{n}+1)}\dot{\tau}_{11}^{(\sf{n}+1)}=0$ but ${\gamma_{11}^{e}}^{(\sf{n}+1)}-{\gamma_{11}^{e}}^{\mathsf{trial}}+(\Delta\lambda)^{(\sf{n}+1)}\left(\frac{\partial y_{\Phi}}{\partial\tau_{11}}\right)^{(\sf{n}+1)}\neq0$ (in general, it may incidentally be equal to zero). It is also important to note that the solid fraction balance has to change compared to the strain-controlled case, because the return to the yield surface is no longer a ``constant strain'' process, so as $\gamma_{11}^{e}$ (for example) is varied to respect the stress conditions, the elastic solid fraction rate also changes, so the ``effective trial state'' from which the system is relaxed to the yield surface also changes.\\\\
 \textcolor{blue}{OKAY IT IS TIME TO GET THE PLASTIC MULTIPLIER SO WE CAN GET THE INCREMENTAL ELASTO-PLASTIC MATRICES}
 \begin{align}
 	0&=\dot{y},\nonumber\\
@@ -762,8 +495,28 @@ Applying the same logic to \eqref{eq:dot_mu}, we have
 where
 \begin{align}
 	K^{ep}_{ijkl}&=\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial \phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\left(\left[\frac{\partial\mu_{ij}}{\partial \phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\frac{\partial\dot{\phi}^{p}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\dot{\varepsilon}_{v}^{p}}{\partial\dot{\gamma}_{kl}^{p}}\right)+\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}\right]\frac{\partial y_{\Phi}}{\partial\tau_{kl}}+\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}-\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)\lambda^{\gamma}_{kl},\label{eq:Kep}\\
-	M^{ep}_{ijkl}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}-\left(\left[\frac{\partial\mu_{ij}}{\partial \phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\frac{\partial\dot{\phi}^{p}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\dot{\varepsilon}_{v}^{p}}{\partial\dot{\gamma}_{kl}^{p}}\right)+\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}\right]\frac{\partial y_{\Phi}}{\partial\tau_{kl}}+\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}-\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)\lambda^{\kappa}_{kl}.
+	M^{ep}_{ijkl}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}-\left(\left[\frac{\partial\mu_{ij}}{\partial \phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\frac{\partial\dot{\phi}^{p}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\dot{\varepsilon}_{v}^{p}}{\partial\dot{\gamma}_{kl}^{p}}\right)+\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}\right]\frac{\partial y_{\Phi}}{\partial\tau_{kl}}+\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}-\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)\lambda^{\kappa}_{kl}.\label{eq:Mep}
 \end{align}
+Here is a list of the kinematic\_variable vector entries, so I can keep it straight:\\
+$[1] = \ell^{e}$\\
+$[2] = \phi_{min}$\\
+$[3] = \phi_{max}$\\
+$[4] = \chi$\\
+$[5] = E_{B}$\\
+$[6:14] = \tau_{ij}$\\
+$[15:23] = \mu_{ij}$\\
+$[24] = p$\\
+$[25:33] = s_{ij}$\\
+$[34] = p_{\mu}$\\
+$[35:43] = m_{ij}$\\
+$[44] = q$\\
+$[45] = F$\\
+$[46] = y$\\
+$[47] = \omega$\\
+$[48] = \frac{\partial y_{\Phi}}{\partial E_{B}}$\\
+$[49:57] = \frac{\partial y_{\Phi}}{\partial\tau_{ij}}$\\
+$[58:66] = \frac{\partial y_{\Phi}}{\partial\mu_{ij}}$\\
+$[67] = \varepsilon_{v}\left(\frac{\partial y_{\Phi}}{\partial\tau_{ij}}\right)$\\\\
 \section{Linear stability analysis}\label{sec:linear_stability_analysis}
 \textcolor{blue}{I HAVEN'T TOUCHED ANYTHING BELOW HERE EITHER}\\\\
 In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as
