@@ -88,28 +88,8 @@ Finally, we also obtain three grading constants, $\theta_{\gamma}$, $\theta_{\ka
 	\theta_{I}&=1-\frac{3-\alpha}{8-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{8-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right).\label{eq:theta_I_def}
 \end{align}
 The terms depend successively on the second, third and fifth moments of the GSD about the origin, and so give increasingly greater weight to the larger grain sizes present in the distribution. The $\theta_{\gamma}$ term controls the energy stored due to elastic straining, the $\theta_{\kappa}$ controls the energy stored to elastic curvatures, and the $\theta_{I}$ term controls the angular micro-rotational inertia balance.
-\subsection{Solid fraction state variable}\label{sec:solid_fraction_state_variable}
-In addition to the above variables, we adopt also the solid fraction $\phi$ as a state variable, defined by
-\begin{equation}
-	\phi=\frac{\rho}{\rho_{s}},\label{eq:phi_def}
-\end{equation}
-where $\rho$ is the bulk density of the material and $\rho_{s}$ is solid density. It is convenient to also define an auxiliary state variable $\chi$, which we call the relative solid density. This variable describes the solid density in terms of its position relative to the minimum and maximum values that are possible for a given grain size distribution. In \citet{Rubin2011} this variable is given as a relative porosity, but we may convert it to the relative solid fraction where the value given by
-\begin{equation}
-	\chi=\frac{\phi-\phi_{\textrm{\textrm{min}}}}{\phi_{\textrm{\textrm{Max}}}-\phi_{\textrm{min}}}, \label{eq:relative_solid_fraction}
-\end{equation}
-where $\phi_{\textrm{min}}$ and $\phi_{\textrm{\textrm{Max}}}$ are the minimum and maximum solid fractions for a given value of $B$. We use the particular expressions given in \citet{Cil2020}, suitably adapted for use with solid fraction as the corresponding state variable:
-\begin{align}
-	\phi_{\textrm{min}}&=1-\alpha_{\textrm{lower}}(1-B)^{l_{\phi}}\exp({-l_{\phi}B}),\label{eq:phi_min}\\
-	\phi_{\textrm{\textrm{Max}}}&=1-\alpha_{\textrm{upper}}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{eq:phi_max}
-\end{align}
-where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are terms constraining the lower and upper limiting solid densities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally.\\\\
-Following \citet{Alaei2021}, we specify the rate of change of the solid fraction as a function of the elastic and plastic volumetric strain rates:
-\begin{equation}
-	\dot{\phi}=\left(\dot{\varepsilon}_{v}^{p}+(1-\chi)\dot{\varepsilon}_{v}^{e}\right)\phi. \label{eq:phi_rate}
-\end{equation}
-\notencc{Do I need to note a thermodynamic conjugate variable here? Or we're fine to leave it? To be returned to.}\\ 
 \subsection{Strain and curvature rates}\label{sec:strain_and_curvature_definitions}
-For the sake of relative simplicity, we will make use of the small-strain assumption, which remains appropriate for the deformation range we consider. We also make use of index notation and followed the Einstein summation convention and indices appearing after a comma represent a differentiation with respect to the spatial variable of that index \textit{i.e.} $a_{i,j}=\frac{\partial a_{i}}{\partial x_{j}}$. An overdot represents a derivative with respect to time \textit{i.e.} $\dot{a}_{i}=\frac{\partial a_{i}}{\partial t}$, with two overdots representing the second derivative.\\\\
+For the sake of relative simplicity, we will make use of the small-strain assumption, which remains appropriate for the deformation range we consider. We also make use of index notation and followed the Einstein summation convention and indices appearing after a comma represent a differentiation with respect to the spatial variable of that index \textit{i.e.} $a_{i,j}=\frac{\partial a_{i}}{\partial x_{j}}$. The overdot represents a derivative with respect to time \textit{i.e.} $\dot{a}_{i}=\frac{\partial a_{i}}{\partial t}$. Two overdots represents the second derivative with respect to time.\\\\
 We define the infinitesimal (nonsymmetric) strain rate tensor in the Cosserat continuum by
 \begin{equation}
 	\dot{\gamma}_{ij}=\dot{u}_{i,j}+\epsilon_{ijk}\dot{\omega}^{c}_{k}, \label{eq:compact_strain_rate}
@@ -131,6 +111,26 @@ The strain and curvature rates can be decomposed into elastic (recoverable) and 
 	\dot{\kappa}_{ij}&=\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}. \label{eq:kappa_dot_e_p}
 \end{align}
 The elastic and plastic parts may be decomposed into their respective trace and volumetric parts in the same way as the total rate tensors.
+\subsection{Solid fraction state variable}\label{sec:solid_fraction_state_variable}
+In addition to the above variables, we adopt also the solid fraction $\phi$ as a state variable, defined by
+\begin{equation}
+	\phi=\frac{\rho}{\rho_{s}},\label{eq:phi_def}
+\end{equation}
+where $\rho$ is the bulk density of the material and $\rho_{s}$ is solid density. It is convenient to also define an auxiliary state variable $\chi$, which we call the relative solid density. This variable describes the solid density in terms of its position relative to the minimum and maximum values that are possible for a given grain size distribution. In \citet{Rubin2011} this variable is given as a relative porosity, but we may convert it to the relative solid fraction where the value given by
+\begin{equation}
+	\chi=\frac{\phi-\phi_{\textrm{\textrm{min}}}}{\phi_{\textrm{\textrm{Max}}}-\phi_{\textrm{min}}}, \label{eq:relative_solid_fraction}
+\end{equation}
+where $\phi_{\textrm{min}}$ and $\phi_{\textrm{\textrm{Max}}}$ are the minimum and maximum solid fractions for a given value of $B$. We use the particular expressions given in \citet{Cil2020}, suitably adapted for use with solid fraction as the corresponding state variable:
+\begin{align}
+	\phi_{\textrm{min}}&=1-\alpha_{\textrm{lower}}(1-B)^{l_{\phi}}\exp({-l_{\phi}B}),\label{eq:phi_min}\\
+	\phi_{\textrm{\textrm{Max}}}&=1-\alpha_{\textrm{upper}}(1-B)^{u_{\phi}}\exp({-u_{\phi}B}),\label{eq:phi_max}
+\end{align}
+where $\alpha_{\textrm{lower}}$ and $\alpha_{\textrm{upper}}$ are terms constraining the lower and upper limiting solid densities for unbroken material and $l_{\phi}$ and $u_{\phi}$ are fitting coefficients that can be measured experimentally.\\\\
+Following \citet{Alaei2021}, we specify the rate of change of the solid fraction as a function of the elastic and plastic volumetric strain rates:
+\begin{equation}
+	\dot{\phi}=\left(\dot{\varepsilon}_{v}^{p}+(1-\chi)\dot{\varepsilon}_{v}^{e}\right)\phi. \label{eq:phi_rate}
+\end{equation}
+While we can define a thermodynamic conjugate variable of $\phi$ in a manner similar to $B$ and $E_{B}$, the link between the solid fraction evolution rate and the elastic and plastic volumetric strain rates allows us to use the stresses to express the thermodynamic contribution of the solid fraction rate to the rate of energy and the dissipation rate, as demonstrated in \secref{sec:work_input_and_definitions}.
 \subsection{Stresses and couple-stresses}\label{sec:stress_and_couple-stresses}
 We denote the (nonsymmetric) stress tensor in the Cosserat continuum as $\tau_{ij}$, and the couple-stress tensor $\mu_{ij}$, which are conjugate in power with the strain and curvature rates respectively.\\\\
 Both of these tensors can also be decomposed into trace and deviatoric parts:
@@ -138,7 +138,7 @@ Both of these tensors can also be decomposed into trace and deviatoric parts:
 	\tau_{ij}&=\frac{1}{3}\tau_{kk}\delta_{ij}+s_{ij}, \label{eq:tau_vol_dev}\\
 	\mu_{ij}&=\frac{1}{3}\mu_{kk}\delta_{ij}+m_{ij}, \label{eq:mu_vol_dev}
 \end{align}
-where $\frac{1}{3}\tau_{kk}$ is equivalent to the mean stress $p$. As with the strain, the deviatoric stresses and couple-stresses can be further split into symmetric and anti-symmetric parts. The symmetric part of the stress tensor coincides with the Cauchy stress tensor $\sigma_{ij}$.\\\\
+where $\frac{1}{3}\tau_{kk}=\frac{1}{3}\tau_{ij}\delta_{ij}$ is equivalent to the mean stress $p$. As with the strain, the deviatoric stresses and couple-stresses can be further split into symmetric and anti-symmetric parts. The symmetric part of the stress tensor coincides with the Cauchy stress tensor $\sigma_{ij}$.\\\\
 In addition to the mean stress $p$, which retains the same definition as in the classical continuum, we also have the deviatoric stress invariant $q$, and its corresponding deviatoric plastic strain rate invariant $\dot{\gamma}^{p}$. We make use of the formulation given in \citet{Muhlhaus1987, Vardoulakis1995, Rattez2018a} with the appropriate modifications for Breakage mechanics outlined in \citet{Collins-Craft2020}:
 \begin{align}
 	\dot{\gamma}^{p}&=\sqrt{g_{1}^{\star}\dot{e}_{ij}^{p}\dot{e}_{ij}^{p}+g_{2}^{\star}\dot{e}_{ij}^{p}\dot{e}_{ji}^{p}+{\ell^{e}}^{2}(g_{3}^{\star}\dot{z}_{ij}^{p}\dot{z}_{ij}^{p}+g_{4}^{\star}\dot{z}_{ij}^{p}\dot{z}_{ji}^{p})}, \label{eq:gamma_inv}\\
@@ -181,14 +181,14 @@ In this work we adopt the kinematic model in three dimensions.
 	Having detailed the state variables that we will make use of, we can now move to the specification of a particular model in the Cosserat Breakage Mechanics family, that has the particular benefit of a more refined description of the volumetric behaviour when compared to the model developed in \citet{Collins-Craft2020}. We specify only the essential elements of the new model, while leaving the detailed derivation of the model quantities to \secref{sec:model_derivation}, and the details of its numerical implementation to \secref{sec:numerical_method}.\\\\
 	As the upscaling outlined in \citet{Collins-Craft2020} is valid for all Cosserat Breakage mechanics models, we may proceed directly to specifying an appropriate constitutive model. We start by proposing a general nonlinear Helmholtz free energy (per unit volume) following that proposed in \citet{Riley2023a} and appropriately modified for the Cosserat continuum:
 	\begin{equation}
-		\Psi=\phi^{n_{\phi}}\left[\frac{1}{2}(1-\theta_{\gamma}B)C_{ijkl}^{e}(\varepsilon_{v}^{e})\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{e}(\varepsilon_{v}^{e})\kappa_{ij}^{e}\kappa_{kl}^{e}\right],\label{eq:general_nonlinear_Helmholtz}
+		\Psi=\phi^{n_{\phi}}{\varepsilon_{v}^{e}}^{n_{\varepsilon}}\left(\frac{1}{2}(1-\theta_{\gamma}B)C_{ijkl}^{e}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{e}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\label{eq:general_nonlinear_Helmholtz}
 	\end{equation}
-	where $n_{\phi}$ is a degree of nonlinearity in the solid fraction and
+	where $n_{\phi}$ is the degree of nonlinearity in the solid fraction, $n_{\varepsilon}$ is the degree of nonlinearity in the volumetric strains, and
 	\begin{align}
-		C_{ijkl}^{e}&={\varepsilon_{v}^{e}}^{n_{\varepsilon}}\left[\left(\frac{2\bar{K}}{(n_{\varepsilon}+1)(n_{\varepsilon}+2)}-\frac{\bar{2G}}{3}\right)\delta_{ij}\delta_{kl}+(\bar{G}+\bar{G}_{c})\delta_{ik}\delta_{jl}+(\bar{G}-\bar{G}_{c})\delta_{il}\delta_{jk}\right],\label{eq:nonlinear_strain_stiffness}\\
-		D_{ijkl}&={\varepsilon_{v}^{e}}^{n_{\varepsilon}}\left[\left(\frac{2\bar{L}}{(n_{\varepsilon}+1)(n_{\varepsilon}+2)}-\frac{2\bar{H}}{3}\right)\delta_{ij}\delta_{kl}+(\bar{H}+\bar{H}_{c})\delta_{ik}\delta_{jl}+(\bar{H}-\bar{H}_{c})\delta_{il}\delta_{jk}\right].\label{eq:nonlinear_curvature_stiffness}
+		C_{ijkl}^{e}&=\left(\frac{2\bar{K}}{(n_{\varepsilon}+1)(n_{\varepsilon}+2)}-\frac{\bar{2G}}{3}\right)\delta_{ij}\delta_{kl}+(\bar{G}+\bar{G}_{c})\delta_{ik}\delta_{jl}+(\bar{G}-\bar{G}_{c})\delta_{il}\delta_{jk},\label{eq:nonlinear_strain_stiffness}\\
+		D_{ijkl}^{e}&=\left(\frac{2\bar{L}}{(n_{\varepsilon}+1)(n_{\varepsilon}+2)}-\frac{2\bar{H}}{3}\right)\delta_{ij}\delta_{kl}+(\bar{H}+\bar{H}_{c})\delta_{ik}\delta_{jl}+(\bar{H}-\bar{H}_{c})\delta_{il}\delta_{jk}.\label{eq:nonlinear_curvature_stiffness}
 	\end{align}
-	Here, $n_{\varepsilon}$ is a degree of nonlinearity in the volumetric strains, and $\bar{K}$, $\bar{G}$, $\bar{G}_{c}$, $\bar{L}$, $\bar{H}$ and $\bar{H}_{c}$ are the nonlinear analogues of the corresponding terms in linear Cosserat elasticity. Calibration relationships for these Cosserat elasticity terms are developed in \secref{sec:Cosserat_calibration}\notencc{No they're not} . If we set $n_{\varepsilon}=0$, we recover linear Cosserat elasticity (other than the dependence on solid fraction and breakage).\\\\
+	$\bar{K}$, $\bar{G}$, $\bar{G}_{c}$, $\bar{L}$, $\bar{H}$ and $\bar{H}_{c}$ are the nonlinear analogues of the corresponding terms in linear Cosserat elasticity. If we set $n_{\varepsilon}=0$ and $n_{\phi}=0$, we recover the linear Cosserat elasticity used in \citet{Collins-Craft2020}, and we can use the same calibration relationships to obtain the values of $\bar{G}_{c}$, $\bar{H}$ and $\bar{H}_{c}$, under the same assumption of $\bar{L}=0$.\\\\
 	The dissipation rate pseudo-potential is given by
 	\begin{equation}
 		\Phi(\dot{B},\dot{\varepsilon}_{v}^{p},\dot{\gamma}_{s}^{p})=\sqrt{[D_{B}(\dot{B})]^{2}+[D_{v}(\dot{\varepsilon}_{v}^{p})]^{2}+[D_{s}(\dot{\gamma}^{p})]^{2}}+r_{B}D_{B}(\dot{B})+r_{v}D_{v}(\dot{\varepsilon}_{v}^{p})+r_{s}D_{s}(\dot{\gamma}^{p}), \label{eq:explicit_dissipation}
@@ -269,26 +269,36 @@ In this work we adopt the kinematic model in three dimensions.
 	\begin{align}
 		E_{B}&=-\frac{\partial\Psi}{\partial B},\label{eq:E_B_relation}
 	\end{align}
+	In this model, the possible dependence of the energy on the solid fraction induces some slightly unusual complications in the model, namely that the dissipative conjugate of the plastic strain rates is not the true stress, but a related term that we will call the dissipative stress.\notencc{Maybe a good name, maybe not. We will see.} We introduce the notation
+	\begin{align}
+		\bar{\tau}_{ij}&=\tau_{ij}-\phi\frac{\partial\Psi}{\partial\phi}\delta_{ij},\label{eq:dissipative_stress}\\
+		\bar{p}&=p-\phi\frac{\partial\Psi}{\partial\phi},\label{eq:dissipative_mean_stress}
+	\end{align}
+	for the dissipative stress and the dissipative mean stress. The deviatoric part of the dissipative stress is identical to that of the true stress, and hence there is no need to define a dissipative deviatoric stress invariant. In the event that $n_{\phi}=0$, the dissipative stresses are identical with the true stresses.
 	\subsection{Dissipation}\label{sec:Dissipation}
 	We assert that the total dissipation rate can be written as the product of the (invariants of the) dissipative variables and their energetic conjugates, \textit{i.e.}
 	\begin{equation}
-		\Phi(\dot{B},\dot{\varepsilon}_{v}^{p},\dot{\gamma}_{s}^{p})=E_{B}\dot{B}+p\dot{\varepsilon}_{v}^{p}+q\dot{\gamma}^{p}, \label{eq:general_dissipation}
+		\Phi(\dot{B},\dot{\varepsilon}_{v}^{p},\dot{\gamma}_{s}^{p})=E_{B}\dot{B}+\bar{p}\dot{\varepsilon}_{v}^{p}+q\dot{\gamma}^{p}. \label{eq:general_dissipation}
 	\end{equation}
-	Using degenerate Legendre transforms, the yield surface in the generalised stress space can be found from \notencc{Need to check this, but a priori no reason not} \eqref{eq:explicit_dissipation}:
+	\notencc{I have added the dependence on $\bar{p}$ to line up with what I noticed above. Most of the time in Breakage Mechanics it's not a problem because the true and dissipative stresses are identical, but I think formally we do require using the dissipative stress here} This statement is equivalent to the relationship arrived at in \eqref{eq:Phi_rate_general} with an additional assertion that the term $\kappa_{kk}\mu_{kk}$ does not dissipative any energy. Using degenerate Legendre transforms, the yield surface in the generalised stress space can be found from \eqref{eq:explicit_dissipation}:
 	\begin{equation}
-		y_{\Phi}(E_{B},p,q)=\left(\frac{E_{B}}{\partial D_{B}(\dot{B})/\partial\dot{B}}-r_{B}\right)^{2}+\left(\frac{p}{\partial D_{v}(\dot{\varepsilon}_{v}^{p})/\partial\dot{\varepsilon}_{v}^{p}}-r_{v}\right)^{2}+\left(\frac{q}{\partial D_{s}(\dot{\gamma}_{s}^{p})/\partial\dot{\gamma}_{s}^{p}}-r_{s}\right)^{2}-1\leq 0. \label{eq:generalised_yield_surface}
+		y_{\Phi}(E_{B},\bar{p},q)=\left(\frac{E_{B}}{\partial D_{B}(\dot{B})/\partial\dot{B}}-r_{B}\right)^{2}+\left(\frac{\bar{p}}{\partial D_{v}(\dot{\varepsilon}_{v}^{p})/\partial\dot{\varepsilon}_{v}^{p}}-r_{v}\right)^{2}+\left(\frac{q}{\partial D_{s}(\dot{\gamma}_{s}^{p})/\partial\dot{\gamma}_{s}^{p}}-r_{s}\right)^{2}-1\leq 0. \label{eq:generalised_yield_surface}
 	\end{equation}
 	By differentiating with respect to this yield surface and inserting the appropriate dissipation functions, the evolution laws of the rates of the dissipative variables can be obtained:
 	\begin{align}
-		\dot{B}&=\lambda\frac{\partial y_{\Phi}}{\partial E_{B}}=\lambda\left\langle\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right\rangle\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\cos^{2}(\omega), \label{eq:B_dot}\\
-		\dot{\gamma}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial \tau_{ij}}=\lambda\left(\frac{\partial y_{\Phi}}{\partial p}\frac{\partial p}{\partial\tau_{ij}}+\frac{\partial y_{\Phi}}{\partial q}\frac{\partial q}{\partial\tau_{ij}}\right)=\lambda\left[\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{3p}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right], \label{eq:gamma_p_dot}\\
+		\dot{B}&=\lambda\frac{\partial y_{\Phi}}{\partial E_{B}}=\lambda\left\langle\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right\rangle\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\cos^{2}(\omega),\nonumber\\
+		 &=\lambda\left\langle F\right\rangle\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\cos^{2}(\omega)\label{eq:B_dot}\\
+		\dot{\gamma}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial \bar{\tau}_{ij}}=\lambda\left(\frac{\partial y_{\Phi}}{\partial\bar{p}}\frac{\partial\bar{p}}{\partial\bar{\tau}_{ij}}+\frac{\partial y_{\Phi}}{\partial q}\frac{\partial q}{\partial\bar{\tau}_{ij}}\right),\nonumber\\
+		 &=\lambda\left[\left(\left[\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right]-\sqrt{\frac{E_{B}}{E_{c}}}(1-B)\frac{\phi}{p}\frac{\partial\Psi}{\partial\phi}\right)\frac{2(1-B)}{3p}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right],\nonumber\\
+		 &=\lambda\left[\left(F-\sqrt{\frac{E_{B}}{E_{c}}}(1-B)\frac{\phi}{p}\frac{\partial\Psi}{\partial\phi}\right)\frac{2(1-B)}{3p}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right],\label{eq:gamma_p_dot}\\
 		\dot{\kappa}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial \mu_{ij}}=\lambda\frac{\partial y_{\Phi}}{\partial q}\frac{\partial q}{\partial\mu_{ij}}=\lambda\left[\frac{2}{(\ell^{e}Mp)^{2}}\left(h_{3}^{\star}m_{ij}+h_{4}^{\star}m_{ji}\right)\right], \label{eq:kappa_p_dot}
 	\end{align}
-	where $\lambda$ is the nonnegative plastic multiplier.\\\\
+	where $\lambda$ is the nonnegative plastic multiplier, the expression for $\bar{p}$ has been expanded where it occurs and the presence of the function $F$ defined in \eqref{eq:F} has been emphasised where it occurs\notencc{This functional form has the very good advantage of allowing some (small) dilation when $F>0$ and breakage is occurring, provided we are sufficiently close to the critical state. If we look at El Bied, Sulem \& Martineau, we see some grain cracking in the dilating areas, so we are hopefully capturing this phenomenon a little bit}.\\\\
 	The substitution of the dissipation functions \eqref{eq:B_dissipation}, \eqref{eq:volumetric_dissipation}, \eqref{eq:shear_dissipation} and the modifying functions \eqref{eq:r_B}, \eqref{eq:r_v} and \eqref{eq:r_s} into the yield surface in dissipative stress space \eqref{eq:generalised_yield_surface} gives the yield surface in mixed stress-energy-relative-solid-fraction-breakage space:
 	\begin{equation}
 		y=\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)^{2}+\left(\frac{q}{Mp}\right)^{2}-1\leq 0. \label{eq:y_mix}
 	\end{equation}
+	\textcolor{blue}{THIS HAS TO BE CORRECTED FOR P BAR!!!!!!!!!!!}
 	\subsection{Energy potential}\label{sec:Energy_potential}
 	The potential given in \eqref{eq:general_nonlinear_Helmholtz} allows us to use \eqref{eq:stress_relation}, \eqref{eq:couple_relation} and \eqref{eq:E_B_relation} to obtain our kinetic variables. Starting with the stress we have
 	\begin{align}

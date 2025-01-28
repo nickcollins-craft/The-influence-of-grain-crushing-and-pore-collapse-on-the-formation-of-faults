@@ -236,8 +236,8 @@ function dyΦdEB!(kinetic_variables, state_variables)
 end
 
 
-function dyΦdτ!(kinetic_variables, state_variables)
-    kinetic_variables[49:57] = kinetic_variables[45]*(2*(1 - state_variables[1])/(3*kinetic_variables[24]))*NaNMath.sqrt(kinetic_variables[5]/Ec)*(sin(kinetic_variables[47])^2)*vectorised_I() + (2/((M*kinetic_variables[24])^2))*(h1*kinetic_variables[25:33] + h2*kinetic_variables[25:33][transpose_9x1])
+function dyΦdτ!(kinetic_variables, dΨ_val, state_variables)
+    kinetic_variables[49:57] = (kinetic_variables[45] - NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1])*(state_variables[2]/kinetic_variables[24])*dΨ_val[2])*(2*(1 - state_variables[1])/(3*kinetic_variables[24]))*NaNMath.sqrt(kinetic_variables[5]/Ec)*(sin(kinetic_variables[47])^2)*vectorised_I() + (2/((M*kinetic_variables[24])^2))*(h1*kinetic_variables[25:33] + h2*kinetic_variables[25:33][transpose_9x1])
 end
 
 
@@ -276,7 +276,7 @@ function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
     ω!(kinetic_variables, state_variables)
     # Finally, the plastic flow rules are updated, with B_dot in entry 48, γ_p_dot in entries 49:57 and κ_p_dot in entries 58:66. The volumetric part of γ_p_dot is in entry 67
     dyΦdEB!(kinetic_variables, state_variables)
-    dyΦdτ!(kinetic_variables, state_variables)
+    dyΦdτ!(kinetic_variables, dΨ_val, state_variables)
     dyΦdμ!(kinetic_variables)
     volumetric_part_of_plastic_flow!(kinetic_variables)
 end
