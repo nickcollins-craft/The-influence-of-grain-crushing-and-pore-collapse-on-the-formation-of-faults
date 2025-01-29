@@ -123,7 +123,7 @@ end
 
 # Yield function
 function yfunc(state_variables)
-    yfunc_val = (Ffunc(state_variables)^2) - ((qfunc(state_variables)/(M*pfunc(state_variables)))^2) - 1
+    yfunc_val = (Ffunc(state_variables)^2) + ((EBfunc(state_variables)/Ec)*((1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])^2 - 2*Ffunc(state_variables)*sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2]))*(sin(ωfunc(state_variables))^2) + ((qfunc(state_variables)/(M*pfunc(state_variables)))^2) - 1
     return yfunc_val
 end
 
@@ -184,92 +184,10 @@ function dμdκ(state_variables)
 end
 
 
-function dEBdφ(state_variables)
-    dEBdφ_val = -1*d²Ψ(state_variables)[1, 2]
-    return dEBdφ_val
-end
-
-
-function dEBdγ(state_variables)
-    dEBdγ_val = -1*d²Ψ(state_variables)[1, 3:11]
-    return dEBdγ_val
-end
-
-
-function dEBdκ(state_variables)
-    dEBdκ_val = -1*d²Ψ(state_variables)[1, 12:20]
-    return dEBdκ_val
-end
-
-
-function dχdB(state_variables)
-    dχdB_val = dχ(state_variables)[1]
-    return dχdB_val
-end
-
-
-function dχdφ(state_variables)
-    dχdφ_val = dχ(state_variables)[2]
-    return dχdφ_val
-end
-
-
-# Now we (manually) write the derivatives with respect to the yield surface in mixed space
-function dydEB(state_variables)
-    dymixdEB_val = ((1 - state_variables[1])/sqrt(Ec*EBfunc(state_variables)))*Ffunc(state_variables)
-    return dymixdEB_val
-end
-
-
-function dydB(state_variables)
-    dymixdB_val = -2*sqrt(EBfunc(state_variables)/Ec)*Ffunc(state_variables)
-    return dymixdB_val
-end
-
-
-function dydχ(state_variables)
-    dymixdχ_val = -2*ζ*Ffunc(state_variables)
-    return dymixdχ_val
-end
-
-
-function dydτ(state_variables)
-    deviatorpart = 2*(h1*sfunc(state_variables) + h2*sfunc(state_variables)[transpose_9x1])/((M*pfunc(state_variables))^2)
-    tracepart = ((-2*(qfunc(state_variables)^2))/(3*(M^2)*(pfunc(state_variables)^3)))*vectorised_I()
-    dydτ_val = tracepart + deviatorpart
-    return dydτ_val
-end
-
-
-function dydμ(state_variables)
-    dydμ_val = (2/((l_e(state_variables)*M*pfunc(state_variables))^2))*(h3*mfunc(state_variables) + h4*mfunc(state_variables)[transpose_9x1])
-    return dydμ_val
-end
-
-
-function dydq(state_variables)
-    dydq_val = 2*qfunc(state_variables)/((M*pfunc(state_variables))^2)
-    return dydq_val
-end
-
-
-# Manually get dpdτ
-function dpdτ(state_variables)
-    dpdτ_val = (1/3)*vectorised_I()
-    return dpdτ_val
-end
-
-
-# Get the derivatives of q with respect to the state variables
-function dq(state_variables)
-    dq_val = ForwardDiff.gradient(qfunc, state_variables)
-    return dq_val
-end
-
-
-function dqdB(state_variables)
-    dqdB_val = dq(state_variables)[1]
-    return dqdB_val
+# Get the derivatives of y with respect to the state variables
+function dy(state_variables)
+    dy_val = ForwardDiff.gradient(yfunc, state_variables)
+    return dy_val
 end
 
 
@@ -306,7 +224,7 @@ end
 
 
 function dyΦdτfunc(state_variables)
-    dyΦdτfunc_val = Ffunc(state_variables)*((2*(1 - state_variables[1]))/(3*pfunc(state_variables)))*sqrt(EBfunc(state_variables)/Ec)*(sin(ωfunc(state_variables))^2)*vectorised_I() + (2/((M*pfunc(state_variables))^2))*(h1*sfunc(state_variables) + h2*sfunc(state_variables)[transpose_9x1])
+    dyΦdτfunc_val = (Ffunc(state_variables) - sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])*((2*(1 - state_variables[1]))/(3*pfunc(state_variables)))*sqrt(EBfunc(state_variables)/Ec)*(sin(ωfunc(state_variables))^2)*vectorised_I() + (2/((M*pfunc(state_variables))^2))*(h1*sfunc(state_variables) + h2*sfunc(state_variables)[transpose_9x1])
     return dyΦdτfunc_val
 end
 
@@ -317,108 +235,57 @@ function dyΦdμfunc(state_variables)
 end
 
 
-# Now write helper terms for the denominator of λ
-function λ_den_EB_part(state_variables)
-    λ_den_EB_val = dydEB(state_variables)*(transpose(dEBdφ(state_variables)*(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dEBdγ(state_variables))*dyΦdτfunc(state_variables) + transpose(dEBdκ(state_variables))*dyΦdμfunc(state_variables))
-    return λ_den_EB_val
+# Now write the helper functions we need to get the expression for λ
+function λ_den_γ_part(state_variables)
+    λ_den_γ_val = transpose(dy(state_variables)[3:11])*dyΦdτfunc(state_variables)
+    return λ_den_γ_val
+end
+
+
+function λ_den_κ_part(state_variables)
+    λ_den_κ_val = transpose(dy(state_variables)[12:20])*dyΦdμfunc(state_variables)
+    return λ_den_κ_val
+end
+
+
+function λ_den_φ_part(state_variables)
+    λ_den_φ_val = dy(state_variables)[2]*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables))*dyΦdτfunc(state_variables)
+    return λ_den_φ_val
 end
 
 
 function λ_den_B_part(state_variables)
-    λ_den_B_val = -1*(dydB(state_variables) + dydq(state_variables)*dqdB(state_variables))*dyΦdEBfunc(state_variables)
+    λ_den_B_val = dy(state_variables)[1]*dyΦdEBfunc(state_variables)
     return λ_den_B_val
 end
 
 
-function λ_den_χ_part(state_variables)
-    λ_den_χ_val = dydχ(state_variables)*(dχdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables))*dyΦdτfunc(state_variables) - dχdB(state_variables)*dyΦdEBfunc(state_variables))
-    return λ_den_χ_val
+function λ_den(state_variables)
+    λ_den_val = λ_den_γ_part(state_variables) + λ_den_κ_part(state_variables) + λ_den_φ_part(state_variables) - λ_den_B_part(state_variables)
+    return λ_den_val
 end
 
 
-function λ_den_τ_part(state_variables)
-    λ_den_τ_val = transpose(dydτ(state_variables))*((dτdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dτdγ(state_variables))*dyΦdτfunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) - dτdB(state_variables)*dyΦdEBfunc(state_variables))
-    return λ_den_τ_val
-end
-
-
-function λ_den_μ_part(state_variables)
-    λ_den_μ_val = transpose(dydμ(state_variables))*((dμdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dμdγ(state_variables))*dyΦdτfunc(state_variables) + dμdκ(state_variables)*dyΦdμfunc(state_variables) - dμdB(state_variables)*dyΦdEBfunc(state_variables))
-    return λ_den_μ_val
-end
-
-
-# Now we can get the denominator of λ
-function λ_denom(state_variables)
-    λ_denom_val = λ_den_EB_part(state_variables) + λ_den_B_part(state_variables) + λ_den_χ_part(state_variables) + λ_den_τ_part(state_variables) + λ_den_μ_part(state_variables)
-    return λ_denom_val
-end
-
-
-# Now we write some helper functions to help with the numerator of λ
-function λ_γ_EB_part(state_variables)
-    λ_γ_EB_val = dydEB(state_variables)*(dEBdγ(state_variables) + dEBdφ(state_variables)*dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables))
-    return λ_γ_EB_val
-end
-
-
-function λ_γ_χ_part(state_variables)
-    λ_γ_χ_val = dydχ(state_variables)*dχdφ(state_variables)*dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables)
-    return λ_γ_χ_val
-end
-
-
-function λ_γ_τ_part(state_variables)
-    λ_γ_τ_val = transpose(dydτ(state_variables))*(dτdγ(state_variables) + dτdφ(state_variables)*dφedotdεvedot(state_variables)*transpose(dεvedotdγedot(state_variables)))
-    return λ_γ_τ_val[:]
-end
-
-
-function λ_γ_μ_part(state_variables)
-    λ_γ_μ_val = transpose(dydμ(state_variables))*(dμdγ(state_variables) + dμdφ(state_variables)*dφedotdεvedot(state_variables)*transpose(dεvedotdγedot(state_variables)))
-    return λ_γ_μ_val[:]
-end
-
-
-function λ_κ_EB_part(state_variables)
-    λ_κ_EB_val = dydEB(state_variables)*dEBdκ(state_variables)
-    return λ_κ_EB_val
-end
-
-
-function λ_κ_τ_part(state_variables)
-    λ_κ_τ_val = transpose(dydτ(state_variables))*dτdκ(state_variables)
-    return λ_κ_τ_val[:]
-end
-
-
-function λ_κ_μ_part(state_variables)
-    λ_κ_μ_val = transpose(dydμ(state_variables))*dμdκ(state_variables)
-    return λ_κ_μ_val[:]
-end
-
-
-# Now get the λ_γ and λ_κ tensors
 function λ_γ_numerator(state_variables)
-    λ_γ_val = λ_γ_EB_part(state_variables)[:] + λ_γ_χ_part(state_variables)[:] + λ_γ_τ_part(state_variables) + λ_γ_μ_part(state_variables)
+    λ_γ_val = dy(state_variables)[3:11] + dy(state_variables)[2]*dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables)
     return λ_γ_val
 end
 
 
 function λ_κ_numerator(state_variables)
-    λ_κ_val = λ_κ_EB_part(state_variables) + λ_κ_τ_part(state_variables) + λ_κ_μ_part(state_variables)
+    λ_κ_val = dy(state_variables)[12:20]
     return λ_κ_val
 end
 
 
 function λ_γ(state_variables)
-    λ_γ_val = λ_γ_numerator(state_variables)/λ_denom(state_variables)
+    λ_γ_val = λ_γ_numerator(state_variables)/λ_den(state_variables)
     return λ_γ_val
 end
 
 
 function λ_κ(state_variables)
-    λ_κ_val = λ_κ_numerator(state_variables)/λ_denom(state_variables)
+    λ_κ_val = λ_κ_numerator(state_variables)/λ_den(state_variables)
     return λ_κ_val
 end
 
