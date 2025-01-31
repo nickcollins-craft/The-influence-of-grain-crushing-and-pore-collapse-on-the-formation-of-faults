@@ -299,7 +299,7 @@ The substitution of the dissipation functions \eqref{eq:B_dissipation}, \eqref{e
 	y=F^{2}+\left(\frac{E_{B}}{E_{c}}\left[(1-B)\frac{\phi}{p}\frac{\partial\Psi}{\partial\phi}\right]^{2}-2F\sqrt{\frac{E_{B}}{E_{c}}}(1-B)\frac{\phi}{p}\frac{\partial\Psi}{\partial\phi}\right)\sin^{2}(\omega)+\left(\frac{q}{Mp}\right)^{2}-1\leq 0, \label{eq:y_mix}
 \end{equation}
 where we have once again exploited the function $F$ defined in \eqref{eq:F}, and where the correction due to solid-fraction dependent nonlinearity vanishes as $n_{\phi}$ goes to zero.
-\subsection{Plastic multiplier}\label{Plastic_multiplier}
+\subsection{Plastic multiplier}\label{sec:plastic_multiplier}
 In order to close the model, the plastic multiplier $\lambda$ must be calculated. This is achieved by enforcing the consistency condition \textit{i.e.} $y=\dot{y}=0$ for continued inelastic loading. We exploit automatic differentiation to obtain the quantities $\frac{\partial y}{\partial B},\frac{\partial y}{\partial\phi},\frac{\partial y}{\partial\gamma_{kl}^{e}},\frac{\partial y}{\partial\kappa_{kl}^{e}}$, which propagates the derivatives through the system using the chain rule. Hence, we have
 \begin{align}
 	\dot{y}&=0,\nonumber\\
@@ -311,7 +311,7 @@ In order to close the model, the plastic multiplier $\lambda$ must be calculated
 	\lambda&=\frac{\left(\frac{\partial y}{\partial\gamma_{kl}^{e}}+\frac{\partial y}{\partial\phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}\right)\dot{\gamma}_{kl}+\frac{\partial y}{\partial\kappa_{kl}^{e}}\dot{\kappa}_{kl}}{\frac{\partial y}{\partial\gamma_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{kl}}+\frac{\partial y}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}+\frac{\partial y}{\partial\phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\frac{\partial\dot{\phi}^{p}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\dot{\varepsilon}_{v}^{p}}{\partial\dot{\gamma}_{kl}^{p}}\right)\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{kl}}-\frac{\partial y}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}}.
 \end{align}
 \notencc{Probably just keep this final line for the actual paper, working is here just for reference while it's still being developed and finalised}
-\subsection{Incremental constitutive response}\label{Incremental_constitutive_response}
+\subsection{Incremental constitutive response}\label{sec:incremental_constitutive_response}
 While the model is closed by calculating $\lambda$, it is convenient to write an expression for the incremental constitutive response, taking into account the appropriate cross-couplings between stresses and couple-stresses with the strain and curvature rates. We make a linear decomposition of $\lambda$:
 \begin{equation}
 	\lambda=\lambda^{\gamma}_{kl}\dot{\gamma}_{kl}+\lambda^{\kappa}_{kl}\dot{\kappa}_{kl}. \label{eq:lambda_decomposition}
@@ -438,7 +438,42 @@ $[58:66] = \frac{\partial y_{\Phi}}{\partial\mu_{ij}}$\\
 $[67] = \varepsilon_{v}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)$
 \subsection{Consistent elastoplastic tangent operator}
 \notencc{I have sent a message to Ioannis asking if I need this for Numerical Geolab, thus far no response. Reading of de Souza Neto book, unclear if I have fully understood, proceeding regardless} For our finite element implementation, we require the consistent elastoplastic tangent operator that will be assembled to create the global stiffness matrix that is in turn used to satisfy global equilibrium of the system. As the (Lagrangian) finite element implementation is displacement-based, the solver varies the nodal displacements and as a consequence the strains at each Gauss point are imposed. Hence, the consistent elastoplastic operator is obtained from the fully strain-driven return-mapping scheme described in \secref{sec:fully_strain_driven_algorithm}, and an increment of the total strain $\dif\gamma_{kl}$ is equivalent to an increment of the trial elastic strain $\dif{\gamma_{kl}^{e}}^{\sf{trial}}$.\\\\
-We start by differentiating the system with respect to the increment of the trial elastic strain:\notencc{I'm up to here, reading 7.127 of De Souza Neto book requires a bit more thought.}
+We start by re-arranging \eqref{eq:pure_implicit_return_mapping} in terms of the trial state variables:
+\begin{equation}
+	\label{eq:return_mapping_with_trials_as_RHS}
+	\begin{bmatrix}
+		B^{(\sf{n+1})}-(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\sf{n+1})}\\
+		\phi^{(\sf{n+1})}-(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\phi^{(\sf{n+1})}\chi^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}\\
+		{\gamma_{ij}^{e}}^{(\sf{n+1})}+(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)^{(\sf{n+1})}\\
+		{\kappa_{ij}^{e}}^{(\sf{n+1})}+(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\sf{n+1})}\\
+		y^{(\sf{n+1})}
+	\end{bmatrix}=\begin{bmatrix}
+		B^{\sf{trial}}\\
+		\phi^{\sf{trial}}\\
+		{\gamma_{ij}^{e}}^{\sf{trial}}\\
+		{\kappa_{ij}^{e}}^{\sf{trial}}\\
+		0\\
+	\end{bmatrix}.
+\end{equation}
+Now, we differentiate the system with respect to the increment of the trial elastic strain $\dif{\gamma_{kl}^{e}}^{\sf{trial}}$ and then multiply through by that same increment:
+\begin{equation}
+	\label{eq:return_mapping_differentiated_by_trial_strain_increment}
+	\begin{bmatrix}
+		\dif B^{(\sf{n+1})}-(\Delta t)^{\sf{k+1}}\left[\dif\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\sf{n+1})}+\lambda^{(\sf{n+1})}\dif\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\sf{n+1})}\right]\\
+		\dif\phi^{(\sf{n+1})}-(\Delta t)^{\sf{k+1}}\left[\dif\lambda^{(\sf{n+1})}\phi^{(\sf{n+1})}\chi^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}+\lambda^{(\sf{n+1})}\dif\phi^{(\sf{n+1})}\chi^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}\right.\\
+		 \left.+\lambda^{(\sf{n+1})}\phi^{(\sf{n+1})}\dif\chi^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}+\lambda^{(\sf{n+1})}\phi^{(\sf{n+1})}\chi^{(\sf{n+1})}\dif\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}\right]\\
+		{\gamma_{ij}^{e}}^{(\sf{n+1})}+(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)^{(\sf{n+1})}\\
+		{\kappa_{ij}^{e}}^{(\sf{n+1})}+(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\sf{n+1})}\\
+		y^{(\sf{n+1})}
+	\end{bmatrix}=\begin{bmatrix}
+		0\\
+		\phi^{\sf{trial}}\\
+		{\gamma_{ij}^{e}}^{\sf{trial}}\\
+		{\kappa_{ij}^{e}}^{\sf{trial}}\\
+		0\\
+	\end{bmatrix}.
+\end{equation}
+\notencc{Haven't finished the last three lines here!}
 \section{Linear stability analysis}\label{sec:linear_stability_analysis}
 \textcolor{blue}{I HAVEN'T TOUCHED ANYTHING BELOW HERE EITHER}\\\\
 In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as
