@@ -1,3 +1,11 @@
+# Meeting notes 2025.02.04 (with Ioannis)
+
+ - Emphasis in paper on breakage, and solid fraction allows us to model the dilative force (even if for deep rocks we are at essentially constant volume)
+ - In the (near) future, we could also try modelling Riedel bands, and/or trying to upscale the system so it looks like an interface model. He thinks that any work with chemistry is likely to be difficult and time-consuming, because it adds new time and length scales into the system
+ - We can use juliacall to move the Julia material model into Python so I won't need to export a .so file (or similar)
+ - Okay the play: Need to add a new class to materials.py that is called UserJuliaMaterial or similar, it will contain the init method which loads the library (which is all in one file), and the userJuliamatGP method (or similar) which must have exactly the same input and output as the current function, but inside it can look different because we don't need to do the various conversions. We have our Julia material library, all in one file, and we call the UserJuliaMaterial class in the same way that we would call any other class. So the interfaces with the rest of Numerical Geolab should look the same, but what happens in the library that is called is up to me. It is also better that the material parameters are passed as an argument when initialising the function.
+ - I need to test the userjuliamat against the integrations that I have done with my current code (so I have reference values), and I need to be careful to check that the variables are updated in the correct way (because other material models have been built in Fortran, where the storage order is different)
+
 # Meeting notes 2024.08.14
 
  - Title could be something like volumetric response of cataclastic faults due to pore collapse, dilation, grain crushing, competition between these things, maybe don't mention permeability reduction because there are other ways of knowing about that. Basically a little bit more technical to convey what the results actually are in the paper
