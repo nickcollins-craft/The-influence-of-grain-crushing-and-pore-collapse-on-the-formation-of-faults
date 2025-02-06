@@ -134,9 +134,8 @@ end
 
 # Relative solid fraction
 function χ!(kinetic_variables, state_variables)
-    # Protect the case of B=1 from causing a divide by zero
+    # Protect the case of B = 1 from causing a divide by zero
     if state_variables[1] == 1.0
-        """NEED TO CHECK THIS ONE USING L'HÔPITAL'S RULE"""
         # In this case, the solid fraction is 1, so we should not be able to compact anymore, but can still dilate, so we want χ = 1
         kinetic_variables[4] = 1
     else
@@ -148,7 +147,6 @@ end
 # Write an allocating version of χ
 function χ_allocating(kinetic_variables, state_variables)
     if state_variables[1] == 1.0
-        """NEED TO CHECK THIS ONE USING L'HÔPITAL'S RULE"""
         # In this case, the solid fraction is 1, so we should not be able to compact anymore, but can still dilate, so we want χ = 1
         χ_val = 1.0
     else
@@ -282,38 +280,37 @@ function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
 end
 
 
-# Write a function that evaluates the resdidual of the elastic porosity evolution equation
-function inplace_implicit_porosity_residual_strain_control(porosity_residual, new_state, parameters)
+# Write a function that evaluates the resdidual of the elastic solid fraction evolution equation
+function inplace_implicit_solid_fraction_residual_strain_control(solid_fraction_residual, new_state_variables, parameters)
     # Get the allocating version of χ
-    χ_val = χ_allocating(parameters[2], new_state)
+    χ_val = χ_allocating(parameters[2], new_state_variables)
     # Clear the residual
-    porosity_residual[:] = zeros(Float64, (21))
-    # Calculate the residual of the elastic porosity evolution equation
-    porosity_residual[2] = new_state[2] - parameters[3][2] - new_state[2]*(1 - χ_val)*(new_state[3] + new_state[7] + new_state[11] - parameters[3][3] - parameters[3][7] - parameters[3][11])
+    solid_fraction_residual[:] = zeros(Float64, (21))
+    # Calculate the residual of the elastic solid fraction evolution equation
+    solid_fraction_residual[2] = new_state_variables[2] - parameters[3][2] - new_state_variables[2]*(1 - χ_val)*(new_state_variables[3] + new_state_variables[7] + new_state_variables[11] - parameters[3][3] - parameters[3][7] - parameters[3][11])
     return nothing
 end
 
 
 # Write a function that makes the elastic prediction when all elements are under strain control
-function elastic_prediction_strain_control(new_state, dΨ_val, kinetic_variables, current_state, ε_t_dot)
+function elastic_prediction_strain_control(new_state_variables, dΨ_val, kinetic_variables, current_state, ε_t_dot)
     # Set the initial state to the current state and set λ = 0
-    new_state[1:20] = current_state[1:20]
-    new_state[21] = 0.0
+    new_state_variables[1:20] = current_state[1:20]
+    new_state_variables[21] = 0.0
     # Increment the strains and curvatures by the strain rates
-    new_state[3:20] = current_state[3:20] + h_step*ε_t_dot
-    # Run the elastic porosity evolution equation
-    prob = NonlinearProblem(inplace_implicit_porosity_residual_strain_control,  new_state, (dΨ_val, kinetic_variables, current_state))
-    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = 1e-12, abstol = 1e-12)
+    new_state_variables[3:20] = current_state[3:20] + h_step*ε_t_dot
+    # Run the elastic solid fraction evolution equation
+    prob = NonlinearProblem(inplace_implicit_solid_fraction_residual_strain_control,  new_state_variables, (dΨ_val, kinetic_variables, current_state))
+    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = 1e-12, abstol = 1e-12, verbose = false)
     return sol
 end
 
 
 # Write a function that evaluates the residual of the fully implicit problem in-place when all elements are under strain control
 function inplace_implicit_return_map_residual_strain_control!(residual, new_state_variables, parameters)
-    """This line remains to be seen whether it is necessary or not, as I have only encountered the error of NaNs causing an Unstable retcode under pure volumetric compaction. Putting this in place instead seems to result in a Stalled retcode, which I find slightly preferable (it still doesn't work however). Trying with smaller steps seems to allow some initial progress, but I would rather not reshape the system to do adaptive time-stepping, so for the time being I will just not worry about this loading condition."""
     # Protect against NaN values breaking the system
     new_state_variables[isnan.(new_state_variables)] = parameters[3][isnan.(new_state_variables)]
-    # Try using preallocation tools to get the right types
+    # Using preallocation tools to get the right types
     dΨ_from_preallocation = get_tmp(parameters[1], new_state_variables)
     kinetic_variables_from_preallocation = get_tmp(parameters[2], new_state_variables)
     # Update the gradient of Ψ with the new state variables
@@ -377,7 +374,7 @@ end
 
 
 # Write a function that gets the residual of the elastic problem under stress control
-function inplace_implicit_elastic_porosity_residual_stress_control(porosity_residual, new_state_variables, parameters)
+function inplace_implicit_elastic_solid_fraction_residual_stress_control(solid_fraction_residual, new_state_variables, parameters)
     # Parameters contains the gradient of Ψ, the kinetic variables, the current_state, the stress control vector, the stress at the previous time step, the stress rate and the extended stress control vector
     # Try using preallocation tools to get the right types
     dΨ_from_preallocation = get_tmp(parameters[1], new_state_variables)
@@ -386,11 +383,11 @@ function inplace_implicit_elastic_porosity_residual_stress_control(porosity_resi
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
     new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
-    # Calculate the residual of the elastic porosity evolution equation
-    porosity_residual[:] = zeros(Float64, (21))
-    porosity_residual[2] = new_state_variables[2] - parameters[3][2] - new_state_variables[2]*(1 - kinetic_variables_from_preallocation[4])*(new_state_variables[3] + new_state_variables[7] + new_state_variables[11] - parameters[3][3] - parameters[3][7] - parameters[3][11])
+    # Calculate the residual of the elastic solid fraction evolution equation
+    solid_fraction_residual[:] = zeros(Float64, (21))
+    solid_fraction_residual[2] = new_state_variables[2] - parameters[3][2] - new_state_variables[2]*(1 - kinetic_variables_from_preallocation[4])*(new_state_variables[3] + new_state_variables[7] + new_state_variables[11] - parameters[3][3] - parameters[3][7] - parameters[3][11])
     # Calculate the residual of the stress-controlled entries
-    porosity_residual[parameters[7]] = (kinetic_variables_from_preallocation[6:23] .- parameters[5] .- h_step*parameters[6])[parameters[4]]
+    solid_fraction_residual[parameters[7]] = (kinetic_variables_from_preallocation[6:23] .- parameters[5] .- h_step*parameters[6])[parameters[4]]
     return nothing
 end
 
@@ -402,9 +399,9 @@ function elastic_prediction_stress_control(new_state_variables, dΨ_val, kinetic
     new_state_variables[21] = 0.0
     # Increment the strains and curvatures by the strain rates
     new_state_variables[3:20] = current_state_variables[3:20] + h_step*ε_t_dot
-    # Run the elastic porosity evolution equation
-    prob = NonlinearProblem(inplace_implicit_elastic_porosity_residual_stress_control,  new_state_variables, (DiffCache(dΨ_val), DiffCache(kinetic_variables), current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector))
-    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = 1e-12, abstol = 1e-12)
+    # Run the elastic solid fraction evolution equation
+    prob = NonlinearProblem(inplace_implicit_elastic_solid_fraction_residual_stress_control,  new_state_variables, (DiffCache(dΨ_val), DiffCache(kinetic_variables), current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector))
+    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = 1e-12, abstol = 1e-12, verbose = false)
     return sol
 end
 
