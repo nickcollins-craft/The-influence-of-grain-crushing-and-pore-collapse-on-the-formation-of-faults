@@ -20,7 +20,7 @@ kinetic_variables = zeros(Float64, (67))
 # Now, the "external" quantities that we want the Python code to see
 stressGP_t = zeros(Float64, (10))  # Generalised stress
 deGP = zeros(Float64, (18))  # Generalised strain
-svarsGP_t = zeros(Float64, (21 + 67))  # The "state variables" (actually the true state variables and the kinetic variables) at the Gauss point. This is passed out so that it can be written to the output file
+svarsGP_t = zeros(Float64, (3*21 + 67))  # The "state variables" (actually the true state variables, trial state variables, energy gradient and the kinetic variables, stored in that order) at the Gauss point. This is passed out so that it can be written to the output file
 dsdeGP_t = zeros(Float64, (18, 18))  # The incremental elastoplastic tangent stiffness matrix
 Δt = 0.0  # The time step size
 
@@ -163,18 +163,6 @@ function χ!(kinetic_variables, state_variables)
 end
 
 
-# Write an allocating version of χ
-function χ_allocating(kinetic_variables, state_variables)
-    if state_variables[1] == 1.0
-        # In this case, the solid fraction is 1, so we should not be able to compact anymore, but can still dilate, so we want χ = 1
-        χ_val = 1.0
-    else
-        χ_val = (state_variables[2] - kinetic_variables[2])/(kinetic_variables[3] - kinetic_variables[2])
-    end
-    return χ_val
-end
-
-
 # Get the breakage energy from the energy potential
 function EB!(kinetic_variables, dΨ_val)
     kinetic_variables[5] = -1*dΨ_val[1]
@@ -299,76 +287,64 @@ function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
 end
 
 
-# Write a function that evaluates the resdidual of the elastic solid fraction evolution equation
-function inplace_implicit_solid_fraction_residual_strain_control(solid_fraction_residual, new_state_variables, parameters)
-    # Get the allocating version of χ
-    χ_val = χ_allocating(parameters[2], new_state_variables)
-    # Clear the residual
-    solid_fraction_residual[:] = zeros(Float64, (21))
-    # Calculate the residual of the elastic solid fraction evolution equation
-    solid_fraction_residual[2] = new_state_variables[2] - parameters[3][2] - new_state_variables[2]*(1 - χ_val)*(new_state_variables[3] + new_state_variables[7] + new_state_variables[11] - parameters[3][3] - parameters[3][7] - parameters[3][11])
-    return nothing
-end
-
-
-# Write a function that makes the elastic prediction when all elements are under strain control
-function elastic_prediction_strain_control(new_state_variables, dΨ_val, kinetic_variables, current_state, ε_t_dot)
+# Write a function that makes the elastic prediction, given the current state and an increment of strain
+function elastic_prediction(new_state_variables, kinetic_variables, current_state, Δε_t)
     # Set the initial state to the current state and set λ = 0
     new_state_variables[1:20] = current_state[1:20]
     new_state_variables[21] = 0.0
     # Increment the strains and curvatures by the strain rates
-    new_state_variables[3:20] = current_state[3:20] + h_step*ε_t_dot
-    # Run the elastic solid fraction evolution equation
-    prob = NonlinearProblem(inplace_implicit_solid_fraction_residual_strain_control,  new_state_variables, (dΨ_val, kinetic_variables, current_state))
-    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = 1e-12, abstol = 1e-12, verbose = false)
-    return sol
+    new_state_variables[3:20] = current_state[3:20] + Δε_t
+    # If the increment of volumetric strain is zero, then the solid fraction is constant
+    if (Δε_t[1] + Δε_t[5] + Δε_t[9]) == 0.0
+        new_state_variables[2] = current_state[2]
+    else
+        # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
+        a = Δε_t[1] + Δε_t[5] + Δε_t[9]
+        b = (1 - Δε_t[1] + Δε_t[5] + Δε_t[9])*kinetic_variables[3] - kinetic_variables[4]
+        c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state[2]
+        new_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
+    end
+    return new_state_variables
 end
 
 
 # Write a function that evaluates the residual of the fully implicit problem in-place when all elements are under strain control
-function inplace_implicit_return_map_residual_strain_control!(residual, new_state_variables, parameters)
+function inplace_implicit_return_map_residual!(residual, new_state_variables, (dΨ_val, kinetic_variables, trial_state_variables, Δt))
     # Protect against NaN values breaking the system
-    new_state_variables[isnan.(new_state_variables)] = parameters[3][isnan.(new_state_variables)]
+    new_state_variables[isnan.(new_state_variables)] = trial_state_variables[isnan.(new_state_variables)]
     # Using preallocation tools to get the right types
-    dΨ_from_preallocation = get_tmp(parameters[1], new_state_variables)
-    kinetic_variables_from_preallocation = get_tmp(parameters[2], new_state_variables)
+    dΨ_from_preallocation = get_tmp(dΨ_val, new_state_variables)
+    kinetic_variables_from_preallocation = get_tmp(kinetic_variables, new_state_variables)
     # Update the gradient of Ψ with the new state variables
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
     new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
-    # Calculate the residual of the fully implicit problem using the trial state (third element of the parameters)
-    residual[1] = new_state_variables[1] - parameters[3][1] - h_step*new_state_variables[21]*kinetic_variables_from_preallocation[48]
-    residual[2] = new_state_variables[2] - parameters[3][2] - h_step*new_state_variables[21]*new_state_variables[2]*kinetic_variables_from_preallocation[4]*kinetic_variables_from_preallocation[67]
-    residual[3:11] = new_state_variables[3:11] - parameters[3][3:11] + h_step*new_state_variables[21]*kinetic_variables_from_preallocation[49:57]
-    residual[12:20] = new_state_variables[12:20] - parameters[3][12:20] + h_step*new_state_variables[21]*kinetic_variables_from_preallocation[58:66]
+    # Calculate the residual of the fully implicit problem using the trial state
+    residual[1] = new_state_variables[1] - trial_state_variables[1] - Δt*new_state_variables[21]*kinetic_variables_from_preallocation[48]
+    residual[2] = new_state_variables[2] - trial_state_variables[2] - Δt*new_state_variables[21]*new_state_variables[2]*kinetic_variables_from_preallocation[4]*kinetic_variables_from_preallocation[67]
+    residual[3:11] = new_state_variables[3:11] - trial_state_variables[3:11] + Δt*new_state_variables[21]*kinetic_variables_from_preallocation[49:57]
+    residual[12:20] = new_state_variables[12:20] - trial_state_variables[12:20] + Δt*new_state_variables[21]*kinetic_variables_from_preallocation[58:66]
     residual[21] = kinetic_variables_from_preallocation[46]
     return nothing
 end
 
 
 # Write a function that returns the solution from the fully implicit problem when all elements are under strain control
-function implicit_return_map_strain_control(new_state_variables, dΨ_val, kinetic_variables, trial_state)
+function implicit_return_map(new_state_variables, dΨ_val, kinetic_variables, trial_state, Δt)
     # Set the initial state to the trial state, but with λ = 1
     new_state_variables[1:20] = trial_state[1:20]
     new_state_variables[21] = 1.0
-    prob = NonlinearProblem(inplace_implicit_return_map_residual_strain_control!, new_state_variables, (DiffCache(dΨ_val), DiffCache(kinetic_variables), trial_state))
-    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = 1e-12, abstol = 1e-12)
-    return sol
+    prob = NonlinearProblem(inplace_implicit_return_map_residual!, new_state_variables, (DiffCache(dΨ_val), DiffCache(kinetic_variables), trial_state, Δt))
+    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = RELTOL, abstol = ABSTOL)
+    return sol.u, sol.retcode
 end
 
 
 # Write the one-step predictor-corrector algorithm when all elements are under strain control
-function one_step_predictor_corrector_strain_control(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
+function one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, Δε_t, Δt)
     # First, predict the elastic evolution
-    elastic_solution = elastic_prediction_strain_control(new_state_variables, dΨ_val, kinetic_variables, current_state_variables, ε_t_dot)
-    # Provided the retcode is good, we take these values as the trial state
-    if SciMLBase.successful_retcode(elastic_solution)
-        trial_state_variables = elastic_solution.u
-    else
-        println("elastic solution retcode is ", elastic_solution.retcode)
-        ErrorException("retcode is not Success, terminating")
-    end
-    # Update the gradient of with the trial state variables
+    trial_state_variables = elastic_prediction(new_state_variables, kinetic_variables, current_state_variables, Δε_t)
+    # Update the gradient of Ψ with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
     new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
@@ -377,33 +353,381 @@ function one_step_predictor_corrector_strain_control(new_state_variables, curren
         # If the yield surface is negative, we can return the trial state as the new state
         new_state_variables[:] = trial_state_variables[:]
     else
-        println("yield surface is positive")
         # If the yield surface is positive, we need to run the fully implicit return map
-        plastic_solution = implicit_return_map_strain_control(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables)
+        new_state_variables, solution_retcode = implicit_return_map(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables, Δt)
         # Provided the retcode is good, we take these values as the new state
-        if SciMLBase.successful_retcode(plastic_solution)
-            new_state_variables = plastic_solution.u
+        if SciMLBase.successful_retcode(solution_retcode)
+            C_type_return_val = 0
         else
-            println("plastic solution retcode is ", plastic_solution.retcode)
-            ErrorException("retcode is not Success, terminating")
+            C_type_return_val = 1
         end
     end
-    return new_state_variables
+    return new_state_variables, C_type_return_val
 end
 
 
-# Write the predictor-corrector algorithm for the fully implicit return map, regardless of loading condition
-function one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
-    # Determine which loading condition we are under, and hence which algorithm to use
-    if sum(stress_control_vector) == 0
-        # If we are under strain control, use the strain control algorithm
-        new_state_variables = one_step_predictor_corrector_strain_control(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
+# ----------------------------------------------------------------------------------------------- #
+# --- Now the functions for the continuum elastoplastic tangent operator (for the time being) --- #
+# ----------------------------------------------------------------------------------------------- #
+
+
+# Get an allocating version of dΨ
+function dΨ(state_variables)
+    dΨ_val = ForwardDiff.gradient(Ψ, state_variables)
+    return dΨ_val
+end
+
+
+# Get an allocating version of d²Ψ
+function d²Ψ(state_variables)
+    d²Ψ_val = ForwardDiff.hessian(Ψ, state_variables)
+    return d²Ψ_val
+end
+
+
+# Similarly, allocating versions of φmin, φmax, χ and l_e
+function φmin(state_variables)
+    φmin_val = 1 - α_lower*((1 - state_variables[1])^l_index)*exp(-l_index*state_variables[1])
+    return φmin_val
+end
+
+
+function φmax(state_variables)
+    φmax_val = 1 - α_upper*((1 - state_variables[1])^u_index)*exp(-u_index*state_variables[1])
+    return φmax_val
+end
+
+
+function χ(state_variables)
+    χ_val = (state_variables[2] - φmin(state_variables))/(φmax(state_variables) - φmin(state_variables))
+    return χ_val
+end
+
+
+function l_e(state_variables)
+    l_e_val = dmax*sqrt(1 - θ_κ*state_variables[1])
+    return l_e_val
+end
+
+
+# Differentiate χ with respect to the state variables
+function dχ(state_variables)
+    dχ_val = ForwardDiff.gradient(χ, state_variables)
+    return dχ_val
+end
+
+
+# Get the breakage energy
+function EBfunc(state_variables)
+    EB_val = -1*dΨ(state_variables)[1]
+    return EB_val
+end
+
+
+# Get the stress
+function τfunc(state_variables)
+    τ_val = dΨ(state_variables)[3:11] + state_variables[2]*(1 - χ(state_variables))*dΨ(state_variables)[2]*vectorised_I()
+    return τ_val
+end
+
+
+# Mean stress
+function pfunc(state_variables)
+    p_val = (τfunc(state_variables)[1] + τfunc(state_variables)[5] + τfunc(state_variables)[9])/3
+    return p_val
+end
+
+
+# Deviatoric stress
+function sfunc(state_variables)
+    sfunc_val = τfunc(state_variables) - pfunc(state_variables)*vectorised_I()
+    return sfunc_val
+end
+
+
+# Couple stress
+function μfunc(state_variables)
+    μ_val = dΨ(state_variables)[12:20]
+    return μ_val
+end
+
+
+# Mean couple stress
+function μpfunc(state_variables)
+    μp_val = (μfunc(state_variables)[1] + μfunc(state_variables)[5] + μfunc(state_variables)[9])/3
+    return μp_val
+end
+
+
+# Deviatoric couple stress
+function mfunc(state_variables)
+    mfunc_val = μfunc(state_variables) - μpfunc(state_variables)*vectorised_I()
+    return mfunc_val
+end
+
+
+# Deviatoric stress invariant
+function qfunc(state_variables)
+    q_val = sqrt(h1*dot(sfunc(state_variables), sfunc(state_variables)) + h2*dot(sfunc(state_variables), sfunc(state_variables)[transpose_9x1]) + (1/(l_e(state_variables)^2))*(h3*dot(mfunc(state_variables), mfunc(state_variables)) + h4*dot(mfunc(state_variables), mfunc(state_variables)[transpose_9x1])))
+    return q_val
+end
+
+
+# F function
+function Ffunc(state_variables)
+    F_val = (sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables))
+    return F_val
+end
+
+
+# ω function
+function ωfunc(state_variables)
+    ωfunc_val = (π/2)*(1 - χ(state_variables)*Heaviside(Ffunc(state_variables)))
+    return ωfunc_val
+end
+
+
+# Yield function
+function yfunc(state_variables)
+    yfunc_val = (Ffunc(state_variables)^2) + ((EBfunc(state_variables)/Ec)*((1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])^2 - 2*Ffunc(state_variables)*sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2]))*(sin(ωfunc(state_variables))^2) + ((qfunc(state_variables)/(M*pfunc(state_variables)))^2) - 1
+    return yfunc_val
+end
+
+
+# Now, differentiate the stress with respect to the state variables
+function dτ(state_variables)
+    dτ_val = ForwardDiff.jacobian(τfunc, state_variables)
+    return dτ_val
+end
+
+
+# Now write some helper functions to make our life easier that follow directly from the autoderivatives
+function dτdB(state_variables)
+    dτdB_val = dτ(state_variables)[:, 1]
+    return dτdB_val
+end
+
+
+function dτdφ(state_variables)
+    dτdφ_val = dτ(state_variables)[:, 2]
+    return dτdφ_val
+end
+
+
+function dτdγ(state_variables)
+    dτdγ_val = dτ(state_variables)[:, 3:11]
+    return dτdγ_val
+end
+
+
+function dτdκ(state_variables)
+    dτdκ_val = dτ(state_variables)[:, 12:20]
+    return dτdκ_val
+end
+
+
+function dμdB(state_variables)
+    dμdB_val = d²Ψ(state_variables)[12:20, 1]
+    return dμdB_val
+end
+
+
+function dμdφ(state_variables)
+    dμdφ_val = d²Ψ(state_variables)[12:20, 2]
+    return dμdφ_val
+end
+
+
+function dμdγ(state_variables)
+    dμdγ_val = d²Ψ(state_variables)[12:20, 3:11]
+    return dμdγ_val
+end
+
+
+function dμdκ(state_variables)
+    dμdκ_val = d²Ψ(state_variables)[12:20, 12:20]
+    return dμdκ_val
+end
+
+
+# Get the derivatives of y with respect to the state variables
+function dy(state_variables)
+    dy_val = ForwardDiff.gradient(yfunc, state_variables)
+    return dy_val
+end
+
+
+# Get the terms that act on the solid fraction rates
+function dφedotdεvedot(state_variables)
+    dφedotdεvedot = state_variables[2]*(1 - χ(state_variables))
+    return dφedotdεvedot
+end
+
+
+function dεvedotdγedot(state_variables)
+    dεvedotdγedot_val = vectorised_I()
+    return dεvedotdγedot_val
+end
+
+
+function dφpdotdεvpdot(state_variables)
+    dφpdotdεvpdot = state_variables[2]
+    return dφpdotdεvpdot
+end
+
+
+function dεvpdotdγpdot(state_variables)
+    dεvpdotdγpdot_val = vectorised_I()
+    return dεvpdotdγpdot_val
+end
+
+
+# Get the (non λ) parts of the flow rules
+function dyΦdEBfunc(state_variables)
+    dyΦdEBfunc_val = Mac(Ffunc(state_variables))*((2*(1 - state_variables[1])/(sqrt(EBfunc(state_variables)*Ec))))*cos(ωfunc(state_variables))^2
+    return dyΦdEBfunc_val
+end
+
+
+function dyΦdτfunc(state_variables)
+    dyΦdτfunc_val = (Ffunc(state_variables) - sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])*((2*(1 - state_variables[1]))/(3*pfunc(state_variables)))*sqrt(EBfunc(state_variables)/Ec)*(sin(ωfunc(state_variables))^2)*vectorised_I() + (2/((M*pfunc(state_variables))^2))*(h1*sfunc(state_variables) + h2*sfunc(state_variables)[transpose_9x1])
+    return dyΦdτfunc_val
+end
+
+
+function dyΦdμfunc(state_variables)
+    dyΦdμfunc_val = (2/((l_e(state_variables)*M*pfunc(state_variables))^2))*(h3*mfunc(state_variables) + h4*mfunc(state_variables)[transpose_9x1])
+    return dyΦdμfunc_val
+end
+
+
+# Now write the helper functions we need to get the expression for λ
+function λ_den_γ_part(state_variables)
+    λ_den_γ_val = transpose(dy(state_variables)[3:11])*dyΦdτfunc(state_variables)
+    return λ_den_γ_val
+end
+
+
+function λ_den_κ_part(state_variables)
+    λ_den_κ_val = transpose(dy(state_variables)[12:20])*dyΦdμfunc(state_variables)
+    return λ_den_κ_val
+end
+
+
+function λ_den_φ_part(state_variables)
+    λ_den_φ_val = dy(state_variables)[2]*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables))*dyΦdτfunc(state_variables)
+    return λ_den_φ_val
+end
+
+
+function λ_den_B_part(state_variables)
+    λ_den_B_val = dy(state_variables)[1]*dyΦdEBfunc(state_variables)
+    return λ_den_B_val
+end
+
+
+function λ_den(state_variables)
+    λ_den_val = λ_den_γ_part(state_variables) + λ_den_κ_part(state_variables) + λ_den_φ_part(state_variables) - λ_den_B_part(state_variables)
+    return λ_den_val
+end
+
+
+function λ_γ_numerator(state_variables)
+    λ_γ_val = dy(state_variables)[3:11] + dy(state_variables)[2]*dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables)
+    return λ_γ_val
+end
+
+
+function λ_κ_numerator(state_variables)
+    λ_κ_val = dy(state_variables)[12:20]
+    return λ_κ_val
+end
+
+
+function λ_γ(state_variables)
+    λ_γ_val = λ_γ_numerator(state_variables)/λ_den(state_variables)
+    return λ_γ_val
+end
+
+
+function λ_κ(state_variables)
+    λ_κ_val = λ_κ_numerator(state_variables)/λ_den(state_variables)
+    return λ_κ_val
+end
+
+
+# We write some functions giving us the components of the (continuum for the time being) elastoplastic tangent stiffness
+function Eepfunc(state_variables)
+    elastic_part = dτdγ(state_variables) + dτdφ(state_variables)*dφedotdεvedot(state_variables)*transpose(dεvedotdγedot(state_variables))
+    # Use the (numerical) value of λ to check plasticity
+    if state_variables[21] > 0.0
+        Eep_val = elastic_part - ((dτdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dτdγ(state_variables))*dyΦdτfunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) - dτdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_γ(state_variables))
     else
-        # If we are under stress control, use the stress control algorithm
-        new_state_variables = one_step_predictor_corrector_stress_control(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
+        Eep_val = elastic_part
     end
-    return new_state_variables
+    return Eep_val
 end
 
+
+function Fepfunc(state_variables)
+    elastic_part = dτdκ(state_variables)
+    # Use the (numerical) value of λ to check plasticity
+    if state_variables[21] > 0.0
+        Fep_val = elastic_part - (dτdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables))*dyΦdτfunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) - dτdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_κ(state_variables))
+    else
+        Fep_val = elastic_part
+    end
+    return Fep_val
+end
+
+
+function Kepfunc(state_variables)
+    elastic_part = dμdγ(state_variables) + dμdφ(state_variables)*dφedotdεvedot(state_variables)*transpose(dεvedotdγedot(state_variables))
+    # Use the (numerical) value of λ to check plasticity
+    if state_variables[21] > 0.0
+        Kep_val = elastic_part - ((dμdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dμdγ(state_variables))*dyΦdτfunc(state_variables) + dμdκ(state_variables)*dyΦdμfunc(state_variables) - dμdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_γ(state_variables))
+    else
+        Kep_val = elastic_part
+    end
+    return Kep_val
+end
+
+
+function Mepfunc(state_variables)
+    elastic_part = dμdκ(state_variables)
+    # Use the (numerical) value of λ to check plasticity
+    if state_variables[21] > 0.0
+        Mep_val = elastic_part - ((dμdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dμdγ(state_variables))*dyΦdτfunc(state_variables) + dμdκ(state_variables)*dyΦdμfunc(state_variables) - dμdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_κ(state_variables))
+    else
+        Mep_val = elastic_part
+    end
+    return Mep_val
+end
+
+
+# Use the above functions to write the function that returns the elastoplastic tangent stiffness
+function dsdefunc!(dsdeGP_t, state_variables)
+    dsdeGP_t = [Eepfunc(state_variables) Fepfunc(state_variables); Kepfunc(state_variables) Mepfunc(state_variables)]
+    return dsdeGP_t
+end
+
+
+# ----------------------------------------------------------------------------------------------- #
+# ------------------ The function that is exposed to the Numerical Geolab code ------------------ #
+# ----------------------------------------------------------------------------------------------- #
+
+
+function userjuliamatGP(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_deGP)
+    # stressGP_t is the (generalised) stress at the Gauss point. This is overwritten with the new stress and passed to the nonlinear finite element solver
+    # deGP is the (generalised) strain increment at the Gauss point. This drives the evolution problem, and is an input from the nonlinear finite element solver
+    # svarsGP_t is the state variables at the Gauss point. State is understood very broadly, including not only the true thermodynamic state variables, but other quantities that are either helpful for the model solution, or of interest for post-processing
+    # dsdeGP_t is the elastoplastic tangent stiffness at the Gauss point. This is also overwritten with the new elastoplastic tangent stiffness and passed to the nonlinear finite element solver.
+    # dt is the time step size. This model is quasi-static and rate independent, so all times are pseudo-times, but we maintain the form for compatibilty with problems that have true times such as diffusion problems, and to clearly distinguish the plastic multilplier λ in the code
+    # GP_id is the Gauss point number. It is not used in this model, and is retained for formal compatibilty with the existing Numerical Geolab code
+    # aux_deGP is the auxiliary strain increment at the Gauss point. It is not used in this model, and is retained for formal compatibilty with the existing Numerical Geolab code
+
+    # Most of the above are not used in this function, but are included for formal compatibilty with the existing Numerical Geolab code
+    svarsGP_t[1:21], C_type_return_val = one_step_predictor_corrector(svarsGP_t[1:21], svarsGP_t[22:42], trial_state_variables, dΨ_val, kinetic_variables, Δε_t, Δt)
+end
 
 end

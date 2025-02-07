@@ -32,7 +32,7 @@ function φmax(state_variables)
 end
 
 
-function χ_allocating_LSA(state_variables)
+function χ(state_variables)
     χ_val = (state_variables[2] - φmin(state_variables))/(φmax(state_variables) - φmin(state_variables))
     return χ_val
 end
@@ -46,7 +46,7 @@ end
 
 # Differentiate χ with respect to the state variables
 function dχ(state_variables)
-    dχ_val = ForwardDiff.gradient(χ_allocating_LSA, state_variables)
+    dχ_val = ForwardDiff.gradient(χ, state_variables)
     return dχ_val
 end
 
@@ -60,7 +60,7 @@ end
 
 # Get the stress
 function τfunc(state_variables)
-    τ_val = dΨ(state_variables)[3:11] + state_variables[2]*(1 - χ_allocating_LSA(state_variables))*dΨ(state_variables)[2]*vectorised_I()
+    τ_val = dΨ(state_variables)[3:11] + state_variables[2]*(1 - χ(state_variables))*dΨ(state_variables)[2]*vectorised_I()
     return τ_val
 end
 
@@ -109,14 +109,14 @@ end
 
 # F function
 function Ffunc(state_variables)
-    F_val = (sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ_allocating_LSA(state_variables))
+    F_val = (sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables))
     return F_val
 end
 
 
 # ω function
 function ωfunc(state_variables)
-    ωfunc_val = (π/2)*(1 - χ_allocating_LSA(state_variables)*Heaviside(Ffunc(state_variables)))
+    ωfunc_val = (π/2)*(1 - χ(state_variables)*Heaviside(Ffunc(state_variables)))
     return ωfunc_val
 end
 
@@ -193,7 +193,7 @@ end
 
 # Get the terms that act on the solid fraction rates
 function dφedotdεvedot(state_variables)
-    dφedotdεvedot = state_variables[2]*(1 - χ_allocating_LSA(state_variables))
+    dφedotdεvedot = state_variables[2]*(1 - χ(state_variables))
     return dφedotdεvedot
 end
 

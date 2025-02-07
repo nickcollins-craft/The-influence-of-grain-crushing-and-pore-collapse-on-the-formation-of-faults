@@ -33,6 +33,10 @@ const M::Float64 = 1.7  # Critical state line slope in the p-q plane
 const ζ::Float64 = 0.5  # Dilaton parameter
 const ρ_s::Float64 = 2.5*(10^(-3))  # Solid grain density (g/mm^3)
 
+# Set the numerical tolerance of the Newton-Raphson method
+const ABSTOL = 1.e-12  # Absolute tolerance
+const RELTOL = 1.e-12  # Relative tolerance
+
 # Set the initial values that we care about
 p_frac::Float64 = 3.0  # Initial confining pressure
 B_nought::Float64 = 0.0  # Initial breakage value

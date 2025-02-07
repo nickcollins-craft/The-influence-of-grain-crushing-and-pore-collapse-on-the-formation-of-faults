@@ -144,18 +144,6 @@ function χ!(kinetic_variables, state_variables)
 end
 
 
-# Write an allocating version of χ
-function χ_allocating(kinetic_variables, state_variables)
-    if state_variables[1] == 1.0
-        # In this case, the solid fraction is 1, so we should not be able to compact anymore, but can still dilate, so we want χ = 1
-        χ_val = 1.0
-    else
-        χ_val = (state_variables[2] - kinetic_variables[2])/(kinetic_variables[3] - kinetic_variables[2])
-    end
-    return χ_val
-end
-
-
 # Get the breakage energy from the energy potential
 function EB!(kinetic_variables, dΨ_val)
     kinetic_variables[5] = -1*dΨ_val[1]
@@ -280,48 +268,43 @@ function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
 end
 
 
-# Write a function that evaluates the resdidual of the elastic solid fraction evolution equation
-function inplace_implicit_solid_fraction_residual_strain_control(solid_fraction_residual, new_state_variables, parameters)
-    # Get the allocating version of χ
-    χ_val = χ_allocating(parameters[2], new_state_variables)
-    # Clear the residual
-    solid_fraction_residual[:] = zeros(Float64, (21))
-    # Calculate the residual of the elastic solid fraction evolution equation
-    solid_fraction_residual[2] = new_state_variables[2] - parameters[3][2] - new_state_variables[2]*(1 - χ_val)*(new_state_variables[3] + new_state_variables[7] + new_state_variables[11] - parameters[3][3] - parameters[3][7] - parameters[3][11])
-    return nothing
-end
-
-
 # Write a function that makes the elastic prediction when all elements are under strain control
-function elastic_prediction_strain_control(new_state_variables, dΨ_val, kinetic_variables, current_state, ε_t_dot)
+function elastic_prediction_strain_control(new_state_variables, kinetic_variables, current_state, ε_t_dot)
     # Set the initial state to the current state and set λ = 0
     new_state_variables[1:20] = current_state[1:20]
     new_state_variables[21] = 0.0
     # Increment the strains and curvatures by the strain rates
     new_state_variables[3:20] = current_state[3:20] + h_step*ε_t_dot
-    # Run the elastic solid fraction evolution equation
-    prob = NonlinearProblem(inplace_implicit_solid_fraction_residual_strain_control,  new_state_variables, (dΨ_val, kinetic_variables, current_state))
-    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = 1e-12, abstol = 1e-12, verbose = false)
-    return sol
+    # If the increment of volumetric strain is zero, then the solid fraction is constant
+    if (ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]) == 0.0
+        new_state_variables[2] = current_state[2]
+    else
+        # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
+        a = h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9])
+        b = (1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))*kinetic_variables[3] - kinetic_variables[4]
+        c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state[2]
+        new_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
+    end
+    return new_state_variables
 end
 
 
 # Write a function that evaluates the residual of the fully implicit problem in-place when all elements are under strain control
-function inplace_implicit_return_map_residual_strain_control!(residual, new_state_variables, parameters)
+function inplace_implicit_return_map_residual_strain_control!(residual, new_state_variables, (dΨ_val, kinetic_variables, trial_state_variables))
     # Protect against NaN values breaking the system
-    new_state_variables[isnan.(new_state_variables)] = parameters[3][isnan.(new_state_variables)]
+    new_state_variables[isnan.(new_state_variables)] = trial_state_variables[isnan.(new_state_variables)]
     # Using preallocation tools to get the right types
-    dΨ_from_preallocation = get_tmp(parameters[1], new_state_variables)
-    kinetic_variables_from_preallocation = get_tmp(parameters[2], new_state_variables)
+    dΨ_from_preallocation = get_tmp(dΨ_val, new_state_variables)
+    kinetic_variables_from_preallocation = get_tmp(kinetic_variables, new_state_variables)
     # Update the gradient of Ψ with the new state variables
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
     new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
-    # Calculate the residual of the fully implicit problem using the trial state (third element of the parameters)
-    residual[1] = new_state_variables[1] - parameters[3][1] - h_step*new_state_variables[21]*kinetic_variables_from_preallocation[48]
-    residual[2] = new_state_variables[2] - parameters[3][2] - h_step*new_state_variables[21]*new_state_variables[2]*kinetic_variables_from_preallocation[4]*kinetic_variables_from_preallocation[67]
-    residual[3:11] = new_state_variables[3:11] - parameters[3][3:11] + h_step*new_state_variables[21]*kinetic_variables_from_preallocation[49:57]
-    residual[12:20] = new_state_variables[12:20] - parameters[3][12:20] + h_step*new_state_variables[21]*kinetic_variables_from_preallocation[58:66]
+    # Calculate the residual of the fully implicit problem using the trial state
+    residual[1] = new_state_variables[1] - trial_state_variables[1] - h_step*new_state_variables[21]*kinetic_variables_from_preallocation[48]
+    residual[2] = new_state_variables[2] - trial_state_variables[2] - h_step*new_state_variables[21]*new_state_variables[2]*kinetic_variables_from_preallocation[4]*kinetic_variables_from_preallocation[67]
+    residual[3:11] = new_state_variables[3:11] - trial_state_variables[3:11] + h_step*new_state_variables[21]*kinetic_variables_from_preallocation[49:57]
+    residual[12:20] = new_state_variables[12:20] - trial_state_variables[12:20] + h_step*new_state_variables[21]*kinetic_variables_from_preallocation[58:66]
     residual[21] = kinetic_variables_from_preallocation[46]
     return nothing
 end
@@ -341,15 +324,8 @@ end
 # Write the one-step predictor-corrector algorithm when all elements are under strain control
 function one_step_predictor_corrector_strain_control(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
     # First, predict the elastic evolution
-    elastic_solution = elastic_prediction_strain_control(new_state_variables, dΨ_val, kinetic_variables, current_state_variables, ε_t_dot)
-    # Provided the retcode is good, we take these values as the trial state
-    if SciMLBase.successful_retcode(elastic_solution)
-        trial_state_variables = elastic_solution.u
-    else
-        println("elastic solution retcode is ", elastic_solution.retcode)
-        ErrorException("retcode is not Success, terminating")
-    end
-    # Update the gradient of with the trial state variables
+    trial_state_variables = elastic_prediction_strain_control(new_state_variables, kinetic_variables, current_state_variables, ε_t_dot)
+    # Update the gradient of Ψ with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
     new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
@@ -358,7 +334,6 @@ function one_step_predictor_corrector_strain_control(new_state_variables, curren
         # If the yield surface is negative, we can return the trial state as the new state
         new_state_variables[:] = trial_state_variables[:]
     else
-        println("yield surface is positive")
         # If the yield surface is positive, we need to run the fully implicit return map
         plastic_solution = implicit_return_map_strain_control(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables)
         # Provided the retcode is good, we take these values as the new state
@@ -374,20 +349,19 @@ end
 
 
 # Write a function that gets the residual of the elastic problem under stress control
-function inplace_implicit_elastic_solid_fraction_residual_stress_control(solid_fraction_residual, new_state_variables, parameters)
-    # Parameters contains the gradient of Ψ, the kinetic variables, the current_state, the stress control vector, the stress at the previous time step, the stress rate and the extended stress control vector
+function inplace_implicit_elastic_solid_fraction_residual_stress_control(solid_fraction_residual, new_state_variables, (dΨ_val, kinetic_variables, current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector))
     # Try using preallocation tools to get the right types
-    dΨ_from_preallocation = get_tmp(parameters[1], new_state_variables)
-    kinetic_variables_from_preallocation = get_tmp(parameters[2], new_state_variables)
+    dΨ_from_preallocation = get_tmp(dΨ_val, new_state_variables)
+    kinetic_variables_from_preallocation = get_tmp(kinetic_variables, new_state_variables)
     # Update the gradient of Ψ with the new state variables
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
     new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
     # Calculate the residual of the elastic solid fraction evolution equation
     solid_fraction_residual[:] = zeros(Float64, (21))
-    solid_fraction_residual[2] = new_state_variables[2] - parameters[3][2] - new_state_variables[2]*(1 - kinetic_variables_from_preallocation[4])*(new_state_variables[3] + new_state_variables[7] + new_state_variables[11] - parameters[3][3] - parameters[3][7] - parameters[3][11])
+    solid_fraction_residual[2] = new_state_variables[2] - current_state_variables[2] - new_state_variables[2]*(1 - kinetic_variables_from_preallocation[4])*(new_state_variables[3] + new_state_variables[7] + new_state_variables[11] - current_state_variables[3] - current_state_variables[7] - current_state_variables[11])
     # Calculate the residual of the stress-controlled entries
-    solid_fraction_residual[parameters[7]] = (kinetic_variables_from_preallocation[6:23] .- parameters[5] .- h_step*parameters[6])[parameters[4]]
+    solid_fraction_residual[extended_stress_control_vector] = (kinetic_variables_from_preallocation[6:23] .- σ_at_previous_time_step .- h_step*σ_dot)[stress_control_vector]
     return nothing
 end
 
@@ -407,23 +381,22 @@ end
 
 
 # Write a function that evaluates the residual of the fully implicit problem in-place
-function inplace_implicit_return_map_stress_control_residual!(residual, new_state_variables, parameters)
-    # The parameters are the gradient of Ψ, the kinetic variables, the trial state, the current state, the stress control vector, the stress at the previous time step, the stress rate, and the extended stress control vector
+function inplace_implicit_return_map_stress_control_residual!(residual, new_state_variables, (dΨ_val, kinetic_variables, trial_state_variables, current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector))
     # Try using preallocation tools to get the right types
-    dΨ_from_preallocation = get_tmp(parameters[1], new_state_variables)
-    kinetic_variables_from_preallocation = get_tmp(parameters[2], new_state_variables)
+    dΨ_from_preallocation = get_tmp(dΨ_val, new_state_variables)
+    kinetic_variables_from_preallocation = get_tmp(kinetic_variables, new_state_variables)
     # Update the gradient of Ψ with the new state variables
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
     new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
     # Calculate the residual of the fully implicit problem using the trial state and the current state (for the solid fraction)
-    residual[1] = new_state_variables[1] - parameters[3][1] - h_step*new_state_variables[21]*kinetic_variables_from_preallocation[48]
-    residual[2] = (1 - (1 - kinetic_variables_from_preallocation[4])*(new_state_variables[3] + new_state_variables[7] + new_state_variables[11] - parameters[4][3] - parameters[4][7] - parameters[4][11]))*new_state_variables[2] - parameters[4][2] - h_step*new_state_variables[21]*new_state_variables[2]*kinetic_variables_from_preallocation[4]*kinetic_variables_from_preallocation[67]
-    residual[3:11] = new_state_variables[3:11] - parameters[3][3:11] + h_step*new_state_variables[21]*kinetic_variables_from_preallocation[49:57]
-    residual[12:20] = new_state_variables[12:20] - parameters[3][12:20] + h_step*new_state_variables[21]*kinetic_variables_from_preallocation[58:66]
+    residual[1] = new_state_variables[1] - trial_state_variables[1] - h_step*new_state_variables[21]*kinetic_variables_from_preallocation[48]
+    residual[2] = (1 - (1 - kinetic_variables_from_preallocation[4])*(new_state_variables[3] + new_state_variables[7] + new_state_variables[11] - current_state_variables[3] - current_state_variables[7] - current_state_variables[11]))*new_state_variables[2] - current_state_variables[2] - h_step*new_state_variables[21]*new_state_variables[2]*kinetic_variables_from_preallocation[4]*kinetic_variables_from_preallocation[67]
+    residual[3:11] = new_state_variables[3:11] - trial_state_variables[3:11] + h_step*new_state_variables[21]*kinetic_variables_from_preallocation[49:57]
+    residual[12:20] = new_state_variables[12:20] - trial_state_variables[12:20] + h_step*new_state_variables[21]*kinetic_variables_from_preallocation[58:66]
     residual[21] = kinetic_variables_from_preallocation[46]
     # Now calculate the residual of the stress-controlled entries
-    residual[parameters[8]] = (kinetic_variables_from_preallocation[6:23] .- parameters[6] .- h_step*parameters[7])[parameters[5]]
+    residual[extended_stress_control_vector] = (kinetic_variables_from_preallocation[6:23] .- σ_at_previous_time_step .- h_step*σ_dot)[stress_control_vector]
     return nothing
 end
 
