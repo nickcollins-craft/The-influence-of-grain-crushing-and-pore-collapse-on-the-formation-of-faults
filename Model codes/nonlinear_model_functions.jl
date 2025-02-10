@@ -1,4 +1,5 @@
 #= This file holds the nonlinear model functions =#
+using LinearAlgebra
 using ForwardDiff
 using NonlinearSolve
 using PreallocationTools
@@ -208,7 +209,7 @@ end
 
 
 function y!(kinetic_variables, dΨ_val, state_variables)
-    kinetic_variables[46] = kinetic_variables[45]^2 + ((kinetic_variables[5]/Ec)*((1 - state_variables[1])*(state_variables[2]/kinetic_variables[24])*dΨ_val[2])^2 - 2*kinetic_variables[45]*NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1]*(state_variables[2]/kinetic_variables[24])*dΨ_val[2]))*(sin(kinetic_variables[47])^2) + (kinetic_variables[44]/(M*kinetic_variables[24]))^2 - 1
+    kinetic_variables[46] = kinetic_variables[45]^2 + ((kinetic_variables[5]/Ec)*((1 - state_variables[1])*(state_variables[2]/kinetic_variables[24])*dΨ_val[2])^2 - 2*kinetic_variables[45]*NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1])*(state_variables[2]/kinetic_variables[24])*dΨ_val[2])*(sin(kinetic_variables[47])^2) + (kinetic_variables[44]/(M*kinetic_variables[24]))^2 - 1
 end
 
 
