@@ -1,5 +1,4 @@
-#= This module holds the nonlinear model functions for the material model that will be implemented in Numerical Geolab =#
-#module libplast_Cosserat3D_nonlinear_Breakage
+#= This file holds the nonlinear model functions for the material model that will be implemented in Numerical Geolab =#
 
 
 # Include the packages we will need to resolve the system
@@ -12,21 +11,6 @@ using NaNMath
 
 # Include the material parameters. These are written into a separate file by external Python code in Numerical Geolab, and then read in by Julia
 include("libplast_Cosserat3D-nonlinear-Breakage_material-parameters.jl")
-
-# Now, allocate the memory for the quantities we will need, starting with the internal quantities
-#=current_state_variables = zeros(Float64, (21))
-new_state_variables = zeros(Float64, (21))
-dΨ_val = zeros(Float64, (21))
-kinetic_variables = zeros(Float64, (67))
-# Now, the "external" quantities that we want the Python code to see
-stressGP_t = zeros(Float64, (10))  # Generalised stress
-deGP = zeros(Float64, (18))  # Generalised strain
-svarsGP_t = zeros(Float64, (4*21 + 67))  # The "state variables" (actually the new state variables, current state variables, trial state variables, energy gradient and the kinetic variables, stored in that order) at the Gauss point. This is passed out so that it can be written to the output file
-dsdeGP_t = zeros(Float64, (18, 18))  # The incremental elastoplastic tangent stiffness matrix
-Δt = 0.0  # The time step size=#
-
-# We specify that we only want to export the userjuliamatGP function
-#export userjuliamatGP
 
 
 # ----------------------------------------------------------------------------------------------- #
@@ -93,6 +77,7 @@ end
 C_matrix = reshape(Celastic_linear_part, (9, 9))
 D_matrix = reshape(Delastic_linear_part, (9, 9))
 
+
 # ----------------------------------------------------------------------------------------------- #
 # ------------------- Now the very basic functions that act on the state ------------------------ #
 # ----------------------------------------------------------------------------------------------- #
@@ -113,9 +98,8 @@ end
 
 
 # Gradient of the potential energy function
-function dΨ!(svarsGP_t, state_variables)#dΨ_val, state_variables)
-    #dΨ_val = ForwardDiff.gradient!(dΨ_val, Ψ, state_variables)
-    svarsGP_t[64:84] = ForwardDiff.gradient!(svarsGP_t[64:84], Ψ, state_variables)
+function dΨ!(dΨ_val, state_variables)
+    dΨ_val = ForwardDiff.gradient!(dΨ_val, Ψ, state_variables)
 end
 
 
@@ -125,13 +109,13 @@ end
 
 
 # Internal length scale function
-function l_e!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
-    svarsGP_t[85] = dmax*NaNMath.sqrt(1 - θ_κ*state_variables[1])
+function l_e!(kinetic_variables, state_variables)
+    kinetic_variables[1] = dmax*NaNMath.sqrt(1 - θ_κ*state_variables[1])
 end
 
 
 # Minimum solid fraction
-function φmin!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
+function φmin!(kinetic_variables, state_variables)
     if state_variables[1] < 0.0
         state_variables[1] = 0.0
     elseif state_variables[1] > 1.0
@@ -139,12 +123,12 @@ function φmin!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
     elseif state_variables[1] == NaN
         state_variables[1] = 0.0
     end
-    svarsGP_t[86] = 1 - α_lower*((1 - state_variables[1])^l_index)*exp(-l_index*state_variables[1])
+    kinetic_variables[2] = 1 - α_lower*((1 - state_variables[1])^l_index)*exp(-l_index*state_variables[1])
 end
 
 
 # Maximum solid fraction
-function φMax!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
+function φMax!(kinetic_variables, state_variables)
     if state_variables[1] < 0.0
         state_variables[1] = 0.0
     elseif state_variables[1] > 1.0
@@ -152,73 +136,73 @@ function φMax!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
     elseif state_variables[1] == NaN
         state_variables[1] = 0.0
     end
-    svarsGP_t[87] = 1 - α_upper*((1 - state_variables[1])^u_index)*exp(-u_index*state_variables[1])
+    kinetic_variables[3] = 1 - α_upper*((1 - state_variables[1])^u_index)*exp(-u_index*state_variables[1])
 end
 
 
 # Relative solid fraction
-function χ!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
+function χ!(kinetic_variables, state_variables)
     # Protect the case of B = 1 from causing a divide by zero
     if state_variables[1] == 1.0
         # In this case, the solid fraction is 1, so we should not be able to compact anymore, but can still dilate, so we want χ = 1
-        svarsGP_t[88] = 1
+        kinetic_variables[4] = 1
     else
-        svarsGP_t[88] = (state_variables[2] - svarsGP_t[86])/(svarsGP_t[87] - svarsGP_t[86])
+        kinetic_variables[4] = (state_variables[2] - kinetic_variables[2])/(kinetic_variables[3] - kinetic_variables[2])
     end
 end
 
 
 # Get the breakage energy from the energy potential
-function EB!(svarsGP_t)#kinetic_variables, dΨ_val)
-    svarsGP_t[89] = -1*svarsGP_t[64]
+function EB!(kinetic_variables, dΨ_val)
+    kinetic_variables[5] = -1*dΨ_val[1]
     # Put protection against nonsensical values
-    if svarsGP_t[89] < 0.0
-        svarsGP_t[89] = 0.0
-    elseif svarsGP_t[89] == NaN
-        svarsGP_t[89] = 0.0
+    if kinetic_variables[5] < 0.0
+        kinetic_variables[5] = 0.0
+    elseif kinetic_variables[5] == NaN
+        kinetic_variables[5] = 0.0
     end
 end
 
 
 # Get τ from the energy potential
-function τ!(svarsGP_t, state_variables)#kinetic_variables, dΨ_val, state_variables)
-    svarsGP_t[90:98] = svarsGP_t[66:74] + state_variables[2]*(1 - svarsGP_t[88])*svarsGP_t[65]*vectorised_I()
+function τ!(kinetic_variables, dΨ_val, state_variables)
+    kinetic_variables[6:14] = dΨ_val[3:11] + state_variables[2]*(1 - kinetic_variables[4])*dΨ_val[2]*vectorised_I()
 end
 
 
 # Get μ from the energy potential
-function μ!(svarsGP_t)#kinetic_variables, dΨ_val)
-    svarsGP_t[99:107] = svarsGP_t[75:83]
+function μ!(kinetic_variables, dΨ_val)
+    kinetic_variables[15:23] = dΨ_val[12:20]
 end
 
 
-function p!(svarsGP_t)#kinetic_variables)
-    svarsGP_t[108] = (1/3)*(svarsGP_t[90] + svarsGP_t[94] + svarsGP_t[98])
+function p!(kinetic_variables)
+    kinetic_variables[24] = (1/3)*(kinetic_variables[6] + kinetic_variables[10] + kinetic_variables[14])
 end
 
 
-function s!(svarsGP_t)#kinetic_variables)
-    svarsGP_t[109:117] = svarsGP_t[90:98] - svarsGP_t[108]*vectorised_I()
+function s!(kinetic_variables)
+    kinetic_variables[25:33] = kinetic_variables[6:14] - kinetic_variables[24]*vectorised_I()
 end
 
 
-function μ_p!(svarsGP_t)#kinetic_variables)
-    svarsGP_t[118] = (1/3)*(svarsGP_t[99] + svarsGP_t[103] + svarsGP_t[107])
+function μ_p!(kinetic_variables)
+    kinetic_variables[34] = (1/3)*(kinetic_variables[15] + kinetic_variables[19] + kinetic_variables[23])
 end
 
 
-function m!(svarsGP_t)#kinetic_variables)
-    svarsGP_t[119:127] = svarsGP_t[99:107] - svarsGP_t[118]*vectorised_I()
+function m!(kinetic_variables)
+    kinetic_variables[35:43] = kinetic_variables[15:23] - kinetic_variables[34]*vectorised_I()
 end
 
 
-function q!(svarsGP_t)#kinetic_variables)
-    svarsGP_t[128] = NaNMath.sqrt(h1*dot(svarsGP_t[109:117], svarsGP_t[109:117]) + h2*dot(svarsGP_t[109:117], svarsGP_t[109:117][transpose_9x1]) + (1/svarsGP_t[85]^2)*(h3*dot(svarsGP_t[119:127], svarsGP_t[119:127]) + h4*dot(svarsGP_t[119:127], svarsGP_t[119:127][transpose_9x1])))
+function q!(kinetic_variables)
+    kinetic_variables[44] = NaNMath.sqrt(h1*dot(kinetic_variables[25:33], kinetic_variables[25:33]) + h2*dot(kinetic_variables[25:33], kinetic_variables[25:33][transpose_9x1]) + (1/kinetic_variables[1]^2)*(h3*dot(kinetic_variables[35:43], kinetic_variables[35:43]) + h4*dot(kinetic_variables[35:43], kinetic_variables[35:43][transpose_9x1])))
 end
 
 
 # Define some functions that will be used in the fully implicit return map
-function F!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
+function F!(kinetic_variables, state_variables)
     # Protect from nonsenical B values
     if state_variables[1] < 0.0
         state_variables[1] = 0.0
@@ -227,164 +211,147 @@ function F!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
     elseif state_variables[1] == NaN
         state_variables[1] = 0.0
     end
-    svarsGP_t[129] = NaNMath.sqrt(svarsGP_t[89]/Ec)*(1 - state_variables[1]) - ζ*svarsGP_t[88]
+    kinetic_variables[45] = NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1]) - ζ*kinetic_variables[4]
 end
 
 
-function y!(svarsGP_t, state_variables)#kinetic_variables, dΨ_val, state_variables)
-    svarsGP_t[130] = svarsGP_t[129]^2 + ((svarsGP_t[89]/Ec)*((1 - state_variables[1])*(state_variables[2]/svarsGP_t[108])*svarsGP_t[65])^2 - 2*svarsGP_t[129]*NaNMath.sqrt(svarsGP_t[89]/Ec)*(1 - state_variables[1])*(state_variables[2]/svarsGP_t[108])*svarsGP_t[65])*(sin(svarsGP_t[131])^2) + (svarsGP_t[128]/(M*svarsGP_t[108]))^2 - 1
+function y!(kinetic_variables, dΨ_val, state_variables)
+    kinetic_variables[46] = kinetic_variables[45]^2 + ((kinetic_variables[5]/Ec)*((1 - state_variables[1])*(state_variables[2]/kinetic_variables[24])*dΨ_val[2])^2 - 2*kinetic_variables[45]*NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1])*(state_variables[2]/kinetic_variables[24])*dΨ_val[2])*(sin(kinetic_variables[47])^2) + (kinetic_variables[44]/(M*kinetic_variables[24]))^2 - 1
 end
 
 
-function ω!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
-    svarsGP_t[131] = (π/2)*(1 - svarsGP_t[88]*Heaviside(F!(svarsGP_t, state_variables)))#kinetic_variables, state_variables)))
+function ω!(kinetic_variables, state_variables)
+    kinetic_variables[47] = (π/2)*(1 - kinetic_variables[4]*Heaviside(F!(kinetic_variables, state_variables)))
 end
 
 
-function dyΦdEB!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
-    svarsGP_t[132] = Mac(svarsGP_t[129])*(2*(1 - state_variables[1])/NaNMath.sqrt(svarsGP_t[89]*Ec))*(cos(svarsGP_t[131])^2)
+function dyΦdEB!(kinetic_variables, state_variables)
+    kinetic_variables[48] = Mac(kinetic_variables[45])*(2*(1 - state_variables[1])/NaNMath.sqrt(kinetic_variables[5]*Ec))*(cos(kinetic_variables[47])^2)
 end
 
 
-function dyΦdτ!(svarsGP_t, state_variables)#kinetic_variables, dΨ_val, state_variables)
-    svarsGP_t[133:141] = (svarsGP_t[129] - NaNMath.sqrt(svarsGP_t[89]/Ec)*(1 - state_variables[1])*(state_variables[2]/svarsGP_t[108])*svarsGP_t[65])*(2*(1 - state_variables[1])/(3*svarsGP_t[108]))*NaNMath.sqrt(svarsGP_t[89]/Ec)*(sin(svarsGP_t[131])^2)*vectorised_I() + (2/((M*svarsGP_t[108])^2))*(h1*svarsGP_t[109:117] + h2*svarsGP_t[109:117][transpose_9x1])
+function dyΦdτ!(kinetic_variables, dΨ_val, state_variables)
+    kinetic_variables[49:57] = (kinetic_variables[45] - NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1])*(state_variables[2]/kinetic_variables[24])*dΨ_val[2])*(2*(1 - state_variables[1])/(3*kinetic_variables[24]))*NaNMath.sqrt(kinetic_variables[5]/Ec)*(sin(kinetic_variables[47])^2)*vectorised_I() + (2/((M*kinetic_variables[24])^2))*(h1*kinetic_variables[25:33] + h2*kinetic_variables[25:33][transpose_9x1])
 end
 
 
-function dyΦdμ!(svarsGP_t)#kinetic_variables)
-    svarsGP_t[142:150] = (2/((svarsGP_t[85]*M*svarsGP_t[108])^2))*(h3*svarsGP_t[119:127] + h4*svarsGP_t[119:127][transpose_9x1])
+function dyΦdμ!(kinetic_variables)
+    kinetic_variables[58:66] = (2/((kinetic_variables[1]*M*kinetic_variables[24])^2))*(h3*kinetic_variables[35:43] + h4*kinetic_variables[35:43][transpose_9x1])
 end
 
 
-function volumetric_part_of_plastic_flow!(svarsGP_t)#kinetic_variables)
-    svarsGP_t[151] = svarsGP_t[133] + svarsGP_t[137] + svarsGP_t[141]
+function volumetric_part_of_plastic_flow!(kinetic_variables)
+    kinetic_variables[67] = kinetic_variables[49] + kinetic_variables[53] + kinetic_variables[57]
 end
 
 
 # Write the kinetic variable update function
-function new_kinetic_variables!(svarsGP_t, state_variables)#kinetic_variables, dΨ_val, state_variables)
+function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
     # We start by updating the internal length scale, the minimum and maximum solid fractions, and the relative solid fraction
-    l_e!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
-    φmin!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
-    φMax!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
-    χ!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
+    l_e!(kinetic_variables, state_variables)
+    φmin!(kinetic_variables, state_variables)
+    φMax!(kinetic_variables, state_variables)
+    χ!(kinetic_variables, state_variables)
     # Entry 5 is the breakage energy, entries 6:15 are the stress components and entries 16:23 are the couple stress components
-    EB!(svarsGP_t)#kinetic_variables, dΨ_val)
-    τ!(svarsGP_t, state_variables)#kinetic_variables, dΨ_val, state_variables)
-    μ!(svarsGP_t)#kinetic_variables, dΨ_val)
+    EB!(kinetic_variables, dΨ_val)
+    τ!(kinetic_variables, dΨ_val, state_variables)
+    μ!(kinetic_variables, dΨ_val)
     # Then, the mean stress is entry 24, and the deviatoric stress is entries 25:33
-    p!(svarsGP_t)#kinetic_variables)
-    s!(svarsGP_t)#kinetic_variables)
+    p!(kinetic_variables)
+    s!(kinetic_variables)
     # Similarly, the mean couple-stress is entry 34, and the deviatoric couple-stress is entries 35:43
-    μ_p!(svarsGP_t)#kinetic_variables)
-    m!(svarsGP_t)#kinetic_variables)
+    μ_p!(kinetic_variables)
+    m!(kinetic_variables)
     # The second deviatoric stress invariant is entry 44
-    q!(svarsGP_t)#kinetic_variables)
+    q!(kinetic_variables)
     # Then, F, y and ω are entries 45, 46 and 47, respectively
-    F!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
-    y!(svarsGP_t, state_variables)#kinetic_variables, dΨ_val, state_variables)
-    ω!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
+    F!(kinetic_variables, state_variables)
+    y!(kinetic_variables, dΨ_val, state_variables)
+    ω!(kinetic_variables, state_variables)
     # Finally, the plastic flow rules are updated, with B_dot in entry 48, γ_p_dot in entries 49:57 and κ_p_dot in entries 58:66. The volumetric part of γ_p_dot is in entry 67
-    dyΦdEB!(svarsGP_t, state_variables)#kinetic_variables, state_variables)
-    dyΦdτ!(svarsGP_t, state_variables)#kinetic_variables, dΨ_val, state_variables)
-    dyΦdμ!(svarsGP_t)#kinetic_variables)
-    volumetric_part_of_plastic_flow!(svarsGP_t)#kinetic_variables)
+    dyΦdEB!(kinetic_variables, state_variables)
+    dyΦdτ!(kinetic_variables, dΨ_val, state_variables)
+    dyΦdμ!(kinetic_variables)
+    volumetric_part_of_plastic_flow!(kinetic_variables)
 end
 
 
-# Write a function that initialises the system at the start of the simulation
-function system_initialise!(svarsGP_t)
-    # Given the current state variables which are assumed to already be set in svarsGP_t[22:42], we initialise the gradient of Ψ
-    dΨ!(svarsGP_t, svarsGP_t[22:42])
-    # Then, we update the kinetic variables
-    new_kinetic_variables!(svarsGP_t, svarsGP_t[22:42])
-end
-
-
-# Write a function that makes the elastic prediction, given the current state and an increment of strain
-function elastic_prediction!(svarsGP_t, Δε_t)
+# Write a function that makes the elastic prediction when all elements are under strain control
+function elastic_prediction!(trial_state_variables, kinetic_variables, current_state, Δε_t)
     # Set the initial state to the current state and set λ = 0
-    svarsGP_t[43:62] = svarsGP_t[22:41]
-    svarsGP_t[63] = 0.0
+    trial_state_variables[1:20] = current_state[1:20]
+    trial_state_variables[21] = 0.0
     # Increment the strains and curvatures by the strain rates
-    svarsGP_t[45:62] = svarsGP_t[24:41] + Δε_t
+    trial_state_variables[3:20] = current_state[3:20] + Δε_t
     # If the increment of volumetric strain is zero, then the solid fraction is constant
     if (Δε_t[1] + Δε_t[5] + Δε_t[9]) == 0.0
-        svarsGP_t[44] = svarsGP_t[23]
+        trial_state_variables[2] = current_state[2]
     else
         # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
         a = Δε_t[1] + Δε_t[5] + Δε_t[9]
-        b = (1 - Δε_t[1] + Δε_t[5] + Δε_t[9])*svarsGP_t[87] - svarsGP_t[88]
-        c = -1*(svarsGP_t[87] - svarsGP_t[88])*svarsGP_t[23]
-        svarsGP_t[44] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
+        b = (1 - (Δε_t[1] + Δε_t[5] + Δε_t[9]))*kinetic_variables[3] - kinetic_variables[4]
+        c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state[2]
+        trial_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
     end
 end
 
 
 # Write a function that evaluates the residual of the fully implicit problem in-place when all elements are under strain control
-function inplace_implicit_return_map_residual!(residual, new_state_variables, (svarsGP_t, Δt))#(dΨ_val, kinetic_variables, trial_state_variables, Δt))
+function inplace_implicit_return_map_residual!(residual, new_state_variables, (dΨ_val, kinetic_variables, trial_state_variables, Δt))
     # Protect against NaN values breaking the system
-    #new_state_variables[isnan.(new_state_variables)] = trial_state_variables[isnan.(new_state_variables)]
-    new_state_variables[isnan.(new_state_variables)] = zeros(Float64, (sum(isnan.(new_state_variables))))
+    new_state_variables[isnan.(new_state_variables)] = trial_state_variables[isnan.(new_state_variables)]
     # Using preallocation tools to get the right types
-    #dΨ_from_preallocation = get_tmp(dΨ_val, new_state_variables)
-    #kinetic_variables_from_preallocation = get_tmp(kinetic_variables, new_state_variables)
-    svarsGP_t_prealloc = get_tmp(svarsGP_t, new_state_variables)
+    dΨ_from_preallocation = get_tmp(dΨ_val, new_state_variables)
+    kinetic_variables_from_preallocation = get_tmp(kinetic_variables, new_state_variables)
     # Update the gradient of Ψ with the new state variables
-    dΨ!(svarsGP_t_prealloc, new_state_variables)
+    dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
-    new_kinetic_variables!(svarsGP_t_prealloc, new_state_variables)
+    new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
     # Calculate the residual of the fully implicit problem using the trial state
-    #residual[1] = new_state_variables[1] - trial_state_variables[1] - Δt*new_state_variables[21]*kinetic_variables_from_preallocation[48]
-    #residual[2] = new_state_variables[2] - trial_state_variables[2] - Δt*new_state_variables[21]*new_state_variables[2]*kinetic_variables_from_preallocation[4]*kinetic_variables_from_preallocation[67]
-    #residual[3:11] = new_state_variables[3:11] - trial_state_variables[3:11] + Δt*new_state_variables[21]*kinetic_variables_from_preallocation[49:57]
-    #residual[12:20] = new_state_variables[12:20] - trial_state_variables[12:20] + Δt*new_state_variables[21]*kinetic_variables_from_preallocation[58:66]
-    #residual[21] = kinetic_variables_from_preallocation[46]
-    residual[1] = new_state_variables[1] - svarsGP_t_prealloc[43] - Δt*new_state_variables[21]*svarsGP_t_prealloc[132]
-    residual[2] = new_state_variables[2] - svarsGP_t_prealloc[44] - Δt*new_state_variables[21]*new_state_variables[2]*svarsGP_t_prealloc[88]*svarsGP_t_prealloc[151]
-    residual[3:11] = new_state_variables[3:11] - svarsGP_t_prealloc[45:53] + Δt*new_state_variables[21]*svarsGP_t_prealloc[133:141]
-    residual[12:20] = new_state_variables[12:20] - svarsGP_t_prealloc[54:62] + Δt*new_state_variables[21]*svarsGP_t_prealloc[142:150]
-    residual[21] = svarsGP_t_prealloc[130]
+    residual[1] = new_state_variables[1] - trial_state_variables[1] - Δt*new_state_variables[21]*kinetic_variables_from_preallocation[48]
+    residual[2] = new_state_variables[2] - trial_state_variables[2] - Δt*new_state_variables[21]*new_state_variables[2]*kinetic_variables_from_preallocation[4]*kinetic_variables_from_preallocation[67]
+    residual[3:11] = new_state_variables[3:11] - trial_state_variables[3:11] + Δt*new_state_variables[21]*kinetic_variables_from_preallocation[49:57]
+    residual[12:20] = new_state_variables[12:20] - trial_state_variables[12:20] + Δt*new_state_variables[21]*kinetic_variables_from_preallocation[58:66]
+    residual[21] = kinetic_variables_from_preallocation[46]
     return nothing
 end
 
 
 # Write a function that returns the solution from the fully implicit problem when all elements are under strain control
-function implicit_return_map(new_state_variables, (svarsGP_t, Δt))# dΨ_val, kinetic_variables, trial_state, Δt)
+function implicit_return_map(new_state_variables, dΨ_val, kinetic_variables, trial_state, Δt)
     # Set the initial state to the trial state, but with λ = 1
-    #new_state_variables[1:20] = trial_state[1:20]
-    new_state_variables[1:20] = svarsGP_t[43:62]
+    new_state_variables[1:20] = trial_state[1:20]
     new_state_variables[21] = 1.0
-    prob = NonlinearProblem(inplace_implicit_return_map_residual!, new_state_variables, (DiffCache(svarsGP_t), Δt))#(DiffCache(dΨ_val), DiffCache(kinetic_variables), trial_state, Δt))
-    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = RELTOL, abstol = ABSTOL)
-    return sol.u, sol.retcode
+    prob = NonlinearProblem(inplace_implicit_return_map_residual!, new_state_variables, (DiffCache(dΨ_val), DiffCache(kinetic_variables), trial_state, Δt))
+    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = 1e-12, abstol = 1e-12)
+    return sol
 end
 
 
 # Write the one-step predictor-corrector algorithm when all elements are under strain control
-function one_step_predictor_corrector!(svarsGP_t, Δε_t, Δt, C_type_return_val)# new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, Δt)
+function one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, Δε_t, Δt, C_type_return_val)
     # First, predict the elastic evolution
-    elastic_prediction!(svarsGP_t, Δε_t)
+    elastic_prediction!(trial_state_variables, kinetic_variables, current_state_variables, Δε_t)
     # Update the gradient of Ψ with the trial state variables
-    dΨ!(svarsGP_t, svarsGP_t[43:63])
+    dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
-    new_kinetic_variables!(svarsGP_t, svarsGP_t[43:63])
+    new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
     # Check the yield surface
-    if svarsGP_t[130] < 0.0
+    if kinetic_variables[46] < 0.0
         # If the yield surface is negative, we can return the trial state as the new state
-        svarsGP_t[1:21] = svarsGP_t[43:63]
+        new_state_variables[:] = trial_state_variables[:]
     else
-        println("The yield surface is positive, with value ", svarsGP_t[130])
         # If the yield surface is positive, we need to run the fully implicit return map
-        svarsGP_t[1:21], solution_retcode = implicit_return_map(svarsGP_t[1:21], (svarsGP_t, Δt))
+        plastic_solution = implicit_return_map(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables, Δt)
         # Provided the retcode is good, we take these values as the new state
-        if SciMLBase.successful_retcode(solution_retcode)
+        if SciMLBase.successful_retcode(plastic_solution.retcode)
+            new_state_variables = plastic_solution.u
             C_type_return_val = 0
         else
             C_type_return_val = 1
         end
     end
-    #return svarsGP_t, C_type_return_val
+    return new_state_variables, C_type_return_val
 end
 
 
@@ -736,12 +703,7 @@ function dsdefunc!(dsdeGP_t, state_variables)
 end
 
 
-# ----------------------------------------------------------------------------------------------- #
-# ------------------ The function that is exposed to the Numerical Geolab code ------------------ #
-# ----------------------------------------------------------------------------------------------- #
-
-
-function userjuliamatGP(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_deGP, C_type_return_val)
+function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_deGP, C_type_return_val)
     # stressGP_t is the (generalised) stress at the Gauss point. This is overwritten with the new stress and passed to the nonlinear finite element solver
     # deGP is the (generalised) strain increment at the Gauss point. This drives the evolution problem, and is an input from the nonlinear finite element solver
     # svarsGP_t is the state variables at the Gauss point. State is understood very broadly, including not only the true thermodynamic state variables, but other quantities that are either helpful for the model solution, or of interest for post-processing
@@ -751,7 +713,21 @@ function userjuliamatGP(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_de
     # aux_deGP is the auxiliary strain increment at the Gauss point. It is not used in this model, and is retained for formal compatibilty with the existing Numerical Geolab code
     
     # First, use the increment of the generalised strain and the current value of the state variables, plus the time step, to predict the new state variables, and return a flag for whether the numerical return code is good
-    one_step_predictor_corrector!(svarsGP_t, deGP, dt, C_type_return_val)
+    new_state_variables = svarsGP_t[1:21]
+    current_state_variables = svarsGP_t[22:42]
+    trial_state_variables = svarsGP_t[43:63]
+    dΨ_val = svarsGP_t[64:84]
+    kinetic_variables = svarsGP_t[85:151]
+    # Update the various quantities of interest with respect to the current variables to enusre that they start at the right values
+    dΨ!(dΨ_val, current_state_variables)
+    new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
+    new_state_variables, C_type_return_val = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, deGP, dt, C_type_return_val)
+    if C_type_return_val == 0
+        # If the return code is good, read the variables back into svarsGP_t
+        svarsGP_t[1:21] = new_state_variables
+        svarsGP_t[64:84] = dΨ_val
+        svarsGP_t[85:151] = kinetic_variables
+    end
     # The generalised stresses can be straightforwardly taken from the state variables vector
     stressGP_t[:] = svarsGP_t[90:107]
     # The elastoplastic tangent stiffness is calculated using the new value of the state variables
@@ -760,4 +736,20 @@ function userjuliamatGP(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_de
     return C_type_return_val
 end
 
-#end;
+
+# ----------------------------------------------------------------------------------------------- #
+# ------------------ The function that is exposed to the Numerical Geolab code ------------------ #
+# ----------------------------------------------------------------------------------------------- #
+
+
+function usermaterial_(umat_id, stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_deGP, C_type_return_val)
+    # This function is the one that exposed to the Numerical Geolab code. umat_id allows the selection of the material model (we can have multiple material models in the same library, e.g. a full 3D, one that is specialised for 1D shear etc), and all other variables are passed through to the material model
+    if umat_id == 1
+        # This is the 3D Cosserat plasticity model
+        C_type_return_val = materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_deGP, C_type_return_val)
+    else
+        # If the material model is not recognised, return a bad return code and raise an exception
+        C_type_return_val = 1
+        throw(ArgumentError("The material model with ID $umat_id is not recognised"))
+    end
+end

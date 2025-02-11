@@ -20,7 +20,7 @@ const h2::Float64 = 3/10.  # Second 3D Cosserat kinematic model parameter
 const h3::Float64 = 6/5.  # Third 3D Cosserat kinematic model parameter
 const h4::Float64 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
 const n_ε::Float64 = 0.0  # Index of nonlinearity in the volumetric elastic strains
-const n_φ::Float64 = 3.0  # Index of nonlinearity in the solid fraction
+const n_φ::Float64 = 0.0  # Index of nonlinearity in the solid fraction
 const L_bar::Float64 = 0.00001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
 const Gc_bar::Float64 = G_bar/((h1 - h2))  # First Cosserat shear stiffness (MPa)
 const H_bar::Float64 = 3*G_bar/(2*(h3 + h4)) # Second Cosserat shear stiffness (MPa)
@@ -34,7 +34,7 @@ const ζ::Float64 = 0.5  # Dilaton parameter
 const ρ_s::Float64 = 2.5*(10^(-3))  # Solid grain density (g/mm^3)
 
 # Set the initial values that we care about
-p_frac::Float64 = 5.0  # Initial confining pressure
+p_frac::Float64 = 0.3  # Initial confining pressure
 B_nought::Float64 = 0.0  # Initial breakage value
 χ_nought::Float64 = 0.5  # Initial relative porosity value
 φmin_nought = 1 - α_lower*((1 - B_nought)^l_index)*exp(-l_index*B_nought)  # Minimum porosity value
@@ -42,7 +42,7 @@ B_nought::Float64 = 0.0  # Initial breakage value
 φ_nought::Float64 = χ_nought*(φmax_nought - φmin_nought) + φmin_nought  # Initial porosity value
 uniformity::Int = 3  # Uniformity of the initial confining strains (1 means all strain is applied to γ_11, 2 it is allocated between γ_11 and γ_22, while 3 means it is allocated between γ_11, γ_22 and γ_33)
 γ_t_dot_applied::Float64 = 0.0025  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_confining_stress_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 
 # Set the time integration parameters
 tmax::Float64 = 80.0  # Maximum integration time

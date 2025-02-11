@@ -36,6 +36,8 @@ const ρ_s::Float64 = 2.5*(10^(-3))  # Solid grain density (g/mm^3)
 # Set the numerical tolerance of the Newton-Raphson method
 const ABSTOL = 1.e-12  # Absolute tolerance
 const RELTOL = 1.e-12  # Relative tolerance
+# Set the maximum number of iterations for the Newton-Raphson method
+const MAXITERS = 100
 
 # Set the initial values that we care about
 p_frac::Float64 = 3.0  # Initial confining pressure
