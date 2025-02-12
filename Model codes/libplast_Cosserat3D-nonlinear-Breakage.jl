@@ -55,6 +55,10 @@ function Heaviside(x)
 end
 
 
+# Set the vector that does transposition of a 9x1 vector as if we had transposed a 3x3 matrix
+transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]
+
+
 # ----------------------------------------------------------------------------------------------- #
 # ---------------------- Now the constant part of the stiffnesses ------------------------------- #
 # ----------------------------------------------------------------------------------------------- #

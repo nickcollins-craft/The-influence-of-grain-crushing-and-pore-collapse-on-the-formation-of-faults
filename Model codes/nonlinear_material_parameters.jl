@@ -13,14 +13,14 @@ const u_index::Float64 = 0.3  # Index for the upper bound of the solid fraction
 const l_index::Float64 = 0.3  # Index for the lower bound of the solid fraction
 
 # Set the material values
-const K_bar::Float64 = 13833.0  # Nonlinear bulk stiffness (MPa)
-const G_bar::Float64 = 7588.0  # Nonlinear shear stiffness (MPa)
+const K_bar::Float64 = 62.1E4#13833.0  # Nonlinear bulk stiffness (MPa)
+const G_bar::Float64 = 36.5E4#7588.0  # Nonlinear shear stiffness (MPa)
 const h1::Float64 = 6/5.  # First 3D Cosserat kinematic model parameter
 const h2::Float64 = 3/10.  # Second 3D Cosserat kinematic model parameter
 const h3::Float64 = 6/5.  # Third 3D Cosserat kinematic model parameter
 const h4::Float64 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
-const n_ε::Float64 = 0.0  # Index of nonlinearity in the volumetric elastic strains
-const n_φ::Float64 = 0.0  # Index of nonlinearity in the solid fraction
+const n_ε::Float64 = 0.5  # Index of nonlinearity in the volumetric elastic strains. Values between 1/2 and 1 are typical (correspond to apparent pressure dependency indices of 1/3 and 1/2 respectively)
+const n_φ::Float64 = 1.0  # Index of nonlinearity in the solid fraction
 const L_bar::Float64 = 0.00001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
 const Gc_bar::Float64 = G_bar/((h1 - h2))  # First Cosserat shear stiffness (MPa)
 const H_bar::Float64 = 3*G_bar/(2*(h3 + h4)) # Second Cosserat shear stiffness (MPa)
@@ -34,7 +34,7 @@ const ζ::Float64 = 0.5  # Dilaton parameter
 const ρ_s::Float64 = 2.5*(10^(-3))  # Solid grain density (g/mm^3)
 
 # Set the initial values that we care about
-p_frac::Float64 = 0.3  # Initial confining pressure
+p_frac::Float64 = 0.25  # Initial confining pressure
 B_nought::Float64 = 0.0  # Initial breakage value
 χ_nought::Float64 = 0.5  # Initial relative porosity value
 φmin_nought = 1 - α_lower*((1 - B_nought)^l_index)*exp(-l_index*B_nought)  # Minimum porosity value
