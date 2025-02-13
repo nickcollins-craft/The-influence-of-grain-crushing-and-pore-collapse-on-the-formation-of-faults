@@ -6,3 +6,6 @@
 *.run.xml
 *.synctex.gz
 *.mx
+*__init__.py
+*/__pycache__*
+*/reference_data*

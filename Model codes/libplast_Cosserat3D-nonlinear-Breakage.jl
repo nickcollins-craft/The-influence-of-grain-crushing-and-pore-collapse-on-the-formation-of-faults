@@ -722,18 +722,22 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     trial_state_variables = svarsGP_t[43:63]
     dΨ_val = svarsGP_t[64:84]
     kinetic_variables = svarsGP_t[85:151]
-    # Update the various quantities of interest with respect to the current variables to enusre that they start at the right values
+    # Update the various quantities of interest with respect to the current variables to ensure that they start at the right values
     dΨ!(dΨ_val, current_state_variables)
     new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
-    new_state_variables, C_type_return_val = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, deGP, dt, C_type_return_val)
+    # Because the deGP given by Numerical Geolab is tension positive, but the material model is compression postive, we multiply by -1 when we pass the argument into the one_step_predictor_corrector function
+    new_state_variables, C_type_return_val = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, -1*deGP, dt, C_type_return_val)
     if C_type_return_val == 0
         # If the return code is good, read the variables back into svarsGP_t
         svarsGP_t[1:21] = new_state_variables
+        # The current values of the true thermodynamic state variables are updated to the new values. Even in the case where one of the other Gauss points doesn't converge, this will not pose any problems, as Numerical Geolab actually makes a copy of the state variables, passes this copy to the material model, and only updates the true state variables if the return code is good for all Gauss points
+        svarsGP_t[22:42] = svarsGP_t[1:21]
+        # The gradients and kinetic variables are likewise passed
         svarsGP_t[64:84] = dΨ_val
         svarsGP_t[85:151] = kinetic_variables
     end
-    # The generalised stresses can be straightforwardly taken from the state variables vector
-    stressGP_t[:] = svarsGP_t[90:107]
+    # The generalised stresses can be straightforwardly taken from the state variables vector, multiplied by -1 to account for the sign convention
+    stressGP_t[:] = -1*svarsGP_t[90:107]
     # The elastoplastic tangent stiffness is calculated using the new value of the state variables
     dsdefunc!(dsdeGP_t, svarsGP_t[1:21])
     # The svars, stress and dsde are modified in-place, so we don't need to return them. The return code is the only thing we need to return
@@ -748,9 +752,38 @@ end
 
 function usermaterial_(umat_id, stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_deGP, C_type_return_val)
     # This function is the one that exposed to the Numerical Geolab code. umat_id allows the selection of the material model (we can have multiple material models in the same library, e.g. a full 3D, one that is specialised for 1D shear etc), and all other variables are passed through to the material model
-    if umat_id == 1
-        # This is the 3D Cosserat plasticity model
+    if umat_id == 0
+        # This is the full 3D Cosserat plasticity model
         C_type_return_val = materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_deGP, C_type_return_val)
+    elseif umat_id == 1
+        # This is the 1D shear plasticity model where quantities can vary in the x1 direction only, and only ω3 is non-zero
+        dummy_stressGP_t = zeros(18)
+        dummy_deGP = zeros(18)
+        dummy_dsdeGP_t = zeros(18, 18)
+        # Initialise the dummmies with the values into the appropriate entries (we don't need to worry about the stiffness matrix here)
+        dummy_stressGP_t[1] = stressGP_t[1]
+        dummy_stressGP_t[2] = stressGP_t[2]
+        dummy_stressGP_t[4] = stressGP_t[3]
+        dummy_stressGP_t[16] = stressGP_t[4]
+        dummy_deGP[1] = deGP[1]
+        dummy_deGP[2] = deGP[2]
+        dummy_deGP[4] = deGP[3]
+        dummy_deGP[16] = deGP[4]
+        # Pass the dummy values to the 3D solver
+        C_type_return_val = materialsolver3D(dummy_stressGP_t, dummy_deGP, svarsGP_t, dummy_dsdeGP_t, dt, GP_id, aux_deGP, C_type_return_val)
+        # Read the values back into the vectors exposed to the outside code
+        stressGP_t[1] = dummy_stressGP_t[1]
+        stressGP_t[2] = dummy_stressGP_t[2]
+        stressGP_t[3] = dummy_stressGP_t[4]
+        stressGP_t[4] = dummy_stressGP_t[16]
+        deGP[1] = dummy_deGP[1]
+        deGP[2] = dummy_deGP[2]
+        deGP[3] = dummy_deGP[4]
+        deGP[4] = dummy_deGP[16]
+        dsdeGP_t[1:4] = dummy_dsdeGP_t[1, [1, 2, 4, 16]]
+        dsdeGP_t[5:8] = dummy_dsdeGP_t[2, [1, 2, 4, 16]]
+        dsdeGP_t[9:12] = dummy_dsdeGP_t[4, [1, 2, 4, 16]]
+        dsdeGP_t[13:16] = dummy_dsdeGP_t[16, [1, 2, 4, 16]]
     else
         # If the material model is not recognised, return a bad return code and raise an exception
         C_type_return_val = 1
