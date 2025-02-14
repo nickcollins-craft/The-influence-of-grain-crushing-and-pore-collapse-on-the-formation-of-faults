@@ -1,16 +1,18 @@
-# -*- coding: utf-8 -*-
+'''
+Created on Feb 13, 2025
+
+@author: Nicholas Collins-Craft
+'''
 from dolfin import *
 import numpy as np
-import os
-import sys
-from operator import itemgetter
+from _operator import itemgetter
 import warnings
 from ffc.quadrature.deprecation import QuadratureRepresentationDeprecationWarning
 from dolfin.cpp.io import HDF5File
-sys.path.append(os.path.join(os.path.dirname(__file__), '../../numerical_geolab/Numerical_Geolab/'))
 from ngeoFE.feproblem import UserFEproblem, General_FEproblem_properties
 from ngeoFE.fedefinitions import FEformulation
 from ngeoFE.materials2 import UserJuliaMaterial
+from ngeoFE_unittests import ngeo_parameters
 
 
 warnings.simplefilter("once", QuadratureRepresentationDeprecationWarning)
@@ -23,53 +25,51 @@ class Cosserat1DFEformulation(FEformulation):
     def __init__(self):
         # Number of stress/deformation components
         self.p_nstr = 4
-        # Number of Gauss points. We only need one Gauss point for this problem because we only want to inspect the behaviour at one point
+        # Number of Gauss points
         self.ns = 1
-
-    def generalised_epsilon(self, v):
+    
+    def generalized_epsilon(self, v):
         """
-        Set user's generalised deformation vector
+        Set user's generalized deformation vector
         """
+        scale_u = 1.
         gde = [
-            Dx(v[0], 0),           # gamma_11
-            v[2],                  # gamma_12
-            (Dx(v[1], 0) - v[2]),  # gamma_21
-            Dx(v[2], 0)            # kappa_31
+            Dx(v[0], 0)*scale_u,                 # gamma_11
+            v[2]*scale_u,                        # gamma_12
+            Dx(v[1], 0)*scale_u - v[2]*scale_u,  # gamma_21
+            Dx(v[2], 0)*scale_u,                 # kappa_31
             ]
         return as_vector(gde)
-
+    
     def create_element(self, cell):
         """
         Set desired element
         """
         self.degree = 1
-        # Defines a Lagrangian FE of degree 1 for the displacements
-        element_disp = VectorElement("Lagrange", cell, degree=self.degree, dim=2)
-        # Defines a Lagrangian FE of degree 1 for the rotations
-        element_rot = FiniteElement("Lagrange", cell, degree=self.degree)
-        # Creates a mixed element for Cosserat medium
-        element = MixedElement([element_disp, element_rot])
+        element1 = VectorElement("Lagrange", cell, degree=self.degree, dim=2)
+        element2 = FiniteElement("Lagrange", cell, degree=self.degree)
+        element = MixedElement([element1, element2])
         return element
 
-
-class CosseratBKG1DFEproblem(UserFEproblem):
+           
+class Cosserat1DFEproblem(UserFEproblem):
     """
     Defines a user FE problem for given FE formulation
     """
     def __init__(self, FEformulation):
-        self.description = "Example of a 1D shearing problem in the Cosserat continuum with a nonlinear Breakage Mechanics model"
+        self.description = "Example of 1D problem, Cosserat continuum with Drucker Prager material"
+        scale = 1.
         self.problem_step = 0
-        self.Normal_loading_eff = -600./3
         super().__init__(FEformulation)
-
+    
     def set_general_properties(self):
         """
         Set here all the parameters of the problem, except material properties
         """
         self.genprops = General_FEproblem_properties()
-        # Number of state variables that go in the svars vector
+        # Number of state variables
         self.genprops.p_nsvars = 151
-        
+    
     def create_mesh(self):
         """
         Set mesh and subdomains
@@ -80,14 +80,13 @@ class CosseratBKG1DFEproblem(UserFEproblem):
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
         fd = MeshFunction("size_t", mesh, mesh.topology().dim() - 1)
         return mesh, cd, fd
-    
+
     def create_subdomains(self, mesh):
         """
         Create subdomains by marking regions
         """
         subdomains = MeshFunction("size_t", mesh, mesh.topology().dim())
-        # Assign material/props number 0 everywhere
-        subdomains.set_all(0)
+        subdomains.set_all(0)  # Assigns material/props number 0 everywhere
         return subdomains
 
 
@@ -99,10 +98,10 @@ class CosseratBKG1DFEproblem(UserFEproblem):
 
         def inside(self, x, on_boundary):
             tol = DOLFIN_EPS
-            return on_boundary and near(x[self.xyz], self.param)  
+            return on_boundary and near(x[self.xyz], self.param)
 
 
-    class Gauss_point_Querry(SubDomain):
+    class Gauss_point_Query(SubDomain):
         def __init__(self, w, nw):
             self.w = w
             self.nw = nw
@@ -112,14 +111,14 @@ class CosseratBKG1DFEproblem(UserFEproblem):
             return between(x[0], (-self.w/(self.nw), self.w/(self.nw)))
 
 
-    def create_Gauss_point_querry_domain(self, mesh):
+    def create_Gauss_point_query_domain(self, mesh):
         """
         Create subdomains by marking regions
         """
         GaussDomain = MeshFunction("size_t", mesh, mesh.topology().dim())
         GaussDomain.set_all(0)  # Assigns material/props number 0 everywhere
-        GaussDomainQuerry = self.Gauss_point_Querry(self.w, self.nw)
-        GaussDomainQuerry.mark(GaussDomain, 1)
+        GaussDomainQuery = self.Gauss_point_Query(self.w, self.nw)
+        GaussDomainQuery.mark(GaussDomain, 1)
         return GaussDomain
     
     def mark_boundaries(self, boundaries):
@@ -131,68 +130,70 @@ class CosseratBKG1DFEproblem(UserFEproblem):
         right0 = self.Boundary(0, self.w/2.)
         right0.mark(boundaries, 2)
         return
-    
+  
     def set_initial_conditions(self):
         """
         Initialize state variables vector
         """
         # Modify the state variables (corresponding to the stresses)
         tmp = np.zeros(self.genprops.p_nsvars)
-        # Put initial elastic strains into the current state variables on the 11, 22 and 33 entries (the 24th, 28th and 32nd entries in the state variables vector), and insert the corresponding stresses too. All indices are offset by 1 to account for the fact that Python is 0-indexed but the material model is written in Julia, which is 1-indexed. We create a temporary array to hold the values of the state variables, and then interpolate them into the state variables vector.
-        tmp[24 - 1] = 0.0025
-        tmp[28 - 1] = 0.0025
-        tmp[32 - 1] = 0.0025
-        tmp[90 - 1] = 0.0025*13833.0
-        tmp[94 - 1] = 0.0025*13833.0
-        tmp[98 - 1] = 0.0025*13833.0
-        # Make the interpolation of the state variables so that they are constants across the domain
+        tmp[23 - 1] = 0.5
+        tmp[24 - 1] = 0.005
+        tmp[28 - 1] = 0.005
+        tmp[32 - 1] = 0.005
+
         self.feobj.svars2.interpolate(Constant(tmp))
-
-        # Now we apply a similar principle to modify the special stress vector that only contains the stresses that correspond to the generalised deformation vector entries. This is mostly for the benefit of Paraview
-        tmp2 = np.zeros(4)
-        tmp2[1 - 1] = tmp[90 - 1]
-        self.feobj.sigma2.interpolate(Constant(tmp2))
-
-        # We also need to set the displacement field to zero (I think this is what's being done here, but I'm not 100% sure)
+        
+        # Modify the stresses (for Paraview plotting purposes), noting that tension is positive
+        tmp = np.zeros(4)
+        tmp[1 - 1] = -13833.0*3*0.005
+        self.feobj.sigma2.interpolate(Constant(tmp))
+        # Modify the generalised displacements (for Paraview)
         tmp = np.zeros(3)
         self.feobj.usol.interpolate(Constant(tmp))
         pass
-
+        
     def set_bcs(self):
         """
-        Set boundary conditions for the user problem. These take the structure
-        [region_id, [bc_type, [dof], value]], where region_id is the label we gave
-        the boundary in the mark_boundaries() function (1 or 2 in this case),
-        bc_type is one of Dirichlet (0), Neumann (1) or Robin (2), dof is the degree
-        of freedom we apply the boundary condition to (we are not obliged to specify
-        a condition on every dof on the boundary if we don't wish to), and value
-        is the value we set the boundary condition to take
+        Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        normal_strain_target = 0.0
-        tangent_strain_target = 0.2
-        u_n = normal_strain_target*self.w
-        u_t = tangent_strain_target*self.w
-        # For the initial stage, we apply the normal displacement u_n to achieve the normal strain target
+        u_t = 0.5
+        bcs = []
         if self.problem_step == 0:
             bcs = [
                 [1, [0, [0, 0], 0.]],
                 [1, [0, [0, 1], 0.]],
                 [1, [1, [1], 0.]],
-                [2, [0, [0, 0], u_n]],
-                [2, [0, [0, 1], 0.]],
-                [2, [1, [1], 0.]]
+                [2, [0, [0, 0], 0.]],
+                [2, [0, [0, 1], 0]],
+                [2, [1, [1], 0.]],
                 ]
-        # Then for the second stage, we apply the tangential displacement u_t to achieve the tangential strain target, while keeping the normal displacement fixed
-        elif self.problem_step == 1:
+        elif self.problem_step >= 1:
             bcs = [
                 [1, [0, [0, 0], 0.]],
                 [1, [0, [0, 1], 0.]],
                 [1, [1, [1], 0.]],
-                [2, [0, [0, 0], u_n]],
+                [2, [2, [0, 0], 0.]],
                 [2, [0, [0, 1], u_t]],
-                [2, [1, [1], 0.]]
+                [2, [1, [1], 0.]], 
                 ]
         return bcs
+
+    def set_materials(self):
+        """
+        Create material objects and set material parameters
+        """
+        mats = []
+        # load material #1
+        env_lib = ngeo_parameters.env_lib
+        umat_lib_path = ngeo_parameters.umat_lib_path
+        umat_lib = "libplast_Cosserat3D-nonlinear-Breakage.jl"
+        umat_id = 1
+        self.set_material_1_properties()
+        mat = UserJuliaMaterial(env_lib, umat_lib, umat_id)
+        mat.props = []
+        mats.append(mat)
+        return mats
     
     def set_material_1_properties(self):
         """
@@ -246,58 +247,42 @@ class CosseratBKG1DFEproblem(UserFEproblem):
             f.write(material_properties)
         return
 
-    def set_materials(self):
-        """
-        Create material objects and set material parameters
-        """
-        mats = []
-        # load material #1
-        env_lib = 'dummy_value'#ngeo_parameters.env_lib
-        umat_lib_path = 'also_a_dummy_value'#ngeo_parameters.umat_lib_path
-        umat_lib = "libplast_Cosserat3D-nonlinear-Breakage.jl"
-        umat_id = 1
-        # Set the material properties (unlike for the other materials, this has to be done before the set_materials function is called)
-        self.set_material_1_properties()
-        # Load the Julia material
-        mat = UserJuliaMaterial(env_lib, umat_lib, umat_id)
-        mats.append(mat)
-        print("mats: ", mats)
-        input()
-        return mats
-    
-    def set_solver_params(self):
+    def give_me_solver_params(self, scale_t=1.):
+        self.scale_t = scale_t
         self.slv.incmodulo = 1
-        self.slv.dtmax = 0.1
-        self.slv.tmax = 1.0
-        ninc = int(self.slv.tmax/self.slv.dtmax)   
-        self.slv.nincmax = ninc
+        self.slv.dtmax = 1.0*self.scale_t
+        self.slv.tmax = 1.*scale_t
+        self.slv.nincmax = 50
         self.slv.convergence_tol = 10**-6
         self.slv.removezerolines = False
+            
+    def run_analysis_procedure(self, reference_data_path):
+        saveto = reference_data_path + "Cosserat_1D_Drucker-Prager_test_step_0" + "_App_1" + ".xdmf"
+        self.problem_step = 0
+        self.bcs = self.set_bcs()
+        self.feobj.symbolic_bcs = sorted(self.bcs, key=itemgetter(1))
+        print("initial")
+        converged = self.solve(saveto, summary=True)
+
+        print("shearing")
+        self.problem_step = 1
+        scale_t = self.scale_t
+        self.slv.nincmax = 100
+        self.slv.dtmax = 0.1*scale_t
+        self.slv.dt = self.slv.dtmax
+        self.slv.tmax = self.slv.tmax + 1
+        self.feobj.symbolic_bcs = sorted(self.set_bcs(), key = itemgetter(1))
+        self.feobj.initBCs()
+        saveto = reference_data_path + "Cosserat_1D_Drucker-Prager_test_step_1_App_1.xmf"
+        converged = self.solve(saveto, summary=True)
+        return converged
 
 
-# Load the finite element formulation
+reference_data_path = ngeo_parameters.reference_data_path    
+
+notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
-my_FEproblem = CosseratBKG1DFEproblem(my_FEformulation)
-# Set the solver parameters
-my_FEproblem.set_solver_params()
-# Set the filename to save to
-saveto = "confining_loading.xdmf"
-# Set the boundary conditions
-my_FEproblem.bcs = my_FEproblem.set_bcs()
-my_FEproblem.feobj.symbolic_bcs = sorted(my_FEproblem.bcs, key=itemgetter(1))
-my_FEproblem.feobj.initBCs()
-converged = my_FEproblem.solve(saveto)  # This saves the first confining loading part of the problem
-# Now we change the boundary conditions
-my_FEproblem.problem_step = 1
-my_FEproblem.bcs = my_FEproblem.set_bcs()
-my_FEproblem.feobj.symbolic_bcs = sorted(my_FEproblem.bcs, key=itemgetter(1))
-
-#my_FEproblem.slv.tmax = 2.
-#my_FEproblem.slv.dtmax = .5
-#my_FEproblem.slv.nitermax = 500
-#my_FEproblem.slv.nincmax = 1000000
-#my_FEproblem.slv.convergence_tol = 1.*10**(-tolerance_level)  # has to be bigger than the materials
-
-# Set the filename for the shearing part of the problem
-saveto = "shearing_loading.xdmf"
-converged = my_FEproblem.solve(saveto, summary=False)
+my_FEproblem = Cosserat1DFEproblem(my_FEformulation)
+my_FEproblem.give_me_solver_params(scale_t=1.)
+converged = my_FEproblem.run_analysis_procedure(reference_data_path)
+print("converged = ", converged)

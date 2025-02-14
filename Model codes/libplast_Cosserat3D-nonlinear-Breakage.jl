@@ -334,6 +334,7 @@ end
 
 # Write the one-step predictor-corrector algorithm when all elements are under strain control
 function one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, Δε_t, Δt, C_type_return_val)
+    println("Δε_t = ", Δε_t)
     # First, predict the elastic evolution
     elastic_prediction!(trial_state_variables, kinetic_variables, current_state_variables, Δε_t)
     # Update the gradient of Ψ with the trial state variables
@@ -355,6 +356,9 @@ function one_step_predictor_corrector(new_state_variables, current_state_variabl
             C_type_return_val = 1
         end
     end
+    println("C_type_return_val = ", C_type_return_val)
+    println("new_state_variables = ", new_state_variables)
+    readline()
     return new_state_variables, C_type_return_val
 end
 
@@ -708,6 +712,7 @@ end
 
 
 function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_deGP, C_type_return_val)
+    println("GP_id = ", GP_id)
     # stressGP_t is the (generalised) stress at the Gauss point. This is overwritten with the new stress and passed to the nonlinear finite element solver
     # deGP is the (generalised) strain increment at the Gauss point. This drives the evolution problem, and is an input from the nonlinear finite element solver
     # svarsGP_t is the state variables at the Gauss point. State is understood very broadly, including not only the true thermodynamic state variables, but other quantities that are either helpful for the model solution, or of interest for post-processing
@@ -729,7 +734,7 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     new_state_variables, C_type_return_val = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, -1*deGP, dt, C_type_return_val)
     if C_type_return_val == 0
         # If the return code is good, read the variables back into svarsGP_t
-        svarsGP_t[1:21] = new_state_variables
+        svarsGP_t[1:21] = new_state_variables[:]
         # The current values of the true thermodynamic state variables are updated to the new values. Even in the case where one of the other Gauss points doesn't converge, this will not pose any problems, as Numerical Geolab actually makes a copy of the state variables, passes this copy to the material model, and only updates the true state variables if the return code is good for all Gauss points
         svarsGP_t[22:42] = svarsGP_t[1:21]
         # The gradients and kinetic variables are likewise passed
@@ -754,7 +759,8 @@ function usermaterial_(umat_id, stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id
     # This function is the one that exposed to the Numerical Geolab code. umat_id allows the selection of the material model (we can have multiple material models in the same library, e.g. a full 3D, one that is specialised for 1D shear etc), and all other variables are passed through to the material model
     if umat_id == 0
         # This is the full 3D Cosserat plasticity model
-        C_type_return_val = materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_deGP, C_type_return_val)
+        # We reshape dsdeGP_t to be a matrix because Numerical Geolab gives a vector
+        C_type_return_val = materialsolver3D(stressGP_t, deGP, svarsGP_t, reshape(dsdeGP_t, (18, 18)), dt, GP_id, aux_deGP, C_type_return_val)
     elseif umat_id == 1
         # This is the 1D shear plasticity model where quantities can vary in the x1 direction only, and only ω3 is non-zero
         dummy_stressGP_t = zeros(18)
@@ -789,4 +795,5 @@ function usermaterial_(umat_id, stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id
         C_type_return_val = 1
         throw(ArgumentError("The material model with ID $umat_id is not recognised"))
     end
+    return C_type_return_val
 end
