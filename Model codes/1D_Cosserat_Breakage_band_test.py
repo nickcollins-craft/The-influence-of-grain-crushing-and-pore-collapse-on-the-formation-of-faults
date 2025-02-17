@@ -26,7 +26,7 @@ class Cosserat1DFEformulation(FEformulation):
         # Number of stress/deformation components
         self.p_nstr = 4
         # Number of Gauss points
-        self.ns = 2
+        self.ns = 1
     
     def generalized_epsilon(self, v):
         """
@@ -156,7 +156,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        u_t = 0.5
+        u_t = -1*0.05
         bcs = []
         if self.problem_step == 0:
             bcs = [
@@ -256,7 +256,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, reference_data_path):
-        saveto = reference_data_path + "Cosserat_1D_Drucker-Prager_test_step_0" + "_App_1" + ".xdmf"
+        saveto = reference_data_path + "Cosserat_1D_NonlinearBreakageBand_test_step_0" + "_App_1" + ".xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
         self.feobj.symbolic_bcs = sorted(self.bcs, key=itemgetter(1))
@@ -266,13 +266,13 @@ class Cosserat1DFEproblem(UserFEproblem):
         print("shearing")
         self.problem_step = 1
         scale_t = self.scale_t
-        self.slv.nincmax = 100
-        self.slv.dtmax = 0.1*scale_t
+        self.slv.nincmax = 1000
+        self.slv.dtmax = 0.01*scale_t
         self.slv.dt = self.slv.dtmax
         self.slv.tmax = self.slv.tmax + 1
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key = itemgetter(1))
         self.feobj.initBCs()
-        saveto = reference_data_path + "Cosserat_1D_Drucker-Prager_test_step_1_App_1.xmf"
+        saveto = reference_data_path + "Cosserat_1D_NonlinearBreakageBand_test_step_1_App_1.xmf"
         converged = self.solve(saveto, summary=True)
         return converged
 

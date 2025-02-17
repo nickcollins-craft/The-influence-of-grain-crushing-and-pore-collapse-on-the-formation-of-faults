@@ -287,8 +287,8 @@ function elastic_prediction!(trial_state_variables, kinetic_variables, current_s
     trial_state_variables[21] = 0.0
     # Increment the strains and curvatures by the strain rates
     trial_state_variables[3:20] = current_state[3:20] + Δε_t
-    # If the increment of volumetric strain is zero, then the solid fraction is constant
-    if (Δε_t[1] + Δε_t[5] + Δε_t[9]) == 0.0
+    # If the increment of volumetric strain is (numerically very close to) zero, then the solid fraction is constant
+    if abs(Δε_t[1] + Δε_t[5] + Δε_t[9]) <= ABSTOL
         trial_state_variables[2] = current_state[2]
     else
         # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
@@ -327,14 +327,13 @@ function implicit_return_map(new_state_variables, dΨ_val, kinetic_variables, tr
     new_state_variables[1:20] = trial_state[1:20]
     new_state_variables[21] = 1.0
     prob = NonlinearProblem(inplace_implicit_return_map_residual!, new_state_variables, (DiffCache(dΨ_val), DiffCache(kinetic_variables), trial_state, Δt))
-    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = 1e-12, abstol = 1e-12)
+    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = RELTOL, abstol = ABSTOL)
     return sol
 end
 
 
 # Write the one-step predictor-corrector algorithm when all elements are under strain control
 function one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, Δε_t, Δt, C_type_return_val)
-    println("Δε_t = ", Δε_t)
     # First, predict the elastic evolution
     elastic_prediction!(trial_state_variables, kinetic_variables, current_state_variables, Δε_t)
     # Update the gradient of Ψ with the trial state variables
@@ -356,9 +355,6 @@ function one_step_predictor_corrector(new_state_variables, current_state_variabl
             C_type_return_val = 1
         end
     end
-    println("C_type_return_val = ", C_type_return_val)
-    println("new_state_variables = ", new_state_variables)
-    readline()
     return new_state_variables, C_type_return_val
 end
 
@@ -712,7 +708,6 @@ end
 
 
 function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_deGP, C_type_return_val)
-    println("GP_id = ", GP_id)
     # stressGP_t is the (generalised) stress at the Gauss point. This is overwritten with the new stress and passed to the nonlinear finite element solver
     # deGP is the (generalised) strain increment at the Gauss point. This drives the evolution problem, and is an input from the nonlinear finite element solver
     # svarsGP_t is the state variables at the Gauss point. State is understood very broadly, including not only the true thermodynamic state variables, but other quantities that are either helpful for the model solution, or of interest for post-processing

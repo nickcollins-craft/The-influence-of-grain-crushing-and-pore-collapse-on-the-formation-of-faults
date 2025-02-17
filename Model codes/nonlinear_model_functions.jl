@@ -276,8 +276,8 @@ function elastic_prediction_strain_control(new_state_variables, kinetic_variable
     new_state_variables[21] = 0.0
     # Increment the strains and curvatures by the strain rates
     new_state_variables[3:20] = current_state[3:20] + h_step*ε_t_dot
-    # If the increment of volumetric strain is zero, then the solid fraction is constant
-    if (ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]) == 0.0
+    # If the increment of volumetric strain is zero, then the solid fraction is constant (we use a small numeric value for consistency with libplast code)
+    if (ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]) <= 1e-12
         new_state_variables[2] = current_state[2]
     else
         # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
@@ -433,7 +433,6 @@ function one_step_predictor_corrector_stress_control(new_state_variables, curren
         # If the yield surface is negative, we can return the trial state as the new state
         new_state_variables = trial_state_variables
     else
-        println("yield surface is positive")
         # If the yield surface is positive, we need to run the fully implicit return map
         plastic_solution = implicit_return_map_stress_control(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables, current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
         # Provided the retcode is good, we take these values as the new state
@@ -459,6 +458,104 @@ function one_step_predictor_corrector(new_state_variables, current_state_variabl
         new_state_variables = one_step_predictor_corrector_stress_control(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
     end
     return new_state_variables
+end
+
+"""
+# Write the consistent elasto-plastic tangent operator, first by writing the generalised stress at k+1 as a function of the generalised *trial* strains at k+1 (we assume strain control in this function as the finite element procedure for which it is used is under strain control)
+function stress_update_function(trial_state_variables, (dΨ_val, kinetic_variables))
+    # We copy the value of the trial state variables into the new state variables
+    #new_state_variables = trial_state_variables[:]
+    # Get the values out of the diff caches
+    dΨ_val_from_preallocation = get_tmp(dΨ_val, trial_state_variables)
+    kinetic_variables_from_preallocation = get_tmp(kinetic_variables, trial_state_variables)
+    # We update the gradient of Ψ with the trial state variables
+    dΨ!(dΨ_val_from_preallocation, trial_state_variables)
+    # We update the kinetic variables with the trial state variables
+    new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_val, trial_state_variables)
+    # Check the yield condition
+    if kinetic_variables_from_preallocation[46] < 0.0
+        # If the yield condition is satisfied, we can return the generalised stresses at k+1
+        return kinetic_variables_from_preallocation[6:23]
+    else
+        # We find the plastic solution. Because this function is only ever called when we know we have successfully resolved, it should always work, but we check the retcode anyway to be safe
+        plastic_solution = implicit_return_map_strain_control(new_state_variables, dΨ_val_from_preallocation, kinetic_variables_from_preallocation, trial_state)
+        if SciMLBase.successful_retcode(plastic_solution)
+            new_state_variables = plastic_solution.u
+        else
+            println("plastic solution retcode is ", plastic_solution.retcode)
+            ErrorException("retcode is not Success, terminating")
+        end
+        # Update the gradient of Ψ with the new state variables
+        dΨ!(dΨ_val_from_preallocation, new_state_variables)
+        # Update the kinetic variables with the new state variables
+        new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_val_from_preallocation, new_state_variables)
+        # Return the generalised stresses at k+1
+        return kinetic_variables_from_preallocation[6:23]
+    end
+end
+
+
+# Now, we use automatic differentiation to get the elastoplastic tangent operator (it may also just be the elastic value, depending on the state)
+function consistent_elastoplastic_tangent_operator(trial_state_variables, (dΨ_val, kinetic_variables))
+    full_derivative_set = ForwardDiff.jacobian(x -> stress_update_function(x, (DiffCache(dΨ_val), DiffCache(kinetic_variables))), trial_state_variables)
+    dσdε_trial = full_derivative_set[:, 3:20]
+    return dσdε_trial
+end
+"""
+
+function stress_update_function(trial_state_variables::AbstractVector, (dΨ_val, kinetic_variables))
+    # Create copies of the input arrays to avoid in-place modifications
+    new_state_variables = copy(trial_state_variables)
+    dΨ_val_copy = copy(dΨ_val)
+    kinetic_variables_copy = copy(kinetic_variables)
+
+    # We update the gradient of Ψ with the trial state variables
+    dΨ!(dΨ_val_copy, new_state_variables)
+    # We update the kinetic variables with the trial state variables
+    new_kinetic_variables!(kinetic_variables_copy, dΨ_val_copy, new_state_variables)
+    # Check the yield condition
+    if kinetic_variables_copy[46] < 0.0
+        # If the yield condition is satisfied, we can return the generalised stresses at k+1
+        return kinetic_variables_copy[6:23]
+    else
+        # We find the plastic solution
+        plastic_solution = implicit_return_map_strain_control(new_state_variables, dΨ_val_copy, kinetic_variables_copy, trial_state_variables)
+        if SciMLBase.successful_retcode(plastic_solution)
+            new_state_variables = plastic_solution.u
+        else
+            # If the retcode is unstable, throw Infs
+            new_state_variables = fill(Inf, 21)
+        end
+        # Update the gradient of Ψ with the new state variables
+        dΨ!(dΨ_val_copy, new_state_variables)
+        # Update the kinetic variables with the new state variables
+        new_kinetic_variables!(kinetic_variables_copy, dΨ_val_copy, new_state_variables)
+        println("kinetic_variables_copy[6:23] = ", kinetic_variables_copy[6:23])
+        # Return the generalised stresses at k+1
+        return kinetic_variables_copy[6:23]
+    end
+end
+
+
+function consistent_elastoplastic_tangent_operator(trial_state_variables::Vector{Float64}, dΨ_val::Vector{Float64}, kinetic_variables::Vector{Float64})
+    # Define a closure that can handle both regular Float64 and ForwardDiff.Dual numbers
+    function stress_update_closure(x::AbstractVector)
+        # Create copies of dΨ_val and kinetic_variables for this evaluation
+        dΨ_val_copy = similar(x, length(dΨ_val))
+        kinetic_variables_copy = similar(x, length(kinetic_variables))
+        
+        # Initialize with the original values
+        copyto!(dΨ_val_copy, dΨ_val)
+        copyto!(kinetic_variables_copy, kinetic_variables)
+        
+        # Call stress_update_function with the current x value
+        return stress_update_function(x, (dΨ_val_copy, kinetic_variables_copy))
+    end
+
+    # Calculate the Jacobian using the closure
+    full_derivative_set = ForwardDiff.jacobian(stress_update_closure, trial_state_variables)
+    dσdε_trial = full_derivative_set[:, 3:20]
+    return dσdε_trial
 end
 
 
