@@ -707,6 +707,49 @@ function dsdefunc!(dsdeGP_t, state_variables)
 end
 
 
+# Write the consistent elastoplastic tangent operator function, obtained by differentiating the stress update with respect to the trial strains and curvatures
+function consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variables::Vector{Float64}, dΨ_val::Vector{Float64}, kinetic_variables::Vector{Float64}, new_state_variables::Vector{Float64}, Δt::Float64)
+    # Define the stress update function that includes the implicit return map
+    function σ_update(x)
+        # Create local copies that can work with dual numbers
+        dΨ_local = similar(x, length(dΨ_val))
+        kinetic_local = similar(x, length(kinetic_variables))
+        new_state_local = similar(x, length(new_state_variables))
+        
+        # Initialize with original values
+        copyto!(dΨ_local, dΨ_val)
+        copyto!(kinetic_local, kinetic_variables)
+        copyto!(new_state_local, new_state_variables)  # Keep original new_state_variables
+        
+        # Update gradient and kinetic variables with trial state (x)
+        dΨ!(dΨ_local, x)
+        new_kinetic_variables!(kinetic_local, dΨ_local, x)
+        
+        # Check yield condition
+        if kinetic_local[46] < 0.0
+            return kinetic_local[6:23]
+        else
+            # Plastic solution with implicit return map
+            plastic_solution = implicit_return_map(new_state_local, dΨ_local, kinetic_local, x, Δt)
+            # Check success of solution
+            if SciMLBase.successful_retcode(plastic_solution)
+                new_state_local = plastic_solution.u
+                # Update gradient and kinetic variables with converged solution
+                dΨ!(dΨ_local, new_state_local)
+                new_kinetic_variables!(kinetic_local, dΨ_local, new_state_local)
+                return kinetic_local[6:23]
+            else
+                return fill(convert(eltype(x), Inf), 18)
+            end
+        end
+    end
+
+    # Calculate the Jacobian including the implicit return map
+    full_derivative_set = ForwardDiff.jacobian(σ_update, trial_state_variables)
+    dsdeGP_t[:, :] = full_derivative_set[:, 3:20]
+end
+
+
 function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_deGP, C_type_return_val)
     # stressGP_t is the (generalised) stress at the Gauss point. This is overwritten with the new stress and passed to the nonlinear finite element solver
     # deGP is the (generalised) strain increment at the Gauss point. This drives the evolution problem, and is an input from the nonlinear finite element solver
@@ -730,16 +773,20 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     if C_type_return_val == 0
         # If the return code is good, read the variables back into svarsGP_t
         svarsGP_t[1:21] = new_state_variables[:]
-        # The current values of the true thermodynamic state variables are updated to the new values. Even in the case where one of the other Gauss points doesn't converge, this will not pose any problems, as Numerical Geolab actually makes a copy of the state variables, passes this copy to the material model, and only updates the true state variables if the return code is good for all Gauss points
-        svarsGP_t[22:42] = svarsGP_t[1:21]
         # The gradients and kinetic variables are likewise passed
         svarsGP_t[64:84] = dΨ_val
         svarsGP_t[85:151] = kinetic_variables
+        # The consistent elastoplastic tangent stiffness is calculated using the trial state var
+        consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variables, dΨ_val, kinetic_variables, new_state_variables, dt)
+        # The current values of the true thermodynamic state variables are updated to the new values. Even in the case where one of the other Gauss points doesn't converge, this will not pose any problems, as Numerical Geolab actually makes a copy of the state variables, passes this copy to the material model, and only updates the true state variables if the return code is good for all Gauss points
+        svarsGP_t[22:42] = svarsGP_t[1:21]
+        # We can also read in the accumulated plastic and total strains, although these variaables are not used in the model. We start by adding the total (generalised) strain increment to the total strain
+        svarsGP_t[152:169] = svarsGP_t[152:169] + -1*deGP[:]  # The -1 is because the strain increment is tension positive, but the model is compression positive
+        # Then, we calculate the accumulated plastic (generalised) strains by subtracting the elastic (generalised) strains from the total accumulated (generalised) strains
+        svarsGP_t[170:187] = svarsGP_t[152:169] - svarsGP_t[3:20]
     end
     # The generalised stresses can be straightforwardly taken from the state variables vector, multiplied by -1 to account for the sign convention
     stressGP_t[:] = -1*svarsGP_t[90:107]
-    # The elastoplastic tangent stiffness is calculated using the new value of the state variables
-    dsdefunc!(dsdeGP_t, svarsGP_t[1:21])
     # The svars, stress and dsde are modified in-place, so we don't need to return them. The return code is the only thing we need to return
     return C_type_return_val
 end

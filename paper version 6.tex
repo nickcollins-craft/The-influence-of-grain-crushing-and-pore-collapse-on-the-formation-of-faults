@@ -439,22 +439,39 @@ $[58:66] = \frac{\partial y_{\Phi}}{\partial\mu_{ij}}$\\
 $[67] = \varepsilon_{v}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)$
 \subsection{Consistent elastoplastic tangent operator}
 \notencc{I have sent a message to Ioannis asking if I need this for Numerical Geolab, thus far no response. Reading of de Souza Neto book, unclear if I have fully understood, proceeding regardless} For our finite element implementation, we require the consistent elastoplastic tangent operator that will be assembled to create the global stiffness matrix that is in turn used to satisfy global equilibrium of the system. As the (Lagrangian) finite element implementation is displacement-based, the solver varies the nodal displacements and as a consequence the strains at each Gauss point are imposed. Hence, the consistent elastoplastic operator is obtained from the fully strain-driven return-mapping scheme described in \secref{sec:fully_strain_driven_algorithm}, and an increment of the total strain $\dif\gamma_{kl}$ is equivalent to an increment of the trial elastic strain $\dif{\gamma_{kl}^{e}}^{\sf{trial}}$.\\\\
-We start by re-arranging \eqref{eq:pure_implicit_return_mapping} in terms of the trial state variables:
+For convenience we will label $\frac{\partial y_{\Phi}}{\partial E_{B}}$ as $H_{B}$, $\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}$ as $H_{\phi}$, $\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}$ as $N_{\gamma}$ and $\frac{\partial y_{\Phi}}{\partial\mu_{ij}}$ as $N_{\kappa}$. We start by re-arranging \eqref{eq:pure_implicit_return_mapping} in terms of the trial state variables:
 \begin{equation}
 	\label{eq:return_mapping_with_trials_as_RHS}
 	\begin{bmatrix}
-		B^{(\sf{n+1})}-(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\sf{n+1})}\\
-		\phi^{(\sf{n+1})}-(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\phi^{(\sf{n+1})}\chi^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}\\
-		{\gamma_{ij}^{e}}^{(\sf{n+1})}+(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)^{(\sf{n+1})}\\
-		{\kappa_{ij}^{e}}^{(\sf{n+1})}+(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\sf{n+1})}\\
-		y^{(\sf{n+1})}
+		B-(\Delta t)\lambda H_{B}\\
+		\phi-(\Delta t)\lambda\phi\chi H_{\phi}\\
+		{\gamma_{ij}^{e}}+(\Delta t)\lambda N_{\gamma}\\
+		{\kappa_{ij}^{e}}+(\Delta t)\lambda N_{\kappa}\\
+		y
 	\end{bmatrix}=\begin{bmatrix}
 		B^{\sf{trial}}\\
 		\phi^{\sf{trial}}\\
 		{\gamma_{ij}^{e}}^{\sf{trial}}\\
 		{\kappa_{ij}^{e}}^{\sf{trial}}\\
 		0\\
-	\end{bmatrix}.
+	\end{bmatrix},
+\end{equation}
+where we have also dropped the internal iteration counter $\sf{n}$ and external iteration counter $\sf{k}$ for convenience. Now, we differentiate both sides by $\dif{\gamma_{ij}^{e}}^{\sf{trial}}$:
+\begin{equation}
+	\label{eq:return_mapping_after_differentiation_by_trial_strain}
+	\begin{bmatrix}
+		\frac{\partial B}{\partial\dif{\gamma_{ij}^{e}}^{\sf{trial}}}-(\Delta t)\lambda H_{B}\\
+		\phi-(\Delta t)\lambda\phi\chi H_{\phi}\\
+		{\gamma_{ij}^{e}}+(\Delta t)\lambda N_{\gamma}\\
+		{\kappa_{ij}^{e}}+(\Delta t)\lambda N_{\kappa}\\
+		y
+	\end{bmatrix}=\begin{bmatrix}
+		0\\
+		\phi^{\sf{trial}}\\
+		{\gamma_{ij}^{e}}^{\sf{trial}}\\
+		{\kappa_{ij}^{e}}^{\sf{trial}}\\
+		0\\
+\end{bmatrix},
 \end{equation}
 Now, we differentiate the system with respect to the increment of the trial elastic strain $\dif{\gamma_{kl}^{e}}^{\sf{trial}}$ and then multiply through by that same increment:
 \begin{equation}
@@ -463,12 +480,12 @@ Now, we differentiate the system with respect to the increment of the trial elas
 		\dif B^{(\sf{n+1})}-(\Delta t)^{\sf{k+1}}\left[\dif\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\sf{n+1})}+\lambda^{(\sf{n+1})}\dif\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\sf{n+1})}\right]\\
 		\dif\phi^{(\sf{n+1})}-(\Delta t)^{\sf{k+1}}\left[\dif\lambda^{(\sf{n+1})}\phi^{(\sf{n+1})}\chi^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}+\lambda^{(\sf{n+1})}\dif\phi^{(\sf{n+1})}\chi^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}\right.\\
 		 \left.+\lambda^{(\sf{n+1})}\phi^{(\sf{n+1})}\dif\chi^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}+\lambda^{(\sf{n+1})}\phi^{(\sf{n+1})}\chi^{(\sf{n+1})}\dif\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}\right]\\
-		{\gamma_{ij}^{e}}^{(\sf{n+1})}+(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)^{(\sf{n+1})}\\
+		\dif{\gamma_{ij}^{e}}^{(\sf{n+1})}+(\Delta t)^{\sf{k+1}}\left[\dif\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)^{(\sf{n+1})}+\lambda^{(\sf{n+1})}\dif\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)^{(\sf{n+1})}\right]\\
 		{\kappa_{ij}^{e}}^{(\sf{n+1})}+(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\sf{n+1})}\\
 		y^{(\sf{n+1})}
 	\end{bmatrix}=\begin{bmatrix}
 		0\\
-		\phi^{\sf{trial}}\\
+		0\\
 		{\gamma_{ij}^{e}}^{\sf{trial}}\\
 		{\kappa_{ij}^{e}}^{\sf{trial}}\\
 		0\\

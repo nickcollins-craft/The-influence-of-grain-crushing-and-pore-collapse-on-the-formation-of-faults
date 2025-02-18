@@ -67,7 +67,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         self.genprops = General_FEproblem_properties()
         # Number of state variables
-        self.genprops.p_nsvars = 151
+        self.genprops.p_nsvars = 187
     
     def create_mesh(self):
         """
@@ -156,25 +156,25 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        u_t = -1*0.05
+        u_t = -1*0.5
         bcs = []
         if self.problem_step == 0:
             bcs = [
                 [1, [0, [0, 0], 0.]],
                 [1, [0, [0, 1], 0.]],
-                [1, [1, [1], 0.]],
+                [1, [0, [1], 0.]],
                 [2, [0, [0, 0], 0.]],
                 [2, [0, [0, 1], 0]],
-                [2, [1, [1], 0.]],
+                [2, [0, [1], 0.]],
                 ]
         elif self.problem_step >= 1:
             bcs = [
                 [1, [0, [0, 0], 0.]],
                 [1, [0, [0, 1], 0.]],
-                [1, [1, [1], 0.]],
-                [2, [2, [0, 0], 0.]],
+                [1, [0, [1], 0.]],
+                [2, [0, [0, 0], 0.]],
                 [2, [0, [0, 1], u_t]],
-                [2, [1, [1], 0.]], 
+                [2, [0, [1], 0.]], 
                 ]
         return bcs
 

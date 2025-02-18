@@ -21,7 +21,7 @@ B, φ, γ_e, κ_e, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector
 println("target strain = ", γ_t_dot_applied*tmax)
 
 """OVERWRITE THE STATE VARIABLES WHILE DEBUGGING"""
-γ_e = [0.005; 0.01125000000000001; 0.0; 0.01125000000000001; 0.005; 0.0; 0.0; 0.0; 0.005]
+γ_e = [0.005; 0.; 0.0; 0.; 0.005; 0.0; 0.0; 0.0; 0.005]#[0.005; 0.01125000000000001; 0.0; 0.01125000000000001; 0.005; 0.0; 0.0; 0.0; 0.005]
 Δε = h_step*γ_t_dot_applied
 
 
@@ -67,9 +67,6 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
     Kep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
     Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 
-    """TEMPORARY DECLARATION OF THE CONTINUUM ARRAY"""
-    big_continuum_array = zeros(Float64, (18, 18))
-
     # Initialise the current state, the new state and the trial state
     current_state_variables = vcat([B], [φ], γ_e, κ_e, [λ])
     new_state_variables = zeros(Float64, (21))
@@ -108,12 +105,6 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
     Kep_vals[:, :, 1] = Kepfunc(current_state_variables)
     Mep_vals[:, :, 1] = Mepfunc(current_state_variables)
 
-    """GET THE VALUES OF THE BIG CONTINUUM ARRAY"""
-    big_continuum_array[1:9, 1:9] = Eep_vals[:, :, 1]
-    big_continuum_array[1:9, 10:18] = Fep_vals[:, :, 1]
-    big_continuum_array[10:18, 1:9] = Kep_vals[:, :, 1]
-    big_continuum_array[10:18, 10:18] = Mep_vals[:, :, 1]
-
     # Now iterate through the time steps
     for time_step in ProgressBar(1:n_timesteps)
         # Get the (generalised) stresses at the previous time step
@@ -125,8 +116,6 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
         φ_dot = (new_state_variables[2] - current_state_variables[2])/h_step
         γ_e_dot = (new_state_variables[3:11] - current_state_variables[3:11])/h_step
         κ_e_dot = (new_state_variables[12:20] - current_state_variables[12:20])/h_step
-        # Get the consistent elasto-plastic tangent stiffness
-        dσdε = consistent_elastoplastic_tangent_operator(trial_state_variables, dΨ_val, kinetic_variables)
         # Make sure that dΨ and kinetic variables are updated (should be anyway, this is insurance)
         dΨ!(dΨ_val, new_state_variables)
         new_kinetic_variables!(kinetic_variables, dΨ_val, new_state_variables)
@@ -181,18 +170,6 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
         Fep_vals[:, :, time_step + 1] = Fepfunc(current_state_variables)
         Kep_vals[:, :, time_step + 1] = Kepfunc(current_state_variables)
         Mep_vals[:, :, time_step + 1] = Mepfunc(current_state_variables)
-
-        """GET THE VALUES OF THE BIG CONTINUUM ARRAY"""
-        big_continuum_array[1:9, 1:9] = Eep_vals[:, :, time_step + 1]
-        big_continuum_array[1:9, 10:18] = Fep_vals[:, :, time_step + 1]
-        big_continuum_array[10:18, 1:9] = Kep_vals[:, :, time_step + 1]
-        big_continuum_array[10:18, 10:18] = Mep_vals[:, :, time_step + 1]
-
-        """TAKE THE DIFFERENCE OF THE BIG CONTINUUM ARRAY WITH THE CONSISTENT OPERATOR AND THEN GET THE NORM"""
-        println("dσdε = ", dσdε)
-        norm_consistency = norm(big_continuum_array - dσdε)
-        println("norm_consistency = ", norm_consistency)
-        readline()
     end
     return τ_vals, μ_vals, γ_e_vals, ε_v_e_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, λ_vals, ρ_vals, I_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals
 end
@@ -234,6 +211,8 @@ Fepres = reshape(results[31], (3, 3, 3, 3, n_timesteps + 1))
 Kepres = reshape(results[32], (3, 3, 3, 3, n_timesteps + 1))
 Mepres = reshape(results[33], (3, 3, 3, 3, n_timesteps + 1))
 time_vec = 1:n_timesteps + 1
+println("Bres[end] = ", Bres[end])
+println("γtotres[end] = ", γtotres[:, :, end])
 
 # Now save them
 #=save(integration_save_filename, Dict("τres"=>τres, "μres"=>μres, "γeres"=>γeres, "εveres"=>εveres, "κeres"=>κeres, "yres"=>yres, 
