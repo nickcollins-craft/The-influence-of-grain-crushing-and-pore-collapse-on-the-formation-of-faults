@@ -96,6 +96,39 @@ function dΨ!(dΨ_val, state_variables)
 end
 
 
+# Write an allocating version of the relative solid fraction
+function χ_allocating(state_variables)
+    χ_val = (state_variables[2] - (1 - α_lower*((1 - state_variables[1])^l_index)*exp(-l_index*state_variables[1])))/((1 - α_upper*((1 - state_variables[1])^u_index)*exp(-u_index*state_variables[1])) - (1 - α_lower*((1 - state_variables[1])^l_index)*exp(-l_index*state_variables[1])))
+    return χ_val
+end
+
+
+# Write allocating versions of the stress and couple-stress tensors
+function τ_allocating(state_variables)
+    τ = ForwardDiff.gradient(Ψ, state_variables)[3:11] + (1 - χ_allocating(state_variables))*ForwardDiff.gradient(Ψ, state_variables)[2]*vectorised_I()
+    return τ
+end
+
+
+function μ_allocating(state_variables)
+    μ = ForwardDiff.gradient(Ψ, state_variables)[12:20]
+    return μ
+end
+
+
+# Get the derivatives of the allocating functions
+function dτ(state_variables)
+    dτ_val = ForwardDiff.jacobian(τ_allocating, state_variables)
+    return dτ_val
+end
+
+
+function dμ(state_variables)
+    dμ_val = ForwardDiff.jacobian(μ_allocating, state_variables)
+    return dμ_val
+end
+
+
 # ----------------------------------------------------------------------------------------------- #
 # ----- Now the functions that modify all the other variables in-place, depending on state  ----- #
 # ----------------------------------------------------------------------------------------------- #
@@ -270,23 +303,22 @@ end
 
 
 # Write a function that makes the elastic prediction when all elements are under strain control
-function elastic_prediction_strain_control(new_state_variables, kinetic_variables, current_state, ε_t_dot)
+function elastic_prediction_strain_control!(trial_state_variables, kinetic_variables, current_state_variables, ε_t_dot)
     # Set the initial state to the current state and set λ = 0
-    new_state_variables[1:20] = current_state[1:20]
-    new_state_variables[21] = 0.0
+    trial_state_variables[1:20] = current_state_variables[1:20]
+    trial_state_variables[21] = 0.0
     # Increment the strains and curvatures by the strain rates
-    new_state_variables[3:20] = current_state[3:20] + h_step*ε_t_dot
+    trial_state_variables[3:20] = current_state_variables[3:20] + h_step*ε_t_dot
     # If the increment of volumetric strain is zero, then the solid fraction is constant (we use a small numeric value for consistency with libplast code)
     if (ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]) <= 1e-12
-        new_state_variables[2] = current_state[2]
+        trial_state_variables[2] = current_state_variables[2]
     else
         # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
         a = h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9])
         b = (1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))*kinetic_variables[3] - kinetic_variables[4]
-        c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state[2]
-        new_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
+        c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state_variables[2]
+        trial_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
     end
-    return new_state_variables
 end
 
 
@@ -325,7 +357,7 @@ end
 # Write the one-step predictor-corrector algorithm when all elements are under strain control
 function one_step_predictor_corrector_strain_control(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
     # First, predict the elastic evolution
-    trial_state_variables = elastic_prediction_strain_control(new_state_variables, kinetic_variables, current_state_variables, ε_t_dot)
+    elastic_prediction_strain_control!(trial_state_variables, kinetic_variables, current_state_variables, ε_t_dot)
     # Update the gradient of Ψ with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
@@ -349,21 +381,73 @@ function one_step_predictor_corrector_strain_control(new_state_variables, curren
 end
 
 
+# Write a function that gives φ_trial as a function of the guess of γ_e_trial
+function Δφ(current_state, kinetic_variables, Δε_t)
+    # If the increment of volumetric strain is (numerically very close to) zero, then the solid fraction is constant
+    if abs(Δε_t[1] + Δε_t[5] + Δε_t[9]) <= 1e-12
+        Δφ = current_state[2]
+    else
+        # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
+        a = Δε_t[1] + Δε_t[5] + Δε_t[9]
+        b = (1 - (Δε_t[1] + Δε_t[5] + Δε_t[9]))*kinetic_variables[3] - kinetic_variables[4]
+        c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state[2]
+        Δφ = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
+    end
+    return Δφ
+end
+
+
+# Write the A matrix function that relates stresses and trial state strains
+function A_matrix(trial_state, current_state, kinetic_variables, Δε_t)
+    A_matrix = [dτ(trial_state)[3:11] + dτ(trial_state)[2]*Δφ(current_state, kinetic_variables, Δε_t), dτ(trial_state)[12:20]; 
+    dμ(trial_state)[3:11] + dμ(trial_state)[2]*Δφ(current_state, kinetic_variables, Δε_t), dμ(trial_state)[12:20]]
+    return A_matrix
+end
+
+
+function elastic_stress_residual_function!(residual, trial_state, current_state, kinetic_variables, Δε_t)
+    # Calculate the residual of the elastic stress evolution equation
+    residual = zeros(Float64, (18))
+    residual[1:9] = trial_state[3:11] - current_state[3:11] - Δε_t[1]*kinetic_variables[6:14] - Δε_t[5]*kinetic_variables[10:18] - Δε_t[9]*kinetic_variables[14:22]
+    residual[10:18] = trial_state[12:20] - current_state[12:20] - Δε_t[1]*kinetic_variables[15:23] - Δε_t[5]*kinetic_variables[19:27] - Δε_t[9]*kinetic_variables[23:31]
+    return residual
+end
+
+
+
 # Write a function that gets the residual of the elastic problem under stress control
 function inplace_implicit_elastic_solid_fraction_residual_stress_control(solid_fraction_residual, new_state_variables, (dΨ_val, kinetic_variables, current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector))
     # Try using preallocation tools to get the right types
     dΨ_from_preallocation = get_tmp(dΨ_val, new_state_variables)
     kinetic_variables_from_preallocation = get_tmp(kinetic_variables, new_state_variables)
-    # Update the gradient of Ψ with the new state variables
-    dΨ!(dΨ_from_preallocation, new_state_variables)
-    # Update the kinetic variables with the new state variables
-    new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
-    # Calculate the residual of the elastic solid fraction evolution equation
-    solid_fraction_residual[:] = zeros(Float64, (21))
-    solid_fraction_residual[2] = new_state_variables[2] - current_state_variables[2] - new_state_variables[2]*(1 - kinetic_variables_from_preallocation[4])*(new_state_variables[3] + new_state_variables[7] + new_state_variables[11] - current_state_variables[3] - current_state_variables[7] - current_state_variables[11])
-    # Calculate the residual of the stress-controlled entries
-    solid_fraction_residual[extended_stress_control_vector] = (kinetic_variables_from_preallocation[6:23] .- σ_at_previous_time_step .- h_step*σ_dot)[stress_control_vector]
-    return nothing
+    if any(isnan.(new_state_variables))
+        solid_fraction_residual[:] = ones(21)
+        return nothing
+    else
+        println("dΨ_from_preallocation is ", dΨ_from_preallocation)
+        println("kinetic_variables_from_preallocation is ", kinetic_variables_from_preallocation)
+        println("new_state_variables is ", new_state_variables)
+        # Update the gradient of Ψ with the new state variables
+        dΨ!(dΨ_from_preallocation, new_state_variables)
+        println("dΨ_from_preallocation (after update) is ", dΨ_from_preallocation)
+        # Update the kinetic variables with the new state variables
+        new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
+        println("kinetic_variables_from_preallocation (after update) is ", kinetic_variables_from_preallocation)
+        # Calculate the residual of the elastic solid fraction evolution equation
+        solid_fraction_residual[:] = zeros(Float64, (21))
+        solid_fraction_residual[2] = new_state_variables[2] - current_state_variables[2] - new_state_variables[2]*(1 - kinetic_variables_from_preallocation[4])*(new_state_variables[3] + new_state_variables[7] + new_state_variables[11] - current_state_variables[3] - current_state_variables[7] - current_state_variables[11])
+        println("solid_fraction_residual[2] is ", solid_fraction_residual[2])
+        # Calculate the residual of the stress-controlled entries
+        full_stress_residual = (kinetic_variables_from_preallocation[6:23] .- σ_at_previous_time_step .- h_step*σ_dot)/(K_bar*new_state_variables[2])
+        println("full_stress_residual is ", full_stress_residual)
+        solid_fraction_residual[extended_stress_control_vector] = full_stress_residual[stress_control_vector]
+        if any(isnan.(solid_fraction_residual))
+            solid_fraction_residual[:] = ones(21)
+        end
+        println("solid_fraction_residual is ", solid_fraction_residual)
+        readline()
+        return nothing
+    end
 end
 
 
@@ -374,6 +458,16 @@ function elastic_prediction_stress_control(new_state_variables, dΨ_val, kinetic
     new_state_variables[21] = 0.0
     # Increment the strains and curvatures by the strain rates
     new_state_variables[3:20] = current_state_variables[3:20] + h_step*ε_t_dot
+    # Make a guess of the new value of φ. If the increment of volumetric strain is zero, then the solid fraction is constant (we use a small numeric value for consistency with libplast code)
+    if (ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]) <= 1e-12
+        new_state_variables[2] = current_state_variables[2]
+    else
+        # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
+        a = h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9])
+        b = (1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))*kinetic_variables[3] - kinetic_variables[4]
+        c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state_variables[2]
+        new_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
+    end
     # Run the elastic solid fraction evolution equation
     prob = NonlinearProblem(inplace_implicit_elastic_solid_fraction_residual_stress_control,  new_state_variables, (DiffCache(dΨ_val), DiffCache(kinetic_variables), current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector))
     sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = 1e-12, abstol = 1e-12, verbose = false)
