@@ -21,7 +21,7 @@ B, φ, γ_e, κ_e, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector
 println("target strain = ", γ_t_dot_applied*tmax)
 
 """OVERWRITE THE STATE VARIABLES WHILE DEBUGGING"""
-#γ_e = [0.005; 0.; 0.0; 0.; 0.005; 0.0; 0.0; 0.0; 0.005]#[0.005; 0.01125000000000001; 0.0; 0.01125000000000001; 0.005; 0.0; 0.0; 0.0; 0.005]
+γ_e = [0.005; 0.; 0.0; 0.; 0.005; 0.0; 0.0; 0.0; 0.005]#[0.005; 0.01125000000000001; 0.0; 0.01125000000000001; 0.005; 0.0; 0.0; 0.0; 0.005]
 #Δε = h_step*γ_t_dot_applied
 
 
@@ -93,6 +93,7 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
     EB_vals[1] = kinetic_variables[5]
     τ_vals[:, 1] = kinetic_variables[6:14]
     μ_vals[:, 1] = kinetic_variables[15:23]
+    σ_original = kinetic_variables[6:23]
     p_vals[1] = kinetic_variables[24]
     q_vals[1] = kinetic_variables[44]
     F_vals[1] = kinetic_variables[45]
@@ -104,14 +105,14 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
     Fep_vals[:, :, 1] = Fepfunc(current_state_variables)
     Kep_vals[:, :, 1] = Kepfunc(current_state_variables)
     Mep_vals[:, :, 1] = Mepfunc(current_state_variables)
+    println("current_state_variables = ", current_state_variables)
+    println("τ_vals = ", τ_vals[:, 1])
+    readline()
 
     # Now iterate through the time steps
     for time_step in ProgressBar(1:n_timesteps)
         # Get the (generalised) stresses at the previous time step
-        σ_at_previous_time_step = kinetic_variables[6:23]
-        #trial_state_variables[3:20] = current_state_variables[3:20] + h_step*ε_t_dot
-        #ε_u = trial_state_variables[extended_stress_control_vector]
-        #elastic_looper_func(ε_u, (trial_state_variables, current_state_variables, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector, dΨ_val, kinetic_variables))
+        σ_at_previous_time_step = σ_analytical((time_step - 1)*h_step, load_type, σ_dot, σ_original)
         # Apply the predictor-corrector method to find the new state variables
         new_state_variables = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
         # Get the increments of the state variables
@@ -179,7 +180,7 @@ end
 
 
 results = loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector, B, φ, λ)
-# Unpack the results and reshape them to the tensor form
+# Unpack the results and reshape them to the tensor form. N.B. the reshape does things in column major order, but so long as everything is consistent this is fine
 τres = reshape(results[1], (3, 3, n_timesteps + 1))
 μres = reshape(results[2], (3, 3, n_timesteps + 1))
 γeres = reshape(results[3], (3, 3, n_timesteps + 1))

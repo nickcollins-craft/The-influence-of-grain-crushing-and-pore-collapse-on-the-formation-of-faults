@@ -317,6 +317,8 @@ function inplace_implicit_return_map_residual!(residual, new_state_variables, (d
     residual[3:11] = new_state_variables[3:11] - trial_state_variables[3:11] + Δt*new_state_variables[21]*kinetic_variables_from_preallocation[49:57]
     residual[12:20] = new_state_variables[12:20] - trial_state_variables[12:20] + Δt*new_state_variables[21]*kinetic_variables_from_preallocation[58:66]
     residual[21] = kinetic_variables_from_preallocation[46]
+    println("residual: ", residual)
+    println("new_state_variables: ", new_state_variables)
     return nothing
 end
 
@@ -334,376 +336,35 @@ end
 
 # Write the one-step predictor-corrector algorithm when all elements are under strain control
 function one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, Δε_t, Δt, C_type_return_val)
+    println("Δε_t: ", Δε_t)
     # First, predict the elastic evolution
     elastic_prediction!(trial_state_variables, kinetic_variables, current_state_variables, Δε_t)
+    println("elastic_prediction: ", trial_state_variables)
+    readline()
     # Update the gradient of Ψ with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
     new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
     # Check the yield surface
     if kinetic_variables[46] < 0.0
+        println("yield surface negative")
         # If the yield surface is negative, we can return the trial state as the new state
         new_state_variables[:] = trial_state_variables[:]
     else
+        println("yield surface positive, entering the implicit return map")
         # If the yield surface is positive, we need to run the fully implicit return map
         plastic_solution = implicit_return_map(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables, Δt)
         # Provided the retcode is good, we take these values as the new state
         if SciMLBase.successful_retcode(plastic_solution.retcode)
+            println("retcode returned postive")
             new_state_variables = plastic_solution.u
             C_type_return_val = 0
         else
+            println("retcode returned negative")
             C_type_return_val = 1
         end
     end
     return new_state_variables, C_type_return_val
-end
-
-
-# ----------------------------------------------------------------------------------------------- #
-# --- Now the functions for the continuum elastoplastic tangent operator (for the time being) --- #
-# ----------------------------------------------------------------------------------------------- #
-
-
-# Get an allocating version of dΨ
-function dΨ(state_variables)
-    dΨ_val = ForwardDiff.gradient(Ψ, state_variables)
-    return dΨ_val
-end
-
-
-# Get an allocating version of d²Ψ
-function d²Ψ(state_variables)
-    d²Ψ_val = ForwardDiff.hessian(Ψ, state_variables)
-    return d²Ψ_val
-end
-
-
-# Similarly, allocating versions of φmin, φmax, χ and l_e
-function φmin(state_variables)
-    φmin_val = 1 - α_lower*((1 - state_variables[1])^l_index)*exp(-l_index*state_variables[1])
-    return φmin_val
-end
-
-
-function φmax(state_variables)
-    φmax_val = 1 - α_upper*((1 - state_variables[1])^u_index)*exp(-u_index*state_variables[1])
-    return φmax_val
-end
-
-
-function χ(state_variables)
-    χ_val = (state_variables[2] - φmin(state_variables))/(φmax(state_variables) - φmin(state_variables))
-    return χ_val
-end
-
-
-function l_e(state_variables)
-    l_e_val = dmax*sqrt(1 - θ_κ*state_variables[1])
-    return l_e_val
-end
-
-
-# Differentiate χ with respect to the state variables
-function dχ(state_variables)
-    dχ_val = ForwardDiff.gradient(χ, state_variables)
-    return dχ_val
-end
-
-
-# Get the breakage energy
-function EBfunc(state_variables)
-    EB_val = -1*dΨ(state_variables)[1]
-    return EB_val
-end
-
-
-# Get the stress
-function τfunc(state_variables)
-    τ_val = dΨ(state_variables)[3:11] + state_variables[2]*(1 - χ(state_variables))*dΨ(state_variables)[2]*vectorised_I()
-    return τ_val
-end
-
-
-# Mean stress
-function pfunc(state_variables)
-    p_val = (τfunc(state_variables)[1] + τfunc(state_variables)[5] + τfunc(state_variables)[9])/3
-    return p_val
-end
-
-
-# Deviatoric stress
-function sfunc(state_variables)
-    sfunc_val = τfunc(state_variables) - pfunc(state_variables)*vectorised_I()
-    return sfunc_val
-end
-
-
-# Couple stress
-function μfunc(state_variables)
-    μ_val = dΨ(state_variables)[12:20]
-    return μ_val
-end
-
-
-# Mean couple stress
-function μpfunc(state_variables)
-    μp_val = (μfunc(state_variables)[1] + μfunc(state_variables)[5] + μfunc(state_variables)[9])/3
-    return μp_val
-end
-
-
-# Deviatoric couple stress
-function mfunc(state_variables)
-    mfunc_val = μfunc(state_variables) - μpfunc(state_variables)*vectorised_I()
-    return mfunc_val
-end
-
-
-# Deviatoric stress invariant
-function qfunc(state_variables)
-    q_val = sqrt(h1*dot(sfunc(state_variables), sfunc(state_variables)) + h2*dot(sfunc(state_variables), sfunc(state_variables)[transpose_9x1]) + (1/(l_e(state_variables)^2))*(h3*dot(mfunc(state_variables), mfunc(state_variables)) + h4*dot(mfunc(state_variables), mfunc(state_variables)[transpose_9x1])))
-    return q_val
-end
-
-
-# F function
-function Ffunc(state_variables)
-    F_val = (sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables))
-    return F_val
-end
-
-
-# ω function
-function ωfunc(state_variables)
-    ωfunc_val = (π/2)*(1 - χ(state_variables)*Heaviside(Ffunc(state_variables)))
-    return ωfunc_val
-end
-
-
-# Yield function
-function yfunc(state_variables)
-    yfunc_val = (Ffunc(state_variables)^2) + ((EBfunc(state_variables)/Ec)*((1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])^2 - 2*Ffunc(state_variables)*sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2]))*(sin(ωfunc(state_variables))^2) + ((qfunc(state_variables)/(M*pfunc(state_variables)))^2) - 1
-    return yfunc_val
-end
-
-
-# Now, differentiate the stress with respect to the state variables
-function dτ(state_variables)
-    dτ_val = ForwardDiff.jacobian(τfunc, state_variables)
-    return dτ_val
-end
-
-
-# Now write some helper functions to make our life easier that follow directly from the autoderivatives
-function dτdB(state_variables)
-    dτdB_val = dτ(state_variables)[:, 1]
-    return dτdB_val
-end
-
-
-function dτdφ(state_variables)
-    dτdφ_val = dτ(state_variables)[:, 2]
-    return dτdφ_val
-end
-
-
-function dτdγ(state_variables)
-    dτdγ_val = dτ(state_variables)[:, 3:11]
-    return dτdγ_val
-end
-
-
-function dτdκ(state_variables)
-    dτdκ_val = dτ(state_variables)[:, 12:20]
-    return dτdκ_val
-end
-
-
-function dμdB(state_variables)
-    dμdB_val = d²Ψ(state_variables)[12:20, 1]
-    return dμdB_val
-end
-
-
-function dμdφ(state_variables)
-    dμdφ_val = d²Ψ(state_variables)[12:20, 2]
-    return dμdφ_val
-end
-
-
-function dμdγ(state_variables)
-    dμdγ_val = d²Ψ(state_variables)[12:20, 3:11]
-    return dμdγ_val
-end
-
-
-function dμdκ(state_variables)
-    dμdκ_val = d²Ψ(state_variables)[12:20, 12:20]
-    return dμdκ_val
-end
-
-
-# Get the derivatives of y with respect to the state variables
-function dy(state_variables)
-    dy_val = ForwardDiff.gradient(yfunc, state_variables)
-    return dy_val
-end
-
-
-# Get the terms that act on the solid fraction rates
-function dφedotdεvedot(state_variables)
-    dφedotdεvedot = state_variables[2]*(1 - χ(state_variables))
-    return dφedotdεvedot
-end
-
-
-function dεvedotdγedot(state_variables)
-    dεvedotdγedot_val = vectorised_I()
-    return dεvedotdγedot_val
-end
-
-
-function dφpdotdεvpdot(state_variables)
-    dφpdotdεvpdot = state_variables[2]
-    return dφpdotdεvpdot
-end
-
-
-function dεvpdotdγpdot(state_variables)
-    dεvpdotdγpdot_val = vectorised_I()
-    return dεvpdotdγpdot_val
-end
-
-
-# Get the (non λ) parts of the flow rules
-function dyΦdEBfunc(state_variables)
-    dyΦdEBfunc_val = Mac(Ffunc(state_variables))*((2*(1 - state_variables[1])/(sqrt(EBfunc(state_variables)*Ec))))*cos(ωfunc(state_variables))^2
-    return dyΦdEBfunc_val
-end
-
-
-function dyΦdτfunc(state_variables)
-    dyΦdτfunc_val = (Ffunc(state_variables) - sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])*((2*(1 - state_variables[1]))/(3*pfunc(state_variables)))*sqrt(EBfunc(state_variables)/Ec)*(sin(ωfunc(state_variables))^2)*vectorised_I() + (2/((M*pfunc(state_variables))^2))*(h1*sfunc(state_variables) + h2*sfunc(state_variables)[transpose_9x1])
-    return dyΦdτfunc_val
-end
-
-
-function dyΦdμfunc(state_variables)
-    dyΦdμfunc_val = (2/((l_e(state_variables)*M*pfunc(state_variables))^2))*(h3*mfunc(state_variables) + h4*mfunc(state_variables)[transpose_9x1])
-    return dyΦdμfunc_val
-end
-
-
-# Now write the helper functions we need to get the expression for λ
-function λ_den_γ_part(state_variables)
-    λ_den_γ_val = transpose(dy(state_variables)[3:11])*dyΦdτfunc(state_variables)
-    return λ_den_γ_val
-end
-
-
-function λ_den_κ_part(state_variables)
-    λ_den_κ_val = transpose(dy(state_variables)[12:20])*dyΦdμfunc(state_variables)
-    return λ_den_κ_val
-end
-
-
-function λ_den_φ_part(state_variables)
-    λ_den_φ_val = dy(state_variables)[2]*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables))*dyΦdτfunc(state_variables)
-    return λ_den_φ_val
-end
-
-
-function λ_den_B_part(state_variables)
-    λ_den_B_val = dy(state_variables)[1]*dyΦdEBfunc(state_variables)
-    return λ_den_B_val
-end
-
-
-function λ_den(state_variables)
-    λ_den_val = λ_den_γ_part(state_variables) + λ_den_κ_part(state_variables) + λ_den_φ_part(state_variables) - λ_den_B_part(state_variables)
-    return λ_den_val
-end
-
-
-function λ_γ_numerator(state_variables)
-    λ_γ_val = dy(state_variables)[3:11] + dy(state_variables)[2]*dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables)
-    return λ_γ_val
-end
-
-
-function λ_κ_numerator(state_variables)
-    λ_κ_val = dy(state_variables)[12:20]
-    return λ_κ_val
-end
-
-
-function λ_γ(state_variables)
-    λ_γ_val = λ_γ_numerator(state_variables)/λ_den(state_variables)
-    return λ_γ_val
-end
-
-
-function λ_κ(state_variables)
-    λ_κ_val = λ_κ_numerator(state_variables)/λ_den(state_variables)
-    return λ_κ_val
-end
-
-
-# We write some functions giving us the components of the (continuum for the time being) elastoplastic tangent stiffness
-function Eepfunc(state_variables)
-    elastic_part = dτdγ(state_variables) + dτdφ(state_variables)*dφedotdεvedot(state_variables)*transpose(dεvedotdγedot(state_variables))
-    # Use the (numerical) value of λ to check plasticity
-    if state_variables[21] > 0.0
-        Eep_val = elastic_part - ((dτdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dτdγ(state_variables))*dyΦdτfunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) - dτdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_γ(state_variables))
-    else
-        Eep_val = elastic_part
-    end
-    return Eep_val
-end
-
-
-function Fepfunc(state_variables)
-    elastic_part = dτdκ(state_variables)
-    # Use the (numerical) value of λ to check plasticity
-    if state_variables[21] > 0.0
-        Fep_val = elastic_part - (dτdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables))*dyΦdτfunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) - dτdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_κ(state_variables))
-    else
-        Fep_val = elastic_part
-    end
-    return Fep_val
-end
-
-
-function Kepfunc(state_variables)
-    elastic_part = dμdγ(state_variables) + dμdφ(state_variables)*dφedotdεvedot(state_variables)*transpose(dεvedotdγedot(state_variables))
-    # Use the (numerical) value of λ to check plasticity
-    if state_variables[21] > 0.0
-        Kep_val = elastic_part - ((dμdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dμdγ(state_variables))*dyΦdτfunc(state_variables) + dμdκ(state_variables)*dyΦdμfunc(state_variables) - dμdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_γ(state_variables))
-    else
-        Kep_val = elastic_part
-    end
-    return Kep_val
-end
-
-
-function Mepfunc(state_variables)
-    elastic_part = dμdκ(state_variables)
-    # Use the (numerical) value of λ to check plasticity
-    if state_variables[21] > 0.0
-        Mep_val = elastic_part - ((dμdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dμdγ(state_variables))*dyΦdτfunc(state_variables) + dμdκ(state_variables)*dyΦdμfunc(state_variables) - dμdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_κ(state_variables))
-    else
-        Mep_val = elastic_part
-    end
-    return Mep_val
-end
-
-
-# Use the above functions to write the function that returns the elastoplastic tangent stiffness
-function dsdefunc!(dsdeGP_t, state_variables)
-    dsdeGP_t[1:9, 1:9] = Eepfunc(state_variables)
-    dsdeGP_t[1:9, 10:18] = Fepfunc(state_variables)
-    dsdeGP_t[10:18, 1:9] = Kepfunc(state_variables)
-    dsdeGP_t[10:18, 10:18] = Mepfunc(state_variables)
 end
 
 
@@ -729,16 +390,22 @@ function consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variab
         if kinetic_local[46] < 0.0
             return kinetic_local[6:23]
         else
+            println("entering the implicit return map while calculating the consistent elastoplastic tangent operator")
+            println("new_state_local before entering the implicit return map: ", new_state_local)
             # Plastic solution with implicit return map
             plastic_solution = implicit_return_map(new_state_local, dΨ_local, kinetic_local, x, Δt)
             # Check success of solution
             if SciMLBase.successful_retcode(plastic_solution)
+                println("retcode returned positve while calculating the consistent elastoplastic tangent operator")
                 new_state_local = plastic_solution.u
                 # Update gradient and kinetic variables with converged solution
                 dΨ!(dΨ_local, new_state_local)
                 new_kinetic_variables!(kinetic_local, dΨ_local, new_state_local)
                 return kinetic_local[6:23]
             else
+                println("failed retcode while calculating the consistent elastoplastic tangent operator")
+                println("plastic_solution.retcode: ", plastic_solution.retcode)
+                println("plastic_solution.u: ", plastic_solution.u)
                 return fill(convert(eltype(x), Inf), 18)
             end
         end
@@ -765,6 +432,8 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     trial_state_variables = svarsGP_t[43:63]
     dΨ_val = svarsGP_t[64:84]
     kinetic_variables = svarsGP_t[85:151]
+    println("current_state_variables: ", current_state_variables)
+    readline()
     # Update the various quantities of interest with respect to the current variables to ensure that they start at the right values
     dΨ!(dΨ_val, current_state_variables)
     new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)

@@ -45,9 +45,8 @@ class Cosserat1DFEformulation(FEformulation):
         """
         Set desired element
         """
-        self.degree = 1
-        element1 = VectorElement("Lagrange", cell, degree=self.degree, dim=2)
-        element2 = FiniteElement("Lagrange", cell, degree=self.degree)
+        element1 = VectorElement("Lagrange", cell, degree=1, dim=2)
+        element2 = FiniteElement("Lagrange", cell, degree=1)
         element = MixedElement([element1, element2])
         return element
 
@@ -68,7 +67,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         self.genprops = General_FEproblem_properties()
         # Number of state variables
-        self.genprops.p_nsvars = 151
+        self.genprops.p_nsvars = 187
     
     def create_mesh(self):
         """
@@ -146,7 +145,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         
         # Modify the stresses (for Paraview plotting purposes), noting that tension is positive
         tmp = np.zeros(4)
-        tmp[1 - 1] = -13833.0*3*0.005
+        tmp[1 - 1] = -104.136553125
         self.feobj.sigma2.interpolate(Constant(tmp))
         # Modify the generalised displacements (for Paraview)
         tmp = np.zeros(3)
@@ -157,25 +156,25 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        u_t = 0.5
+        u_t = -1*0.025
         bcs = []
         if self.problem_step == 0:
             bcs = [
                 [1, [0, [0, 0], 0.]],
                 [1, [0, [0, 1], 0.]],
-                [1, [1, [1], 0.]],
-                [2, [0, [0, 0], 0.]],
+                [1, [0, [1], 0.]],
+                [2, [3, [0, 0], -104.136553125]],
                 [2, [0, [0, 1], 0]],
-                [2, [1, [1], 0.]],
+                [2, [0, [1], 0.]],
                 ]
         elif self.problem_step >= 1:
             bcs = [
                 [1, [0, [0, 0], 0.]],
                 [1, [0, [0, 1], 0.]],
-                [1, [1, [1], 0.]],
-                [2, [2, [0, 0], 0.]],
+                [1, [0, [1], 0.]],
+                [2, [3, [0, 0], -104.136553125]],
                 [2, [0, [0, 1], u_t]],
-                [2, [1, [1], 0.]], 
+                [2, [0, [1], 0.]], 
                 ]
         return bcs
 
@@ -224,7 +223,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         h3 = 6/5.  # Third 3D Cosserat kinematic model parameter
         h4 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
         n_ε = 0.0  # Index of nonlinearity in the volumetric elastic strains
-        n_φ = 0.0  # Index of nonlinearity in the solid fraction
+        n_φ = 1.0  # Index of nonlinearity in the solid fraction
         L_bar = 0.00001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
         Gc_bar = G_bar/((h1 - h2))  # First Cosserat shear stiffness (MPa)
         H_bar = 3*G_bar/(2*(h3 + h4)) # Second Cosserat shear stiffness (MPa)
@@ -257,7 +256,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, reference_data_path):
-        saveto = reference_data_path + "Cosserat_1D_Drucker-Prager_test_step_0" + "_App_1" + ".xdmf"
+        saveto = reference_data_path + "Cosserat_1D_NonlinearBreakage_1GP_test_step_0.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
         self.feobj.symbolic_bcs = sorted(self.bcs, key=itemgetter(1))
@@ -267,13 +266,13 @@ class Cosserat1DFEproblem(UserFEproblem):
         print("shearing")
         self.problem_step = 1
         scale_t = self.scale_t
-        self.slv.nincmax = 100
-        self.slv.dtmax = 0.1*scale_t
+        self.slv.nincmax = 1000
+        self.slv.dtmax = 0.05*scale_t
         self.slv.dt = self.slv.dtmax
         self.slv.tmax = self.slv.tmax + 1
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key = itemgetter(1))
         self.feobj.initBCs()
-        saveto = reference_data_path + "Cosserat_1D_Drucker-Prager_test_step_1_App_1.xmf"
+        saveto = reference_data_path + "Cosserat_1D_NonlinearBreakage_1GP_test_step_1.xdmf"
         converged = self.solve(saveto, summary=True)
         return converged
 

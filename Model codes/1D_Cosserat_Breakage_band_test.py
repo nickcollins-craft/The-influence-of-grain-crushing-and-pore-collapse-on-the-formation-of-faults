@@ -256,7 +256,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, reference_data_path):
-        saveto = reference_data_path + "Cosserat_1D_NonlinearBreakageBand_test_step_0" + "_App_1" + ".xdmf"
+        saveto = reference_data_path + "Cosserat_1D_NonlinearBreakage_Band_test_step_0.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
         self.feobj.symbolic_bcs = sorted(self.bcs, key=itemgetter(1))
@@ -272,7 +272,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.tmax = self.slv.tmax + 1
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key = itemgetter(1))
         self.feobj.initBCs()
-        saveto = reference_data_path + "Cosserat_1D_NonlinearBreakageBand_test_step_1_App_1.xmf"
+        saveto = reference_data_path + "Cosserat_1D_NonlinearBreakage_Band_test_step_1.xdmf"
         converged = self.solve(saveto, summary=True)
         return converged
 
