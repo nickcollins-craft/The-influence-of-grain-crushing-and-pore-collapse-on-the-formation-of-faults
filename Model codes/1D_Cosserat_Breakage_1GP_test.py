@@ -156,7 +156,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        u_t = -1*0.025
+        u_t = -1*0.25
         bcs = []
         if self.problem_step == 0:
             bcs = [

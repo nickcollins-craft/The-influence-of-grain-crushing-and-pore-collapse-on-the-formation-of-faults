@@ -328,13 +328,75 @@ By differentiating the stress and couple-stress with respect to time, using \eqr
 	\end{bmatrix},
 	\label{eq:incremental_constitutive_partial_tensors}
 \end{equation}
-where
+where the continuum incremental elastoplastic stiffness matrices are given by
 \begin{align}
 	E^{ep}_{ijkl}&=\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\tau_{ij}}{\partial \phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\left(\left[\frac{\partial\tau_{ij}}{\partial \phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\frac{\partial\dot{\phi}^{p}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\dot{\varepsilon}_{v}^{p}}{\partial\dot{\gamma}_{kl}^{p}}\right)+\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}\right]\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{kl}}+\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}-\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)\lambda_{kl}^{\gamma},\label{eq:Eep}\\
 	F^{ep}_{ijkl}&=\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}-\left(\left[\frac{\partial\tau_{ij}}{\partial \phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\frac{\partial\dot{\phi}^{p}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\dot{\varepsilon}_{v}^{p}}{\partial\dot{\gamma}_{kl}^{p}}\right)+\frac{\partial\tau_{ij}}{\partial\gamma_{kl}^{e}}\right]\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{kl}}+\frac{\partial\tau_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}-\frac{\partial\tau_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)\lambda_{kl}^{\kappa},\label{eq:Fep}\\
 	K^{ep}_{ijkl}&=\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial \phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\left(\left[\frac{\partial\mu_{ij}}{\partial \phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\frac{\partial\dot{\phi}^{p}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\dot{\varepsilon}_{v}^{p}}{\partial\dot{\gamma}_{kl}^{p}}\right)+\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}\right]\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{kl}}+\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}-\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)\lambda^{\gamma}_{kl},\label{eq:Kep}\\
 	M^{ep}_{ijkl}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}-\left(\left[\frac{\partial\mu_{ij}}{\partial \phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\frac{\partial\dot{\phi}^{p}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\dot{\varepsilon}_{v}^{p}}{\partial\dot{\gamma}_{kl}^{p}}\right)+\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}\right]\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{kl}}+\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}-\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)\lambda^{\kappa}_{kl}.\label{eq:Mep}
 \end{align}
+\section{Linear stability analysis}\label{sec:linear_stability_analysis}
+In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as
+\begin{align}
+	u_{i}(x_{j}, t)&=u_{i}^{0}(x_{j}, t)+\tilde{u}_{i}(x_{j}, t), \label{eq:u_perturbation}\\
+	\omega^{c}_{i}(x_{j}, t)&={\omega^{c}}^{0}_{i}(x_{j}, t)+\tilde{\omega}^{c}_{i}(x_{j}, t), \label{eq:omega_perturbation}
+\end{align}
+where the 0 superscript indicates the homogeneous solution and tilde the perturbation of the fields. In order to linearise the system, we assume that the perturbations follow the incremental constitutive relationship in \eqref{eq:incremental_constitutive_partial_tensors}.\\\\
+Recalling \eqref{eq:momentum_balance_and_boundary_conditions}, the momentum balance equations of the Cosserat continuum are given by
+\begin{align}
+	\tau_{ij,j}-f_{i}-\rho\ddot{u}_{i}=0,\label{eq:linear_momentum_balance}\\
+	\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-b_{i}-I\ddot{\omega}_{i}=0\label{eq:angular_momentum_balance},
+\end{align}
+where $\rho$ is the mass density and $I$ is the rotational moment of inertia of the RVE, which we have assumed is isotropic. As we assume the density of the grains remains constant, but the solid fraction of the RVE can change, the expression for the density is
+\begin{equation}
+	\rho=\phi\rho_{s},\label{eq:rho_expression}
+\end{equation}
+where $\rho_{s}$ is the mass density of the grains \citep{Vardoulakis1995}. We apply this expression for the density of the RVE to the expression for $I$ that was derived via an inertial upscaling in \citet{Collins-Craft2020}, which we adopt (in the three dimensional case) here:
+\begin{equation}
+	I=\frac{\pi}{60}\phi(1-\theta_{I}B)\rho_{s}{d_{\textrm{Max}}}^{5}.\label{eq:I_def}
+\end{equation}
+The governing equations \eqref{eq:linear_momentum_balance} and \eqref{eq:angular_momentum_balance} are satisfied by the full kinematic fields, as well as the homogeneous solution. Thus, by subtraction they must also be satisfied by the perturbation terms. We assume the body forces do not experience any perturbation and so do not appear in the perturbative part of the balance equations. \notencc{Is this a reasonable thing to say to remove these from consideration in the below equations?} Hence, we may insert the incremental constitutive relationships \eqref{eq:incremental_constitutive_partial_tensors} and the definitions of the strain and curvature rates \eqref{eq:compact_strain_rate} and \eqref{eq:compact_curvature_rate} into \eqref{eq:linear_momentum_balance} and \eqref{eq:angular_momentum_balance} to obtain
+\begin{align}
+	E_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+F_{ijkl}^{ep}\tilde{\omega}^{c}_{k,lj}-\rho\ddot{\tilde{u}}_{i}&=0,\label{eq:unsolved_momentum}\\ 
+	K_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+M_{ijkl}^{ep}\tilde{\omega}^{c}_{k, lj}-\epsilon_{ijk}\left(E_{jklo}^{ep}\left(\tilde{u}_{l,o}+\epsilon_{lor}\tilde{\omega}^{c}_{r}\right)+F_{jklo}^{ep}\tilde{\omega}^{c}_{l,o}\right)-I_{ij}\ddot{\tilde{\omega}}^{c}_{j}&=0. \label{eq:unsolved_rotation_momentum}
+\end{align}
+This results in a set of 6 equations with 6 unknowns, $\tilde{u}_{j}$ and $\tilde{\omega}^{c}_{j}$, that admits solutions of the form:
+\begin{align}
+	U_{i}^{\star}(x_{j},t)&=\bar{U}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda} x_{j}n_{j}}, \label{eq:solution_u_time_space}\\
+	\Omega_{i}^{\star}(x_{j},t)&=\bar{\Omega}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda}x_{j}n_{j}}, \label{eq:solution_omega_time_space}
+\end{align}
+where $\bar{U}_{i}$ and $\bar{\Omega}_{i}$ are the components of the vectors of coefficients, $\beta$ is the (potentially complex-valued) Lyapunov exponent, $\rm{i}^{2}=-1$ defines the imaginary unit, $\Lambda$ is the perturbation wavelength, $n_{j}$ the components of the polarisation vector and $U_{i}^{\star}(x_{j},t)$ and $\Omega_{i}^{\star}(x_{j},t)$ are the components of the vectors that contain the unknown perturbation fields.\\\\
+We may insert \eqref{eq:solution_u_time_space} and \eqref{eq:solution_omega_time_space} into \eqref{eq:unsolved_momentum} and \eqref{eq:unsolved_rotation_momentum} to obtain two sets of equations that may be re-written in terms of a matrix acting on the coefficient vectors $\bar{U}_{i}$ and $\bar{\Omega}_{i}$. The existence of non-trivial solutions implies that the matrix is singular. If $\Re(\beta)<0$, the homogeneous system is stable as the perturbation dissipates with time. If $\Re(\beta)>0$, the perturbation grows in time and localisation takes place. Hence, a bifurcation from the unstable homogeneous system to a stable perturbation-dominated system occurs. If $\Re(\beta)>0$ and $\Im(\beta)\neq0$, travelling instabilities may appear (see \citet{Stathas2023}). If $\Re(\beta)=0$, we cannot draw any conclusions.\\\\
+Given a particular set of state variables describing the system, we search over a range of wavelengths $\Lambda$ and orientations $n_{j}$ to find the largest value of real positive $\beta$, corresponding to the fastest growing perturbation. The wavelength at which this occurs is denoted $\Lambda_{\textrm{Max}}$, which we interpret as twice the width of the shear band. As the polynomial in $\beta$ results in terms only in powers divisible by two ($\beta^{12},\beta^{10},\dots$), we simplify the problem slightly by substituting $\bar{\beta}=\beta^{2}$ into the polynomial. This has the benefit of substantially stabilising the numerical root-finding scheme that we use. Then, we have a polynomial in $\bar{\beta}$ we denote $\textrm{P}(\bar{\beta},\Lambda,n_{j})$ where $\Lambda$ and $n_{j}$ are parameters. Denoting by $\textrm{roots}(\textrm{P}(\bar{\beta},\Lambda,n_{j}))$ the set of (possibly complex) roots of the polynomial, we are able to write a formal optimisation problem:
+\begin{equation}
+	\label{eq:LSA_optimisation_problem_general}
+	\begin{aligned}
+		& \underset{\Lambda,n_{j}}{\textrm{maximise}} & \Re(\textrm{roots}(\textrm{P}(\bar{\beta},\Lambda,n_{j}))),\\
+		& \textrm{subject to} & \Lambda_{\textrm{min}}\leq\Lambda\leq\Lambda_{\textrm{Max}},\\
+		& & {n_{1}}^{2}+{n_{2}}^{2}+{n_{3}}^{2}=1,\\
+		& & 0\leq n_{1},n_{2},n_{3}\leq1,
+	\end{aligned}
+\end{equation}
+where $\Lambda_{\textrm{min}}$ and $\Lambda_{\textrm{Max}}$ are respectively the minimum and maximum allowable wavelength to search for. In the case where we have no variation in the $n_{3}$ direction, we can further simplify the problem to
+\begin{equation}
+	\label{eq:LSA_optimisation_problem_no_n3}
+	\begin{aligned}
+		& \underset{\Lambda,n_{j}}{\textrm{maximise}} & \Re(\textrm{roots}(\textrm{P}(\bar{\beta},\Lambda,n_{j}))),\\
+		& \textrm{subject to} & \Lambda_{\textrm{min}}\leq\Lambda\leq\Lambda_{\textrm{Max}},\\
+		& & n_{2}=\sqrt{1-{n_{1}}^{2}},\\
+		& & 0\leq n_{1}\leq1.
+	\end{aligned}
+\end{equation}
+In the simplest case of a purely horizontal band, we set $n_{1}=1$ and have a problem purely in $\Lambda$:
+\begin{equation}
+	\label{eq:LSA_optimisation_problem_horizontal}
+	\begin{aligned}
+		& \underset{\Lambda}{\textrm{maximise}} & \Re(\textrm{roots}(\textrm{P}(\bar{\beta},\Lambda))),\\
+		& \textrm{subject to} & \Lambda_{\textrm{min}}\leq\Lambda\leq\Lambda_{\textrm{Max}}.
+	\end{aligned}
+\end{equation}
+\notencc{Remains to be seen if we need all three of these} Numerically, we perform the optimisation using the NLopt software package \citep{NLopt} \textit{via} its implementation in the Julia programming language \citep{Bezanson2017}, in particular using the gradient-free Nelder--Mead algorithm \citep{Nelder1965}\notencc{This may change, in particular I may end up autodiffing these, but for the time being this works sufficiently}, other than in the case of the general problem (where we do not presuppose any simplifications on the orientation of the shear band), in which case we use the COBYLA algorithm \citep{Powell1994,Powell1998} \notencc{Again, subject to change, also I haven't actually used the fully general code for any of the simulations I did (which may be wrong, depending on your feedback)} (which is also gradient-free) to enforce the constraint that ${n_{1}}^{2}+{n_{2}}^{2}+{n_{3}}^{2}=1$. We allow the algorithm to make 25 iterations, to have a tolerance in the objective function of $1\times10^{-11}$ and a tolerance in the optimisation variables of $1\times10^{-5}$. \notencc{I'm not sure that these two tolerances can be jointly satisfied (i.e. it may just take the looser one), I will investigate} For given values of $\Lambda$ and $n_{j}$ provided by the optimisation solver, the roots are determined by PolynomialRoots.jl which implements the root-finding algorithm developed by \citet{Skowron2012}. The largest real part of the set of roots returned by this package is returned to the optimiser as the value of the objective function to maximise.\\\\
+Finally, we emphasise that this analysis is only strictly valid up to and including the moment of localisation, as we are assuming a bifurcation from a homogeneous state, and once the shear band appears this is no longer the case. However, the results can be taken as indicative of the expected future behaviour of the system, as the shear band system is still relatively close to the homogeneous system in the state-space.
 \section{Numerical method}\label{sec:numerical_method}
 While the plastic multiplier is in-principle calculable analytically (and indeed we ultimately do so to calculate the terms in \eqref{eq:Eep},\eqref{eq:Fep},\eqref{eq:Kep},\eqref{eq:Mep}), in practice it is quite onerous, and doing so renders implicit numerical methods unworkably slow. In the event that some entries are under stress control, the model must strictly be solved implicitly as explicit methods will fail to respect the stress rate conditions. We thus make use of a predictor-corrector method, where the value of $\lambda$ is determined numerically to be that which best satisfies a root-finding problem.\\\\
 We start by considering a time interval $t\in[t^{0},t^{\textrm{Max}}]$, which we discretise by the sequence $\{t^{\sf{0}},t^{\sf{1}},t^{\sf{2}},\dots,t^{\sf{k}},t^{\sf{k+1}},\dots,t^{\sf{Max}}\}$, where the the terms are indexed by $\sf{k}$ and the difference between subsequent terms of the sequence is given by $(\Delta t)^{\sf{k+1}}$. Then, we can discretise the underlying translational and rotational velocities by $\dot{u}^{\sf{k}}\approx\dot{u}(t^{\sf{k}})$ and ${\dot{\omega}^{c}}^{\sf{k}}\approx\dot{\omega}^{c}(t^{\sf{k}})$. The discretisation of all the other terms follows straightforwardly. We apply an implicit Euler time-stepping scheme, that is
@@ -368,7 +430,7 @@ In the event that $y^{\sf{trial}}\geq0$, plastic correction is applied by means 
 	\end{bmatrix},
 \end{equation}
 where the $\varepsilon_{v}$ subscript indicates the volumetric part of the plastic strain rate flow rule. To solve this system we use a Newton--Raphson root finding method (we use the one implemented in the package NonlinearSolve.jl \citep{Pal2024} of the Julia programming language \citep{Bezanson2017}, with gradients calculated using forward-mode automatic differentiation through the package ForwardDiff.jl \citep{Revels2016}). In the event that the solver indicates successful convergence, the state variables are updated to the values of the internal iterates that converged \textit{i.e.} $\{B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{ij}^{e}}^{\sf{k+1}},{\kappa_{ij}^{e}}^{\sf{k+1}},\lambda^{\sf{k+1}}\}=\{B^{(\sf{n+1})},\phi^{(\sf{n+1})},{\gamma_{ij}^{e}}^{(\sf{n+1})},{\kappa_{ij}^{e}}^{(\sf{n+1})},\lambda^{(\sf{n+1})}\}$.\\\\
-The plastic corrector resembles the closest-point projection algorithm, however as Breakage Mechanics models --- in common with Damage Mechanics models --- do not generally possess the requisite convexity, we do not have guarantees of convergence to a unique solution. In practice the method is known to work for Damage Mechanics, albeit with a degradation in performance as damage (or breakage in our case) increases, which can be mitigated with better initial guesses (smaller time steps in our case), augmenting the Newton--Raphson method with line search or using a ``projected stress'' method \citep{DeSouzaNeto1994,DeSouzaNeto2008}. For our single element simulations in \secref{sec:results} we find that constant time steps are perfectly adequate\notencc{To be confirmed}, but for our finite element simulations in \secref{sec:constant_volume_shearing} and \secref{sec:constant_confining_stress_shearing} we allow adaptive time-stepping where required to ensure convergence. Typically, the system requires small time steps during localisation as the solution is non-unique\notencc{Verify this once I have some simulations, but this is how it was for the published model}.
+The plastic corrector resembles the closest-point projection algorithm, however as Breakage Mechanics models --- in common with Damage Mechanics models --- do not generally possess the requisite convexity, we do not have guarantees of convergence to a unique solution. In practice the method is known to work for Damage Mechanics, albeit with a degradation in performance as damage (or breakage in our case) increases, which can be mitigated with better initial guesses (smaller time steps in our case), augmenting the Newton--Raphson method with line search or using a ``projected stress'' method \citep{DeSouzaNeto1994,DeSouzaNeto2008}. For our single element simulations in \secref{sec:results} we find that constant time steps are perfectly adequate\notencc{To be confirmed}, but for our finite element simulations in \secref{sec:constant_volume_shearing} and \secref{sec:constant_confining_stress_shearing} we allow adaptive time-stepping where required to ensure convergence. Typically, the system requires small time steps during localisation as the solution is non-unique\notencc{Verify this once I have some simulations, but this is how it was for the published model if I recall correctly}.
 \subsection{Partially strain-driven}\label{sec:partially_strain_driven_algorithm}
 In this case, some of the elements of ${\dot{\gamma}_{ij}}^{\sf{k+1}}$ and ${\dot{\kappa}_{ij}}^{\sf{k+1}}$ are known and some are unknown, and the corresponding elements of ${\dot{\tau}_{ij}}^{\sf{k+1}}$ and ${\dot{\mu}_{ij}}^{\sf{k+1}}$ are unknown or known, respectively. For simplicity, we will refer to the entries with known strain- or curvature-rates as strain-controlled, and those with known stress- or couple-stress-rates as stress-controlled. We once again make the assumption that the step is elastic ($\lambda^{\sf{trial}}=0$, $B^{\sf{trial}}=B^{\sf{k}}$) and accumulate the strain and curvature rates to the elastic strains and curvatures. For the entries that are stress-controlled, and hence where the corresponding ${\dot{\gamma}_{ij}}^{\sf{k+1}}$ or ${\dot{\kappa}_{ij}}^{\sf{k+1}}$ entries are unknown, we use the values of the rate entries at $t^{\sf{k}}$ as an initial guess. Then, we obtain the trial value of $\phi$ and the unknown elastic strains and curvatures by solving the system of equations
 \begin{equation}
@@ -386,7 +448,7 @@ In this case, some of the elements of ${\dot{\gamma}_{ij}}^{\sf{k+1}}$ and ${\do
 		\end{cases}
 	\end{bmatrix},\label{eq:stress_control_trial_state}
 \end{equation}
-where the $(\sf{n+1})$ superscript once again represents the internal iteration, the $\textsf{stress-controlled}$ label indicates that the discrete stress rate balance is only evaluated for the stress-controlled entries, and the system of equations is solved via the Newton--Raphson root finding method in NonlinearSolve.jl. Only the value of $\phi$ and the unknown entries of $\gamma_{ij}^{e}$ and $\kappa_{ij}^{e}$ are varied by the solver, with the entries subject to known strain and curvature rates treated as fixed parameters of the problem. If the solver successfully converges, the trial state variables are updated to the values of the internal iterates that converged \textit{i.e.} $\{B^{\sf{trial}},\phi^{\sf{trial}},{\gamma_{ij}^{e}}^{\sf{trial}},{\kappa_{ij}^{e}}^{\sf{trial}},\lambda^{\sf{trial}}\}=\{B^{\sf{k}},\phi^{(\sf{n+1})},{\gamma_{ij}^{e}}^{(\sf{n+1})},{\kappa_{ij}^{e}}^{(\sf{n+1})},0\}$. Then, $y^{\sf{trial}}$ is evaluated, and if it is less than zero, the trial values are accepted as the values at $t^{\sf{k+1}}$ and we set $\{B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{ij}^{e}}^{\sf{k+1}},{\kappa_{ij}^{e}}^{\sf{k+1}},\lambda^{\sf{k+1}}\}=\{B^{\sf{k}},\phi^{\sf{trial}},{\gamma_{ij}^{e}}^{\sf{trial}},{\kappa_{ij}^{e}}^{\sf{trial}},0\}$. These values are used to back-calculate the strain and curvature rates for the entries in which those quantities are unknown, and then the system advances to the next time step.\\\\
+where the $(\sf{n+1})$ superscript once again represents the internal iteration, the $\textsf{stress-controlled}$ label indicates that the discrete stress rate balance is only evaluated for the stress-controlled entries. The system of equations is solved \textit{via} formulation as an optimisation method. We take the ($L^{2}$) norm of the residual, and minimise it using NLopt \citep{NLopt} with the Nelder--Mead algorithm \citep{Nelder1965}\notencc{Once again subject to potential autodiffing}. Only the value of $\phi$ and the unknown entries of $\gamma_{ij}^{e}$ and $\kappa_{ij}^{e}$ are varied by the solver, with the entries subject to known strain and curvature rates treated as fixed parameters of the problem. If the solver successfully converges, the trial state variables are updated to the values of the internal iterates that converged \textit{i.e.} $\{B^{\sf{trial}},\phi^{\sf{trial}},{\gamma_{ij}^{e}}^{\sf{trial}},{\kappa_{ij}^{e}}^{\sf{trial}},\lambda^{\sf{trial}}\}=\{B^{\sf{k}},\phi^{(\sf{n+1})},{\gamma_{ij}^{e}}^{(\sf{n+1})},{\kappa_{ij}^{e}}^{(\sf{n+1})},0\}$. Then, $y^{\sf{trial}}$ is evaluated, and if it is less than zero, the trial values are accepted as the values at $t^{\sf{k+1}}$ and we set $\{B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{ij}^{e}}^{\sf{k+1}},{\kappa_{ij}^{e}}^{\sf{k+1}},\lambda^{\sf{k+1}}\}=\{B^{\sf{k}},\phi^{\sf{trial}},{\gamma_{ij}^{e}}^{\sf{trial}},{\kappa_{ij}^{e}}^{\sf{trial}},0\}$. These values are used to back-calculate the strain and curvature rates for the entries in which those quantities are unknown, and then the system advances to the next time step.\\\\
 In the event that $y^{\sf{trial}}\geq0$, plastic correction must once again be applied, this time using a modified return-mapping algorithm similar to that typically used in  plane-stress plasticity. In this case, the total strain cannot be held constant within the correction step, as this quantity may need to be varied in order to allow the solver to respect the stress-controlled conditions. This results in the elastic part of the solid fraction rate needing to be taken into account during the plastic correction, producing a somewhat more complicated expression. We once again denote the internal iterations of the correction step with the $(\sf{n+1})$ superscript, and we set the initial internal iterate of the augmented state variables $\{B^{(1)},\phi^{(1)},{\gamma_{ij}^{e}}^{(1)},{\kappa{ij}^{e}}^{(1)},\lambda^{(1)}\}$ to $\{B^{\sf{trial}},\phi^{\sf{trial}},{\gamma_{ij}^{e}}^{\sf{trial}},{\kappa{ij}^{e}}^{\sf{trial}},1\}$. Then, the system of equations to be solved is
 \begin{equation}
 	\label{eq:pure_implicit_return_mapping_stress_control}
@@ -437,98 +499,19 @@ $[48] = \frac{\partial y_{\Phi}}{\partial E_{B}}$\\
 $[49:57] = \frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}$\\
 $[58:66] = \frac{\partial y_{\Phi}}{\partial\mu_{ij}}$\\
 $[67] = \varepsilon_{v}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)$
-\subsection{Consistent elastoplastic tangent operator}
-\notencc{I have sent a message to Ioannis asking if I need this for Numerical Geolab, thus far no response. Reading of de Souza Neto book, unclear if I have fully understood, proceeding regardless} For our finite element implementation, we require the consistent elastoplastic tangent operator that will be assembled to create the global stiffness matrix that is in turn used to satisfy global equilibrium of the system. As the (Lagrangian) finite element implementation is displacement-based, the solver varies the nodal displacements and as a consequence the strains at each Gauss point are imposed. Hence, the consistent elastoplastic operator is obtained from the fully strain-driven return-mapping scheme described in \secref{sec:fully_strain_driven_algorithm}, and an increment of the total strain $\dif\gamma_{kl}$ is equivalent to an increment of the trial elastic strain $\dif{\gamma_{kl}^{e}}^{\sf{trial}}$.\\\\
-For convenience we will label $\frac{\partial y_{\Phi}}{\partial E_{B}}$ as $H_{B}$, $\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}$ as $H_{\phi}$, $\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}$ as $N_{\gamma}$ and $\frac{\partial y_{\Phi}}{\partial\mu_{ij}}$ as $N_{\kappa}$. We start by re-arranging \eqref{eq:pure_implicit_return_mapping} in terms of the trial state variables:
+\subsection{Consistent elastoplastic tangent operator}\label{sec:consistent_elastoplastic_tangent_operator}
+For our finite element implementation, we require the consistent elastoplastic tangent operator that will be assembled to create the global stiffness matrix that is in turn used to satisfy global equilibrium of the system. As the (Lagrangian) finite element implementation is displacement-based, the solver varies the nodal displacements and as a consequence the strains at each Gauss point are imposed. Hence, the consistent elastoplastic operator is obtained from the fully strain-driven return-mapping scheme described in \secref{sec:fully_strain_driven_algorithm}.\\\\
+To obtain the consistent operator, we first define the incremental (generalised) stress update function using the compact notation $\bar{\sigma}^{\sf{k+1}}$ where $\sigma$ includes both the true stresses $\tau_{ij}^{\sf{k+1}}$ and the couple stresses $\mu_{ij}^{\sf{k+1}}$, and consider the (generalised) strains $\varepsilon^{\sf{k+1}}$ which includes the strains $\gamma_{ij}^{\sf{k+1}}$ and the curvatures $\kappa_{ij}^{\sf{k+1}}$. Here, $\sigma$ and $\varepsilon$ are distinct from the Cauchy stresses and strains. Then, we can define the incremental stress update function as
 \begin{equation}
-	\label{eq:return_mapping_with_trials_as_RHS}
-	\begin{bmatrix}
-		B-(\Delta t)\lambda H_{B}\\
-		\phi-(\Delta t)\lambda\phi\chi H_{\phi}\\
-		{\gamma_{ij}^{e}}+(\Delta t)\lambda N_{\gamma}\\
-		{\kappa_{ij}^{e}}+(\Delta t)\lambda N_{\kappa}\\
-		y
-	\end{bmatrix}=\begin{bmatrix}
-		B^{\sf{trial}}\\
-		\phi^{\sf{trial}}\\
-		{\gamma_{ij}^{e}}^{\sf{trial}}\\
-		{\kappa_{ij}^{e}}^{\sf{trial}}\\
-		0\\
-	\end{bmatrix},
+	\label{eq:incremental_stress_update_function}
+	\bar{\sigma}^{\sf{k+1}}=\bar{\sigma}(B^{\sf{k}},\phi^{\sf{k}},{\varepsilon^{e}}^{\sf{trial}}),
 \end{equation}
-where we have also dropped the internal iteration counter $\sf{n}$ and external iteration counter $\sf{k}$ for convenience. Now, we differentiate both sides by $\dif{\gamma_{ij}^{e}}^{\sf{trial}}$:
+where $\bar{\sigma}^{\sf{k+1}}$ is an implicit function that encapsulates the algorithmic process of applying the trial strains, checking the yield condition and either returning the generalised stresses directly in the case of elastic loading, or performing the return-mapping process \eqref{eq:pure_implicit_return_mapping} and returning the resulting generalised stresses in the case of plastic loading. Then, the consistent elastoplastic tangent operator is obtained by differentiation:
 \begin{equation}
-	\label{eq:return_mapping_after_differentiation_by_trial_strain}
-	\begin{bmatrix}
-		\frac{\partial B}{\partial\dif{\gamma_{ij}^{e}}^{\sf{trial}}}-(\Delta t)\lambda H_{B}\\
-		\phi-(\Delta t)\lambda\phi\chi H_{\phi}\\
-		{\gamma_{ij}^{e}}+(\Delta t)\lambda N_{\gamma}\\
-		{\kappa_{ij}^{e}}+(\Delta t)\lambda N_{\kappa}\\
-		y
-	\end{bmatrix}=\begin{bmatrix}
-		0\\
-		\phi^{\sf{trial}}\\
-		{\gamma_{ij}^{e}}^{\sf{trial}}\\
-		{\kappa_{ij}^{e}}^{\sf{trial}}\\
-		0\\
-\end{bmatrix},
+	\label{eq:consistent_elastoplastic_tangent_operator_definition}
+	\sf{D}^{ep}=\frac{\partial\bar{\sigma}^{k+1}}{\partial{\varepsilon^{e}}^{\sf{trial}}}.
 \end{equation}
-Now, we differentiate the system with respect to the increment of the trial elastic strain $\dif{\gamma_{kl}^{e}}^{\sf{trial}}$ and then multiply through by that same increment:
-\begin{equation}
-	\label{eq:return_mapping_differentiated_by_trial_strain_increment}
-	\begin{bmatrix}
-		\dif B^{(\sf{n+1})}-(\Delta t)^{\sf{k+1}}\left[\dif\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\sf{n+1})}+\lambda^{(\sf{n+1})}\dif\left(\frac{\partial y_{\Phi}}{\partial E_{B}}\right)^{(\sf{n+1})}\right]\\
-		\dif\phi^{(\sf{n+1})}-(\Delta t)^{\sf{k+1}}\left[\dif\lambda^{(\sf{n+1})}\phi^{(\sf{n+1})}\chi^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}+\lambda^{(\sf{n+1})}\dif\phi^{(\sf{n+1})}\chi^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}\right.\\
-		 \left.+\lambda^{(\sf{n+1})}\phi^{(\sf{n+1})}\dif\chi^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}+\lambda^{(\sf{n+1})}\phi^{(\sf{n+1})}\chi^{(\sf{n+1})}\dif\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}\right]\\
-		\dif{\gamma_{ij}^{e}}^{(\sf{n+1})}+(\Delta t)^{\sf{k+1}}\left[\dif\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)^{(\sf{n+1})}+\lambda^{(\sf{n+1})}\dif\left(\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{ij}}\right)^{(\sf{n+1})}\right]\\
-		{\kappa_{ij}^{e}}^{(\sf{n+1})}+(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\left(\frac{\partial y_{\Phi}}{\partial\mu_{ij}}\right)^{(\sf{n+1})}\\
-		y^{(\sf{n+1})}
-	\end{bmatrix}=\begin{bmatrix}
-		0\\
-		0\\
-		{\gamma_{ij}^{e}}^{\sf{trial}}\\
-		{\kappa_{ij}^{e}}^{\sf{trial}}\\
-		0\\
-	\end{bmatrix}.
-\end{equation}
-\notencc{Haven't finished the last three lines here!}
-\section{Linear stability analysis}\label{sec:linear_stability_analysis}
-\textcolor{blue}{I HAVEN'T TOUCHED ANYTHING BELOW HERE EITHER}\\\\
-In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as
-\begin{align}
-	u_{i}(x_{j}, t)&=u_{i}^{0}(x_{j}, t)+\tilde{u}_{i}(x_{j}, t), \label{eq:u_perturbation}\\
-	\omega^{c}_{i}(x_{j}, t)&={\omega^{c}}^{0}_{i}(x_{j}, t)+\tilde{\omega}^{c}_{i}(x_{j}, t), \label{eq:omega_perturbation}
-\end{align}
-where the 0 superscript indicates the homogeneous solution and tilde the perturbation of the fields. In order to linearise the system, we assume that the perturbations follow the incremental constitutive relationship in \eqref{eq:incremental_constitutive_partial_tensors}.\\\\
-Recalling \eqref{eq:momentum_balance_and_boundary_conditions}, the momentum balance equations of the Cosserat continuum are given by
-\notencc{Here downwards needs to be reworked in light of change to solid fraction etc, don't need to redefine terms.}
-\begin{align}
-	\tau_{ij,j}-f_{i}-\rho\ddot{u}_{i}=0,\label{eq:linear_momentum_balance}\\
-	\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}-b_{i}-I\ddot{\omega}_{i}=0\label{eq:angular_momentum_balance},
-\end{align}
-where $\rho$ is the mass density and $I$ is the rotational moment of inertia of the RVE, which we have assumed is isotropic. As we assume the density of the grains remains constant, but the solid fraction of the RVE can change, the expression for the density is
-\begin{equation}
-	\rho=(1-\phi)\rho_{s},\label{eq:rho_expression}
-\end{equation}
-where $\rho_{s}$ is the mass density of the grains \citep{Vardoulakis1995}. We apply this expression for the density of the RVE to the expression for $I$ that was derived via an inertial upscaling in \citet{Collins-Craft2020}, which we adopt (in the three dimensional case) here:
-\begin{equation}
-	I=\frac{\pi}{60}(1-\phi)(1-\theta_{I}B)\rho_{s}{d_{\textrm{Max}}}^{5}. \label{eq:I_def}
-\end{equation}
-The governing equations \eqref{eq:linear_momentum_balance} and \eqref{eq:angular_momentum_balance} are satisfied by the full kinematic fields, as well as the homogeneous solution. Thus, by subtraction they must also be satisfied by the perturbation terms. We assume the body forces do not experience any perturbation and so do not appear in the perturbative part of the balance equations. \notencc{Is this a reasonable thing to say to remove these from consideration in the below equations?} Hence, we may insert the incremental constitutive relationships \eqref{eq:incremental_constitutive_partial_tensors} and the definitions of the strain and curvature rates \eqref{eq:compact_strain_rate} and \eqref{eq:compact_curvature_rate} into \eqref{eq:linear_momentum_balance} and \eqref{eq:angular_momentum_balance} to obtain
-\begin{align}
-	E_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+F_{ijkl}^{ep}\tilde{\omega}^{c}_{k,lj}-\rho\ddot{\tilde{u}}_{i}&=0,\label{unsolved_momentum}\\ 
-	K_{ijkl}^{ep}\left(\tilde{u}_{k,lj}+\epsilon_{klo}\tilde{\omega}^{c}_{o,j}\right)+M_{ijkl}^{ep}\tilde{\omega}^{c}_{k, lj}-\epsilon_{ijk}\left(E_{jklo}^{ep}\left(\tilde{u}_{l,o}+\epsilon_{lor}\tilde{\omega}^{c}_{r}\right)+F_{jklo}^{ep}\tilde{\omega}^{c}_{l,o}\right)-I_{ij}\ddot{\tilde{\omega}}^{c}_{j}&=0. \label{unsolved_rotation_momentum}
-\end{align}
-This results in a set of 6 equations with 6 unknowns, $\tilde{u}_{j}$ and $\tilde{\omega}^{c}_{j}$, that admits solutions of the form:
-\begin{align}
-	U_{i}^{\star}(x_{j},t)&=\bar{U}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda} x_{j}n_{j}}, \label{solution_u_time_space}\\
-	\Omega_{i}^{\star}(x_{j},t)&=\bar{\Omega}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda}x_{j}n_{j}}, \label{solution_omega_time_space}
-\end{align}
-where $\bar{U}_{i}$ and $\bar{\Omega}_{i}$ are the components of the vectors of coefficients, $\beta$ is the (potentially complex-valued) Lyapunov exponent, $\rm{i}^{2}=-1$ defines the imaginary unit, $\Lambda$ is the perturbation wavelength, $n_{j}$ the components of the polarisation vector and $U_{i}^{\star}(x_{j},t)$ and $\Omega_{i}^{\star}(x_{j},t)$ are the components of the vectors that contain the unknown perturbation fields.\\\\
-We may insert \eqref{solution_u_time_space} and \eqref{solution_omega_time_space} into \eqref{unsolved_momentum} and \eqref{unsolved_rotation_momentum} to obtain two sets of equations that may be re-written in terms of a matrix acting on the coefficient vectors $\bar{U}_{i}$ and $\bar{\Omega}_{i}$. The existence of non-trivial solutions implies that the matrix is singular. If $\Re(\beta)<0$, the homogeneous system is stable as the perturbation dissipates with time. If $\Re(\beta)>0$, the perturbation grows in time and localisation takes place. Hence, a bifurcation from the unstable homogeneous system to a stable perturbation-dominated system occurs. If $\Re(\beta)>0$ and $\Im(\beta)\neq0$, travelling instabilities may appear (see \citet{Stathas2023}). If $\Re(\beta)=0$, we cannot draw any conclusions.\\\\
-Given a particular set of state variables describing the system, we search over a range of wavelengths $\Lambda$ and orientations $n_{j}$ to find the largest value of real positive $\beta$, corresponding to the fastest growing perturbation. The wavelength at which this occurs is denoted $\Lambda_{\textrm{Max}}$, which we interpret as twice the width of the shear band.\\\\
-\textcolor{blue}{INSERT FORMALISATION OF THE OPTIMISATION PROBLEM WE SOLVE HERE.}\\\\
-Numerically, we perform the optimisation using the NLopt software package \citep{NLopt} in the Julia programming language \citep{Bezanson2017}, in particular using the gradient-free Nelder--Mead algorithm \citep{Nelder1965}\notencc{This may change, in particular I may end up autodiffing these, but for the time being this works sufficiently}, other than in the case of the general problem (where we do not presuppose any simplifications on the orientation of the shear band), in which case we use the COBYLA algorithm \citep{Powell1994,Powell1998} \notencc{Again, subject to change, also I haven't actually used the fully general code for any of the simulations I did (which may be wrong, depending on your feedback)} (which is also gradient-free) to enforce the constraint that ${n_{1}}^{2}+{n_{2}}^{2}+{n_{3}}^{2}=1$. We allow the algorithm to make 25 iterations, to have a tolerance in the objective function of $1\times10^{-11}$ and a tolerance in the optimisation variables of $1\times10^{-5}$\notencc{I'm not sure that these two tolerances can be jointly satisfied (i.e. it may just take the looser one), I will investigate}\\\\
-Finally, we emphasise that this analysis is only strictly valid up to and including the moment of localisation, as we are assuming a bifurcation from a homogeneous state, and once the shear band appears this is no longer the case. However, the results can be taken as indicative of the expected future behaviour of the system, as the shear band system is still relatively close to the homogeneous system in the state-space.
+In the case where loading is purely elastic, the operator is equivalent to the continuum elastic stiffness matrices. In the case of plastic loading, the consistent operator differs slightly from the continuum incremental elastoplastic tenors given in \eqref{eq:incremental_constitutive_partial_tensors}, \eqref{eq:Eep}, \eqref{eq:Fep}, \eqref{eq:Kep} and \eqref{eq:Mep}, however as the step size $\Delta t\rightarrow0$, the consistent operator converges to the continuum value. The consistent operator is used as in combination with the Newton--Raphson method, it allows optimal convergence during the nonlinear solution of the global finite element balance equations \citep{DeSouzaNeto2008}.\\\\
+In our implementation of the operator, we once again obtain our desired expression using automatic differentiation \textit{via} ForwardDiff.jl \citep{Revels2016}. It should be noted that as the global finite element solver can pass increments of strain that are too large and cause the return-mapping process in \eqref{eq:pure_implicit_return_mapping} to fail, we implement a check within our implementation of $\bar{\sigma}^{\sf{k+1}}$ where if NonlinearSolve.jl returns an error code indicating it could not solve \eqref{eq:pure_implicit_return_mapping}, $\bar{\sigma}^{\sf{k+1}}$ returns the generalised stresses associated with the purely elastic trial state. As this results in an out-of-equilibrium system, the solver tries again with a different increment of strain.
 \printbibliography
 \end{document}

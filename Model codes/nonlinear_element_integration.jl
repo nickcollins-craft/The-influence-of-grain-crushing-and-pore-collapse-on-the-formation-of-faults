@@ -20,10 +20,6 @@ println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_frac = 
 B, φ, γ_e, κ_e, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector = initialise_system(0.0075, p_frac, 3, B_nought, φ_nought, load_type, γ_t_dot_applied)
 println("target strain = ", γ_t_dot_applied*tmax)
 
-"""OVERWRITE THE STATE VARIABLES WHILE DEBUGGING"""
-γ_e = [0.005; 0.; 0.0; 0.; 0.005; 0.0; 0.0; 0.0; 0.005]#[0.005; 0.01125000000000001; 0.0; 0.01125000000000001; 0.005; 0.0; 0.0; 0.0; 0.005]
-#Δε = h_step*γ_t_dot_applied
-
 
 function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector, B, φ, λ)
     # Declare storage vectors for the various quantities
@@ -105,9 +101,6 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
     Fep_vals[:, :, 1] = Fepfunc(current_state_variables)
     Kep_vals[:, :, 1] = Kepfunc(current_state_variables)
     Mep_vals[:, :, 1] = Mepfunc(current_state_variables)
-    println("current_state_variables = ", current_state_variables)
-    println("τ_vals = ", τ_vals[:, 1])
-    readline()
 
     # Now iterate through the time steps
     for time_step in ProgressBar(1:n_timesteps)
@@ -219,12 +212,12 @@ println("Bres[end] = ", Bres[end])
 println("γtotres[end] = ", γtotres[:, :, end])
 
 # Now save them
-#=save(integration_save_filename, Dict("τres"=>τres, "μres"=>μres, "γeres"=>γeres, "εveres"=>εveres, "κeres"=>κeres, "yres"=>yres, 
+save(integration_save_filename, Dict("τres"=>τres, "μres"=>μres, "γeres"=>γeres, "εveres"=>εveres, "κeres"=>κeres, "yres"=>yres, 
 "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres, "γpres"=>γpres, "γtotres"=>γtotres, 
 "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "κpres"=>κpres, "κtotres"=>κtotres, 
 "pres"=>pres, "qres"=>qres, "Bres"=>Bres, "Bdotres"=>Bdotres, "φres"=>φres, "χres"=>χres, 
 "Fres"=>Fres, "EBres"=>EBres, "ωres"=>ωres, "φdotres"=>φdotres, "λres"=>λres, "ρres"=>ρres, "Ires"=>Ires, 
-"Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres, "time_vec"=>time_vec))=#
+"Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres, "time_vec"=>time_vec))
 
 # Now plot them
 gr()

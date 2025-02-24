@@ -317,8 +317,6 @@ function inplace_implicit_return_map_residual!(residual, new_state_variables, (d
     residual[3:11] = new_state_variables[3:11] - trial_state_variables[3:11] + Δt*new_state_variables[21]*kinetic_variables_from_preallocation[49:57]
     residual[12:20] = new_state_variables[12:20] - trial_state_variables[12:20] + Δt*new_state_variables[21]*kinetic_variables_from_preallocation[58:66]
     residual[21] = kinetic_variables_from_preallocation[46]
-    println("residual: ", residual)
-    println("new_state_variables: ", new_state_variables)
     return nothing
 end
 
@@ -336,31 +334,24 @@ end
 
 # Write the one-step predictor-corrector algorithm when all elements are under strain control
 function one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, Δε_t, Δt, C_type_return_val)
-    println("Δε_t: ", Δε_t)
     # First, predict the elastic evolution
     elastic_prediction!(trial_state_variables, kinetic_variables, current_state_variables, Δε_t)
-    println("elastic_prediction: ", trial_state_variables)
-    readline()
     # Update the gradient of Ψ with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
     new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
     # Check the yield surface
     if kinetic_variables[46] < 0.0
-        println("yield surface negative")
         # If the yield surface is negative, we can return the trial state as the new state
         new_state_variables[:] = trial_state_variables[:]
     else
-        println("yield surface positive, entering the implicit return map")
         # If the yield surface is positive, we need to run the fully implicit return map
         plastic_solution = implicit_return_map(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables, Δt)
         # Provided the retcode is good, we take these values as the new state
         if SciMLBase.successful_retcode(plastic_solution.retcode)
-            println("retcode returned postive")
             new_state_variables = plastic_solution.u
             C_type_return_val = 0
         else
-            println("retcode returned negative")
             C_type_return_val = 1
         end
     end
@@ -390,23 +381,18 @@ function consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variab
         if kinetic_local[46] < 0.0
             return kinetic_local[6:23]
         else
-            println("entering the implicit return map while calculating the consistent elastoplastic tangent operator")
-            println("new_state_local before entering the implicit return map: ", new_state_local)
             # Plastic solution with implicit return map
             plastic_solution = implicit_return_map(new_state_local, dΨ_local, kinetic_local, x, Δt)
             # Check success of solution
             if SciMLBase.successful_retcode(plastic_solution)
-                println("retcode returned positve while calculating the consistent elastoplastic tangent operator")
                 new_state_local = plastic_solution.u
                 # Update gradient and kinetic variables with converged solution
                 dΨ!(dΨ_local, new_state_local)
                 new_kinetic_variables!(kinetic_local, dΨ_local, new_state_local)
                 return kinetic_local[6:23]
             else
-                println("failed retcode while calculating the consistent elastoplastic tangent operator")
-                println("plastic_solution.retcode: ", plastic_solution.retcode)
-                println("plastic_solution.u: ", plastic_solution.u)
-                return fill(convert(eltype(x), Inf), 18)
+                # If it failed, return the trial state stresses
+                return kinetic_local[6:23]
             end
         end
     end
@@ -432,8 +418,6 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     trial_state_variables = svarsGP_t[43:63]
     dΨ_val = svarsGP_t[64:84]
     kinetic_variables = svarsGP_t[85:151]
-    println("current_state_variables: ", current_state_variables)
-    readline()
     # Update the various quantities of interest with respect to the current variables to ensure that they start at the right values
     dΨ!(dΨ_val, current_state_variables)
     new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)

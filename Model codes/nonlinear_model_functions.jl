@@ -329,11 +329,8 @@ end
 
 # Write the one-step predictor-corrector algorithm when all elements are under strain control
 function one_step_predictor_corrector_strain_control(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
-    println("ε_t_dot*h_step is ", ε_t_dot*h_step)
     # First, predict the elastic evolution
     elastic_prediction_strain_control!(trial_state_variables, kinetic_variables, current_state_variables, ε_t_dot)
-    println("elastic prediction: ", trial_state_variables)
-    readline()
     # Update the gradient of Ψ with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
@@ -479,11 +476,8 @@ end
 
 # Write the one-step predictor-corrector algorithm under stress control
 function one_step_predictor_corrector_stress_control(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
-    println("ε_t_dot*h_step is ", ε_t_dot*h_step)
     # First, predict the elastic evolution
     elastic_prediction_stress_control!(trial_state_variables, (dΨ_val, kinetic_variables, current_state_variables, ε_t_dot, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector))
-    println("elastic prediction: ", trial_state_variables)
-    readline()
     # Update the gradient of with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables

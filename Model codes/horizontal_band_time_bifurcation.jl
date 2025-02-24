@@ -91,7 +91,7 @@ function polyΛβ_bar(t)
     @einsum r4_product[m, o] := r3_product[l, m, o]*row_4[l]
     @einsum r5_product[o] := r4_product[m, o]*row_5[m]
     @einsum n_m_t := r5_product[o]*row_6[o]
-    # Expand it so it's in the form of a + b*s + c*s^2 ...
+    # Expand it so it's in the form of a + b*β + c*β² + ...
     expanded_n_m_t = expand(n_m_t)
     return expanded_n_m_t
 end
@@ -112,10 +112,10 @@ function srootfunc(t, Λres)
     # Get the polynomial coefficients, using an extremelly inelegant method
     for i in 1:7
         if i == 1
-            # Get the s^0 entry
+            # Get the β_bar^0 entry
             polycoeff[i] = subs(subbed_poly, β_bar=>0)
         else
-            # Start with all the powers of s
+            # Start with all the powers of β
             polycoeff[i] = subbed_poly
             for j in 1:i
                 # Get rid of the entries for the powers lower than what we are concerned with
