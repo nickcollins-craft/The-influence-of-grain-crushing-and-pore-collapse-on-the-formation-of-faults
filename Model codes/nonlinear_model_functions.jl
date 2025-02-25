@@ -559,28 +559,65 @@ function consistent_elastoplastic_tangent_operator(trial_state_variables::Vector
 end
 
 
+# Write the function that is optimised in order to find the strains associated with a given uniform confining pressure
+function p_target_optimisation_function(γ_e, gradient, (p_target, B_nought, φ_nought, state_variables, dΨ_val, kinetic_variables))
+    # Apply gradient-free method so set the grad vector to zero
+    if length(gradient) > 0
+        gradient[:] .= 0.0
+    end
+    # Set the state variables
+    state_variables[1] = B_nought
+    state_variables[2] = φ_nought
+    # We only pass in γ_11, γ_22 and γ_33
+    state_variables[3] = γ_e[1]
+    state_variables[7] = γ_e[2]
+    state_variables[11] = γ_e[3]
+    # We want to make sure we apply uniform streses, so get the stress state by updating the kinetic variables
+    dΨ!(dΨ_val, state_variables)
+    new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
+    # Get the value of the pressure difference, making sure each entry is counted individually
+    opt_val = norm(kinetic_variables[6:14] - p_target*vectorised_I())
+    return opt_val
+end
+
+
+# Write a function that does the optimisation
+function p_target_strain_finder(p_target, B_nought, φ_nought)
+   # Initialise the state variables
+   state_variables = zeros(Float64, 20)
+   dΨ_val = zeros(Float64, 21)
+   kinetic_variables = zeros(Float64, 67)
+   # Set the initial values
+   # Set up the optimisation problem
+   opt = Opt(:LN_NELDERMEAD, 3)
+   # Set the tolerance
+   opt.ftol_abs = 1e-11
+   opt.xtol_abs = 1e-11
+   # Set the bounds, making sure we don't go negative, nor unreasonably large
+   opt.lower_bounds = [0.0, 0.0, 0.0]
+   opt.upper_bounds = [0.2, 0.2, 0.2]
+   # Make an initial guess
+   γ_e = 0.001*ones(Float64, 3)
+   # Set the function to optimise
+   opt.min_objective = (γ_e, grad) -> p_target_optimisation_function(γ_e, grad, (p_target, B_nought, φ_nought, state_variables, dΨ_val, kinetic_variables))
+   # Optimise
+   (minf, minx, ret) = optimize(opt, γ_e)
+   return minx
+end
+
+
 # Write a function that initialises the system
-function initialise_system(ε_crush, p_frac, uniformity, B_nought, φ_nought, load_type, γ_t_dot_applied)
+function initialise_system(p_target, B_nought, φ_nought, load_type, γ_t_dot_applied)
     # Set the initial state
     B = B_nought
     φ = φ_nought
     γ_e = zeros(Float64, (9, 1))
     κ_e = zeros(Float64, (9, 1))
     λ = 0.0
-    # Work out the ε_v_e that gives the target p_frac
-    ε_v_e_target = sqrt(p_frac)*ε_crush
-    if uniformity == 1
-        γ_e[1] = ε_v_e_target
-    elseif uniformity == 2
-        γ_e[5] = (1/2)*ε_v_e_target
-        γ_e[5] = (1/2)*ε_v_e_target
-    elseif uniformity == 3
-        γ_e[1] = (1/3)*ε_v_e_target
-        γ_e[5] = (1/3)*ε_v_e_target
-        γ_e[9] = (1/3)*ε_v_e_target
-    else
-        ErrorException("Invalid uniformity value, it must be 1, 2 or 3")
-    end
+    γ_target = p_target_strain_finder(p_target, B_nought, φ_nought)
+    γ_e[1] = γ_target[1]
+    γ_e[5] = γ_target[2]
+    γ_e[9] = γ_target[3]
     # Set the initial strain and curvature rates
     γ_t_dot = zeros(Float64, (9, 1))
     κ_t_dot = zeros(Float64, (9, 1))
@@ -591,7 +628,6 @@ function initialise_system(ε_crush, p_frac, uniformity, B_nought, φ_nought, lo
     stress_control_vector = falses(18)
     # Now specify some common geotechnical loading types
     if load_type == "constant_volume_shear"
-        γ_t_dot[2] = γ_t_dot_applied
         γ_t_dot[4] = γ_t_dot_applied
     elseif load_type == "constant_confining_stress_shear"
         stress_control_vector[1] = true

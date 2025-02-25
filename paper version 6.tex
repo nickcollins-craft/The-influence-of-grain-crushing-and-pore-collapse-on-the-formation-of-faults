@@ -215,7 +215,43 @@ Having specified the form of $F$ allows us to describe the function for the coup
 where $\mathcal{H}$ is the Heaviside step function, and where we use the definition $\mathcal{H}(0)=1$. This mathematical form allows us to guarantee all the volumetric straining goes to porosity changes when $F<0$, while smoothly varying the allocation between grain breakage and pore collapse when $F>0$. This is a point of contrast with the model specified in \citet{Collins-Craft2020}, where $\omega$ is a fixed material constant that does not evolve in time, and dilation cannot occur.\\\\
 The model is now fully specified, and its complete evolution equations can be obtained by applying the principles of hyperplasticity \citep{Houlsby2006}. The detailed derivation of the model is described in \secref{sec:model_derivation}.
 \section{Parametric study}\label{sec:parametric_study}
-\textcolor{blue}{PARAMETER VALUES TO BE DETERMINED}
+In this work we use Bentheim sandstone as a model material. This sandstone has been the subject of extensive experimental studies (from which we draw most of our parametrisation), and being a relatively porous and large-grained stone that is composed of approximately 95\% quartz \citep{Klein2001}, it is ideal for demonstrating the capabilities of the model. We use the universal initial grain size distribution and assume that our samples start unbroken ($B=0$). We similarly choose an initial solid fraction of $\phi=0.775$, so that our initial relative solid fraction $\chi=0.5$. We select the potential to dilate $\zeta=0.5$ as the middle value of its possible range. We then obtain the other parameter values from the literature, either directly or via back-calibration using our chosen initial values for the state variables and the parameter $\zeta$.
+\begin{table}[H]
+	\centering
+	\begin{tabular}{rlll}
+		\hline
+		& Basic granulometric parameters & & \\ \hline				
+		Minimum grain size & $d_{\textrm{min}}$ & 0.001 & mm\\
+		Maximum grain size & $d_{\textrm{Max}}$ & 0.5 & mm\\
+		Ultimate grain size distribution exponent & $\alpha$ & 2.6 & \\ \hline
+		& Derived granulometric parameters & & \\ \hline
+		First grading index & $\theta_{\gamma}$ & 0.818 & \\
+		Second grading index & $\theta_{\kappa}$ & 0.901 & \\
+		Third grading index & $\theta_{I}$ & 0.919 & \\ \hline
+		& Porosimetric parameters & & \\ \hline
+		Upper limit leading term & $\alpha_{\textrm{upper}}$ & 0.2 & \\
+		Lower limit leading term & $\alpha_{\textrm{lower}}$ & 0.25 & \\
+		Upper fitting coefficient & $u_{\phi}$ & 0.12 & \\
+		Lower fitting coefficient & $l_{\phi}$ & 0.16 & \\ \hline
+		& Mechanical parameters & & \\ \hline
+		Strain nonlinearity index & $n_{\varepsilon}$ & 0 & \\
+		Solid fraction nonlinearity index & $n_{\phi}$ & 1 & \\
+		Nonlinear bulk stiffness & $\bar{K}$ & 11184 & MPa \\
+		Nonlinear shear stiffness & $\bar{G}$ & 9079 & MPa \\
+		Cosserat kinematic model parameters & $\{h_{1}^{\star},h_{2}^{\star},h_{3}^{\star},h_{4}^{\star}\}$ & $\{6/5,3/10,6/5,3/10\}$ & \\
+		First nonlinear Cosserat shear stiffness & $\bar{G}_{c}$ & 4539 & MPa \\
+		Nonlinear Cosserat torsion stiffness & $\bar{L}$ & 0 & MPa \\
+		Second nonlinear Cosserat shear stiffness & $\bar{H}$ & 1891 & MPa \\
+		Third nonlinear Cosserat shear stiffness & $\bar{H}_{c}$ & 1891 & MPa \\
+		Solid mass density & $\rho_{s}$ & $2.644\times10^{-3}$ & g/mm$^{3}$ \\
+		Critical breakage energy & $E_{c}$ & 5.2 & MPa \\
+		Critical state line slope in $p-q$ space & $M$ & 1.49 & \\
+		Potential to dilate & $\zeta$ & 0.5 & \\ \hline
+	\end{tabular}
+	\caption{Calibrated parameter values used in this paper.}
+	\label{tab:parameter_values}
+\end{table}
+The minimum grain size is chosen following arguments in \citet{Kendall1978} and \citet{Buscarnera2012}. The maximum grain size is chosen as \citet{Klein2001} reports it as this size. $\alpha$ is chosen in line with several papers of Sammis NEED TO CITE THEM HERE. The derived granulometric parameters are then calculated via \eqref{eq:theta_gamma_def}, \eqref{eq:theta_kappa_def} and \eqref{eq:theta_I_def}. The lower and upper limit leading terms are estimates of the plausible range based on the reported porosities in \citet{Klein2001} and CITE NOËL ET AL PAPER HERE. The upper and lower fitting coefficients are taken directly from \citet{Cil2020}, in the absence of any experimental evidence on what the appropriate values would be for this sandstone. The strain nonlinearity index is set to zero as in our application with quite large shear straining a nonzero value causes the mean stresses to vary significantly. The solid fraction nonlinearity index is chosen to be 1, in line with \citet{Riley2024}. The nonlinear bulk and shear moduli are taken from the values reported in CITE NOËL ET AL PAPER HERE, divided through by their reported solid fraction. We use the three-dimensional kinematic Cosserat model. $G_{c}$ is chosen to align with CITE SULEM ET AL 2011 HERE, where $G_{c}=\frac{G}{2}$. $\bar{L}$ is set to zero as we do not expect the torsional effects to play any role in our intended application. We set $\bar{H}=\bar{H}_{c}=\frac{\bar{G}{d_{\textrm{Max}}}^{2}}{h_{3}^{\star}}$ following Hadrien's thesis CITE IT in order to not generate any out-of-plane couple-stresses. The mass density of the solid material is taken by dividing the reported bulk density in CITE NOËL ET AL by their reported solid fraction. $E_{c}$ is obtained by back calculating such that the pressure at which grain crushing commences is the same as that reported in CITE BAUD ET AL 2006. $M$ is calibrated to minimise the discrepancy between the values of $p$ and $q$ at yield with those reported in the same paper (\textit{i.e.} it is a best-fit parameter over several data points, whereas $E_{c}$ is based on a single point).
 \section{Results}\label{sec:results}
 \subsection{Constant volume shearing}\label{sec:constant_volume_shearing}
 \textcolor{blue}{CONSTANT VOLUME SHEARING RESULTS GO HERE:

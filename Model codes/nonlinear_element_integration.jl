@@ -13,11 +13,11 @@ include("nonlinear_model_functions.jl")
 include("lsa_functions.jl")
 
 # Print what we're doing
-println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_frac = ", p_frac)
+println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_target = ", p_target)
 
 
 # Initialise the model, setting ε_crush to be ε_ref
-B, φ, γ_e, κ_e, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector = initialise_system(0.0075, p_frac, 3, B_nought, φ_nought, load_type, γ_t_dot_applied)
+B, φ, γ_e, κ_e, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector = initialise_system(p_target, B_nought, φ_nought, load_type, γ_t_dot_applied)
 println("target strain = ", γ_t_dot_applied*tmax)
 
 

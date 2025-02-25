@@ -91,7 +91,7 @@ function polyΛβ_bar(t)
     @einsum r4_product[m, o] := r3_product[l, m, o]*row_4[l]
     @einsum r5_product[o] := r4_product[m, o]*row_5[m]
     @einsum n_m_t := r5_product[o]*row_6[o]
-    # Expand it so it's in the form of a + b*s + c*s^2 ...
+    # Expand it so it's in the form of a + b*β + c*β² +...
     expanded_n_m_t = expand(n_m_t)
     return expanded_n_m_t
 end
