@@ -270,6 +270,18 @@ function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
 end
 
 
+# Write the function that calculates the tortuosity as a function of the solid fraction
+function tortuosity(state_variables)
+    # In principal this should have a coefficient in front of it, but this will be absorbed when we calculate the relative permeability
+    tortuosity_val = (1 - state_variables[2])^5
+    return tortuosity_val
+end
+
+
+# Get the harmonic mean of the ultimate grain size distribution
+
+
+
 # ----------------------------------------------------------------------------------------------- #
 # ----------------- Now the functions that implement the return mapping ------------------------- #
 # ----------------------------------------------------------------------------------------------- #

@@ -232,7 +232,6 @@ end
 # Get the real and imaginary parts of the roots at all time steps
 real_part_vec, imaginary_part_vec = srootmax_real_imag_all(Λ_n_vec)
 
-
 # Save what we have calculated
 save_filename_Λ = save_folder * "Lambda_n_results.jld2"
 save(save_filename_Λ, Dict("Λ_n_res"=>Λ_n_vec, "loc_truth_res"=>localisation_truth_vec, "real_part_res"=>real_part_vec, "imaginary_part_res"=>imaginary_part_vec))

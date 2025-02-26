@@ -208,8 +208,6 @@ Fepres = reshape(results[31], (3, 3, 3, 3, n_timesteps + 1))
 Kepres = reshape(results[32], (3, 3, 3, 3, n_timesteps + 1))
 Mepres = reshape(results[33], (3, 3, 3, 3, n_timesteps + 1))
 time_vec = 1:n_timesteps + 1
-println("Bres[end] = ", Bres[end])
-println("γtotres[end] = ", γtotres[:, :, end])
 
 # Now save them
 save(integration_save_filename, Dict("τres"=>τres, "μres"=>μres, "γeres"=>γeres, "εveres"=>εveres, "κeres"=>κeres, "yres"=>yres, 

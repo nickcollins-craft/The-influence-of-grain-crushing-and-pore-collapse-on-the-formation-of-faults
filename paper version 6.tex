@@ -1,5 +1,5 @@
 \documentclass[UKenglish, a4paper]{article}
-\usepackage{amsmath,graphicx,commath,authblk,subcaption,float,dsfont,amssymb,booktabs,xcolor,accents}
+\usepackage{amsmath,graphicx,commath,authblk,subcaption,float,dsfont,amssymb,booktabs,xcolor,accents,multirow}
 \usepackage[utf8]{inputenc}
 \usepackage[UKenglish]{babel}
 \usepackage[a4paper,left=1.0cm,right=5cm,top=1.5cm,bottom=2cm]{geometry}
@@ -82,12 +82,23 @@ The probability density function for the current GSD can be expressed as a linea
 	\hat{p}(w,B)=\hat{p}_{0}(w)(1-B)+\hat{p}_{u}(w)B. \label{eq:p(x,B)}
 \end{equation}
 As $B$ plays the role of a thermodynamic internal variable, there is also a corresponding thermodynamic conjugate, the breakage energy $E_{B}$, per \citet{Einav2007a,Einav2007b}.\\\\
-Finally, we also obtain three grading constants, $\theta_{\gamma}$, $\theta_{\kappa}$ and $\theta_{I}$, which express the ``how far apart'' the initial and ultimate grain size distributions are, and that are given by
+We also obtain three grading constants, $\theta_{\gamma}$, $\theta_{\kappa}$ and $\theta_{I}$, which express the ``how far apart'' the initial and ultimate grain size distributions are, and that are given by
 \begin{align}
 	\theta_{\gamma}&=1-\frac{3-\alpha}{5-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{5-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_gamma_def}\\		\theta_{\kappa}&=1-\frac{3-\alpha}{7-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{7-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right),\label{eq:theta_kappa_def}\\
 	\theta_{I}&=1-\frac{3-\alpha}{8-\alpha}\left(\frac{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{8-\alpha}}{1-(d_{\textrm{min}}/d_{\textrm{Max}})^{3-\alpha}}\right).\label{eq:theta_I_def}
 \end{align}
-The terms depend successively on the second, third and fifth moments of the GSD about the origin, and so give increasingly greater weight to the larger grain sizes present in the distribution. The $\theta_{\gamma}$ term controls the energy stored due to elastic straining, the $\theta_{\kappa}$ controls the energy stored to elastic curvatures, and the $\theta_{I}$ term controls the angular micro-rotational inertia balance.
+The terms depend successively on the second, third and fifth moments of the GSD about the origin, and so give increasingly greater weight to the larger grain sizes present in the distribution. The $\theta_{\gamma}$ term controls the energy stored due to elastic straining, the $\theta_{\kappa}$ controls the energy stored to elastic curvatures, and the $\theta_{I}$ term controls the angular micro-rotational inertia balance.\\\\
+Finally, it is also useful for us to obtain the harmonic mean grain size of the ultimate grain size distribution, given by
+\begin{equation}
+	\label{eq:ultimate_dH}
+	d_{Hu}=\left[\frac{3-\alpha}{2-\alpha}\left(\frac{{d_{\textrm{Max}}}^{2-\alpha}-{d_{\textrm{min}}}^{2-\alpha}}{{d_{\textrm{Max}}}^{3-\alpha}-{d_{\textrm{min}}}^{3-\alpha}}\right)\right]^{-1}.
+\end{equation}
+We can then use this to obtain the harmonic mean grain size as it varies with $B$:
+\begin{equation}
+	\label{eq:dH_with_B}
+	d_{H}=\left[(1-B)d_{H0}+Bd_{Hu}\right]^{-1},
+\end{equation}
+where $d_{H0}$ is the harmonic mean of the initial grain size distribution, which is simply $d_{\textrm{Max}}$ when we use the universal initial distribution.
 \subsection{Strain and curvature rates}\label{sec:strain_and_curvature_definitions}
 For the sake of relative simplicity, we will make use of the small-strain assumption, which remains appropriate for the deformation range we consider. We also make use of index notation and followed the Einstein summation convention and indices appearing after a comma represent a differentiation with respect to the spatial variable of that index \textit{i.e.} $a_{i,j}=\frac{\partial a_{i}}{\partial x_{j}}$. The overdot represents a derivative with respect to time \textit{i.e.} $\dot{a}_{i}=\frac{\partial a_{i}}{\partial t}$. Two overdots represents the second derivative with respect to time.\\\\
 We define the infinitesimal (nonsymmetric) strain rate tensor in the Cosserat continuum by
@@ -215,25 +226,25 @@ Having specified the form of $F$ allows us to describe the function for the coup
 where $\mathcal{H}$ is the Heaviside step function, and where we use the definition $\mathcal{H}(0)=1$. This mathematical form allows us to guarantee all the volumetric straining goes to porosity changes when $F<0$, while smoothly varying the allocation between grain breakage and pore collapse when $F>0$. This is a point of contrast with the model specified in \citet{Collins-Craft2020}, where $\omega$ is a fixed material constant that does not evolve in time, and dilation cannot occur.\\\\
 The model is now fully specified, and its complete evolution equations can be obtained by applying the principles of hyperplasticity \citep{Houlsby2006}. The detailed derivation of the model is described in \secref{sec:model_derivation}.
 \section{Parametric study}\label{sec:parametric_study}
-In this work we use Bentheim sandstone as a model material. This sandstone has been the subject of extensive experimental studies (from which we draw most of our parametrisation), and being a relatively porous and large-grained stone that is composed of approximately 95\% quartz \citep{Klein2001}, it is ideal for demonstrating the capabilities of the model. We use the universal initial grain size distribution and assume that our samples start unbroken ($B=0$). We similarly choose an initial solid fraction of $\phi=0.775$, so that our initial relative solid fraction $\chi=0.5$. We select the potential to dilate $\zeta=0.5$ as the middle value of its possible range. We then obtain the other parameter values from the literature, either directly or via back-calibration using our chosen initial values for the state variables and the parameter $\zeta$.
+In this work we use Bentheim sandstone as a model material. This sandstone has been the subject of extensive experimental studies (from which we draw most of our parametrisation), and being a relatively porous and large-grained stone that is composed of approximately 95\% quartz \citep{Klein2001}, it is ideal for demonstrating the capabilities of the model. We use the universal initial grain size distribution and assume that our samples start unbroken ($B=0$). We similarly choose an initial solid fraction of $\phi=0.775$, so that in combination with our upper and lower bounds given below, our initial relative solid fraction $\chi=0.5$. We select the potential to dilate $\zeta=0.5$ as the middle value of its possible range. We then obtain the other parameter values from the literature, either directly or via back-calibration using our chosen initial values for the state variables and the parameter $\zeta$.
 \begin{table}[H]
 	\centering
 	\begin{tabular}{rlll}
 		\hline
-		& Basic granulometric parameters & & \\ \hline				
+		\multicolumn{4}{c}{Basic granulometric parameters}\\ \hline				
 		Minimum grain size & $d_{\textrm{min}}$ & 0.001 & mm\\
 		Maximum grain size & $d_{\textrm{Max}}$ & 0.5 & mm\\
 		Ultimate grain size distribution exponent & $\alpha$ & 2.6 & \\ \hline
-		& Derived granulometric parameters & & \\ \hline
+		\multicolumn{4}{c}{Derived granulometric parameters}\\ \hline
 		First grading index & $\theta_{\gamma}$ & 0.818 & \\
 		Second grading index & $\theta_{\kappa}$ & 0.901 & \\
 		Third grading index & $\theta_{I}$ & 0.919 & \\ \hline
-		& Porosimetric parameters & & \\ \hline
+		\multicolumn{4}{c}{Porosimetric parameters}\\ \hline
 		Upper limit leading term & $\alpha_{\textrm{upper}}$ & 0.2 & \\
 		Lower limit leading term & $\alpha_{\textrm{lower}}$ & 0.25 & \\
 		Upper fitting coefficient & $u_{\phi}$ & 0.12 & \\
 		Lower fitting coefficient & $l_{\phi}$ & 0.16 & \\ \hline
-		& Mechanical parameters & & \\ \hline
+		\multicolumn{4}{c}{Mechanical parameters}\\ \hline
 		Strain nonlinearity index & $n_{\varepsilon}$ & 0 & \\
 		Solid fraction nonlinearity index & $n_{\phi}$ & 1 & \\
 		Nonlinear bulk stiffness & $\bar{K}$ & 11184 & MPa \\
@@ -251,7 +262,7 @@ In this work we use Bentheim sandstone as a model material. This sandstone has b
 	\caption{Calibrated parameter values used in this paper.}
 	\label{tab:parameter_values}
 \end{table}
-The minimum grain size is chosen following arguments in \citet{Kendall1978} and \citet{Buscarnera2012}. The maximum grain size is chosen as \citet{Klein2001} reports it as this size. $\alpha$ is chosen in line with several papers of Sammis NEED TO CITE THEM HERE. The derived granulometric parameters are then calculated via \eqref{eq:theta_gamma_def}, \eqref{eq:theta_kappa_def} and \eqref{eq:theta_I_def}. The lower and upper limit leading terms are estimates of the plausible range based on the reported porosities in \citet{Klein2001} and CITE NOËL ET AL PAPER HERE. The upper and lower fitting coefficients are taken directly from \citet{Cil2020}, in the absence of any experimental evidence on what the appropriate values would be for this sandstone. The strain nonlinearity index is set to zero as in our application with quite large shear straining a nonzero value causes the mean stresses to vary significantly. The solid fraction nonlinearity index is chosen to be 1, in line with \citet{Riley2024}. The nonlinear bulk and shear moduli are taken from the values reported in CITE NOËL ET AL PAPER HERE, divided through by their reported solid fraction. We use the three-dimensional kinematic Cosserat model. $G_{c}$ is chosen to align with CITE SULEM ET AL 2011 HERE, where $G_{c}=\frac{G}{2}$. $\bar{L}$ is set to zero as we do not expect the torsional effects to play any role in our intended application. We set $\bar{H}=\bar{H}_{c}=\frac{\bar{G}{d_{\textrm{Max}}}^{2}}{h_{3}^{\star}}$ following Hadrien's thesis CITE IT in order to not generate any out-of-plane couple-stresses. The mass density of the solid material is taken by dividing the reported bulk density in CITE NOËL ET AL by their reported solid fraction. $E_{c}$ is obtained by back calculating such that the pressure at which grain crushing commences is the same as that reported in CITE BAUD ET AL 2006. $M$ is calibrated to minimise the discrepancy between the values of $p$ and $q$ at yield with those reported in the same paper (\textit{i.e.} it is a best-fit parameter over several data points, whereas $E_{c}$ is based on a single point).
+The minimum grain size is chosen following arguments in \citet{Kendall1978} and \citet{Buscarnera2012}. The maximum grain size is as reported for Bentheim sandstone in \citet{Klein2001}. $\alpha$ is chosen in line with studies of the grain size distributions of mature faults \citep{Sammis1986,Sammis1987,Sammis1989,An1994}. The derived granulometric parameters are then calculated via \eqref{eq:theta_gamma_def}, \eqref{eq:theta_kappa_def} and \eqref{eq:theta_I_def}. The lower and upper limit leading terms are estimates of the plausible range based on the reported porosities in \citet{Klein2001} (22.8\%) and \citet{Noel2021} (24.0\%). The upper and lower fitting coefficients are taken directly from \citet{Cil2020}, in the absence of any experimental evidence on what the appropriate values would be for this sandstone. The strain nonlinearity index is set to zero as in our application with quite large confining stresses we do not expect to see any effects of nonlinearity in the volumetric strains, which is characteristic of low confining stresses.\notencc{This is the reason for public consumption, my main reason is that with even moderate shear straining a nonzero value causes the mean stresses to vary significantly, so as we shear $\gamma_{21}$, $p$ grows very quickly!} The solid fraction nonlinearity index is chosen to be 1, in line with \citet{Riley2024} and experiments reported within. The nonlinear bulk and shear moduli are taken from the values reported in \citet{Noel2021}, divided through by their reported solid fraction to obtain the appropriate value for our model. We use the three-dimensional kinematic Cosserat model. $\bar{G}_{c}$ is chosen to align with \citet{Sulem2011}, where $G_{c}=\frac{G}{2}$. $\bar{L}$ is set to zero as we do not expect the torsional effects to play any role in our intended application. We set $\bar{H}=\bar{H}_{c}=\frac{\bar{G}}{h_{3}^{\star}}$ following \citet{Rattez2017} in order to not generate any out-of-plane couple-stresses. The mass density of the solid material is taken by dividing the reported bulk density in \citet{Noel2021} by their reported solid fraction. $E_{c}$ is obtained by back calculating such that the pressure at which grain crushing commences is the same as that reported in \citet{Baud2006}. $M$ is calibrated to minimise the discrepancy between the values of $p$ and $q$ at yield with those reported in the same paper (\textit{i.e.} it is a best-fit parameter over several data points, whereas $E_{c}$ is based on a single point).
 \section{Results}\label{sec:results}
 \subsection{Constant volume shearing}\label{sec:constant_volume_shearing}
 \textcolor{blue}{CONSTANT VOLUME SHEARING RESULTS GO HERE:
@@ -371,6 +382,12 @@ where the continuum incremental elastoplastic stiffness matrices are given by
 	K^{ep}_{ijkl}&=\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}+\frac{\partial\mu_{ij}}{\partial \phi}\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\left(\left[\frac{\partial\mu_{ij}}{\partial \phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\frac{\partial\dot{\phi}^{p}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\dot{\varepsilon}_{v}^{p}}{\partial\dot{\gamma}_{kl}^{p}}\right)+\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}\right]\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{kl}}+\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}-\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)\lambda^{\gamma}_{kl},\label{eq:Kep}\\
 	M^{ep}_{ijkl}&=\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}-\left(\left[\frac{\partial\mu_{ij}}{\partial \phi}\left(\frac{\partial\dot{\phi}^{e}}{\partial\dot{\varepsilon}_{v}^{e}}\frac{\partial\dot{\varepsilon}_{v}^{e}}{\partial\dot{\gamma}_{kl}^{e}}-\frac{\partial\dot{\phi}^{p}}{\partial\dot{\varepsilon}_{v}^{p}}\frac{\partial\dot{\varepsilon}_{v}^{p}}{\partial\dot{\gamma}_{kl}^{p}}\right)+\frac{\partial\mu_{ij}}{\partial\gamma_{kl}^{e}}\right]\frac{\partial y_{\Phi}}{\partial\bar{\tau}_{kl}}+\frac{\partial\mu_{ij}}{\partial\kappa_{kl}^{e}}\frac{\partial y_{\Phi}}{\partial\mu_{kl}}-\frac{\partial\mu_{ij}}{\partial B}\frac{\partial y_{\Phi}}{\partial E_{B}}\right)\lambda^{\kappa}_{kl}.\label{eq:Mep}
 \end{align}
+\subsection{Permeability evolution}\label{sec:permeability_evolution}
+As in this work, we are interested in the effect of changes in the microstructure on the global properties of the fault, we use the microstructural information to observe the changes in the permeability of the fault material as it evolves. It is well-established in the literature that the permeability plays a key role in controlling the behaviour of the fault, due to the tight coupling between hydraulic and mechanical effects \citep{Rice2006,Rattez2017,Rattez2018a,Rattez2018b,Rattez2018c,Stathas2023}. In general, we expect that changes increases in the solid fraction will in turn decrease the permeability of the system (and \textit{vice versa}) in a nonlinear way, as not only will the amount of space available for the fluid to flow through change, but the tortuosity will as well. Similarly, we expect that as the grains break, the permeability should reduce due to the increase in tortuosity of the sample. Following \citet{Nguyen2009} (who in turn follow \citet{Matyka2008}) in developing a modified Kozeny--Carman equation, we suppose a tortuosity function $T(\phi)\propto(1-\phi)^{-5}$. Then, for an initial permeability $k_{0}$ associated with the initial solid fraction $\phi_{0}$, the ratio of the current permeability $k$ to the original permeability is given by
+\begin{equation}
+	\label{eq:permeability_ratio}
+	\mathcal{R}=\frac{k}{k_{0}}=\frac{(1-\phi)^{3}{T_{0}}^{2}}{(1-\phi_{0})^{3}T^{2}}\left(\frac{d_{H}}{d_{H0}}\right)^{2}.
+\end{equation}
 \section{Linear stability analysis}\label{sec:linear_stability_analysis}
 In order to study the localisation behaviour of the model, we conduct a series of linear stability analyses by assuming that there is a homogeneous solution obeying the governing equations of the system, and then performing a perturbation about that solution. The kinematic fields may be written as
 \begin{align}
