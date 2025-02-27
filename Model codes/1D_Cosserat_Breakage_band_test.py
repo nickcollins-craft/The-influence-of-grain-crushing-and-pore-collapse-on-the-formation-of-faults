@@ -11,7 +11,7 @@ from ffc.quadrature.deprecation import QuadratureRepresentationDeprecationWarnin
 from dolfin.cpp.io import HDF5File
 from ngeoFE.feproblem import UserFEproblem, General_FEproblem_properties
 from ngeoFE.fedefinitions import FEformulation
-from ngeoFE.materials2 import UserJuliaMaterial
+from ngeoFE.materials import UserJuliaMaterial
 from ngeoFE_unittests import ngeo_parameters
 
 
@@ -67,14 +67,14 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         self.genprops = General_FEproblem_properties()
         # Number of state variables
-        self.genprops.p_nsvars = 187
+        self.genprops.p_nsvars = 188
     
     def create_mesh(self):
         """
         Set mesh and subdomains
         """
         self.w = 1.
-        self.nw = int(2)
+        self.nw = int(4)
         mesh = IntervalMesh(self.nw, -self.w/2., self.w/2.)
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
         fd = MeshFunction("size_t", mesh, mesh.topology().dim() - 1)
@@ -136,16 +136,19 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Modify the state variables (corresponding to the stresses)
         tmp = np.zeros(self.genprops.p_nsvars)
-        tmp[23 - 1] = 0.5
-        tmp[24 - 1] = 0.005
-        tmp[28 - 1] = 0.005
-        tmp[32 - 1] = 0.005
+        tmp[22 - 1] = 0.0
+        tmp[23 - 1] = 0.775
+        tmp[24 - 1] = 0.007647471731789975
+        tmp[28 - 1] = 0.007647471731789975
+        tmp[32 - 1] = 0.007647471731789975
+        # Also write in the initial permeability ratio as one
+        tmp[188 - 1] = 1.0
 
         self.feobj.svars2.interpolate(Constant(tmp))
         
         # Modify the stresses (for Paraview plotting purposes), noting that tension is positive
         tmp = np.zeros(4)
-        tmp[1 - 1] = -13833.0*3*0.005
+        tmp[1 - 1] = -200.0
         self.feobj.sigma2.interpolate(Constant(tmp))
         # Modify the generalised displacements (for Paraview)
         tmp = np.zeros(3)
@@ -156,14 +159,14 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        u_t = -1*0.5
+        u_t = -1*0.25
         bcs = []
         if self.problem_step == 0:
             bcs = [
                 [1, [0, [0, 0], 0.]],
                 [1, [0, [0, 1], 0.]],
                 [1, [0, [1], 0.]],
-                [2, [0, [0, 0], 0.]],
+                [2, [3, [0, 0], -200.0]],
                 [2, [0, [0, 1], 0]],
                 [2, [0, [1], 0.]],
                 ]
@@ -172,7 +175,7 @@ class Cosserat1DFEproblem(UserFEproblem):
                 [1, [0, [0, 0], 0.]],
                 [1, [0, [0, 1], 0.]],
                 [1, [0, [1], 0.]],
-                [2, [0, [0, 0], 0.]],
+                [2, [3, [0, 0], -200.0]],
                 [2, [0, [0, 1], u_t]],
                 [2, [0, [1], 0.]], 
                 ]
@@ -198,41 +201,52 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Sets material parameters. Because this is a Julia material model, this function has to be called *before* the set materials function because it needs to write the properties to a file that the Julia material model can read.
         """
+        # Set the parameters and initial values that we will vary
+        B_nought = 0.0
+        χ_nought = 0.5
+        φ_nought = 0.775
+        # Set the value of the zeta material parameter that we vary
+        ζ = 0.5
+
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
         α = 2.6  # Power law term (between 2 and 3) for the ultimate grain size distribution
-        dmax = 0.105  # Maximum grain size
+        dmax = 0.5  # Maximum grain size
 
         # Set the quantities we require to calculate the minimum and maximum solid fractions
-        α_upper = 0.4  # Leading term for the upper bound of the solid fraction
-        α_lower = 0.6  # Leading term for the lower bound of the solid fraction
-        u_index = 0.3  # Index for the upper bound of the solid fraction
-        l_index = 0.3  # Index for the lower bound of the solid fraction
+        α_upper = 0.2  # Leading term for the upper bound of the solid fraction
+        α_lower = 0.25  # Leading term for the lower bound of the solid fraction
+        u_index = 0.12  # Index for the upper bound of the solid fraction
+        l_index = 0.16  # Index for the lower bound of the solid fraction
 
-        # Set the material values
-        α_upper = 0.4  # Leading term for the upper bound of the solid fraction
-        α_lower = 0.6  # Leading term for the lower bound of the solid fraction
-        u_index = 0.3  # Index for the upper bound of the solid fraction
-        l_index = 0.3  # Index for the lower bound of the solid fraction
-
-        # Set the material values
-        K_bar = 13833.0  # Nonlinear bulk stiffness (MPa)
-        G_bar = 7588.0  # Nonlinear shear stiffness (MPa)
+        # Perform a check to ensure that the value of φ is coherent with the intended values of the solid fraction and throw an error if it isn't
+        φmin_nought = 1 - α_lower*((1 - B_nought)**l_index)*exp(-l_index*B_nought)
+        φmax_nought = 1 - α_upper*((1 - B_nought)**u_index)*exp(-u_index*B_nought)
+        φ_nought_calculated = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
+        if abs(φ_nought_calculated - φ_nought) > 1E-12:
+            raise ValueError("The initial solid fraction is not consistent with the initial Breakage value and the solid fraction bounds")
+        else:
+            T_nought = (1 - φ_nought)**(-5)  # Initial tortuosity
+        # Set the mechanical material values
+        n_ε = 0.0  # Index of nonlinearity in the volumetric elastic strains
+        n_φ = 1.0  # Index of nonlinearity in the solid fraction
+        K_bar = (8.5E3)/0.76  # Nonlinear bulk stiffness (MPa)
+        G_bar = (6.9E3)/0.76  # Nonlinear shear stiffness (MPa)
         h1 = 6/5.  # First 3D Cosserat kinematic model parameter
         h2 = 3/10.  # Second 3D Cosserat kinematic model parameter
         h3 = 6/5.  # Third 3D Cosserat kinematic model parameter
         h4 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
-        n_ε = 0.0  # Index of nonlinearity in the volumetric elastic strains
-        n_φ = 0.0  # Index of nonlinearity in the solid fraction
         L_bar = 0.00001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
-        Gc_bar = G_bar/((h1 - h2))  # First Cosserat shear stiffness (MPa)
-        H_bar = 3*G_bar/(2*(h3 + h4)) # Second Cosserat shear stiffness (MPa)
-        Hc_bar = 3*G_bar/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
+        Gc_bar = G_bar/2  # First Cosserat shear stiffness (MPa)
+        H_bar = G_bar/h3  # Second Cosserat shear stiffness (MPa)
+        Hc_bar = G_bar/h3  # Third Cosserat shear stiffness (MPa)
+        Ec = 5.20  # Grain crushing strength (MPa)
+        M = 1.49  # Critical state line slope in the p-q plane
+
+        # Get the parameters that are calculated from the gsd parameters
         θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)**(5 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the strains
         θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)**(7 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the curvatures
-        Ec = 4.65  # Grain crushing strength (MPa)
-        M = 1.7  # Critical state line slope in the p-q plane
-        ζ = 0.5  # Dilaton parameter
+        d_Hu = (((3 - α)/(2 - α))*((dmax**(2 - α) - dmin**(2 - α))/(dmax**(3 - α) - dmin**(3 - α))))**(-1)  # Harmonic mean grain size of the ultimate distribution
 
         # Set the numerical tolerance of the Newton-Raphson method
         ABSTOL = 1.e-12  # Absolute tolerance
@@ -241,7 +255,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         MAXITERS = 100
 
         # Now, we write the material parameters that the integration model needs (which is not all of them) to a file that the Julia material model can read
-        material_properties = """const dmax::Float64 = """ + str(dmax) + """\nconst α_upper::Float64 = """ + str(α_upper) + """\nconst α_lower::Float64 = """ + str(α_lower) + """\nconst u_index::Float64 = """ + str(u_index) + """\nconst l_index::Float64 = """ + str(l_index) + """\nconst K_bar::Float64 = """ + str(K_bar) + """\nconst G_bar::Float64 = """ + str(G_bar) + """\nconst Gc_bar::Float64 = """ + str(Gc_bar) + """\nconst L_bar::Float64 = """ + str(L_bar) + """\nconst H_bar::Float64 = """ + str(H_bar) + """\nconst Hc_bar::Float64 = """ + str(Hc_bar) + """\nconst θ_γ::Float64 = """ + str(θ_γ) + """\nconst θ_κ::Float64 = """ + str(θ_κ) + """\nconst h1::Float64 = """ + str(h1) + """\nconst h2::Float64 = """ + str(h2) + """\nconst h3::Float64 = """ + str(h3) + """\nconst h4::Float64 = """ + str(h4) + """\nconst n_ε::Float64 = """ + str(n_ε) + """\nconst n_φ::Float64 = """ + str(n_φ) + """\nconst Ec::Float64 = """ + str(Ec) + """\nconst M::Float64 = """ + str(M) + """\nconst ζ::Float64 = """ + str(ζ) + """\nconst ABSTOL = """ + str(ABSTOL) + """\nconst RELTOL = """ + str(RELTOL) + """\nconst MAXITERS = """ + str(MAXITERS)
+        material_properties = """const dmax::Float64 = """ + str(dmax) + """\nconst α_upper::Float64 = """ + str(α_upper) + """\nconst α_lower::Float64 = """ + str(α_lower) + """\nconst u_index::Float64 = """ + str(u_index) + """\nconst l_index::Float64 = """ + str(l_index) + """\nconst K_bar::Float64 = """ + str(K_bar) + """\nconst G_bar::Float64 = """ + str(G_bar) + """\nconst Gc_bar::Float64 = """ + str(Gc_bar) + """\nconst L_bar::Float64 = """ + str(L_bar) + """\nconst H_bar::Float64 = """ + str(H_bar) + """\nconst Hc_bar::Float64 = """ + str(Hc_bar) + """\nconst θ_γ::Float64 = """ + str(θ_γ) + """\nconst θ_κ::Float64 = """ + str(θ_κ) + """\nconst h1::Float64 = """ + str(h1) + """\nconst h2::Float64 = """ + str(h2) + """\nconst h3::Float64 = """ + str(h3) + """\nconst h4::Float64 = """ + str(h4) + """\nconst n_ε::Float64 = """ + str(n_ε) + """\nconst n_φ::Float64 = """ + str(n_φ) + """\nconst Ec::Float64 = """ + str(Ec) + """\nconst M::Float64 = """ + str(M) + """\nconst ζ::Float64 = """ + str(ζ) + """\nconst d_Hu::Float64 = """ + str(d_Hu) + """\nconst φ_nought::Float64 = """ + str(φ_nought) + """\nconst T_nought::Float64 = """ + str(T_nought) + """\nconst ABSTOL = """ + str(ABSTOL) + """\nconst RELTOL = """ + str(RELTOL) + """\nconst MAXITERS = """ + str(MAXITERS)
         with open('libplast_Cosserat3D-nonlinear-Breakage_material-parameters.jl', 'w', encoding="utf-8") as f:
             f.write(material_properties)
         return
@@ -252,6 +266,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.dtmax = 1.0*self.scale_t
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 50
+        self.slv.nitermax = 200
         self.slv.convergence_tol = 10**-6
         self.slv.removezerolines = False
             

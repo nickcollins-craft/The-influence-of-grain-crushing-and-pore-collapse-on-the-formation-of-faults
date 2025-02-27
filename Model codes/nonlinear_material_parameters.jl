@@ -36,9 +36,9 @@ const ρ_s::Float64 = (2.01*(10^(-3)))/0.76  # Solid grain density (g/mm^3). Tak
 
 const ζ::Float64 = 0.5  # Dilaton parameter. This is free to fit or vary for us.
 # Set the initial values that we care about
-p_target::Float64 = 50  # Initial confining pressure
-B_nought::Float64 = 0.0  # Initial breakage value
-χ_nought::Float64 = 0.5  # Initial relative porosity value
+p_target::Float64 = 200  # Initial confining pressure (left us a generic Float64 rather than const because we change it often)
+const B_nought::Float64 = 0.0  # Initial breakage value
+const χ_nought::Float64 = 0.5  # Initial relative porosity value
 
 # ----------------- Set the material parameters that are derived ----------------- #
 
@@ -48,9 +48,10 @@ const θ_I::Float64 = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (
 const d_Hu::Float64 = (((3 - α)/(2 - α))*((dmax^(2 - α) - dmin^(2 - α))/(dmax^(3 - α) - dmin^(3 - α))))^-1  # Harmonic mean grain size
 
 # Calculate other initial values
-φmin_nought = 1 - α_lower*((1 - B_nought)^l_index)*exp(-l_index*B_nought)  # Minimum porosity value
-φmax_nought = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index*B_nought)  # Maximum porosity value
-φ_nought::Float64 = χ_nought*(φmax_nought - φmin_nought) + φmin_nought  # Initial porosity value
+const φmin_nought::Float64 = 1 - α_lower*((1 - B_nought)^l_index)*exp(-l_index*B_nought)  # Minimum porosity value
+const φmax_nought::Float64 = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index*B_nought)  # Maximum porosity value
+const φ_nought::Float64 = χ_nought*(φmax_nought - φmin_nought) + φmin_nought  # Initial porosity value
+const T_nought::Float64 = (1 - φ_nought)^(-5)
 γ_t_dot_applied::Float64 = 0.20  # The applied straining rate along which ever directions are being strained
 load_type::String = "constant_confining_stress_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 

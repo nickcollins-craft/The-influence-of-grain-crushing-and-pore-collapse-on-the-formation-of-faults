@@ -280,6 +280,28 @@ function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
 end
 
 
+# Write the function that calculates the tortuosity as a function of the solid fraction
+function tortuosity(state_variables)
+    # In principal this should have a coefficient in front of it, but this will be absorbed when we calculate the relative permeability
+    tortuosity_val = (1 - state_variables[2])^(-5)
+    return tortuosity_val
+end
+
+
+# Get the harmonic mean of the current grain size distribution
+function d_H(state_variables)
+    d_H_val = ((1 - state_variables[1])*(1/dmax) + state_variables[1]*(1/d_Hu))^(-1)
+    return d_H_val
+end
+
+
+# Now get the permeability ratio as a function of the tortuosity and the harmonic mean grain size
+function permeability_ratio(state_variables)
+    permeability_ratio_val = ((((1 - state_variables[2])^3)*(T_nought^2))/(((1 - φ_nought)^3)*(tortuosity(state_variables)^2)))*(d_H(state_variables)/dmax)^2
+    return permeability_ratio_val
+end
+
+
 # Write a function that makes the elastic prediction when all elements are under strain control
 function elastic_prediction!(trial_state_variables, kinetic_variables, current_state, Δε_t)
     # Set the initial state to the current state and set λ = 0
@@ -437,6 +459,8 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
         svarsGP_t[152:169] = svarsGP_t[152:169] + -1*deGP[:]  # The -1 is because the strain increment is tension positive, but the model is compression positive
         # Then, we calculate the accumulated plastic (generalised) strains by subtracting the elastic (generalised) strains from the total accumulated (generalised) strains
         svarsGP_t[170:187] = svarsGP_t[152:169] - svarsGP_t[3:20]
+        # Calculate the permeability ratio using the new state variaables
+        svarsGP_t[188] = permeability_ratio(svarsGP_t[1:21])
     end
     # The generalised stresses can be straightforwardly taken from the state variables vector, multiplied by -1 to account for the sign convention
     stressGP_t[:] = -1*svarsGP_t[90:107]

@@ -273,12 +273,23 @@ end
 # Write the function that calculates the tortuosity as a function of the solid fraction
 function tortuosity(state_variables)
     # In principal this should have a coefficient in front of it, but this will be absorbed when we calculate the relative permeability
-    tortuosity_val = (1 - state_variables[2])^5
+    tortuosity_val = (1 - state_variables[2])^(-5)
     return tortuosity_val
 end
 
 
-# Get the harmonic mean of the ultimate grain size distribution
+# Get the harmonic mean of the current grain size distribution
+function d_H(state_variables)
+    d_H_val = ((1 - state_variables[1])*(1/dmax) + state_variables[1]*(1/d_Hu))^(-1)
+    return d_H_val
+end
+
+
+# Now get the permeability ratio as a function of the tortuosity and the harmonic mean grain size
+function permeability_ratio(state_variables)
+    permeability_ratio_val = ((((1 - state_variables[2])^3)*(T_nought^2))/(((1 - φ_nought)^3)*(tortuosity(state_variables)^2)))*(d_H(state_variables)/dmax)^2
+    return permeability_ratio_val
+end
 
 
 

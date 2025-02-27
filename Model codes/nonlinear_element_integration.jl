@@ -62,6 +62,8 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
     Fep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
     Kep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
     Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
+    # Declare storarge vector for the permeability ratio
+    permeability_ratio_vec = zeros(Float64, (n_timesteps + 1))
 
     # Initialise the current state, the new state and the trial state
     current_state_variables = vcat([B], [φ], γ_e, κ_e, [λ])
@@ -101,6 +103,7 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
     Fep_vals[:, :, 1] = Fepfunc(current_state_variables)
     Kep_vals[:, :, 1] = Kepfunc(current_state_variables)
     Mep_vals[:, :, 1] = Mepfunc(current_state_variables)
+    permeability_ratio_vec[1] = permeability_ratio(current_state_variables)
 
     # Now iterate through the time steps
     for time_step in ProgressBar(1:n_timesteps)
@@ -167,8 +170,9 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
         Fep_vals[:, :, time_step + 1] = Fepfunc(current_state_variables)
         Kep_vals[:, :, time_step + 1] = Kepfunc(current_state_variables)
         Mep_vals[:, :, time_step + 1] = Mepfunc(current_state_variables)
+        permeability_ratio_vec[time_step  + 1] = permeability_ratio(current_state_variables)
     end
-    return τ_vals, μ_vals, γ_e_vals, ε_v_e_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, λ_vals, ρ_vals, I_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals
+    return τ_vals, μ_vals, γ_e_vals, ε_v_e_vals, κ_e_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, p_vals, q_vals, B_vals, B_dot_vals, φ_vals, χ_vals, F_vals, EB_vals, ω_vals, φ_dot_vals, λ_vals, ρ_vals, I_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals, permeability_ratio_vec
 end
 
 
@@ -207,6 +211,7 @@ Eepres = reshape(results[30], (3, 3, 3, 3, n_timesteps + 1))
 Fepres = reshape(results[31], (3, 3, 3, 3, n_timesteps + 1))
 Kepres = reshape(results[32], (3, 3, 3, 3, n_timesteps + 1))
 Mepres = reshape(results[33], (3, 3, 3, 3, n_timesteps + 1))
+permeability_ratio_res = results[34]
 time_vec = 1:n_timesteps + 1
 
 # Now save them
@@ -215,7 +220,7 @@ save(integration_save_filename, Dict("τres"=>τres, "μres"=>μres, "γeres"=>�
 "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "κpres"=>κpres, "κtotres"=>κtotres, 
 "pres"=>pres, "qres"=>qres, "Bres"=>Bres, "Bdotres"=>Bdotres, "φres"=>φres, "χres"=>χres, 
 "Fres"=>Fres, "EBres"=>EBres, "ωres"=>ωres, "φdotres"=>φdotres, "λres"=>λres, "ρres"=>ρres, "Ires"=>Ires, 
-"Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres, "time_vec"=>time_vec))
+"Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres, "permeability_ratio"=>permeability_ratio_res, "time_vec"=>time_vec))
 
 # Now plot them
 gr()
