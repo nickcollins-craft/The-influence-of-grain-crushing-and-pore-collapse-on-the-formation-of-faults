@@ -1,0 +1,4 @@
+# Testing outcomes
+
+ - Testing a constant volume system with p initial = 200 MPa, w = 25 mm (so 50 mm total mesh), 641 elements, fixed microrotation BC on both sides, solver tolerance of 10^-4, 4 threads on mpi, and scaling factor 10^6, we saw no real localisation. Time to complete unknown
+ - Testing a constant volume system with p initial = 200 MPa, w = 25 mm (so 50 mm total mesh), 641 elements, fixed couple BC on top side and fixed microrotation on bottom, solver tolerance of 10^-4, 4 threads on mpi, and scaling factor 10^6, we saw no real localisation. Couple-stress stayed small on the top edge, but has a real value on the bottom. Time to complete 8776.839743852615 seconds.
