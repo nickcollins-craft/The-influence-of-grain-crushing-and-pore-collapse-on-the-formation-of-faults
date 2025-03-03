@@ -262,7 +262,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 50
         self.slv.nitermax = 400
-        self.slv.convergence_tol = 10**-5  # 10**-6 is the default value
+        self.slv.convergence_tol = 10**-6  # 10**-6 is the default value
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
