@@ -13,7 +13,7 @@ from dolfin.cpp.io import HDF5File
 from ngeoFE.feproblem import UserFEproblem, General_FEproblem_properties
 from ngeoFE.fedefinitions import FEformulation
 from ngeoFE.materials import UserJuliaMaterial
-from ngeoFE_unittests import ngeo_parameters
+from ngeoFE import ngeo_parameters
 
 start_time = time.time()
 
@@ -169,20 +169,11 @@ class Cosserat1DFEproblem(UserFEproblem):
             bcs = [
                 [1, [0, [0, 0], 0.]],
                 [1, [0, [0, 1], 0.]],
-                [1, [0, [1], 0.]],
+                [1, [1, [1], 0.]],
                 [2, [2, [0, 0], u_n]],
                 [2, [0, [0, 1], u_t]],
-                [2, [3, [1], 0.]],
+                [2, [1, [1], 0.]],
                 ]
-        """elif self.problem_step >= 1:
-            bcs = [
-                [1, [0, [0, 0], 0.]],
-                [1, [0, [0, 1], 0.]],
-                [1, [0, [1], 0.]],
-                [2, [3, [0, 0], -200.0]],
-                [2, [0, [0, 1], u_t]],
-                [2, [0, [1], 0.]], 
-                ]"""
         return bcs
 
     def set_materials(self):
@@ -271,38 +262,31 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 50
         self.slv.nitermax = 400
-        self.slv.convergence_tol = 10**-4#10**-6
+        self.slv.convergence_tol = 10**-5  # 10**-6 is the default value
         self.slv.removezerolines = False
             
-    def run_analysis_procedure(self, reference_data_path):
-        saveto = reference_data_path + "Cosserat_1D_NonlinearBreakage_constant_volume_band_p_initial_" + str(p_target) + "_test_step_0.xdmf"
+    def run_analysis_procedure(self, save_data_path):
+        saveto = save_data_path + "Cosserat_1D_NonlinearBreakage_constant_volume_band_p_initial_" + str(p_target) + "_test_step_0.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
-        #self.feobj.symbolic_bcs = sorted(self.bcs, key=itemgetter(1))
-        #print("initial")
-        #converged = self.solve(saveto, summary=True)
-
-        print("shearing")
-        #self.problem_step = 1
         scale_t = self.scale_t
         self.slv.nincmax = 5000
         self.slv.dtmax = 0.005*scale_t
         self.slv.dt = self.slv.dtmax
-        self.slv.tmax = 1#self.slv.tmax + 1
+        self.slv.tmax = 1
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key = itemgetter(1))
         self.feobj.initBCs()
-        #saveto = reference_data_path + "Cosserat_1D_NonlinearBreakage_Band_test_step_1.xdmf"
         converged = self.solve(saveto, summary=True)
         return converged
 
 
-reference_data_path = ngeo_parameters.reference_data_path    
+save_data_path = "./reference_data/"
 p_target = 200.0
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 my_FEproblem = Cosserat1DFEproblem(my_FEformulation)
 my_FEproblem.give_me_solver_params(scale_t=1.)
-converged = my_FEproblem.run_analysis_procedure(reference_data_path)
+converged = my_FEproblem.run_analysis_procedure(save_data_path)
 print("converged = ", converged)
 
 end_time = time.time()

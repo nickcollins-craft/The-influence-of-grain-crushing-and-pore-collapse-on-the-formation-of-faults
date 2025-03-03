@@ -12,7 +12,7 @@ from dolfin.cpp.io import HDF5File
 from ngeoFE.feproblem import UserFEproblem, General_FEproblem_properties
 from ngeoFE.fedefinitions import FEformulation
 from ngeoFE.materials import UserJuliaMaterial
-from ngeoFE_unittests import ngeo_parameters
+from ngeoFE import ngeo_parameters
 
 
 warnings.simplefilter("once", QuadratureRepresentationDeprecationWarning)
@@ -27,12 +27,14 @@ class Cosserat1DFEformulation(FEformulation):
         self.p_nstr = 4
         # Number of Gauss points
         self.ns = 1
+        # Set the scaling factor for the deformation vector
+        self.scale = 1.
     
     def generalized_epsilon(self, v):
         """
         Set user's generalized deformation vector
         """
-        scale_u = 1.
+        scale_u = self.scale
         gde = [
             Dx(v[0], 0)*scale_u,                 # gamma_11
             v[2]*scale_u,                        # gamma_12
@@ -56,8 +58,7 @@ class Cosserat1DFEproblem(UserFEproblem):
     Defines a user FE problem for given FE formulation
     """
     def __init__(self, FEformulation):
-        self.description = "Example of 1D problem, Cosserat continuum with Drucker Prager material"
-        scale = 1.
+        self.description = "Example of 1D problem, Cosserat continuum with nonlinear Cosserat Breakage Mechanics material"
         self.problem_step = 0
         super().__init__(FEformulation)
     
@@ -269,8 +270,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.convergence_tol = 10**-6
         self.slv.removezerolines = False
             
-    def run_analysis_procedure(self, reference_data_path):
-        saveto = reference_data_path + "Cosserat_1D_NonlinearBreakage_1GP_test_step_0.xdmf"
+    def run_analysis_procedure(self, save_data_path):
+        saveto = save_data_path + "Cosserat_1D_NonlinearBreakage_1GP_test_step_0.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
         self.feobj.symbolic_bcs = sorted(self.bcs, key=itemgetter(1))
@@ -286,16 +287,16 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.tmax = self.slv.tmax + 1
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key = itemgetter(1))
         self.feobj.initBCs()
-        saveto = reference_data_path + "Cosserat_1D_NonlinearBreakage_1GP_test_step_1.xdmf"
+        saveto = save_data_path + "Cosserat_1D_NonlinearBreakage_1GP_test_step_1.xdmf"
         converged = self.solve(saveto, summary=True)
         return converged
 
 
-reference_data_path = ngeo_parameters.reference_data_path    
+save_data_path = "./reference_data/"
 
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 my_FEproblem = Cosserat1DFEproblem(my_FEformulation)
 my_FEproblem.give_me_solver_params(scale_t=1.)
-converged = my_FEproblem.run_analysis_procedure(reference_data_path)
+converged = my_FEproblem.run_analysis_procedure(save_data_path)
 print("converged = ", converged)
