@@ -4,13 +4,15 @@ using FileIO
 using PyPlot
 using LaTeXStrings
 
-target_stress = string(50.0)
-load_type = "constant_confining_stress_shear"
+target_stress = string(120.1)
+load_type = "constant_volume_shear"
 load_folder = "../Data/" * load_type * "/"
-shared_tag_integration = "n_epsilon_0.0_n_phi_1.0_zeta_0.5_chi_0.5_p_initial_" * target_stress * "/integration_results.jld2"
-shared_tag_localisation = "n_epsilon_0.0_n_phi_1.0_zeta_0.5_chi_0.5_p_initial_" * target_stress * "/Lambda_n_results.jld2"
+shared_tag_integration = "n_epsilon_0.0_n_phi_0.0_zeta_0.0_chi_1.0_p_initial_" * target_stress * "/integration_results.jld2"
+shared_tag_localisation = "n_epsilon_0.0_n_phi_0.0_zeta_0.0_chi_1.0_p_initial_" * target_stress * "/Lambda_n_results.jld2"
 nonlinear_integration = load_folder * shared_tag_integration
 nonlinear_localisation = load_folder * shared_tag_localisation
+
+dmax = 0.105
 
 figure_folder = "../Images/" * load_type * "/"
 figure_filename = figure_folder * load_type * "_" * target_stress * ".pdf"
@@ -34,11 +36,11 @@ text_y_pos = 0.91
 
 # Plot Λ
 ax0 = plt.subplot(221)
-ax0.plot(int_res_nonlinear["γtotres"][1, 2, bif_res_nonlinear["loc_truth_res"]], bif_res_nonlinear["Λ_n_res"][1, bif_res_nonlinear["loc_truth_res"]], color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$\textrm{Initial confining stress}$" * " = " * target_stress * " MPa")
+ax0.plot(int_res_nonlinear["γtotres"][1, 2, bif_res_nonlinear["loc_truth_res"]], bif_res_nonlinear["Λ_n_res"][1, bif_res_nonlinear["loc_truth_res"]]/dmax, color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$\textrm{Initial confining stress}$" * " = " * target_stress * " MPa")
 ax0.set_xlim(0.0, 0.2)
 ax0.set_xlabel(L"$\Delta\gamma_{21}$")
 #ax0.set_ylim(0, 20)
-ax0.set_ylabel(L"$\Lambda$ (mm)")
+ax0.set_ylabel(L"$\Lambda/d_{\textrm{Max}}$ (mm)")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
 
@@ -83,4 +85,4 @@ fig.legend(loc=9, ncol=3, borderaxespad=0.)
 if !isdir(figure_folder)
     mkpath(figure_folder)
 end
-plt.savefig(figure_filename) 
+#plt.savefig(figure_filename) 

@@ -20,6 +20,11 @@ println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_target 
 B, φ, γ_e, κ_e, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector = initialise_system(p_target, B_nought, φ_nought, load_type, γ_t_dot_applied)
 println("target strain = ", γ_t_dot_applied*tmax)
 
+"""WHILE JUST CHECKING RESULTS AGAINST ORIGINAL MODEL"""
+elastic_strain_initial = p_target/(K_bar*(1 - θ_γ*B_nought))
+γ_e = zeros(Float64, (9))
+γ_e[1] = elastic_strain_initial
+
 
 function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector, B, φ, λ)
     # Declare storage vectors for the various quantities

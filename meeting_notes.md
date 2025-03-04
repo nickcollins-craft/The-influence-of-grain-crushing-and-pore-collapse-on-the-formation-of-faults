@@ -1,3 +1,10 @@
+# Meeting notes 2025.03.04 (with Jean)
+ - Try running code with parameters that should replicate the original system (so same material parameters, and set the values so we get the omega=0 system)
+ - Good to see the effect of changing elasticity on localisation
+ - Can try normalising the system as well
+ - It could be interesting to compare our yield surface with that obtained in the more classical model used by geologists (see Baud et al 2006 paper)
+ - Ask Jérémy about access to the cluster
+
 # Meeting notes 2025.02.04 (with Ioannis)
 
  - Emphasis in paper on breakage, and solid fraction allows us to model the dilative force (even if for deep rocks we are at essentially constant volume)
