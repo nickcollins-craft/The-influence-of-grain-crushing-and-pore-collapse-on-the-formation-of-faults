@@ -30,7 +30,7 @@ class Cosserat1DFEformulation(FEformulation):
         # Number of Gauss points
         self.ns = 1
         # Set the scaling factor for the deformation vector
-        self.scale = 10**4
+        self.scale = 10**3
     
     def generalized_epsilon(self, v):
         """
@@ -76,7 +76,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set mesh and subdomains
         """
-        self.w = 25.0
+        self.w = 17.5
         self.nw = int(641)
         mesh = IntervalMesh(self.nw, -self.w/2., self.w/2.)
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
@@ -140,10 +140,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Modify the state variables (corresponding to the stresses)
         tmp = np.zeros(self.genprops.p_nsvars)
         tmp[22 - 1] = 0.0
-        tmp[23 - 1] = 0.775
-        tmp[24 - 1] = 0.007647471731789975
-        tmp[28 - 1] = 0.007647471731789975
-        tmp[32 - 1] = 0.007647471731789975
+        tmp[23 - 1] = 1 - 0.000001#0.775
+        tmp[24 - 1] = 0.3*0.02894#0.007647471731789975
+        #tmp[28 - 1] = 0.007647471731789975
+        #tmp[32 - 1] = 0.007647471731789975
         # Also write in the initial permeability ratio as one
         tmp[188 - 1] = 1.0
 
@@ -151,7 +151,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         
         # Modify the stresses (for Paraview plotting purposes), noting that tension is positive
         tmp = np.zeros(4)
-        tmp[1 - 1] = -200.0
+        tmp[1 - 1] = -207.936794#-200.0
         self.feobj.sigma2.interpolate(Constant(tmp))
         # Modify the generalised displacements (for Paraview)
         tmp = np.zeros(3)
@@ -163,16 +163,15 @@ class Cosserat1DFEproblem(UserFEproblem):
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
         u_n = 0.0*2*self.w*Cosserat1DFEformulation().scale#-0.007647471731789975*2*self.w*Cosserat1DFEformulation().scale#*100000
-        u_t = -1*0.25*2*self.w*Cosserat1DFEformulation().scale#*100000
-        bcs = []
+        u_t = -1*0.20*2*self.w*Cosserat1DFEformulation().scale#*100000
         if self.problem_step == 0:
             bcs = [
                 [1, [0, [0, 0], 0.]],
                 [1, [0, [0, 1], 0.]],
-                [1, [1, [1], 0.]],
+                [1, [0, [1], 0.]],
                 [2, [2, [0, 0], u_n]],
                 [2, [0, [0, 1], u_t]],
-                [2, [1, [1], 0.]],
+                [2, [0, [1], 0.]],
                 ]
         return bcs
 
@@ -198,21 +197,21 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 0.5
-        φ_nought = 0.775
+        χ_nought = 1.0#0.5
+        φ_nought = 1 - 0.000001#0.775
         # Set the value of the zeta material parameter that we vary
-        ζ = 0.5
+        ζ = 0.0#0.5
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
         α = 2.6  # Power law term (between 2 and 3) for the ultimate grain size distribution
-        dmax = 0.5  # Maximum grain size
+        dmax = 0.105#0.5  # Maximum grain size
 
         # Set the quantities we require to calculate the minimum and maximum solid fractions
-        α_upper = 0.2  # Leading term for the upper bound of the solid fraction
-        α_lower = 0.25  # Leading term for the lower bound of the solid fraction
-        u_index = 0.12  # Index for the upper bound of the solid fraction
-        l_index = 0.16  # Index for the lower bound of the solid fraction
+        α_upper = 0.000001#0.2  # Leading term for the upper bound of the solid fraction
+        α_lower = 0.0000011 #0.25  # Leading term for the lower bound of the solid fraction
+        u_index = 0.0#0.12  # Index for the upper bound of the solid fraction
+        l_index = 0.0#0.16  # Index for the lower bound of the solid fraction
 
         # Perform a check to ensure that the value of φ is coherent with the intended values of the solid fraction and throw an error if it isn't
         φmin_nought = 1 - α_lower*((1 - B_nought)**l_index)*exp(-l_index*B_nought)
@@ -224,19 +223,19 @@ class Cosserat1DFEproblem(UserFEproblem):
             T_nought = (1 - φ_nought)**(-5)  # Initial tortuosity
         # Set the mechanical material values
         n_ε = 0.0  # Index of nonlinearity in the volumetric elastic strains
-        n_φ = 1.0  # Index of nonlinearity in the solid fraction
-        K_bar = (8.5E3)/0.76  # Nonlinear bulk stiffness (MPa)
-        G_bar = (6.9E3)/0.76  # Nonlinear shear stiffness (MPa)
+        n_φ = 0.0#1.0  # Index of nonlinearity in the solid fraction
+        K_bar = 13833.#(8.5E3)/0.76  # Nonlinear bulk stiffness (MPa)
+        G_bar = 7588.#(6.9E3)/0.76  # Nonlinear shear stiffness (MPa)
         h1 = 6/5.  # First 3D Cosserat kinematic model parameter
         h2 = 3/10.  # Second 3D Cosserat kinematic model parameter
         h3 = 6/5.  # Third 3D Cosserat kinematic model parameter
         h4 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
-        L_bar = 0.00001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
-        Gc_bar = G_bar/2  # First Cosserat shear stiffness (MPa)
-        H_bar = G_bar/h3  # Second Cosserat shear stiffness (MPa)
-        Hc_bar = G_bar/h3  # Third Cosserat shear stiffness (MPa)
-        Ec = 5.20  # Grain crushing strength (MPa)
-        M = 1.49  # Critical state line slope in the p-q plane
+        L_bar = 0.000001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
+        Gc_bar = 3*G_bar/(2*(h1 - h2))#G_bar/2  # First Cosserat shear stiffness (MPa)
+        H_bar = 3*G_bar/(2*(h3 + h4))#G_bar/h3  # Second Cosserat shear stiffness (MPa)
+        Hc_bar = 3*G_bar/(2*(h3 - h4))#G_bar/h3  # Third Cosserat shear stiffness (MPa)
+        Ec = 4.65#5.20  # Grain crushing strength (MPa)
+        M = 1.7#1.49  # Critical state line slope in the p-q plane
 
         # Get the parameters that are calculated from the gsd parameters
         θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)**(5 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the strains
@@ -266,7 +265,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
-        saveto = save_data_path + "Cosserat_1D_NonlinearBreakage_constant_volume_band_p_initial_" + str(p_target) + "_test_step_0.xdmf"
+        saveto = save_data_path + "Test_with_PhD_values_at_omega_0_shearing.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t

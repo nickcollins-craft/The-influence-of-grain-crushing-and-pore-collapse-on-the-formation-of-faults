@@ -153,6 +153,12 @@ function χ!(kinetic_variables, state_variables)
     else
         kinetic_variables[4] = (state_variables[2] - kinetic_variables[2])/(kinetic_variables[3] - kinetic_variables[2])
     end
+    # Protect against nonsensical values
+    if kinetic_variables[4] < 0.0
+        kinetic_variables[4] = 0.0
+    elseif kinetic_variables[4] > 1.0
+        kinetic_variables[4] = 1.0
+    end
 end
 
 

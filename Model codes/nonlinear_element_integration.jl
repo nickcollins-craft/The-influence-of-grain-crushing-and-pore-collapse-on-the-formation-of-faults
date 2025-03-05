@@ -21,9 +21,15 @@ B, φ, γ_e, κ_e, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector
 println("target strain = ", γ_t_dot_applied*tmax)
 
 """WHILE JUST CHECKING RESULTS AGAINST ORIGINAL MODEL"""
-elastic_strain_initial = p_target/(K_bar*(1 - θ_γ*B_nought))
+elastic_strain_initial = 0.3*0.02894  # The strain at which the grains crush#p_target/(K_bar*(1 - θ_γ*B_nought))
 γ_e = zeros(Float64, (9))
 γ_e[1] = elastic_strain_initial
+γ_t_dot[2] = γ_t_dot_applied
+γ_t_dot[4] = γ_t_dot_applied
+println("γ_e = ", γ_e)
+println("γ_t_dot = ", γ_t_dot)
+println("B = ", B)
+readline()
 
 
 function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector, B, φ, λ)

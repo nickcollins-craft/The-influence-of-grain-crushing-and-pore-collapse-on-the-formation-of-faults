@@ -25,7 +25,7 @@ const θ_κ::Float64 = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - 
 const θ_I::Float64 = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the inertias
 const Ec::Float64 = 4.65  # Grain crushing strength (MPa)
 const M::Float64 = 1.7  # Critical state line slope in the p-q plane
-const ω::Float64 = 45.  # Plastic coupling angle that controls the ratio between the plastic volumetric shear and the grain breakage
+const ω::Float64 = 0.0#45.  # Plastic coupling angle that controls the ratio between the plastic volumetric shear and the grain breakage
 const x_r::Float64 = dmax  # Reference length for Cosserat
 const ξ::Float64 = 100.  # Power exponent for h^2 plasticity
 const ρ_s::Float64 = 1.25*10^(-3)  # Solid grain density (g/mm^3), which will be treated as the material density in this model
@@ -33,7 +33,7 @@ const ρ_s::Float64 = 1.25*10^(-3)  # Solid grain density (g/mm^3), which will b
 # Set the initial values that we care about
 p_frac::Float64 = 0.3  # Initial confining pressure
 B_nought::Float64 = 0.0  # Initial breakage value
-uniformity::Int = 3  # Uniformity of the initial confining strains (1 means all strain is applied to γ_11, 2 it is allocated between γ_11 and γ_22, while 3 means it is allocated between γ_11, γ_22 and γ_33)
+uniformity::Int = 1#3  # Uniformity of the initial confining strains (1 means all strain is applied to γ_11, 2 it is allocated between γ_11 and γ_22, while 3 means it is allocated between γ_11, γ_22 and γ_33)
 γ_t_dot_applied::Float64 = 0.0025  # The applied straining rate along which ever directions are being strained
 load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 ε_crush::Float64 = 0.02894  # The strain at which the grains crush

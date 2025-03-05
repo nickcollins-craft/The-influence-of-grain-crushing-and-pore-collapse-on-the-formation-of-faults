@@ -385,7 +385,6 @@ end
 function p_q_strain_finder(p_val, q_val, B_nought, φ_nought)
     # Initialise the state variables
     state_variables = zeros(Float64, 20)
-    # Set the initial values
     # Set up the optimisation problem
     opt = Opt(:LN_NELDERMEAD, 3)
     # Set the tolerance

@@ -222,6 +222,44 @@ Having specified the form of $F$ allows us to describe the function for the coup
 \end{equation}
 where $\mathcal{H}$ is the Heaviside step function, and where we use the definition $\mathcal{H}(0)=1$. This mathematical form allows us to guarantee all the volumetric straining goes to porosity changes when $F<0$, while smoothly varying the allocation between grain breakage and pore collapse when $F>0$. This is a point of contrast with the model specified in \citet{Collins-Craft2020}, where $\omega$ is a fixed material constant that does not evolve in time, and dilation cannot occur.\\\\
 The model is now fully specified, and its complete evolution equations can be obtained by applying the principles of hyperplasticity \citep{Houlsby2006}. The detailed derivation of the model is described in \secref{sec:model_derivation}.
+\section{Comparison with the behaviour of the model in \citet{Collins-Craft2020}}\label{sec:behaviour_comparison}
+In order to highlight the particular benefits that arrive with the new formulation of the model, we conduct a comparison of the results that arise from conducting a single element integration (following the procedures detailed in \secref{sec:numerical_method}) and a linear stability analysis (following the procedures detailed in \secref{sec:linear_stability_analysis}). In the limiting case of linear elasticity ($n_{\phi}=n_{\varepsilon}=0$), minimal capacity to dilate ($\zeta=0$), no evolution of the upper and lower limit solid fractions ($l_{\phi}=u_{\phi}=0$), and maximum relative solid fraction ($\chi=1$), the new model is able to recover the model detailed in \citet{Collins-Craft2020} for the case of $\bar{\omega}=0$. In the previous model, $\bar{\omega}$ is a fixed material parameter of the system that allocates dissipation between grain crushing and plastic volumetric straining with the $\bar{\omega}=0$ system featuring only grain breakage and no plastic volumetric straining and the $\bar{\omega}=\pi/2$ system having only plastic volumetric straining and no grain breakage. However, in this work, $\omega$ is a nonlinear function of the state, and its value will change with changes in breakage and solid fraction. We add a bar to the quantity of the previous model in order to ensure no ambiguity over whether a given quantity is to be understood as a parameter or a function. For a given $\bar{\omega}$, the new model can match the behaviour of the previous model at the point at which plasticity begins, however, from that point onwards the value of $\omega$ will change and the behaviour will begin to differ. In order to display the different behaviour of the new model, we first adopt the parameter values used in \citet{Collins-Craft2020}, where those parameters are shared by the new model:
+\begin{table}[H]
+	\centering
+	\begin{tabular}{rlll}
+		\hline
+		\multicolumn{4}{c}{Basic granulometric parameters}\\ \hline				
+		Minimum grain size & $d_{\textrm{min}}$ & 0.001 & mm\\
+		Maximum grain size & $d_{\textrm{Max}}$ & 0.5 & mm\\
+		Ultimate grain size distribution exponent & $\alpha$ & 2.6 & \\ \hline
+		\multicolumn{4}{c}{Derived granulometric parameters}\\ \hline
+		First grading index & $\theta_{\gamma}$ & 0.818 & \\
+		Second grading index & $\theta_{\kappa}$ & 0.901 & \\
+		Third grading index & $\theta_{I}$ & 0.919 & \\ \hline
+		\multicolumn{4}{c}{Porosimetric parameters}\\ \hline
+		Upper limit leading term & $\alpha_{\textrm{upper}}$ & 0.2 & \\
+		Lower limit leading term & $\alpha_{\textrm{lower}}$ & 0.25 & \\
+		Upper fitting coefficient & $u_{\phi}$ & 0.12 & \\
+		Lower fitting coefficient & $l_{\phi}$ & 0.16 & \\ \hline
+		\multicolumn{4}{c}{Mechanical parameters}\\ \hline
+		Strain nonlinearity index & $n_{\varepsilon}$ & 0 & \\
+		Solid fraction nonlinearity index & $n_{\phi}$ & 1 & \\
+		Nonlinear bulk stiffness & $\bar{K}$ & 11184 & MPa \\
+		Nonlinear shear stiffness & $\bar{G}$ & 9079 & MPa \\
+		Cosserat kinematic model parameters & $\{h_{1}^{\star},h_{2}^{\star},h_{3}^{\star},h_{4}^{\star}\}$ & $\{6/5,3/10,6/5,3/10\}$ & \\
+		First nonlinear Cosserat shear stiffness & $\bar{G}_{c}$ & 4539 & MPa \\
+		Nonlinear Cosserat torsion stiffness & $\bar{L}$ & 0 & MPa \\
+		Second nonlinear Cosserat shear stiffness & $\bar{H}$ & 1891 & MPa \\
+		Third nonlinear Cosserat shear stiffness & $\bar{H}_{c}$ & 1891 & MPa \\
+		Solid mass density & $\rho_{s}$ & $2.644\times10^{-3}$ & g/mm$^{3}$ \\
+		Critical breakage energy & $E_{c}$ & 5.2 & MPa \\
+		Critical state line slope in $p-q$ space & $M$ & 1.49 & \\
+		Potential to dilate & $\zeta$ & 0.5 & \\ \hline
+	\end{tabular}
+	\caption{Calibrated parameter values used in this paper.}
+	\label{tab:parameter_values_of_old_model}
+\end{table}
+\textcolor{blue}{THESE ALL NEED TO BE CHANGED!!!}
 \section{Parametric study}\label{sec:parametric_study}
 In this work we use Bentheim sandstone as a model material. This sandstone has been the subject of extensive experimental studies (from which we draw most of our parametrisation), and being a relatively porous and large-grained stone that is composed of approximately 95\% quartz \citep{Klein2001}, it is ideal for demonstrating the capabilities of the model. We use the universal initial grain size distribution and assume that our samples start unbroken ($B=0$). We similarly choose an initial solid fraction of $\phi=0.775$, so that in combination with our upper and lower bounds given below, our initial relative solid fraction $\chi=0.5$. We select the potential to dilate $\zeta=0.5$ as the middle value of its possible range. We then obtain the other parameter values from the literature, either directly or via back-calibration using our chosen initial values for the state variables and the parameter $\zeta$.
 \begin{table}[H]

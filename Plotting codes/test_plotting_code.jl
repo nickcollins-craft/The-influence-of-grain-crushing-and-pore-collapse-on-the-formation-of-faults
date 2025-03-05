@@ -9,9 +9,12 @@ load_type = "constant_volume_shear"
 load_folder = "../Data/" * load_type * "/"
 shared_tag_integration = "n_epsilon_0.0_n_phi_0.0_zeta_0.0_chi_1.0_p_initial_" * target_stress * "/integration_results.jld2"
 shared_tag_localisation = "n_epsilon_0.0_n_phi_0.0_zeta_0.0_chi_1.0_p_initial_" * target_stress * "/Lambda_n_results.jld2"
+linear_tag_integration = "original/omega_0.0_p_frac_0.3/integration_results.jld2"
+linear_tag_localisation = "original/omega_0.0_p_frac_0.3/Lambda_n_results.jld2"
 nonlinear_integration = load_folder * shared_tag_integration
 nonlinear_localisation = load_folder * shared_tag_localisation
-
+linear_tag_integration = load_folder * linear_tag_integration
+linear_tag_localisation = load_folder * linear_tag_localisation
 dmax = 0.105
 
 figure_folder = "../Images/" * load_type * "/"
@@ -19,6 +22,8 @@ figure_filename = figure_folder * load_type * "_" * target_stress * ".pdf"
 
 int_res_nonlinear = load(nonlinear_integration)
 bif_res_nonlinear = load(nonlinear_localisation)
+int_res_linear = load(linear_tag_integration)
+bif_res_linear = load(linear_tag_localisation)
 
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)
@@ -37,10 +42,11 @@ text_y_pos = 0.91
 # Plot Λ
 ax0 = plt.subplot(221)
 ax0.plot(int_res_nonlinear["γtotres"][1, 2, bif_res_nonlinear["loc_truth_res"]], bif_res_nonlinear["Λ_n_res"][1, bif_res_nonlinear["loc_truth_res"]]/dmax, color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$\textrm{Initial confining stress}$" * " = " * target_stress * " MPa")
-ax0.set_xlim(0.0, 0.2)
+ax0.plot(int_res_linear["γtotres"][1, 2, bif_res_linear["loc_truth_res"]], bif_res_linear["Λ_n_res"][1, bif_res_linear["loc_truth_res"]]/dmax, color=colour_map(colour_vec[2]), linestyle=line_split[2], label=L"$\textrm{Initial confining stress}$" * " = 120.1 MPa")
+ax0.set_xlim(0.0, 0.1)
 ax0.set_xlabel(L"$\Delta\gamma_{21}$")
-#ax0.set_ylim(0, 20)
-ax0.set_ylabel(L"$\Lambda/d_{\textrm{Max}}$ (mm)")
+ax0.set_ylim(0, 150)
+ax0.set_ylabel(L"$\Lambda/d_{Max}$ (mm)")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
 

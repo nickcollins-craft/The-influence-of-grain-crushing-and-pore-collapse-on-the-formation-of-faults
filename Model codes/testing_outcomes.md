@@ -6,4 +6,10 @@
  - Testing a constant volume system with p initial = 200 MPa, w = 25 mm (so 50 mm total mesh), 641 elements, fixed couple BC on both sides, solver tolerance of 10^-5, 4 threads on mpi, and scaling factor 10^6, we saw no real localisation, as for the 10^-4 system. Time to complete 8967.037200689316 seconds.
  - Testing a constant volume system with p initial = 200 MPa, w = 25 mm (so 50 mm total mesh), 641 elements, fixed couple BC on both sides, solver tolerance of 10^-6, 4 threads on mpi, and scaling factor 10^6, we saw no real localisation, as for the 10^-4 and 10^-5 systems. Time to complete 8603.679758310318 seconds.10002.951789140701
  - Testing a constant volume system with p initial = 200 MPa, w = 25 mm (so 50 mm total mesh), 641 elements, fixed couple BC on both sides, solver tolerance of 10^-6, 4 threads on mpi, and scaling factor 10^5, we saw no real localisation (still). Time to complete 10002.951789140701 seconds.
-  - Testing a constant volume system with p initial = 200 MPa, w = 25 mm (so 50 mm total mesh), 641 elements, fixed couple BC on both sides, solver tolerance of 10^-6, 4 threads on mpi, and scaling factor 10^4, we saw: . Time to complete  seconds.
+ - Testing a constant volume system with p initial = 200 MPa, w = 25 mm (so 50 mm total mesh), 641 elements, fixed couple BC on both sides, solver tolerance of 10^-6, 4 threads on mpi, and scaling factor 10^4, we saw: . Time to complete 10469.832608222961 seconds (seemingly, this one appeared to pause at 155 steps).
+
+
+ ## Trying with the PhD values
+
+Per discussion with Jean, can be good to check that the simulation outcome with the new system is the same as what we got using the old model. We can do this by taking the limiting case of parameter values that cause the models to match. After quite a lot of faffing around with LSAs, I can now confirm matching systems are definitely possible.
+ - Running a test on the laptop, 651 elements, scaling of 1000, PhD values, struggles as soon as it hits plasticity, need to kill it so won't be able to tell what it does if it ever actually achieves plasticity. I think a better test might be trying to run a smaller system, just to make sure that a multiple element FEM can still do plasticity reasonably without scaling.

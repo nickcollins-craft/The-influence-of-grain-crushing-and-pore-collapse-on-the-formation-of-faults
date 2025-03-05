@@ -7,6 +7,8 @@
  # Import the necessary packages
 using FileIO
 using ProgressBars
+using Plots
+using LaTeXStrings
 
 
 # Import the necessary functions and parameters
@@ -17,6 +19,10 @@ include("original_CBM_model_functions.jl")
 B, γ_e, κ_e, σ_dot, γ_t_dot, κ_t_dot, stress_control_vector = initialise_system(ε_crush, p_frac, uniformity, B_nought, load_type, γ_t_dot_applied)
 # Set the initial value of λ
 λ = 0.0
+println("B = ", B)
+println("γ_e = ", γ_e)
+println("γ_t_dot = ", γ_t_dot)
+readline()
 
 
 # Specify the classical hyperplastic model loading protocol, using a predictor-corrector method
@@ -182,6 +188,25 @@ Kepres = reshape(results[25], (3, 3, 3, 3, n_timesteps + 1))
 Mepres = reshape(results[26], (3, 3, 3, 3, n_timesteps + 1))
 # Create a vector of densities (which don't change in this model, but can in general)
 ρres = ones(Float64, (n_timesteps + 1))*ρ_s
+# Get the time vector
+time_vec = 1:n_timesteps + 1
 
 # Now save them
-save(integration_save_filename, Dict("Bres"=>Bres, "γeres"=>γeres,"κeres"=>κeres, "τres"=>τres, "μres"=>μres, "pres"=>pres, "qres"=>qres,"yres"=>yres, "EBres"=>EBres, "Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres, "γtotres"=>γtotres, "κtotres"=>κtotres, "γpres"=>γpres, "κpres"=>κpres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres, "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "Bdotres"=>Bdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres))
+save(integration_save_filename, Dict("Bres"=>Bres, "γeres"=>γeres,"κeres"=>κeres, "τres"=>τres, "μres"=>μres, "pres"=>pres, "qres"=>qres,"yres"=>yres, "EBres"=>EBres, "Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres, "γtotres"=>γtotres, "κtotres"=>κtotres, "γpres"=>γpres, "κpres"=>κpres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres, "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "Bdotres"=>Bdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres, "time_vec"=>time_vec))
+
+# Now plot them
+gr()
+default(size=(1500, 1000), tickfont=10, guidefont=10, legendfontsize=10)
+Plots.font("serif")
+p1 = plot(time_vec,  [τres[1, 1, :], τres[2, 2, :], τres[3, 3, :]], label="", xlabel=L"$t$", ylabel=L"$\sigma$")
+p2 = plot(time_vec, pres, xlabel=L"$t$", ylabel=L"$p$", label="")
+p3 = plot(time_vec, qres, xlabel=L"$t$", ylabel=L"$q$", label="")
+p4 = plot(pres, qres, xlabel=L"$p$", ylabel=L"$q$", label="")
+p5 = plot(time_vec, Bres, xlabel=L"$t$", ylabel=L"$B$", label="")
+p6 = plot(time_vec, yres, xlabel=L"$t$", ylabel=L"$y$", label="")
+#p7 = plot(time_vec, φres, xlabel=L"$t$", ylabel=L"$\phi$",label="")
+#p8 = plot(time_vec, χres, xlabel=L"$t$", ylabel=L"$\chi$", label="")
+p9 = plot(time_vec, λres, xlabel=L"$t$", ylabel=L"$\lambda$",label="")
+#p10 = plot(time_vec, Fres, xlabel=L"$t$", ylabel=L"$F$", label="")
+
+plot(p1, p2, p3, p4, p5, p6, p9, layout = (4, 2))

@@ -11,6 +11,7 @@ using ProgressBars
 
 # Import the material parameters and the bifurcation matrix
 include("nonlinear_material_parameters.jl")
+#include("original_CBM_material_parameters.jl")
 include("bifurcation_matrix.jl")
 
 # Import the results of the original integration
@@ -106,7 +107,7 @@ println("Finished calculating the characteristic polynomial, now finding the fas
 
 
 # Now write the function that returns the roots of the polynomial
-function srootfunc(t, Λres)
+function βrootfunc(t, Λres)
     # Get the polynomial in clean powers of β_bar
     subbed_poly = expand(subs(n_m_t[t], Λ=>Λres))
     # Get the polynomial coefficients, using an extremelly inelegant method
@@ -141,11 +142,11 @@ end
 
 
 # Get the largest real part of the roots
-function srootmax(t, Λres_vec)
+function βrootmax(t, Λres_vec)
     # Extract the wavelength, which has to be given as a vector by the optimisation solver
     Λres = Λres_vec[1]
     # NLopt only has minimisation methods, so we need to multiply the maximum value by -1 so that we find the minimum of -s
-    max_root = -1.0*maximum(real(srootfunc(t, Λres)))
+    max_root = -1.0*maximum(real(βrootfunc(t, Λres)))
     return max_root
 end
 
@@ -155,7 +156,7 @@ function smaxfunc(t, Λmax, Λguess)
     # Declare the optimisation object, the algorithm and tolerance
     opt = Opt(:LN_NELDERMEAD, 1)
     # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLopt syntax)
-    opt.min_objective = (Λres, grad) -> srootmax(t, Λres)
+    opt.min_objective = (Λres, grad) -> βrootmax(t, Λres)
     opt.ftol_abs = 1e-11
     opt.xtol_abs = optimisation_x_tol
     opt.maxeval = optimisation_iterations
@@ -172,8 +173,14 @@ function maximisation_run(Λmax)
     # Declare a vector that stores the wavelength and the normal vector at each time step
     Λ_n_max_vec = zeros(Float64, (4, n_timesteps + 1))
     for t in ProgressBar(1:n_timesteps + 1)
-        # Take the middle wavelength as the guess
-        Λ_n_max_vec[1, t] = smaxfunc(t, Λmax, Λmax/2)
+        # If it's the first time step take the largest wavelength as the initial guess
+        if t == 1
+            Λ_n_max_vec[1, t] = smaxfunc(t, Λmax, Λmax)
+        else
+            # Otherwise, take the previous value as the initial guess
+            Λ_n_max_vec[1, t] = smaxfunc(t, Λmax, Λ_n_max_vec[1, t - 1])
+        end
+        #Λ_n_max_vec[1, t] = smaxfunc(t, Λmax, Λmax/2)
     end
     # Fill in the values of the normal vector (the 2 and 3 components are already zero)
     Λ_n_max_vec[2, :] .= 1.0
@@ -191,7 +198,7 @@ function localisation_truth_func(Λ_n_vec)
     println("Checking whether localisation has occurred:")
     for t in ProgressBar(1:n_timesteps + 1)
         # Invert the sense because of how our optimisation works
-        if srootmax(t, Λ_n_vec[1, t]) < 0.0
+        if βrootmax(t, Λ_n_vec[1, t]) < 0.0
             truth_result[t] = true
         end
     end
@@ -203,11 +210,11 @@ localisation_truth_vec = localisation_truth_func(Λ_n_vec)
 
 
 # Go back to the maximum root, and get the value of the real and imaginary parts
-function srootmax_real_imag(t, Λ_n_res_vec)
+function βrootmax_real_imag(t, Λ_n_res_vec)
     # Extract the wavelength and the n1 componenet of the normal vector
     Λres = Λ_n_res_vec[1]
     # Get the roots
-    root_vec = srootfunc(t, Λres)
+    root_vec = βrootfunc(t, Λres)
     # Get the *index* of the maximum root
     max_root_position = argmax(real(root_vec))
     # Get the real and imaginary parts of the maximum root
@@ -218,19 +225,19 @@ end
 
 
 # Get the real and imaginary parts of the roots at each time step
-function srootmax_real_imag_all(Λ_n_vec)
+function βrootmax_real_imag_all(Λ_n_vec)
     real_part_vec = zeros(Float64, n_timesteps + 1)
     imaginary_part_vec = zeros(Float64, n_timesteps + 1)
     println("Localisation check finished, now getting the real and imaginary parts of the largest root:")
     for t in ProgressBar(1:n_timesteps + 1)
-        real_part_vec[t], imaginary_part_vec[t] = srootmax_real_imag(t, Λ_n_vec[1, t])
+        real_part_vec[t], imaginary_part_vec[t] = βrootmax_real_imag(t, Λ_n_vec[1, t])
     end
     return real_part_vec, imaginary_part_vec
 end
 
 
 # Get the real and imaginary parts of the roots at all time steps
-real_part_vec, imaginary_part_vec = srootmax_real_imag_all(Λ_n_vec)
+real_part_vec, imaginary_part_vec = βrootmax_real_imag_all(Λ_n_vec)
 
 # Save what we have calculated
 save_filename_Λ = save_folder * "Lambda_n_results.jld2"
