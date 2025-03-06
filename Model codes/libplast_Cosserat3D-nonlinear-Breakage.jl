@@ -421,6 +421,8 @@ function consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variab
             else
                 # If it failed, return the trial state stresses
                 return kinetic_local[6:23]
+                # Print that it failed too
+                println("The implicit return map failed")
             end
         end
     end

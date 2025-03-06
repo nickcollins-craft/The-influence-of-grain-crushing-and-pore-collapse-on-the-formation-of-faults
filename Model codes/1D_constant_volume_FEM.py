@@ -30,7 +30,7 @@ class Cosserat1DFEformulation(FEformulation):
         # Number of Gauss points
         self.ns = 1
         # Set the scaling factor for the deformation vector
-        self.scale = 10**3
+        self.scale = 1#10**3
     
     def generalized_epsilon(self, v):
         """
@@ -76,8 +76,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set mesh and subdomains
         """
-        self.w = 17.5
-        self.nw = int(641)
+        self.w = 5.0
+        self.nw = int(50)
         mesh = IntervalMesh(self.nw, -self.w/2., self.w/2.)
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
         fd = MeshFunction("size_t", mesh, mesh.topology().dim() - 1)
@@ -260,7 +260,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.dtmax = 1.0*self.scale_t
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 50
-        self.slv.nitermax = 400
+        self.slv.nitermax = 50
         self.slv.convergence_tol = 10**-6  # 10**-6 is the default value
         self.slv.removezerolines = False
             
