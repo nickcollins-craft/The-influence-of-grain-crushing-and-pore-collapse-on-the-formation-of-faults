@@ -324,6 +324,14 @@ function elastic_prediction!(trial_state_variables, kinetic_variables, current_s
         b = (1 - (Δε_t[1] + Δε_t[5] + Δε_t[9]))*kinetic_variables[3] - kinetic_variables[4]
         c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state[2]
         trial_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
+        # Protect against nonsensical values
+        if trial_state_variables[2] < kinetic_variables[3]
+            trial_state_variables[2] = kinetic_variables[3]
+        elseif trial_state_variables[2] > kinetic_variables[4]
+            trial_state_variables[2] = kinetic_variables[4]
+        elseif isnan(trial_state_variables[2])
+            trial_state_variables[2] = current_state[2]
+        end
     end
 end
 
@@ -421,8 +429,6 @@ function consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variab
             else
                 # If it failed, return the trial state stresses
                 return kinetic_local[6:23]
-                # Print that it failed too
-                println("The implicit return map failed")
             end
         end
     end
@@ -472,6 +478,15 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     end
     # The generalised stresses can be straightforwardly taken from the state variables vector, multiplied by -1 to account for the sign convention
     stressGP_t[:] = -1*svarsGP_t[90:107]
+    if C_type_return_val == 1
+        println("C_type_return_val = $C_type_return_val")
+        println("new_state_variables = $new_state_variables")
+        println("current_state_variables = $current_state_variables")
+        println("trial_state_variables = $trial_state_variables")
+        println("dΨ_val = $dΨ_val")
+        println("kinetic_variables = $kinetic_variables")
+        println("deGP = $deGP")
+    end
     # The svars, stress and dsde are modified in-place, so we don't need to return them. The return code is the only thing we need to return
     return C_type_return_val
 end

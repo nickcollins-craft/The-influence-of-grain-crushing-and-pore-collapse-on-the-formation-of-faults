@@ -320,6 +320,14 @@ function elastic_prediction_strain_control!(trial_state_variables, kinetic_varia
         b = (1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))*kinetic_variables[3] - kinetic_variables[4]
         c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state_variables[2]
         trial_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
+         # Protect against nonsensical values
+         if trial_state_variables[2] < kinetic_variables[3]
+            trial_state_variables[2] = kinetic_variables[3]
+        elseif trial_state_variables[2] > kinetic_variables[4]
+            trial_state_variables[2] = kinetic_variables[4]
+        elseif isnan(trial_state_variables[2])
+            trial_state_variables[2] = current_state[2]
+        end
     end
 end
 
@@ -405,6 +413,14 @@ function elastic_prediction_stress_control_residual!(generalised_strain_guess, g
             b = (1 - Δε_v)*kinetic_variables[3] - kinetic_variables[4]
             c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state_variables[2]
             trial_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
+             # Protect against nonsensical values
+            if trial_state_variables[2] < kinetic_variables[3]
+                trial_state_variables[2] = kinetic_variables[3]
+            elseif trial_state_variables[2] > kinetic_variables[4]
+                trial_state_variables[2] = kinetic_variables[4]
+            elseif isnan(trial_state_variables[2])
+                trial_state_variables[2] = current_state[2]
+            end
         end
         # Update the gradient of Ψ with the trial state variables
         dΨ!(dΨ_val, trial_state_variables)
@@ -437,6 +453,14 @@ function elastic_prediction_stress_control!(trial_state_variables, (dΨ_val, kin
         b = (1 - Δε_v)*kinetic_variables[3] - kinetic_variables[4]
         c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state_variables[2]
         trial_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
+         # Protect against nonsensical values
+         if trial_state_variables[2] < kinetic_variables[3]
+            trial_state_variables[2] = kinetic_variables[3]
+        elseif trial_state_variables[2] > kinetic_variables[4]
+            trial_state_variables[2] = kinetic_variables[4]
+        elseif isnan(trial_state_variables[2])
+            trial_state_variables[2] = current_state[2]
+        end
     end
     # Initialise the unknown strain guess
     ε_u = trial_state_variables[extended_stress_control_vector]
