@@ -13,9 +13,9 @@
  x = [symbols("x_$i") for i in 1:3]
  n = [symbols("n_$i") for i in 1:3]
  t = symbols(:t)
- β = symbols(:β)
+ s = symbols(:s)
  Λ = symbols(:Λ)
- fake_β = symbols(:fake_β)
+ fake_s = symbols(:fake_s)
  fake_Λ = symbols(:fake_Λ)
  ρ = symbols(:ρ)
  Irot = [symbols("Irot_$i$j") for i in 1:3, j in 1:3]
@@ -41,13 +41,13 @@
  
  # Solution rules with fake variables so we can cancel the exponentials
  function u(x, t)
-     u_sol = U*exp(β*t + (2*π*im/Λ)*sum(x.*n) + fake_β + fake_Λ)
+     u_sol = U*exp(s*t + (2*π*im/Λ)*sum(x.*n) + fake_s + fake_Λ)
      return u_sol
  end
  
  
  function ω_c(x, t)
-     ω_c_sol = Ω_c*exp(β*t + (2*π*im/Λ)*sum(x.*n) + fake_β + fake_Λ)
+     ω_c_sol = Ω_c*exp(s*t + (2*π*im/Λ)*sum(x.*n) + fake_s + fake_Λ)
      return ω_c_sol
  end
  
@@ -85,17 +85,17 @@
  # Get all the balanced equations and then substitute the fake variables to cancel the exponentials
  balanced_equations = vcat(mombalance, angmombalance)
  for i in 1:6
-     solved_sans_exps[i] = subs(balanced_equations[i], fake_β=>-1*β*t, fake_Λ=>(-2*π*im/Λ)*sum(x.*n))
+     solved_sans_exps[i] = subs(balanced_equations[i], fake_s=>-1*s*t, fake_Λ=>(-2*π*im/Λ)*sum(x.*n))
  end
  
  # Get the coefficient matrix
  coefficient_matrix = [symbols("res$i$j") for i in 1:6, j in 1:6]
- β_bar = symbols(:β_bar)
+ s_bar = symbols(:s_bar)
  in_terms_of = vcat(U, Ω_c)
  for i in 1:6
      for j in 1:6
          # Get the terms that give the U_jth item in the ith momentum equation and reduce the power of s
-         coefficient_matrix[i, j] = subs(solved_sans_exps[i], in_terms_of[j]=>1, β^2=>β_bar)
+         coefficient_matrix[i, j] = subs(solved_sans_exps[i], in_terms_of[j]=>1, s^2=>s_bar)
          for k in 1:6
              if j != k
                  # Set to zero all the other ones

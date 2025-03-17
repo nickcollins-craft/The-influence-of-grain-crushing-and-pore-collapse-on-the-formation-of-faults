@@ -350,10 +350,11 @@ Ec = Ec_finder(state_variables)[1]
 println("Ec = ", Ec)
 
 
-# Now we write the yield function including the terms that rely on M and q, taking M, Ec and the state variables as arguments
-function y_shear(M_vec, (Ec, state_variables))
-    M = M_vec[1]
-    y_val = y_volumetric([Ec], state_variables) + (q(state_variables)/(M*p(state_variables)))^2  # No -1 because that's already in the volumetric part
+# Now we write the yield function including the terms that rely on M, c and q, taking M and c as arguments and Ec and the state variables as parameters
+function y_shear(Mc_vec, (Ec, state_variables))
+    M = Mc_vec[1]
+    c = Mc_vec[2]
+    y_val = y_volumetric([Ec], state_variables) + (q(state_variables)/(M*p(state_variables) + (1 - state_variables[1])*c))^2  # No -1 because that's already in the volumetric part
     return y_val
 end
 
@@ -412,8 +413,8 @@ for i in 1:10
 end
 
 
-# Now write the function that is optimised in order to find the value of M
-function M_optimisation_function(M, gradient, (Ec, B_nought, φ_nought, γ_vec))
+# Now write the function that is optimised in order to find the Values of M and c
+function Mc_optimisation_function(Mc_vec, gradient, (Ec, B_nought, φ_nought, γ_vec))
     # Apply gradient-free method so set the grad vector to zero
     if length(gradient) > 0
         gradient[:] .= 0.0
@@ -426,35 +427,38 @@ function M_optimisation_function(M, gradient, (Ec, B_nought, φ_nought, γ_vec))
         state_variables[3] = γ_vec[i, 1]
         state_variables[7] = γ_vec[i, 2]
         state_variables[11] = γ_vec[i, 3]
-        opt_val += norm(y_shear(M, (Ec, state_variables)))
+        opt_val += norm(y_shear(Mc_vec, (Ec, state_variables)))
     end
     return opt_val
 end
 
 
-# Write the function that finds the value of M
-function M_finder(Ec, B_nought, φ_nought, γ_vec)
+# Write the function that finds the values of M and c
+function Mc_finder(Ec, B_nought, φ_nought, γ_vec)
     # Set up the optimisation problem
-    opt = Opt(:LN_NELDERMEAD, 1)
+    opt = Opt(:LN_NELDERMEAD, 2)
     # Set the tolerance
     opt.ftol_abs = 1e-11
     opt.xtol_abs = 1e-11
-    # Set the bounds, making sure we don't go to zero, nor unreasonably large
-    opt.lower_bounds = [0.001]
-    opt.upper_bounds = [1000.0]
+    # Set the bounds, making sure we don't go to zero for M or negative for c, nor unreasonably large for either
+    opt.lower_bounds = [0.001, 0.0]
+    opt.upper_bounds = [1000.0, 1000.0]
     # Make an initial guess
-    M = 1.0
+    Mc_vec = [1.0; 1.0]
     # Set the function to optimise
-    opt.min_objective = (M, grad) -> M_optimisation_function(M, grad, (Ec, B_nought, φ_nought, γ_vec))
+    opt.min_objective = (Mc_vec, grad) -> Mc_optimisation_function(Mc_vec, grad, (Ec, B_nought, φ_nought, γ_vec))
     # Optimise
-    (minf, minx, ret) = optimize(opt, [M])
+    (minf, minx, ret) = optimize(opt, Mc_vec)
     return minx
 end
 
 
 # Run the optimisation
-M = M_finder(Ec, B_nought, φ_nought, γ_vec)[1]
+Mc_vec = Mc_finder(Ec, B_nought, φ_nought, γ_vec)
+M = Mc_vec[1]
+c = Mc_vec[2]
 println("M = ", M)
+println("c = ", c)
 
 # Get the strains associated with a confining pressure of 200 MPa
 γ_vec_200 = p_crit_strain_finder(200, B_nought, φ_nought)

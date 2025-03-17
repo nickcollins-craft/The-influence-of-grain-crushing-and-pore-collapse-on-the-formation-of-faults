@@ -27,7 +27,7 @@
  #### 2024.03.31 Further bifurcation matrix debugging
  - Using Einsum.jl, I have a reasonably elegant and compact way of doing the momentum balances, and it seems to match what is in the Mathematica code, absent some Fepsym terms that I do appear to have forgotten in the Mathematica code (or implicitly set to zero)
  - I will now try integrating it into the old horizontal time bifurcation (creating a new code to do that, and removing the call to TensorOperations that would otherwise have been used for this)
- - I have created the einsum_horizontal_band_bifurcation.jl code that calls the einsum-constructed matrix, and also calls einsum within polyΛβ_bar to replace something that was previously annoying with TensorOperations
+ - I have created the einsum_horizontal_band_bifurcation.jl code that calls the einsum-constructed matrix, and also calls einsum within polyΛs_bar to replace something that was previously annoying with TensorOperations
  - It seems to localise, but not sure if it does it too soon, whether the predicted wavelengths etc are any good, so need to compare with the Mathematica code further
  #### 2024.04.01 More comparison of Mathematica and Julia
  - Trying the bifurcation matrix at initial time, it seems to match basically perfectly between Mathematica and Julia, minus some decimal precision and one term where I'm not sure about the sign (this may just be because of the way Julia prints it)

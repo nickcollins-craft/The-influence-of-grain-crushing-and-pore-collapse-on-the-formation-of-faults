@@ -63,7 +63,7 @@ function generalised_LC(index_vector)::Int64
 end
 
 
-# Get the characteristic polynomial as a function of the time, orientation, wavelength and value of β_bar
+# Get the characteristic polynomial as a function of the time, orientation, wavelength and value of s_bar
 num_mat = [symbols("nm_$t") for t in 1:n_timesteps + 1]
 fully_subbed = [symbols("fs$i$j") for i in 1:6, j in 1:6]
 L_mat = [symbols("lm$i$j") for i in 1:6, j in 1:6]
@@ -76,7 +76,7 @@ row_4 = [symbols("rw_$i") for i in 1:6]
 row_5 = [symbols("rw_$i") for i in 1:6]
 row_6 = [symbols("rw_$i") for i in 1:6]
 polycoeff = [symbols("pc$i") for i in 1:7]
-function polyΛβ_bar(t)
+function polyΛs_bar(t)
     fully_subbed = b_m_s[:, :, t]
     # We use the Levi-Civita tensor formulation of the Leibniz formula to get the determinant, but we help it out first by creating some auxiliaries
     row_1 = fully_subbed[1, :]
@@ -100,31 +100,31 @@ end
 # Run a loop to get all the values of n_m_t
 n_m_t = [symbols("nm_$t") for t in 1:n_timesteps + 1]
 for t in ProgressBar(1:n_timesteps + 1)
-    n_m_t[t] = polyΛβ_bar(t)
+    n_m_t[t] = polyΛs_bar(t)
 end
 println("Finished calculating the characteristic polynomial, now finding the fastest growing wavelength and orientation:")
 
 
 # Now write the function that returns the roots of the polynomial
 function srootfunc(t, Λres, n1res)
-    # Get the polynomial in clean powers of β_bar
+    # Get the polynomial in clean powers of s_bar
     subbed_poly = expand(subs(n_m_t[t], Λ=>Λres, n[1]=>n1res))
     # Get the polynomial coefficients, using an extremelly inelegant method
     for i in 1:7
         if i == 1
             # Get the s^0 entry
-            polycoeff[i] = subs(subbed_poly, β_bar=>0)
+            polycoeff[i] = subs(subbed_poly, s_bar=>0)
         else
             # Start with all the powers of s
             polycoeff[i] = subbed_poly
             for j in 1:i
                 # Get rid of the entries for the powers lower than what we are concerned with
-                polycoeff[i] = expand(polycoeff[i] - polycoeff[j]*β_bar^(j - 1))
+                polycoeff[i] = expand(polycoeff[i] - polycoeff[j]*s_bar^(j - 1))
             end
             # Divide out the power that we are concerned with
-            polycoeff[i] = expand(polycoeff[i]/(β_bar^(i - 1)))
-            # Substitute in β_bar = 0 to kill the higher powers
-            polycoeff[i] = subs(polycoeff[i], β_bar=>0)
+            polycoeff[i] = expand(polycoeff[i]/(s_bar^(i - 1)))
+            # Substitute in s_bar = 0 to kill the higher powers
+            polycoeff[i] = subs(polycoeff[i], s_bar=>0)
         end
     end
     # Change the type of the polynomial coefficient from Basic to Complex so it can play nicely with the optimisations which require proper numeric types
@@ -151,7 +151,7 @@ function srootmax(t, Λ_n_res_vec)
 end
 
 
-# Now find the value of Λ and n1 that maximises β_bar (we need to phrase as a minimisation problem because that's how NLopt works)
+# Now find the value of Λ and n1 that maximises s_bar (we need to phrase as a minimisation problem because that's how NLopt works)
 function smaxfunc(t, Λmax, Λ_n_guess)
     # Declare the optimisation object, the algorithm and tolerance
     opt = Opt(:LN_NELDERMEAD, 2)
@@ -173,8 +173,13 @@ function maximisation_run(Λmax)
     # Declare a vector that stores the wavelength and the normal vector at each time step
     Λ_n_max_vec = zeros(Float64, (4, n_timesteps + 1))
     for t in ProgressBar(1:n_timesteps + 1)
-        # Take the middle wavelength n_1 = 0.5 orientation as the guess
-        Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, [Λmax/2, 0.5])
+        # If it's the first time step take the largest wavelength and the n1 = 0.5 orientation as the initial guess
+        if t == 1
+            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, [Λmax, 0.5])
+        else
+            # Otherwise, take the previous values as the initial guess
+            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, Λ_n_max_vec[1:2, t - 1])
+        end
         # Fill in the values of the normal vector
         Λ_n_max_vec[3, t] = sqrt((1/2)*(1 - Λ_n_max_vec[2, t]^2))
         Λ_n_max_vec[4, t] = Λ_n_max_vec[3, t]

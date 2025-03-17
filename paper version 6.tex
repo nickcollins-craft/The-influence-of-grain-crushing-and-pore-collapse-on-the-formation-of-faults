@@ -205,12 +205,12 @@ where each of $D_{B}$, $D_{v}$ and $D_{s}$ are homogeneous first order functions
 \begin{align}
 	D_{B}(\dot{B})&=\frac{\sqrt{E_{B}E_{c}}}{(1-B)\cos(\omega)}\frac{\dot{B}^{2}}{\langle\dot{B}\rangle},\label{eq:B_dissipation}\\
 	D_{v}(\dot{\varepsilon}_{v}^{p})&=\frac{p}{(1-B)\sin(\omega)}\sqrt{\frac{E_{c}}{E_{B}}}\dot{\varepsilon}_{v}^{p},\label{eq:volumetric_dissipation}\\
-	D_{s}(\dot{\gamma}_{s}^{p})&=Mp\abs{\dot{\gamma}_{s}^{p}},\label{eq:shear_dissipation}\\
+	D_{s}(\dot{\gamma}_{s}^{p})&=(Mp+(1-B)c)\abs{\dot{\gamma}_{s}^{p}},\label{eq:shear_dissipation}\\
 	r_{B}&=\zeta\chi\cos(\omega), \label{eq:r_B}\\
 	r_{v}&=\zeta\chi\sin(\omega), \label{eq:r_v}\\
 	r_{s}&=0, \label{eq:r_s}
 \end{align}
-where $\langle\cdot\rangle$ are Macaulay brackets, $E_{c}$ is the critical breakage energy, $\omega$ is a coupling angle that allocates dissipation between plastic volumetric straining and grain breakage and $\zeta$ is a material parameter that controls the potential to dilate, and ranges from $0$ (no dilation) to $1$ (maximally dilating). By dilation, we mean the tendency of a given quantity of material to expand and occupy more volume when subject to shearing motion. As we express all our quantities on a per volume basis, this behaviour results in a decrease in density and solid fraction of our unit volume. All other terms have the same physical meaning that they possess in \secref{sec:old_model}. We note also that in the case where we set $\zeta=0$ and forbid dilation, we recover the dissipation potential given in \citet{Collins-Craft2020}.\\\\
+where $\langle\cdot\rangle$ are Macaulay brackets, $E_{c}$ is the critical breakage energy, $c$ is the cohesion of the material (\textit{i.e.} the apparent shear strength at zero confining stress and zero grain breakage), $\omega$ is a coupling angle that allocates dissipation between plastic volumetric straining and grain breakage and $\zeta$ is a material parameter that controls the potential to dilate, and ranges from $0$ (no dilation) to $1$ (maximally dilating). By dilation, we mean the tendency of a given quantity of material to expand and occupy more volume when subject to shearing motion. As we express all our quantities on a per volume basis, this behaviour results in a decrease in density and solid fraction of our unit volume. We note also that in the case where we set $\zeta=0$ and forbid dilation, we recover the dissipation potential given in \citet{Collins-Craft2020}, with the caveat that there $\omega$ was taken as a fixed quality, while we allow it to vary as the system evolves.\\\\
 We introduce a function $F$ that describes the qualitative behaviour of the system:
 \begin{equation}
 	F=\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi. \label{eq:F}
@@ -223,43 +223,66 @@ Having specified the form of $F$ allows us to describe the function for the coup
 where $\mathcal{H}$ is the Heaviside step function, and where we use the definition $\mathcal{H}(0)=1$. This mathematical form allows us to guarantee all the volumetric straining goes to porosity changes when $F<0$, while smoothly varying the allocation between grain breakage and pore collapse when $F>0$. This is a point of contrast with the model specified in \citet{Collins-Craft2020}, where $\omega$ is a fixed material constant that does not evolve in time, and dilation cannot occur.\\\\
 The model is now fully specified, and its complete evolution equations can be obtained by applying the principles of hyperplasticity \citep{Houlsby2006}. The detailed derivation of the model is described in \secref{sec:model_derivation}.
 \section{Comparison with the behaviour of the model in \citet{Collins-Craft2020}}\label{sec:behaviour_comparison}
-In order to highlight the particular benefits that arrive with the new formulation of the model, we conduct a comparison of the results that arise from conducting a single element integration (following the procedures detailed in \secref{sec:numerical_method}) and a linear stability analysis (following the procedures detailed in \secref{sec:linear_stability_analysis}). In the limiting case of linear elasticity ($n_{\phi}=n_{\varepsilon}=0$), minimal capacity to dilate ($\zeta=0$), no evolution of the upper and lower limit solid fractions ($l_{\phi}=u_{\phi}=0$), and maximum relative solid fraction ($\chi=1$), the new model is able to recover the model detailed in \citet{Collins-Craft2020} for the case of $\bar{\omega}=0$. In the previous model, $\bar{\omega}$ is a fixed material parameter of the system that allocates dissipation between grain crushing and plastic volumetric straining with the $\bar{\omega}=0$ system featuring only grain breakage and no plastic volumetric straining and the $\bar{\omega}=\pi/2$ system having only plastic volumetric straining and no grain breakage. However, in this work, $\omega$ is a nonlinear function of the state, and its value will change with changes in breakage and solid fraction. We add a bar to the quantity of the previous model in order to ensure no ambiguity over whether a given quantity is to be understood as a parameter or a function. For a given $\bar{\omega}$, the new model can match the behaviour of the previous model at the point at which plasticity begins, however, from that point onwards the value of $\omega$ will change and the behaviour will begin to differ. In order to display the different behaviour of the new model, we first adopt the parameter values used in \citet{Collins-Craft2020}, where those parameters are shared by the new model:
+In order to highlight the particular benefits that arrive with the new formulation of the model, we conduct a comparison of the results that arise from conducting a single element integration (following the procedures detailed in \secref{sec:numerical_method}) and a linear stability analysis (following the procedures detailed in \secref{sec:linear_stability_analysis}). In the limiting case of linear elasticity ($n_{\phi}=n_{\varepsilon}=0$), minimal capacity to dilate ($\zeta=0$), no evolution of the upper and lower limit solid fractions ($l_{\phi}=u_{\phi}=0$), no cohesion, and maximum relative solid fraction ($\chi=1$), the new model is able to recover the model detailed in \citet{Collins-Craft2020} for the case of $\bar{\omega}=0$. In the previous model, $\bar{\omega}$ is a fixed material parameter of the system that allocates dissipation between grain crushing and plastic volumetric straining with the $\bar{\omega}=0$ system featuring only grain breakage and no plastic volumetric straining and the $\bar{\omega}=\pi/2$ system having only plastic volumetric straining and no grain breakage. However, in this work, $\omega$ is a nonlinear function of the state, and its value will change with changes in breakage and solid fraction. We add a bar to the quantity of the previous model in order to ensure no ambiguity over whether a given quantity is to be understood as a parameter or a function. For a given $\bar{\omega}$, the new model can match the behaviour of the previous model at the point at which plasticity begins, however, from that point onwards the value of $\omega$ will change and the behaviour will begin to differ. In order to display the different behaviour of the new model, we first adopt the parameter values used in \citet{Collins-Craft2020}, where those parameters are shared by the new model:
 \begin{table}[H]
 	\centering
 	\begin{tabular}{rlll}
 		\hline
 		\multicolumn{4}{c}{Basic granulometric parameters}\\ \hline				
 		Minimum grain size & $d_{\textrm{min}}$ & 0.001 & mm\\
-		Maximum grain size & $d_{\textrm{Max}}$ & 0.5 & mm\\
+		Maximum grain size & $d_{\textrm{Max}}$ & 0.105 & mm\\
 		Ultimate grain size distribution exponent & $\alpha$ & 2.6 & \\ \hline
 		\multicolumn{4}{c}{Derived granulometric parameters}\\ \hline
-		First grading index & $\theta_{\gamma}$ & 0.818 & \\
-		Second grading index & $\theta_{\kappa}$ & 0.901 & \\
-		Third grading index & $\theta_{I}$ & 0.919 & \\ \hline
-		\multicolumn{4}{c}{Porosimetric parameters}\\ \hline
-		Upper limit leading term & $\alpha_{\textrm{upper}}$ & 0.2 & \\
-		Lower limit leading term & $\alpha_{\textrm{lower}}$ & 0.25 & \\
-		Upper fitting coefficient & $u_{\phi}$ & 0.12 & \\
-		Lower fitting coefficient & $l_{\phi}$ & 0.16 & \\ \hline
+		First grading index & $\theta_{\gamma}$ & 0.80266 & \\
+		Second grading index & $\theta_{\kappa}$ & 0.89236 & \\
+		Third grading index & $\theta_{I}$ & 0.91229 & \\ \hline
 		\multicolumn{4}{c}{Mechanical parameters}\\ \hline
-		Strain nonlinearity index & $n_{\varepsilon}$ & 0 & \\
-		Solid fraction nonlinearity index & $n_{\phi}$ & 1 & \\
-		Nonlinear bulk stiffness & $\bar{K}$ & 11184 & MPa \\
-		Nonlinear shear stiffness & $\bar{G}$ & 9079 & MPa \\
+		Bulk stiffness & $\bar{K}$ & 13833 & MPa \\
+		Shear stiffness & $\bar{G}$ & 7588 & MPa \\
 		Cosserat kinematic model parameters & $\{h_{1}^{\star},h_{2}^{\star},h_{3}^{\star},h_{4}^{\star}\}$ & $\{6/5,3/10,6/5,3/10\}$ & \\
-		First nonlinear Cosserat shear stiffness & $\bar{G}_{c}$ & 4539 & MPa \\
-		Nonlinear Cosserat torsion stiffness & $\bar{L}$ & 0 & MPa \\
-		Second nonlinear Cosserat shear stiffness & $\bar{H}$ & 1891 & MPa \\
-		Third nonlinear Cosserat shear stiffness & $\bar{H}_{c}$ & 1891 & MPa \\
-		Solid mass density & $\rho_{s}$ & $2.644\times10^{-3}$ & g/mm$^{3}$ \\
-		Critical breakage energy & $E_{c}$ & 5.2 & MPa \\
-		Critical state line slope in $p-q$ space & $M$ & 1.49 & \\
-		Potential to dilate & $\zeta$ & 0.5 & \\ \hline
+		First Cosserat shear stiffness & $\bar{G}_{c}$ & 12646.67 & MPa \\
+		Cosserat torsion stiffness & $\bar{L}$ & 0 & MPa \\
+		Second Cosserat shear stiffness & $\bar{H}$ & 7588 & MPa \\
+		Third Cosserat shear stiffness & $\bar{H}_{c}$ & 12646.67 & MPa \\
+		Critical breakage energy & $E_{c}$ & 4.65 & MPa \\
+		Critical state line slope in $p-q$ space & $M$ & 1.7 & \\
 	\end{tabular}
-	\caption{Calibrated parameter values used in this paper.}
+	\caption{Parameter values for the parameters that are shared between the model developed in this paper and that in \citet{Collins-Craft2020}.}
 	\label{tab:parameter_values_of_old_model}
 \end{table}
-\textcolor{blue}{THESE ALL NEED TO BE CHANGED!!!}
+The parameters belonging exclusively to the new model take the following values to obtain the closest possible matching between the models:
+\begin{table}[H]
+	\centering
+	\begin{tabular}{rlll}
+		\hline
+		\multicolumn{4}{c}{Porosimetric parameters}\\ \hline
+		Upper limit leading term & $\alpha_{\textrm{upper}}$ & 0.4 & \\
+		Lower limit leading term & $\alpha_{\textrm{lower}}$ & 0.6 & \\
+		Upper fitting coefficient & $u_{\phi}$ & 0.0 & \\
+		Lower fitting coefficient & $l_{\phi}$ & 0.0 & \\ \hline
+		\multicolumn{4}{c}{Mechanical parameters}\\ \hline
+		Strain nonlinearity index & $n_{\varepsilon}$ & 0 & \\
+		Solid fraction nonlinearity index & $n_{\phi}$ & 0 & \\
+		Cohesion & $c$ & 0 & MPa \\
+		Potential to dilate & $\zeta$ & 0.0 & \\ \hline
+	\end{tabular}
+	\caption{Parameter values for the parameters that are exclusive to the model developed in this paper, chosen to enable the best possible matching with the model in \citet{Collins-Craft2020}.}
+	\label{tab:new_parameter_values_for_matching}
+\end{table}
+For the two nonlinearity indices, the cohesion and the potential to dilate, setting the value to zero straightforwardly ``switches off'' these parts of the model. The upper and lower fitting coefficients are also set to zero so that the upper and lower limit solid fractions do not change over the course of a simulation. In order to provide the best matching for a given value of $\bar{\omega}$, we vary the initial solid fraction so that the value of the $\omega$ function in the new model is identical at the start of the simulation. For the case of $\bar{\omega}=0$, we can recover this model exactly by setting $\phi=\phi_{\textrm{\textrm{Max}}}$. The exact values of $\phi_{\textrm{\textrm{min}}}$ and $\phi_{\textrm{\textrm{Max}}}$ are somewhat arbitrary here as it is the value of the \textit{relative} solid fraction that controls the behaviour, but we choose 0.4 and 0.6 respectively to provide a reasonably wide yet plausible range that clearly displays the differences in behaviour between the previous model and the newly developed model. In the previous model, the mass density $\rho$ was a constant $\rho=1.25\times10^{-3}$g/mm$^{3}$. To accommodate the fact that in the new model the density changes with $\phi$, we change the initial value of the solid density $\rho_{s}$ so that the total density $\rho=\phi\rho_{s}$ is equal to $1.25\times10^{-3}$g/mm$^{3}$ at the start of the simulation. We consider three cases:
+\begin{table}[H]
+	\centering
+	\begin{tabular}{llll}
+		\hline
+		 & $\bar{\omega}$ & $\phi_{0}$ & $\rho_{s}$ (g/mm$^{3}$) \\ \hline
+		Case 1 & 0 & 0.6 & 2.0833 \\
+		Case 2 & $\pi/4$ & 0.5 & 2.5 \\
+		Case 3 & $\pi/2$ & 0.4 & 3.125 \\ \hline
+	\end{tabular}
+	\caption{Simulation cases for the comparison between the model developed in this paper and the model developed in \citet{Collins-Craft2020}.}
+	\label{tab:simulation_cases_for_matching}
+\end{table}
+\notencc{Would the table look better if it was transposed i.e. parameters on the vertical and cases horizontally along the top?} 
 \section{Parametric study}\label{sec:parametric_study}
 In this work we use Bentheim sandstone as a model material. This sandstone has been the subject of extensive experimental studies (from which we draw most of our parametrisation), and being a relatively porous and large-grained stone that is composed of approximately 95\% quartz \citep{Klein2001}, it is ideal for demonstrating the capabilities of the model. We use the universal initial grain size distribution and assume that our samples start unbroken ($B=0$). We similarly choose an initial solid fraction of $\phi=0.775$, so that in combination with our upper and lower bounds given below, our initial relative solid fraction $\chi=0.5$. We select the potential to dilate $\zeta=0.5$ as the middle value of its possible range. We then obtain the other parameter values from the literature, either directly or via back-calibration using our chosen initial values for the state variables and the parameter $\zeta$.
 \begin{table}[H]
@@ -297,7 +320,7 @@ In this work we use Bentheim sandstone as a model material. This sandstone has b
 	\caption{Calibrated parameter values used in this paper.}
 	\label{tab:parameter_values}
 \end{table}
-The minimum grain size is chosen following arguments in \citet{Kendall1978} and \citet{Buscarnera2012}. The maximum grain size is as reported for Bentheim sandstone in \citet{Klein2001}. $\alpha$ is chosen in line with studies of the grain size distributions of mature faults \citep{Sammis1986,Sammis1987,Sammis1989,An1994}. The derived granulometric parameters are then calculated via \eqref{eq:theta_gamma_def}, \eqref{eq:theta_kappa_def} and \eqref{eq:theta_I_def}. The lower and upper limit leading terms are estimates of the plausible range based on the reported porosities in \citet{Klein2001} (22.8\%) and \citet{Noel2021} (24.0\%). The upper and lower fitting coefficients are taken directly from \citet{Cil2020}, in the absence of any experimental evidence on what the appropriate values would be for this sandstone. The strain nonlinearity index is set to zero as in our application with quite large confining stresses we do not expect to see any effects of nonlinearity in the volumetric strains, which is characteristic of low confining stresses.\notencc{This is the reason for public consumption, my main reason is that with even moderate shear straining a nonzero value causes the mean stresses to vary significantly, so as we shear $\gamma_{21}$, $p$ grows very quickly!} The solid fraction nonlinearity index is chosen to be 1, in line with \citet{Riley2025} and experiments reported within. The nonlinear bulk and shear moduli are taken from the values reported in \citet{Noel2021}, divided through by their reported solid fraction to obtain the appropriate value for our model. We use the three-dimensional kinematic Cosserat model. $\bar{G}_{c}$ is chosen to align with \citet{Sulem2011}, where $G_{c}=\frac{G}{2}$. $\bar{L}$ is set to zero as we do not expect the torsional effects to play any role in our intended application. We set $\bar{H}=\bar{H}_{c}=\frac{\bar{G}}{h_{3}^{\star}}$ following \citet{Rattez2017} in order to not generate any out-of-plane couple-stresses. The mass density of the solid material is taken by dividing the reported bulk density in \citet{Noel2021} by their reported solid fraction. $E_{c}$ is obtained by back calculating such that the pressure at which grain crushing commences is the same as that reported in \citet{Baud2006}. $M$ is calibrated to minimise the discrepancy between the values of $p$ and $q$ at yield with those reported in the same paper (\textit{i.e.} it is a best-fit parameter over several data points, whereas $E_{c}$ is based on a single point).
+\notencc{The cohesion has to be added to this!!}The minimum grain size is chosen following arguments in \citet{Kendall1978} and \citet{Buscarnera2012}. The maximum grain size is as reported for Bentheim sandstone in \citet{Klein2001}. $\alpha$ is chosen in line with studies of the grain size distributions of mature faults \citep{Sammis1986,Sammis1987,Sammis1989,An1994}. The derived granulometric parameters are then calculated via \eqref{eq:theta_gamma_def}, \eqref{eq:theta_kappa_def} and \eqref{eq:theta_I_def}. The lower and upper limit leading terms are estimates of the plausible range based on the reported porosities in \citet{Klein2001} (22.8\%) and \citet{Noel2021} (24.0\%). The upper and lower fitting coefficients are taken directly from \citet{Cil2020}, in the absence of any experimental evidence on what the appropriate values would be for this sandstone. The strain nonlinearity index is set to zero as in our application with quite large confining stresses we do not expect to see any effects of nonlinearity in the volumetric strains, which is characteristic of low confining stresses.\notencc{This is the reason for public consumption, my main reason is that with even moderate shear straining a nonzero value causes the mean stresses to vary significantly, so as we shear $\gamma_{21}$, $p$ grows very quickly!} The solid fraction nonlinearity index is chosen to be 1, in line with \citet{Riley2025} and experiments reported within. The nonlinear bulk and shear moduli are taken from the values reported in \citet{Noel2021}, divided through by their reported solid fraction to obtain the appropriate value for our model. We use the three-dimensional kinematic Cosserat model. $\bar{G}_{c}$ is chosen to align with \citet{Sulem2011}, where $G_{c}=\frac{G}{2}$. $\bar{L}$ is set to zero as we do not expect the torsional effects to play any role in our intended application. We set $\bar{H}=\bar{H}_{c}=\frac{\bar{G}}{h_{3}^{\star}}$ following \citet{Rattez2017} in order to not generate any out-of-plane couple-stresses. The mass density of the solid material is taken by dividing the reported bulk density in \citet{Noel2021} by their reported solid fraction. $E_{c}$ is obtained by back calculating such that the pressure at which grain crushing commences is the same as that reported in \citet{Baud2006}. $M$ is calibrated to minimise the discrepancy between the values of $p$ and $q$ at yield with those reported in the same paper (\textit{i.e.} it is a best-fit parameter over several data points, whereas $E_{c}$ is based on a single point).
 \section{Results}\label{sec:results}
 \subsection{Constant volume shearing}\label{sec:constant_volume_shearing}
 \textcolor{blue}{CONSTANT VOLUME SHEARING RESULTS GO HERE:
@@ -375,14 +398,14 @@ By differentiating with respect to this yield surface and inserting the appropri
 	\dot{B}&=\lambda\frac{\partial y_{\Phi}}{\partial E_{B}}=\lambda\left\langle\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right\rangle\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\cos^{2}(\omega),\nonumber\\
 	 &=\lambda\left\langle F\right\rangle\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\cos^{2}(\omega)\label{eq:B_dot}\\
 	\dot{\gamma}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial \bar{\tau}_{ij}}=\lambda\left(\frac{\partial y_{\Phi}}{\partial\bar{p}}\frac{\partial\bar{p}}{\partial\bar{\tau}_{ij}}+\frac{\partial y_{\Phi}}{\partial q}\frac{\partial q}{\partial\bar{\tau}_{ij}}\right),\nonumber\\
-	 &=\lambda\left[\left(\left[\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right]-\sqrt{\frac{E_{B}}{E_{c}}}(1-B)\frac{\phi}{p}\frac{\partial\Psi}{\partial\phi}\right)\frac{2(1-B)}{3p}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right],\nonumber\\
-	 &=\lambda\left[\left(F-\sqrt{\frac{E_{B}}{E_{c}}}(1-B)\frac{\phi}{p}\frac{\partial\Psi}{\partial\phi}\right)\frac{2(1-B)}{3p}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right],\label{eq:gamma_p_dot}\\
-	\dot{\kappa}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial \mu_{ij}}=\lambda\frac{\partial y_{\Phi}}{\partial q}\frac{\partial q}{\partial\mu_{ij}}=\lambda\left[\frac{2}{(\ell^{e}Mp)^{2}}\left(h_{3}^{\star}m_{ij}+h_{4}^{\star}m_{ji}\right)\right], \label{eq:kappa_p_dot}
+	 &=\lambda\left[\left(\left[\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right]-\sqrt{\frac{E_{B}}{E_{c}}}(1-B)\frac{\phi}{p}\frac{\partial\Psi}{\partial\phi}\right)\frac{2(1-B)}{3p}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp+(1-B)c)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right],\nonumber\\
+	 &=\lambda\left[\left(F-\sqrt{\frac{E_{B}}{E_{c}}}(1-B)\frac{\phi}{p}\frac{\partial\Psi}{\partial\phi}\right)\frac{2(1-B)}{3p}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp+(1-B)c)^{2}}\left(h_{1}^{\star}s_{ij}+h_{2}^{\star}s_{ji}\right)\right],\label{eq:gamma_p_dot}\\
+	\dot{\kappa}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial \mu_{ij}}=\lambda\frac{\partial y_{\Phi}}{\partial q}\frac{\partial q}{\partial\mu_{ij}}=\lambda\left[\frac{2}{(\ell^{e}[Mp+(1-B)c])^{2}}\left(h_{3}^{\star}m_{ij}+h_{4}^{\star}m_{ji}\right)\right], \label{eq:kappa_p_dot}
 \end{align}
 where $\lambda$ is the nonnegative plastic multiplier, the expression for $\bar{p}$ has been expanded where it occurs and the presence of the function $F$ defined in \eqref{eq:F} has been emphasised where it occurs\notencc{This functional form has the very good advantage of allowing some (small) dilation when $F>0$ and breakage is occurring, provided we are sufficiently close to the critical state. If we look at \citet{ElBied2002}, we see some grain cracking in the dilating areas, so we are hopefully capturing this phenomenon a little bit}.\\\\
 The substitution of the dissipation functions \eqref{eq:B_dissipation}, \eqref{eq:volumetric_dissipation}, \eqref{eq:shear_dissipation} and the modifying functions \eqref{eq:r_B}, \eqref{eq:r_v} and \eqref{eq:r_s} into the yield surface in dissipative stress space \eqref{eq:generalised_yield_surface} gives the yield surface in mixed stress-energy-relative-solid-fraction-breakage space:
 \begin{equation}
-	y=F^{2}+\left(\frac{E_{B}}{E_{c}}\left[(1-B)\frac{\phi}{p}\frac{\partial\Psi}{\partial\phi}\right]^{2}-2F\sqrt{\frac{E_{B}}{E_{c}}}(1-B)\frac{\phi}{p}\frac{\partial\Psi}{\partial\phi}\right)\sin^{2}(\omega)+\left(\frac{q}{Mp}\right)^{2}-1\leq 0, \label{eq:y_mix}
+	y=F^{2}+\left(\frac{E_{B}}{E_{c}}\left[(1-B)\frac{\phi}{p}\frac{\partial\Psi}{\partial\phi}\right]^{2}-2F\sqrt{\frac{E_{B}}{E_{c}}}(1-B)\frac{\phi}{p}\frac{\partial\Psi}{\partial\phi}\right)\sin^{2}(\omega)+\left(\frac{q}{Mp+(1-B)c}\right)^{2}-1\leq 0, \label{eq:y_mix}
 \end{equation}
 where we have once again exploited the function $F$ defined in \eqref{eq:F}, and where the correction due to solid-fraction dependent nonlinearity vanishes as $n_{\phi}$ goes to zero.
 \subsection{Plastic multiplier}\label{sec:plastic_multiplier}
@@ -454,16 +477,25 @@ The governing equations \eqref{eq:linear_momentum_balance} and \eqref{eq:angular
 \end{align}
 This results in a set of 6 equations with 6 unknowns, $\tilde{u}_{j}$ and $\tilde{\omega}^{c}_{j}$, that admits solutions of the form:
 \begin{align}
-	U_{i}^{\star}(x_{j},t)&=\bar{U}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda} x_{j}n_{j}}, \label{eq:solution_u_time_space}\\
-	\Omega_{i}^{\star}(x_{j},t)&=\bar{\Omega}_{i}e^{\beta t+\frac{2\pi\rm{i}}{\Lambda}x_{j}n_{j}}, \label{eq:solution_omega_time_space}
+	U_{i}^{\star}(x_{j},t)&=\bar{U}_{i}e^{st+\frac{2\pi\rm{i}}{\Lambda} x_{j}n_{j}}, \label{eq:solution_u_time_space}\\
+	\Omega_{i}^{\star}(x_{j},t)&=\bar{\Omega}_{i}e^{st+\frac{2\pi\rm{i}}{\Lambda}x_{j}n_{j}}, \label{eq:solution_omega_time_space}
 \end{align}
-where $\bar{U}_{i}$ and $\bar{\Omega}_{i}$ are the components of the vectors of coefficients, $\beta$ is the (potentially complex-valued) Lyapunov exponent, $\rm{i}^{2}=-1$ defines the imaginary unit, $\Lambda$ is the perturbation wavelength, $n_{j}$ the components of the polarisation vector and $U_{i}^{\star}(x_{j},t)$ and $\Omega_{i}^{\star}(x_{j},t)$ are the components of the vectors that contain the unknown perturbation fields.\\\\
-We may insert \eqref{eq:solution_u_time_space} and \eqref{eq:solution_omega_time_space} into \eqref{eq:unsolved_momentum} and \eqref{eq:unsolved_rotation_momentum} to obtain two sets of equations that may be re-written in terms of a matrix acting on the coefficient vectors $\bar{U}_{i}$ and $\bar{\Omega}_{i}$. The existence of non-trivial solutions implies that the matrix is singular. If $\Re(\beta)<0$, the homogeneous system is stable as the perturbation dissipates with time. If $\Re(\beta)>0$, the perturbation grows in time and localisation takes place. Hence, a bifurcation from the unstable homogeneous system to a stable perturbation-dominated system occurs. If $\Re(\beta)>0$ and $\Im(\beta)\neq0$, travelling instabilities may appear (see \citet{Stathas2023}). If $\Re(\beta)=0$, we cannot draw any conclusions.\\\\
-Given a particular set of state variables describing the system, we search over a range of wavelengths $\Lambda$ and orientations $n_{j}$ to find the largest value of real positive $\beta$, corresponding to the fastest growing perturbation. The wavelength at which this occurs is denoted $\Lambda_{\textrm{Max}}$, which we interpret as twice the width of the shear band. As the polynomial in $\beta$ results in terms only in powers divisible by two ($\beta^{12},\beta^{10},\dots$), we simplify the problem slightly by substituting $\bar{\beta}=\beta^{2}$ into the polynomial. This has the benefit of substantially stabilising the numerical root-finding scheme that we use. As in this application we are also only interested in the formation of horizontal bands, we can simplify further by imposing $\{n_{1},n_{2},n_{3}\}=\{1,0,0\}$. Then, we have a polynomial in $\bar{\beta}$ we denote $\textrm{P}(\bar{\beta},\Lambda)$ where $\Lambda$ is a parameter. Denoting by $\textrm{roots}(\textrm{P}(\bar{\beta},\Lambda))$ the set of (possibly complex) roots of the polynomial, we are able to write a formal optimisation problem:
+where $\bar{U}_{i}$ and $\bar{\Omega}_{i}$ are the components of the vectors of coefficients, $s$ is the (potentially complex-valued) Lyapunov exponent, $\rm{i}^{2}=-1$ defines the imaginary unit, $\Lambda$ is the perturbation wavelength, $n_{j}$ the components of the polarisation vector and $U_{i}^{\star}(x_{j},t)$ and $\Omega_{i}^{\star}(x_{j},t)$ are the components of the vectors that contain the unknown perturbation fields.\\\\
+We may insert \eqref{eq:solution_u_time_space} and \eqref{eq:solution_omega_time_space} into \eqref{eq:unsolved_momentum} and \eqref{eq:unsolved_rotation_momentum} to obtain two sets of equations that may be re-written in terms of a matrix acting on the coefficient vectors $\bar{U}_{i}$ and $\bar{\Omega}_{i}$. The existence of non-trivial solutions implies that the matrix is singular. If $\Re(s)<0$, the homogeneous system is stable as the perturbation dissipates with time. If $\Re(s)>0$, the perturbation grows in time and localisation takes place. Hence, a bifurcation from the unstable homogeneous system to a stable perturbation-dominated system occurs. If $\Re(s)>0$ and $\Im(s)\neq0$, travelling instabilities may appear (see \citet{Stathas2023}). If $\Re(s)=0$, we cannot draw any conclusions.\\\\
+Given a particular set of state variables describing the system, we search over a range of wavelengths $\Lambda$ and orientations $n_{j}$ to find the largest value of real positive $s$, corresponding to the fastest growing perturbation. The wavelength at which this occurs is denoted $\Lambda_{\textrm{Max}}$, which we interpret as twice the width of the shear band. As the polynomial in $s$ results in terms only in powers divisible by two ($s^{12},s^{10},\dots$), we simplify the problem slightly by substituting $\bar{s}=s^{2}$ into the polynomial. This has the benefit of substantially stabilising the numerical root-finding scheme that we use. As in this application we only consider bands that are within the plane, we can simplify the system further by setting $\{n_{1},n_{2},n_{3}\}=\{n_{1},\sqrt{1-{n_{1}}^{2}},0\}$. Then, we have a polynomial in $\bar{s}$ we denote $\textrm{P}(\bar{s},\Lambda,n_{1})$ where $\Lambda$ and $n_{1}$ are parameters. Denoting by $\textrm{roots}(\textrm{P}(\bar{s},\Lambda,n_{1}))$ the set of (possibly complex-valued) roots of the polynomial, we are able to write a formal optimisation problem:
+\begin{equation}
+	\label{eq:LSA_optimisation_problem_with_n1}
+	\begin{aligned}
+		& \underset{\Lambda,n_{1}}{\textrm{maximise}} & \sup(\Re(\textrm{roots}(\textrm{P}(\bar{s},\Lambda,n_{1})))),\\
+		& \textrm{subject to} & \Lambda_{\textrm{min}}\leq\Lambda\leq\Lambda_{\textrm{Max}},\\
+		& & 0\leq n_{1}\leq 1.
+	\end{aligned}
+\end{equation}
+where $\sup$ is the supremum of the set of the real parts of the roots of $\mathrm{P}$. \notencc{Above from ``As in this application\dots up to here only to be retained if we retain interest in non-horizontal bands}In the case where we are only interested in the formation of horizontal bands, we can simplify further by imposing $\{n_{1},n_{2},n_{3}\}=\{1,0,0\}$ and write our polynomial as $\textrm{P}(\bar{s},\Lambda)$. Then, our optimisation problem becomes:
 \begin{equation}
 	\label{eq:LSA_optimisation_problem_horizontal}
 	\begin{aligned}
-		& \underset{\Lambda}{\textrm{maximise}} & \Re(\textrm{roots}(\textrm{P}(\bar{\beta},\Lambda))),\\
+		& \underset{\Lambda}{\textrm{maximise}} & \sup(\Re(\textrm{roots}(\textrm{P}(\bar{s},\Lambda)))),\\
 		& \textrm{subject to} & \Lambda_{\textrm{min}}\leq\Lambda\leq\Lambda_{\textrm{Max}}.
 	\end{aligned}
 \end{equation}

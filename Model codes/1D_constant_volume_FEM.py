@@ -30,7 +30,7 @@ class Cosserat1DFEformulation(FEformulation):
         # Number of Gauss points
         self.ns = 1
         # Set the scaling factor for the deformation vector
-        self.scale = 1#10**3
+        self.scale = 1
     
     def generalized_epsilon(self, v):
         """

@@ -6,39 +6,39 @@ using Printf
 # Set the the grain size distribution parameters
 const dmin::Float64 = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
 const α::Float64 = 2.6  # Power law term (between 2 and 3) for the ultimate grain size distribution. Value chosen in line with Sammis et al. (1986, 1987) and Sammis & Biegel (1989)
-const dmax::Float64 = 0.5#0.105#0.5  # Maximum grain size. From Klein et al. (2001) the maximum grain size is 0.5mm
+const dmax::Float64 = 0.105#0.5#  # Maximum grain size. From Klein et al. (2001) the maximum grain size is 0.5mm
 
 # Set the quantities we require to calculate the minimum and maximum solid fractions
-const α_upper::Float64 = 0.2#0.000001#0.2  # Leading term for the upper bound of the solid fraction. My estimate based on Klein et al. (2001) reported porosity values
-const α_lower::Float64 = 0.25#0.0000011#0.25  # Leading term for the lower bound of the solid fraction.  My estimate based on Klein et al. (2001) and Noël et al. (2022) reported porosity values
-const u_index::Float64 = 0.12#0.0#0.12  # Index for the upper bound of the solid fraction. Taken from Cil et al. (2020) in the absence of any data from experiments.
-const l_index::Float64 = 0.16#0.0#0.16  # Index for the lower bound of the solid fraction. Taken from Cil et al. (2020) in the absence of any data from experiments.
+const α_upper::Float64 = 0.4#0.2#  # Leading term for the upper bound of the solid fraction. My estimate based on Klein et al. (2001) reported porosity values
+const α_lower::Float64 = 0.6# 0.25# # Leading term for the lower bound of the solid fraction.  My estimate based on Klein et al. (2001) and Noël et al. (2022) reported porosity values
+const u_index::Float64 = 0.0#0.12#  # Index for the upper bound of the solid fraction. Taken from Cil et al. (2020) in the absence of any data from experiments.
+const l_index::Float64 = 0.0#0.16#  # Index for the lower bound of the solid fraction. Taken from Cil et al. (2020) in the absence of any data from experiments.
 
 # Set the mechanical parameters
 const n_ε::Float64 = 0.0  # Index of nonlinearity in the volumetric elastic strains. Values between 1/2 and 1 are typical (correspond to apparent pressure dependency indices of 1/3 and 1/2 respectively). This is set to zero to avoid the large shears in our intended application generating large changes to the mean stress.
-const n_φ::Float64 = 1.0#0.0#1.0  # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
-const K_bar::Float64 = (8.5E3)/0.76#13833.#(8.5E3)/0.76  # Nonlinear bulk stiffness (MPa). Taken from Noël et al. (2022) and divided by the solid fraction to get the volumetric tangent stiffness.
-const G_bar::Float64 = (6.9E3)/0.76#7588.#(6.9E3)/0.76  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2022) and divided by the solid fraction to get the shear tangent stiffness.
+const n_φ::Float64 = 0.0#1.0# # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
+const K_bar::Float64 = 13833.#(8.5E3)/0.76#  # Nonlinear bulk stiffness (MPa). Taken from Noël et al. (2022) and divided by the solid fraction to get the volumetric tangent stiffness.
+const G_bar::Float64 = 7588.#(6.9E3)/0.76#  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2022) and divided by the solid fraction to get the shear tangent stiffness.
 const h1::Float64 = 6/5.  # First 3D Cosserat kinematic model parameter
 const h2::Float64 = 3/10.  # Second 3D Cosserat kinematic model parameter
 const h3::Float64 = 6/5.  # Third 3D Cosserat kinematic model parameter
 const h4::Float64 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
 const L_bar::Float64 = 0.000001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons). Chosen on the basis we don't expect the torsions to play any role in our application.
-const Gc_bar::Float64 = G_bar/2#3*G_bar/(2*(h1 - h2))#G_bar/2  # First Cosserat shear stiffness (MPa). Chosen purely to keep the same ratio of G_bar/Gc_bar as G/Gc in Sulem et al. (2011)
-const H_bar::Float64 = G_bar/h3#3*G_bar/(2*(h3 + h4))#G_bar/h3  # Second Cosserat shear stiffness (MPa). Chosen to avoid generating out-of-plane moments, following Rattez (2018)
-const Hc_bar::Float64 = G_bar/h3#3*G_bar/(2*(h3 - h4))#G_bar/h3  # Third Cosserat shear stiffness (MPa). Also chosen to avoid generating out-of-plane moments, following Rattez (2018)
-const Ec::Float64 = 5.20#4.65#5.20  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006)
-const M::Float64 = 1.49#1.7#1.49  # Critical state line slope in the p-q plane. This is back-calibrated from the data in Baud et al. (2006)
-const ρ_s::Float64 = 2.01*(10^(-3))/0.76#1.25*(10^(-3))#(2.01*(10^(-3)))/0.76  # Solid grain density (g/mm^3). Taken from Noël (2022) bulk density divided by their reported solid fraction.
+const Gc_bar::Float64 = 3*G_bar/(2*(h1 - h2))#G_bar/2#  # First Cosserat shear stiffness (MPa). Chosen purely to keep the same ratio of G_bar/Gc_bar as G/Gc in Sulem et al. (2011)
+const H_bar::Float64 = 3*G_bar/(2*(h3 + h4))#G_bar/h3#  # Second Cosserat shear stiffness (MPa). Chosen to avoid generating out-of-plane moments, following Rattez (2018)
+const Hc_bar::Float64 = 3*G_bar/(2*(h3 - h4))#G_bar/h3#  # Third Cosserat shear stiffness (MPa). Also chosen to avoid generating out-of-plane moments, following Rattez (2018)
+const Ec::Float64 = 4.65#5.20#  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006)
+const M::Float64 = 1.7#1.49#  # Critical state line slope in the p-q plane. This is back-calibrated from the data in Baud et al. (2006)
+const c::Float64 = 0.0#5.0#  # Cohesion (MPa). This is back-calibrated from the data in Baud et al. (2006)
 
 
 # ----------------- Set the material parameters that are varied ----------------- #
 
-const ζ::Float64 = 0.5#0.0##0.5  # Dilaton parameter. This is free to fit or vary for us.
+const ζ::Float64 = 0.0#0.5#  # Dilaton parameter. This is free to fit or vary for us.
 # Set the initial values that we care about
-p_target::Float64 = 25.0#0.3*sqrt(2*K_bar*Ec/θ_γ)#200  # Initial confining pressure (left us a generic Float64 rather than const because we change it often)
+#p_target::Float64 = 25.0#  # Initial confining pressure (left us a generic Float64 rather than const because we change it often)
 const B_nought::Float64 = 0.0  # Initial breakage value
-const χ_nought::Float64 = 0.5#1.0#0.5  # Initial relative solid fraction value
+const χ_nought::Float64 = 0.0#0.5#  # Initial relative solid fraction value
 
 # ----------------- Set the material parameters that are derived ----------------- #
 
@@ -52,13 +52,15 @@ const φmin_nought::Float64 = 1 - α_lower*((1 - B_nought)^l_index)*exp(-l_index
 const φmax_nought::Float64 = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index*B_nought)  # Maximum solid fraction value
 const φ_nought::Float64 = χ_nought*(φmax_nought - φmin_nought) + φmin_nought  # Initial solid fraction value
 const T_nought::Float64 = (1 - φ_nought)^(-5)
-γ_t_dot_applied::Float64 = 0.25  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_confining_stress_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+γ_t_dot_applied::Float64 = 0.0025#0.25#  # The applied straining rate along which ever directions are being strained
+load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 """MOVING THIS HERE TEMPORARILY"""
-#p_target::Float64 = 0.3*sqrt(2*K_bar*Ec/θ_γ)
+p_target::Float64 = 0.3*sqrt(2*K_bar*Ec/θ_γ)
+const ρ_s::Float64 = 1.25*(10^(-3))/φ_nought#2.01*(10^(-3))/0.76#  # Solid grain density (g/mm^3). Taken from Noël (2022) bulk density divided by their reported solid fraction.
+
 # Set the time integration parameters
-tmax::Float64 = 1.0  # Maximum integration time
-h_step::Float64 = 0.01  # Time step size
+tmax::Float64 = 80.0  # Maximum integration time
+h_step::Float64 = 0.05  # Time step size
 n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
 
 # Set the numerical tolerance on the norm of the residual
