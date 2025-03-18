@@ -26,8 +26,8 @@ h3 = 6/5.
 h4 = 3/10.
 L_bar = 0.00001
 Gc_bar = G_bar/2
-H_bar = (G_bar*dmax^2)/h3
-Hc_bar = (G_bar*dmax^2)/h3
+H_bar = G_bar/h3
+Hc_bar = G_bar/h3
 θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
 ζ = 0.5
@@ -236,8 +236,8 @@ function q(state_variables)
 end
 
 
-# Write the function that is optimised in order to find the strains associated with the pressure at which grains begin to crush
-function p_crit_optimisation_function(γ_e, gradient, (p_crit, B_nought, φ_nought, state_variables))
+# Write the function that is optimised in order to find the isotropic strains associated with a given mean stress
+function p_val_optimisation_function(γ_e, gradient, (p_val, B_nought, φ_nought, state_variables))
      # Apply gradient-free method so set the grad vector to zero
     if length(gradient) > 0
         gradient[:] .= 0.0
@@ -252,12 +252,12 @@ function p_crit_optimisation_function(γ_e, gradient, (p_crit, B_nought, φ_noug
     # We want to make sure we apply uniform streses, so get the stress state
     τ_val = τ(state_variables)
     # Get the value of the pressure difference, making sure each entry is counted individually
-    opt_val = norm(τ_val - p_crit*vectorised_I())
+    opt_val = norm(τ_val - p_val*vectorised_I())
     return opt_val
 end
 
 
-function p_crit_strain_finder(p_crit, B_nought, φ_nought)
+function p_val_strain_finder(p_val, B_nought, φ_nought)
     # Initialise the state variables
     state_variables = zeros(Float64, 20)
     # Set the initial values
@@ -272,89 +272,36 @@ function p_crit_strain_finder(p_crit, B_nought, φ_nought)
     # Make an initial guess
     γ_e = 0.001*ones(Float64, 3)
     # Set the function to optimise
-    opt.min_objective = (γ_e, grad) -> p_crit_optimisation_function(γ_e, grad, (p_crit, B_nought, φ_nought, state_variables))
+    opt.min_objective = (γ_e, grad) -> p_val_optimisation_function(γ_e, grad, (p_val, B_nought, φ_nought, state_variables))
     # Optimise
     (minf, minx, ret) = optimize(opt, γ_e)
     return minx
 end
 
 
-# Run the optimisation
-p_crit = 420  # This comes from Baud et al. (2006) and is in MPa
-γ_crit = p_crit_strain_finder(p_crit, B_nought, φ_nought)
-state_variables = zeros(Float64, 20)
-state_variables[1] = B_nought
-state_variables[2] = φ_nought
-state_variables[3] = γ_crit[1]
-state_variables[7] = γ_crit[2]
-state_variables[11] = γ_crit[3]
-
-
-# Now, we write the F function in terms of the critical breakage energy and the state variables
-function F(Ec, state_variables)
+# Now, we write the F function in terms of the parameterss and the state variables
+function F(parameter_vec, state_variables)
+    Ec = parameter_vec[1]
     F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables)
     return F_val
 end
 
 
 # Write the coupling angle function ω
-function ω(Ec, state_variables)
-    ω_val = (π/2)*(1 - Heaviside(F(Ec, state_variables)))
+function ω(parameter_vec, state_variables)
+    ω_val = (π/2)*(1 - Heaviside(F(parameter_vec, state_variables)))
     return ω_val
 end
 
 
-# We write the yield surface function also in terms of Ec and the state variables, excluding any terms that rely on q or M
-function y_volumetric(Ec_vec, state_variables)
-    # Extract Ec from the vector form
-    Ec = Ec_vec[1]
-    y_val = (F(Ec, state_variables))^2 + ((EB(state_variables)/Ec)*(((1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])^2) - 2*F(Ec, state_variables)*NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])*(NaNMath.sin(ω(Ec, state_variables)))^2 - 1
-    return y_val
-end
-
-
-# Write the function that is optimised in order to find the value of Ec
-function Ec_optimisation_function(Ec, gradient, (state_variables))
-    # Apply gradient-free method so set the grad vector to zero
-    if length(gradient) > 0
-        gradient[:] .= 0.0
-    end
-    # Get the value of the *norm* of the yield surface, so that we are always positive
-    opt_val = norm(y_volumetric(Ec, state_variables))
-    return opt_val
-end
-
-
-# Write the function that finds the value of Ec
-function Ec_finder(state_variables)
-    # Set up the optimisation problem
-    opt = Opt(:LN_NELDERMEAD, 1)
-    # Set the tolerance
-    opt.ftol_abs = 1e-11
-    opt.xtol_abs = 1e-11
-    # Set the bounds, making sure we don't go to zero, nor unreasonably large
-    opt.lower_bounds = [0.001]
-    opt.upper_bounds = [1000.0]
-    # Make an initial guess
-    Ec = 1.0
-    # Set the function to optimise
-    opt.min_objective = (Ec, grad) -> Ec_optimisation_function(Ec, grad, (state_variables))
-    # Optimise
-    (minf, minx, ret) = optimize(opt, [Ec])
-    return minx
-end
-
-
-# Run the optimisation
-Ec = Ec_finder(state_variables)[1]
-println("Ec = ", Ec)
-
-
-# Now we write the yield function including the terms that rely on M, c and q, taking M and c as arguments and Ec and the state variables as parameters
-function y_shear(Mc_vec, (Ec, state_variables))
-    M = Mc_vec[1]
-    c = Mc_vec[2]
-    y_val = y_volumetric([Ec], state_variables) + (q(state_variables)/(M*p(state_variables) + (1 - state_variables[1])*c))^2  # No -1 because that's already in the volumetric part
+# We write the yield surface function also in terms of the parameters and the state variables
+function y(parameter_vec, state_variables)
+    # Extract Ec, M and c from the vector form
+    Ec = parameter_vec[1]
+    M = parameter_vec[2]
+    c = parameter_vec[3]
+    # Get the value of the yield surface
+    y_val = (F(Ec, state_variables))^2 + ((EB(state_variables)/Ec)*(((1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])^2) - 2*F(Ec, state_variables)*NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])*(NaNMath.sin(ω(Ec, state_variables)))^2 + (q(state_variables)/(M*p(state_variables) + (1 - state_variables[1])*c))^2 - 1
     return y_val
 end
 
@@ -404,17 +351,17 @@ function p_q_strain_finder(p_val, q_val, B_nought, φ_nought)
 end
 
 
-# Run the optimisation for each p-q pair given in Baud et al. (2006) for Bentheim sandstone, with the exception of the pure volumetric compaction, which is considered above
-p_vec = [111; 138; 165; 195; 227; 253; 280; 314; 358; 394]
-q_vec = [181; 203; 224; 225; 228; 216; 210; 193; 170; 129]
-γ_vec = zeros(Float64, (10, 3))
-for i in 1:10
+# Run the optimisation for each p-q pair given in Baud et al. (2006) for Bentheim sandstone
+p_vec = [111; 138; 165; 195; 227; 253; 280; 314; 358; 394; 420]
+q_vec = [181; 203; 224; 225; 228; 216; 210; 193; 170; 129; 0]
+γ_vec = zeros(Float64, (11, 3))
+for i in 1:11
     γ_vec[i, :] = p_q_strain_finder(p_vec[i], q_vec[i], B_nought, φ_nought)
 end
 
 
-# Now write the function that is optimised in order to find the Values of M and c
-function Mc_optimisation_function(Mc_vec, gradient, (Ec, B_nought, φ_nought, γ_vec))
+# Now write the function that is optimised in order to find the Values of Ec, M and c
+function Ec_M_c_optimisation_function(parameter_vec, gradient, (B_nought, φ_nought, γ_vec))
     # Apply gradient-free method so set the grad vector to zero
     if length(gradient) > 0
         gradient[:] .= 0.0
@@ -423,43 +370,46 @@ function Mc_optimisation_function(Mc_vec, gradient, (Ec, B_nought, φ_nought, γ
     state_variables = zeros(Float64, 20)
     state_variables[1] = B_nought
     state_variables[2] = φ_nought
-    for i in 1:10
+    for i in 1:11
         state_variables[3] = γ_vec[i, 1]
         state_variables[7] = γ_vec[i, 2]
         state_variables[11] = γ_vec[i, 3]
-        opt_val += norm(y_shear(Mc_vec, (Ec, state_variables)))
+        opt_val += norm(y(parameter_vec, (state_variables)))
     end
     return opt_val
 end
 
 
 # Write the function that finds the values of M and c
-function Mc_finder(Ec, B_nought, φ_nought, γ_vec)
+function Ec_M_c_finder(B_nought, φ_nought, γ_vec)
     # Set up the optimisation problem
-    opt = Opt(:LN_NELDERMEAD, 2)
+    opt = Opt(:LN_NELDERMEAD, 3)
     # Set the tolerance
     opt.ftol_abs = 1e-11
     opt.xtol_abs = 1e-11
-    # Set the bounds, making sure we don't go to zero for M or negative for c, nor unreasonably large for either
-    opt.lower_bounds = [0.001, 0.0]
-    opt.upper_bounds = [1000.0, 1000.0]
+    # Set the bounds, making sure we don't go to zero for Ec or M or negative for c, nor unreasonably large for any
+    opt.lower_bounds = [0.001, 0.001, 0.0]
+    opt.upper_bounds = [15.0, 3.0, 200.0]
     # Make an initial guess
-    Mc_vec = [1.0; 1.0]
+    parameter_vec = [1.0; 1.0; 1.0]
     # Set the function to optimise
-    opt.min_objective = (Mc_vec, grad) -> Mc_optimisation_function(Mc_vec, grad, (Ec, B_nought, φ_nought, γ_vec))
+    opt.min_objective = (parameter_vec, grad) -> Ec_M_c_optimisation_function(parameter_vec, grad, (B_nought, φ_nought, γ_vec))
     # Optimise
-    (minf, minx, ret) = optimize(opt, Mc_vec)
+    (minf, minx, ret) = optimize(opt, parameter_vec)
+    println("minf = ", minf)
     return minx
 end
 
 
 # Run the optimisation
-Mc_vec = Mc_finder(Ec, B_nought, φ_nought, γ_vec)
-M = Mc_vec[1]
-c = Mc_vec[2]
+parameter_vec = Ec_M_c_finder(B_nought, φ_nought, γ_vec)
+Ec = parameter_vec[1]
+M = parameter_vec[2]
+c = parameter_vec[3]
+println("Ec = ", Ec)
 println("M = ", M)
 println("c = ", c)
 
 # Get the strains associated with a confining pressure of 200 MPa
-γ_vec_200 = p_crit_strain_finder(200, B_nought, φ_nought)
+γ_vec_200 = p_val_strain_finder(200, B_nought, φ_nought)
 println("γ_vec_200 = ", γ_vec_200)

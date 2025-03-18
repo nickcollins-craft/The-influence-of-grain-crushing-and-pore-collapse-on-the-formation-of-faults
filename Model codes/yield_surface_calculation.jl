@@ -7,10 +7,12 @@ using ProgressBars
 using JLD2
 
 
+# Set where the data will be saved
+save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/concepts/calibration_yield_surface/"
 # Set the vectors we want to investigate
-χ_vec = [0.0; 0.25; 0.5; 0.75; 1.0]
-B_nought_vec = [0.0; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9]
-ζ_vec = [0.0; 0.5; 1.0]
+χ_vec = [0.5]#[0.0; 0.25; 0.5; 0.75; 1.0]
+B_nought_vec = [0.0]#[0.0; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9]
+ζ_vec = [0.5]#[0.0; 0.5; 1.0]
 
 # Set the known material parameters that we will need
 α_upper = 0.2
@@ -30,12 +32,13 @@ h3 = 6/5.
 h4 = 3/10.
 L_bar = 0.00001
 Gc_bar = G_bar/2
-H_bar = (G_bar*dmax^2)/h3
-Hc_bar = (G_bar*dmax^2)/h3
+H_bar = G_bar/h3
+Hc_bar = G_bar/h3
 θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
-Ec = 5.20
-M = 1.49
+Ec = 5.138
+M = 0.527
+c = 141.374
 
 # Create the transposition vector
 transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]
@@ -250,7 +253,7 @@ end
 
 # We write the yield surface function also in terms of Ec and the state variables, excluding any terms that rely on q or M
 function y(state_variables, ζ)
-    y_val = (F(state_variables, ζ))^2 + ((EB(state_variables)/Ec)*(((1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])^2) - 2*F(state_variables, ζ)*NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])*(NaNMath.sin(ω(state_variables, ζ)))^2 + (q(state_variables)/(M*p(state_variables) + (1 - state_variables[1])*c))^2 - 1
+    y_val = (F(state_variables, ζ))^2 + ((EB(state_variables)/Ec)*(((1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])^2) - 2*F(state_variables, ζ)*NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])*(NaNMath.sin(ω(state_variables, ζ)))^2 + ((q(state_variables)/(M*p(state_variables) + (1 - state_variables[1])*c))^2) - 1
     return y_val
 end
 
@@ -268,6 +271,8 @@ function y_vol_optimisation_function(γ_e, gradient, (B_nought, φ_nought, state
     state_variables[3] = γ_e[1]
     state_variables[7] = γ_e[1]
     state_variables[11] = γ_e[1]
+    println("γ_e[1] = ", γ_e[1])
+    readline()
     # Get the norm of y, and en
     opt_val = norm(y(state_variables, ζ))
     return opt_val
@@ -275,24 +280,97 @@ end
 
 
 # Now formulate the optimisation problem
-function y_vol_strain_finder(B_nought, φ_nought, ζ)
+function y_vol_positive_strain_finder(B_nought, φ_nought, ζ)
     # Zero the state variables
     state_variables = zeros(Float64, 20)
-    # Set up the optimisation problem
-    opt = Opt(:LN_NELDERMEAD, 1)
-    # Set the tolerance
-    opt.ftol_abs = 1e-11
-    opt.xtol_abs = 1e-11
-    # Set the bounds, making sure we don't go negative, nor unreasonably large
-    opt.lower_bounds = [0.0]
-    opt.upper_bounds = [0.5]
-    # Make an initial guess
-    γ_e = 0.001*ones(Float64, 1)
-    # Set the function to optimise
-    opt.min_objective = (γ_e, grad) -> y_vol_optimisation_function(γ_e, grad, (B_nought, φ_nought, state_variables, ζ))
-    # Optimise
-    (minf, minx, ret) = optimize(opt, γ_e)
-    return minx
+    # Insert B and φ into the state variables
+    state_variables[1] = B_nought
+    state_variables[2] = φ_nought
+    # Set a tolerance on the value of y
+    y_tol = 1e-11
+    # Choose zero volumetric strain to be the initial left bound (on the positive side)
+    left_bound = 0.0
+    # Choose an arbitrary large strain to act as the initial right bound
+    right_bound = 0.5
+    # Initialise the tolerance to some large value
+    norm_val = 1
+    # Now, start marching the volumetric strains rightwards using a bifurcation method
+    γ_e = 0.0
+    while norm_val > y_tol
+        # Bifurcate the left and right bounds to get a guess
+        γ_e = (left_bound + right_bound)/2
+        # Read the guess into the state variables
+        state_variables[3] = γ_e
+        state_variables[7] = γ_e
+        state_variables[11] = γ_e
+        p_val = p(state_variables)
+        println("p_val = ", p_val)
+        # Evaluate the yield function at the guess value
+        y_val = y(state_variables, ζ)
+        # If the value is negative, move the left bound up, if it's positive, move the right bound down, if we're exactly on zero (by a miracle), choose that
+        if y_val < 0.0
+            left_bound = γ_e
+        elseif y_val > 0.0
+            right_bound = γ_e
+        else
+            break
+        end
+        # Update the norm
+        norm_val = norm(y_val)
+    end
+    println("γ_e = ", γ_e)
+    return γ_e
+end
+
+
+# We also need an optimisation problem to get the minimum value of the volumetric strain when we have cohesion
+function y_vol_negative_strain_finder(B_nought, φ_nought, ζ)
+    # Zero the state variables
+    state_variables = zeros(Float64, 20)
+    # Insert B and φ into the state variables
+    state_variables[1] = B_nought
+    state_variables[2] = φ_nought
+    # Set a tolerance on the value of y
+    y_tol = 1e-11
+    # Choose zero volumetric strain to be the initial left bound (on the positive side)
+    left_bound = -0.01
+    # Choose an arbitrary large strain to act as the initial right bound
+    right_bound = 0.0
+    # Initialise the tolerance to some large value
+    norm_val = 1
+    # Now, start marching the volumetric strains rightwards using a bifurcation method
+    while norm_val > y_tol
+        # Bifurcate the left and right bounds to get a guess
+        γ_e = (left_bound + right_bound)/2
+        println("γ_e guess = ", γ_e)
+        # Read the guess into the state variables
+        state_variables[3] = γ_e
+        state_variables[7] = γ_e
+        state_variables[11] = γ_e
+        p_val = p(state_variables)
+        println("p_val = ", p_val)
+        # Evaluate the yield function at the guess value
+        y_val = y(state_variables, ζ)
+        println("y_val = ", y_val)
+        # If the value is positive, move the left bound up, if it's negative, move the right bound down, if we're exactly on zero (by a miracle), choose that
+        if y_val < 0.0
+            right_bound = γ_e
+            println("right_bound moved down, is now: ", right_bound)
+        elseif y_val > 0.0
+            left_bound = γ_e
+            println("left_bound moved up, is now: ", left_bound)
+        else
+            println("exact root found, exiting")
+            break
+        end
+        # Update the norm
+        norm_val = norm(y_val)
+        println("norm_val = ", norm_val)
+        readline()
+    end
+    println("γ_e after loop = ", γ_e)
+    readline()
+    return γ_e
 end
 
 
@@ -320,15 +398,18 @@ function y_strain_finder(state_variables, B_nought, φ_nought, ζ)
     # Set the tolerance
     opt.ftol_abs = 1e-11
     opt.xtol_abs = 1e-11
-    # Set the bounds, making sure we don't go negative, nor unreasonably large
-    opt.lower_bounds = [0.0]
+    # Set the upper bound, making sure we don't go unreasonably large
     opt.upper_bounds = [0.5]
-    # Make an initial guess
-    γ_e = [0.0001]#state_variables[3]
+    # We only allow the system to be probed in triaxial compression (not necessarily physically meaningful with negative volumetric strains, but we want to have all our points consistently ordered with increasing p, and this imposes this condition), so the lower bound is set equal to the γ_22 and γ_33 components
+    opt.lower_bounds = [state_variables[7]]
+    # We also set the initial guess to be just above the lower bound so it should probe diagonally upwards on the p-q plane
+    γ_e = [state_variables[7] + 0.001]
     # Set the function to optimise, returning the γ_e_11 value that gives a p-q pair on the 
     opt.min_objective = (γ_e, grad) -> y_optimisation_function(γ_e, grad, (B_nought, φ_nought, state_variables, ζ))
     # Optimise
     (minf, minx, ret) = optimize(opt, γ_e)
+    print("minf in y_strain_finder = ", minf)
+    readline()
     return minx
 end
 
@@ -343,28 +424,36 @@ for (i, ζ) in ProgressBar(enumerate(ζ_vec))
             φmax_nought = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index*B_nought)
             φ_nought = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
             # Get the maximal value of the volumetric strain
-            γ_e_max = y_vol_strain_finder(B_nought, φ_nought, ζ)[1]
+            γ_e_max = y_vol_positive_strain_finder(B_nought, φ_nought, ζ)
+            # Get the minimal value of the volumetric strain (when there is cohesion)
+            if c == 0.0
+                γ_e_min = 0.0
+            else
+                γ_e_min = y_vol_negative_strain_finder(B_nought, φ_nought, ζ)[1]
+            end
             # Create a vector ranging from 0 to the maximal value of the volumetric strain
-            γ_e_vec = LinRange(0, γ_e_max, 200)
+            γ_e_vec = LinRange(γ_e_min, γ_e_max, 200)
             # Get the state variables
             state_variables = zeros(Float64, 20)
             state_variables[1] = B_nought
             state_variables[2] = φ_nought
-            #state_variables[3] = γ_e_max[1]
-            #state_variables[7] = γ_e_max[2]
-            #state_variables[11] = γ_e_max[3]
             # Now loop through all the volumetric strains to get the yield surface points
             for (l, γ_e) in enumerate(γ_e_vec)
                 # Insert the γ_e values into the 22 and 33 entries
                 state_variables[7] = γ_e
                 state_variables[11] = γ_e
+                println("γ_e = ", γ_e)
                 # Get the elastic strains that give the point lying on the yield surface
                 γ_e_11 = y_strain_finder(state_variables, B_nought, φ_nought, ζ)[1]
                 # Insert the elastic strains into the state variables
                 state_variables[3] = γ_e_11
+                println("γ_e_11 = ", γ_e_11)
                 # Get the values of p and q
                 p_val = p(state_variables)
                 q_val = q(state_variables)
+                println("p_val = ", p_val)
+                println("q_val = ", q_val)
+                readline()
                 # Insert the values into the yield surface points
                 yield_surface_points[i, j, k, l, 1] = p_val
                 yield_surface_points[i, j, k, l, 2] = q_val
@@ -373,4 +462,4 @@ for (i, ζ) in ProgressBar(enumerate(ζ_vec))
     end
 end
                 
-save(save_folder, "yield_surface_points", yield_surface_points)
+save(save_directory * "yield_surface_points.jld2", "yield_surface_points", yield_surface_points)
