@@ -108,9 +108,23 @@ function ε_v_e(state_variables)
 end
 
 
+# Strain hat function
+function ε_hat(state_variables)
+    # First get the elastic volumetric strain
+    ε_v = ε_v_e(state_variables)
+    # Now apply the hat function
+    if ε_v <= 0.0
+        ε_hat_val = 1.0
+    else
+        ε_hat_val = ε_v^n_ε
+    end
+    return ε_hat_val
+end
+
+
 # Potential energy function
 function Ψ(state_variables)
-    Ψ_val = (state_variables[2]^n_φ)*((state_variables[3] + state_variables[7] + state_variables[11])^n_ε)*(0.5*(1 - θ_γ*state_variables[1])*transpose(state_variables[3:11])*C_matrix*state_variables[3:11] + 0.5*(1 - θ_κ*state_variables[1])*(dmax^2)*transpose(state_variables[12:20])*D_matrix*state_variables[12:20])
+    Ψ_val = (state_variables[2]^n_φ)*ε_hat(state_variables)*(0.5*(1 - θ_γ*state_variables[1])*transpose(state_variables[3:11])*C_matrix*state_variables[3:11] + 0.5*(1 - θ_κ*state_variables[1])*(dmax^2)*transpose(state_variables[12:20])*D_matrix*state_variables[12:20])
     return Ψ_val
 end
 
@@ -282,7 +296,13 @@ end
 # Now, we write the F function in terms of the parameterss and the state variables
 function F(parameter_vec, state_variables)
     Ec = parameter_vec[1]
-    F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables)
+    c = parameter_vec[3]
+    # Split based on whether c is zero or not
+    if c == 0.0
+        F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables)
+    else
+        F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables) + Heaviside(-1*p(state_variables))*(p(state_variables)/(c*state_variables[2]*(1 - state_variables[1])))
+    end
     return F_val
 end
 
@@ -301,7 +321,7 @@ function y(parameter_vec, state_variables)
     M = parameter_vec[2]
     c = parameter_vec[3]
     # Get the value of the yield surface
-    y_val = (F(Ec, state_variables))^2 + ((EB(state_variables)/Ec)*(((1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])^2) - 2*F(Ec, state_variables)*NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])*(NaNMath.sin(ω(Ec, state_variables)))^2 + (q(state_variables)/(M*p(state_variables) + (1 - state_variables[1])*c))^2 - 1
+    y_val = (F(parameter_vec, state_variables))^2 + ((EB(state_variables)/Ec)*(((1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])^2) - 2*F(parameter_vec, state_variables)*NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])*(NaNMath.sin(ω(parameter_vec, state_variables)))^2 + (q(state_variables)/(M*p(state_variables) + (1 - state_variables[1])*c))^2 - 1
     return y_val
 end
 

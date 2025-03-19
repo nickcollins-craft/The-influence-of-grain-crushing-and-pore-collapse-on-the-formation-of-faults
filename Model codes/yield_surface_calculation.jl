@@ -36,9 +36,9 @@ H_bar = G_bar/h3
 Hc_bar = G_bar/h3
 θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
-Ec = 5.138
-M = 0.527
-c = 141.374
+Ec = 5.251
+M = 0.544
+c = 138.898
 
 # Create the transposition vector
 transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]
@@ -109,9 +109,30 @@ D_matrix = reshape(Delastic_linear_part, (9, 9))
 # ----------------------------------------------------------------------------------------------- #
 
 
+# Volumetric strain function
+function ε_v_e(state_variables)
+    ε_v = state_variables[3] + state_variables[7] + state_variables[11]
+    return ε_v
+end
+
+
+# Strain hat function
+function ε_hat(state_variables)
+    # First get the elastic volumetric strain
+    ε_v = ε_v_e(state_variables)
+    # Now apply the hat function
+    if ε_v <= 0.0
+        ε_hat_val = 1.0
+    else
+        ε_hat_val = ε_v^n_ε
+    end
+    return ε_hat_val
+end
+
+
 # Potential energy function
 function Ψ(state_variables)
-    Ψ_val = (state_variables[2]^n_φ)*((state_variables[3] + state_variables[7] + state_variables[11])^n_ε)*(0.5*(1 - θ_γ*state_variables[1])*transpose(state_variables[3:11])*C_matrix*state_variables[3:11] + 0.5*(1 - θ_κ*state_variables[1])*(dmax^2)*transpose(state_variables[12:20])*D_matrix*state_variables[12:20])
+    Ψ_val = (state_variables[2]^n_φ)*ε_hat(state_variables)*(0.5*(1 - θ_γ*state_variables[1])*transpose(state_variables[3:11])*C_matrix*state_variables[3:11] + 0.5*(1 - θ_κ*state_variables[1])*(dmax^2)*transpose(state_variables[12:20])*D_matrix*state_variables[12:20])
     return Ψ_val
 end
 
@@ -239,7 +260,12 @@ end
 
 # Now, we write the F function in terms of the critical breakage energy and the state variables
 function F(state_variables, ζ)
-    F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables)
+    # Split based on whether c is zero or not
+    if c == 0.0
+        F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables)
+    else
+        F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables) + Heaviside(-1*p(state_variables))*(p(state_variables)/(c*state_variables[2]*(1 - state_variables[1])))
+    end
     return F_val
 end
 
@@ -271,8 +297,6 @@ function y_vol_optimisation_function(γ_e, gradient, (B_nought, φ_nought, state
     state_variables[3] = γ_e[1]
     state_variables[7] = γ_e[1]
     state_variables[11] = γ_e[1]
-    println("γ_e[1] = ", γ_e[1])
-    readline()
     # Get the norm of y, and en
     opt_val = norm(y(state_variables, ζ))
     return opt_val
@@ -304,7 +328,6 @@ function y_vol_positive_strain_finder(B_nought, φ_nought, ζ)
         state_variables[7] = γ_e
         state_variables[11] = γ_e
         p_val = p(state_variables)
-        println("p_val = ", p_val)
         # Evaluate the yield function at the guess value
         y_val = y(state_variables, ζ)
         # If the value is negative, move the left bound up, if it's positive, move the right bound down, if we're exactly on zero (by a miracle), choose that
@@ -318,7 +341,6 @@ function y_vol_positive_strain_finder(B_nought, φ_nought, ζ)
         # Update the norm
         norm_val = norm(y_val)
     end
-    println("γ_e = ", γ_e)
     return γ_e
 end
 
@@ -339,37 +361,28 @@ function y_vol_negative_strain_finder(B_nought, φ_nought, ζ)
     # Initialise the tolerance to some large value
     norm_val = 1
     # Now, start marching the volumetric strains rightwards using a bifurcation method
+    γ_e = 0.0
     while norm_val > y_tol
         # Bifurcate the left and right bounds to get a guess
         γ_e = (left_bound + right_bound)/2
-        println("γ_e guess = ", γ_e)
         # Read the guess into the state variables
         state_variables[3] = γ_e
         state_variables[7] = γ_e
         state_variables[11] = γ_e
         p_val = p(state_variables)
-        println("p_val = ", p_val)
         # Evaluate the yield function at the guess value
         y_val = y(state_variables, ζ)
-        println("y_val = ", y_val)
         # If the value is positive, move the left bound up, if it's negative, move the right bound down, if we're exactly on zero (by a miracle), choose that
         if y_val < 0.0
             right_bound = γ_e
-            println("right_bound moved down, is now: ", right_bound)
         elseif y_val > 0.0
             left_bound = γ_e
-            println("left_bound moved up, is now: ", left_bound)
         else
-            println("exact root found, exiting")
             break
         end
         # Update the norm
         norm_val = norm(y_val)
-        println("norm_val = ", norm_val)
-        readline()
     end
-    println("γ_e after loop = ", γ_e)
-    readline()
     return γ_e
 end
 
@@ -385,6 +398,7 @@ function y_optimisation_function(γ_e, gradient, (B_nought, φ_nought, state_var
     state_variables[2] = φ_nought
     # We only pass in γ_11
     state_variables[3] = γ_e[1]
+    println("γ_e in optimisation function is ", γ_e)
     # Get the norm of y
     opt_val = norm(y(state_variables, ζ))
    return opt_val
@@ -403,12 +417,15 @@ function y_strain_finder(state_variables, B_nought, φ_nought, ζ)
     # We only allow the system to be probed in triaxial compression (not necessarily physically meaningful with negative volumetric strains, but we want to have all our points consistently ordered with increasing p, and this imposes this condition), so the lower bound is set equal to the γ_22 and γ_33 components
     opt.lower_bounds = [state_variables[7]]
     # We also set the initial guess to be just above the lower bound so it should probe diagonally upwards on the p-q plane
-    γ_e = [state_variables[7] + 0.001]
+    γ_e = [state_variables[7] + 0.01]
     # Set the function to optimise, returning the γ_e_11 value that gives a p-q pair on the 
     opt.min_objective = (γ_e, grad) -> y_optimisation_function(γ_e, grad, (B_nought, φ_nought, state_variables, ζ))
     # Optimise
+    println("going into the optimisation function")
     (minf, minx, ret) = optimize(opt, γ_e)
-    print("minf in y_strain_finder = ", minf)
+    println("minf in y_strain_finder = ", minf)
+    println("minx in y_strain_finder = ", minx)
+    println("ret in y_strain_finder = ", ret)
     readline()
     return minx
 end
