@@ -192,7 +192,7 @@ Mepres = reshape(results[26], (3, 3, 3, 3, n_timesteps + 1))
 time_vec = 1:n_timesteps + 1
 
 # Now save them
-#save(integration_save_filename, Dict("Bres"=>Bres, "γeres"=>γeres,"κeres"=>κeres, "τres"=>τres, "μres"=>μres, "pres"=>pres, "qres"=>qres,"yres"=>yres, "EBres"=>EBres, "Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres, "γtotres"=>γtotres, "κtotres"=>κtotres, "γpres"=>γpres, "κpres"=>κpres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres, "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "Bdotres"=>Bdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres, "time_vec"=>time_vec))
+save(integration_save_filename, Dict("Bres"=>Bres, "γeres"=>γeres,"κeres"=>κeres, "τres"=>τres, "μres"=>μres, "pres"=>pres, "qres"=>qres,"yres"=>yres, "EBres"=>EBres, "Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres, "γtotres"=>γtotres, "κtotres"=>κtotres, "γpres"=>γpres, "κpres"=>κpres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres, "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "Bdotres"=>Bdotres, "λres"=>λres, "Ires"=>Ires, "ρres"=>ρres, "time_vec"=>time_vec))
 
 # Now plot them
 gr()

@@ -301,7 +301,7 @@ function F(parameter_vec, state_variables)
     if c == 0.0
         F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables)
     else
-        F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables) + Heaviside(-1*p(state_variables))*(p(state_variables)/(c*state_variables[2]*(1 - state_variables[1])))
+        F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables) + Heaviside(-1*p(state_variables))*(p(state_variables)/(state_variables[2]*(1 - state_variables[1])*c))
     end
     return F_val
 end
@@ -321,67 +321,125 @@ function y(parameter_vec, state_variables)
     M = parameter_vec[2]
     c = parameter_vec[3]
     # Get the value of the yield surface
-    y_val = (F(parameter_vec, state_variables))^2 + ((EB(state_variables)/Ec)*(((1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])^2) - 2*F(parameter_vec, state_variables)*NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])*(NaNMath.sin(ω(parameter_vec, state_variables)))^2 + (q(state_variables)/(M*p(state_variables) + (1 - state_variables[1])*c))^2 - 1
+    y_val = (F(parameter_vec, state_variables))^2 + ((EB(state_variables)/Ec)*(((1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])^2) - 2*F(parameter_vec, state_variables)*NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])*(NaNMath.sin(ω(parameter_vec, state_variables)))^2 + (q(state_variables)/(M*p(state_variables) + state_variables[2]*(1 - state_variables[1])*c))^2 - 1
     return y_val
 end
 
 
-# Write the function that returns the norm of the difference between the given p-q pair and the calculated p-q pair, enforcing τ_22 = τ_33
-function p_q_optimisation_function(γ_e, gradient, (p_val, q_val, B_nought, φ_nought, state_variables))
-    # Apply gradient-free method so set the grad vector to zero
-    if length(gradient) > 0
-        gradient[:] .= 0.0
-    end
-    # Set the state variables
+# Write a function that finds the strains associated with the crushing pressure, using a crude (but robust!) bifurcation method
+function y_vol_positive_strain_finder(parameter_vec, state_variables)
+    # Zero the state variables
+    state_variables = zeros(Float64, 20)
+    # Insert B and φ into the state variables
     state_variables[1] = B_nought
     state_variables[2] = φ_nought
-    # We only pass in γ_11, γ_22 and γ_33
-    state_variables[3] = γ_e[1]
-    state_variables[7] = γ_e[2]
-    state_variables[11] = γ_e[3]
-    # Get the stress state
-    τ_val = τ(state_variables)
-    p_val_calc = p(state_variables)
-    q_val_calc = q(state_variables)
-    # Get the value of the pressure differences, making sure to enforce τ_22 = τ_33
-    opt_val = norm(p_val_calc - p_val) + norm(q_val_calc - q_val) + norm(τ_val[5] - τ_val[9])
-   return opt_val
+    # Set a tolerance on the value of y
+    y_tol = 1e-11
+    # Choose zero volumetric strain to be the initial left bound (on the positive side)
+    left_bound = 0.0
+    # Choose an arbitrary large strain to act as the initial right bound
+    right_bound = 0.5
+    # Initialise the tolerance to some large value
+    norm_val = 1
+    # Now, start marching the volumetric strains rightwards using a bifurcation method
+    γ_e = 0.0
+    while norm_val > y_tol
+        # Bifurcate the left and right bounds to get a guess
+        γ_e = (left_bound + right_bound)/2
+        # Read the guess into the state variables
+        state_variables[3] = γ_e
+        state_variables[7] = γ_e
+        state_variables[11] = γ_e
+        # Evaluate the yield function at the guess value
+        y_val = y(parameter_vec, state_variables)
+        # If the value is negative, move the left bound up, if it's positive, move the right bound down, if we're exactly on zero (by a miracle), choose that
+        if y_val < 0.0
+            left_bound = γ_e
+        elseif y_val > 0.0
+            right_bound = γ_e
+        else
+            break
+        end
+        # Update the norm
+        norm_val = norm(y_val)
+    end
+    return γ_e
 end
 
 
-# Write a function that returns the elastic strains that produce given p-q pairs
-function p_q_strain_finder(p_val, q_val, B_nought, φ_nought)
-    # Initialise the state variables
-    state_variables = zeros(Float64, 20)
-    # Set up the optimisation problem
-    opt = Opt(:LN_NELDERMEAD, 3)
-    # Set the tolerance
-    opt.ftol_abs = 1e-11
-    opt.xtol_abs = 1e-11
-    # Set the bounds, making sure we don't go negative, nor unreasonably large
-    opt.lower_bounds = [0.0, 0.0, 0.0]
-    opt.upper_bounds = [0.2, 0.2, 0.2]
-    # Make an initial guess
-    γ_e = 0.001*ones(Float64, 3)
-    # Set the function to optimise
-    opt.min_objective = (γ_e, grad) -> p_q_optimisation_function(γ_e, grad, (p_val, q_val, B_nought, φ_nought, state_variables))
-    # Optimise
-    (minf, minx, ret) = optimize(opt, γ_e)
-    return minx
+# Write a function that returns the elastic strains in the 12/21 entries that lie on the yield surface, given isotropic strains and B and φ
+function y_shear_strain_finder(parameter_vec, state_variables)
+    # Set a tolerance on the value of y
+    y_tol = 1e-11
+    # Choose zero volumetric strain to be the initial left bound (on the positive side)
+    left_bound = 0.0
+    # Choose an arbitrary large strain to act as the initial right bound
+    right_bound = 0.5
+    # Initialise the tolerance to some large value
+    norm_val = 1
+    # Now, start marching the volumetric strains rightwards using a bifurcation method
+    γ_e = 0.0
+    while norm_val > y_tol
+        # Bifurcate the left and right bounds to get a guess
+        γ_e = (left_bound + right_bound)/2
+        # Read the guess into the state variables
+        state_variables[4] = γ_e
+        state_variables[6] = γ_e
+        # Evaluate the yield function at the guess value
+        y_val = y(parameter_vec, state_variables)
+        # If the value is negative, move the left bound up, if it's positive, move the right bound down, if we're exactly on zero (by a miracle), choose that
+        if y_val < 0.0
+            left_bound = γ_e
+        elseif y_val > 0.0
+            right_bound = γ_e
+        else
+            break
+        end
+        # Update the norm
+        norm_val = norm(y_val)
+    end
+    return γ_e
 end
 
 
-# Run the optimisation for each p-q pair given in Baud et al. (2006) for Bentheim sandstone
-p_vec = [111; 138; 165; 195; 227; 253; 280; 314; 358; 394; 420]
-q_vec = [181; 203; 224; 225; 228; 216; 210; 193; 170; 129; 0]
-γ_vec = zeros(Float64, (11, 3))
-for i in 1:11
-    γ_vec[i, :] = p_q_strain_finder(p_vec[i], q_vec[i], B_nought, φ_nought)
+# Write a function that finds the γ12/γ21 values that lie on the yield surface for a given p value
+function q_strains_on_yield_surface_given_volumetric_strains_finder(parameter_vec, state_variables)
+    # Get the shear strains that lie on the yield surface
+    γ_12 = y_shear_strain_finder(parameter_vec, state_variables)
+    # Read them into the state_variables
+    state_variables[4] = γ_12
+    state_variables[6] = γ_12
+    return state_variables
+end
+
+
+# Specify all the p-q pairs given in Baud et al. (2006) for Bentheim sandstone
+p_vec_Baud = [111; 138; 165; 195; 227; 253; 280; 314; 358; 394; 420]
+q_vec_Baud = [181; 203; 224; 225; 228; 216; 210; 193; 170; 129; 0]
+# Specify the pairs of σ_3 and σ_1 given in Klein & Reuschlé (2003) for Bentheim sandstone at "onset of dilatancy" then process them to get p and q
+σ_3_vec = [0; 5; 10; 10; 15; 20; 25; 30; 30; 35]
+σ_1_vec = [32; 45; 60; 52; 79; 95; 118; 130; 132; 150]
+p_vec_Klein = (σ_1_vec + 2*σ_3_vec)/3
+q_vec_Klein = σ_1_vec - σ_3_vec
+# Now take the (large) sets of data from Reviron et al. (2009) for the same sandstone at "onset of dilatancy"
+p_vec_Reviron = [2; 2; 2; 2; 2; 2; 10; 10; 10; 10; 10; 10; 20; 20; 20; 20; 20; 20; 30; 30; 30; 30; 30; 30; 40; 40; 40; 40; 40; 40; 50; 50; 50; 50; 50; 50]
+q_vec_Reviron = [26; 24; 28; 26; 29; 27; 42; 43; 44; 40; 49; 45; 69; 66; 68; 66; 79; 64; 100; 105; 97; 100; 93; 90; 141; 132; 124; 133; 125; 126; 157; 150; 153; 152; 155; 146]
+# Merge all the data into one set
+p_vec = [p_vec_Baud; p_vec_Klein; p_vec_Reviron]
+q_vec = [q_vec_Baud; q_vec_Klein; q_vec_Reviron]
+# Sort the data
+p_sort_key = sortperm(p_vec)
+p_vec = p_vec[p_sort_key]
+q_vec = q_vec[p_sort_key]
+# Get the isotropic strains associated with each p value, except for the last because we will treat that separately
+γ_vec = zeros(Float64, length(p_vec), 3)
+for i in 1:length(p_vec) - 1
+    γ_vec[i, :] = p_val_strain_finder(p_vec[i], B_nought, φ_nought)
 end
 
 
 # Now write the function that is optimised in order to find the Values of Ec, M and c
-function Ec_M_c_optimisation_function(parameter_vec, gradient, (B_nought, φ_nought, γ_vec))
+function Ec_M_c_optimisation_function(parameter_vec, gradient, (B_nought, φ_nought, γ_vec, p_vec, q_vec))
     # Apply gradient-free method so set the grad vector to zero
     if length(gradient) > 0
         gradient[:] .= 0.0
@@ -390,11 +448,34 @@ function Ec_M_c_optimisation_function(parameter_vec, gradient, (B_nought, φ_nou
     state_variables = zeros(Float64, 20)
     state_variables[1] = B_nought
     state_variables[2] = φ_nought
-    for i in 1:11
-        state_variables[3] = γ_vec[i, 1]
-        state_variables[7] = γ_vec[i, 2]
-        state_variables[11] = γ_vec[i, 3]
-        opt_val += norm(y(parameter_vec, (state_variables)))
+    # Start with the last point first, we find the isotropic strains associated with the crushing pressure
+    state_variables[3] = y_vol_positive_strain_finder(parameter_vec, state_variables)
+    state_variables[7] = state_variables[3]
+    state_variables[11] = state_variables[3]
+    # Zero the shear strains
+    state_variables[4] = 0.0
+    state_variables[6] = 0.0
+    # Calculate the p value associated with the crushing pressure
+    p_val = p(state_variables)
+    # Now get the difference between the calculated p value and the experimentally measured p value
+    opt_val += norm(p_val - p_vec[11])
+    # Now, check if the any of the other experimental data points are *greater* than the crushing pressure
+    if any(p_vec[1:end - 1] .>= p_val)
+        opt_val = 1e10
+    # Otherwise, continue onwards
+    else
+        for i in 1:length(p_vec) - 1
+            # Get the isotropic strains associated with each p
+            state_variables[3] = γ_vec[i, 1]
+            state_variables[7] = γ_vec[i, 2]
+            state_variables[11] = γ_vec[i, 3]
+            # Get the elastic strains in γ_12 and γ_21 that lie on the yield surface
+            state_variables = q_strains_on_yield_surface_given_volumetric_strains_finder(parameter_vec, state_variables)
+            # Get the value of q that corresponds to the p value
+            q_val = q(state_variables)
+            # Now get the norm of the difference between the q value and the q value from the data
+            opt_val += norm(q_val - q_vec[i])
+        end
     end
     return opt_val
 end
@@ -409,11 +490,11 @@ function Ec_M_c_finder(B_nought, φ_nought, γ_vec)
     opt.xtol_abs = 1e-11
     # Set the bounds, making sure we don't go to zero for Ec or M or negative for c, nor unreasonably large for any
     opt.lower_bounds = [0.001, 0.001, 0.0]
-    opt.upper_bounds = [15.0, 3.0, 200.0]
+    opt.upper_bounds = [15.0, 5.0, 200.0]
     # Make an initial guess
-    parameter_vec = [1.0; 1.0; 1.0]
+    parameter_vec = [7.5; 2.5; 10.0]
     # Set the function to optimise
-    opt.min_objective = (parameter_vec, grad) -> Ec_M_c_optimisation_function(parameter_vec, grad, (B_nought, φ_nought, γ_vec))
+    opt.min_objective = (parameter_vec, grad) -> Ec_M_c_optimisation_function(parameter_vec, grad, (B_nought, φ_nought, γ_vec, p_vec, q_vec))
     # Optimise
     (minf, minx, ret) = optimize(opt, parameter_vec)
     println("minf = ", minf)

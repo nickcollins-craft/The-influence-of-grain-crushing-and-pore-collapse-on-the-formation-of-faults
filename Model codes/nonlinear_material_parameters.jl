@@ -27,9 +27,9 @@ const L_bar::Float64 = 0.000001  # Cosserat torsional stiffness (zero, but given
 const Gc_bar::Float64 = 3*G_bar/(2*(h1 - h2))#G_bar/2#  # First Cosserat shear stiffness (MPa). Chosen purely to keep the same ratio of G_bar/Gc_bar as G/Gc in Sulem et al. (2011)
 const H_bar::Float64 = 3*G_bar/(2*(h3 + h4))#G_bar/h3#  # Second Cosserat shear stiffness (MPa). Chosen to avoid generating out-of-plane moments, following Rattez (2018)
 const Hc_bar::Float64 = 3*G_bar/(2*(h3 - h4))#G_bar/h3#  # Third Cosserat shear stiffness (MPa). Also chosen to avoid generating out-of-plane moments, following Rattez (2018)
-const Ec::Float64 = 4.65#5.20#  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006)
-const M::Float64 = 1.7#1.49#  # Critical state line slope in the p-q plane. This is back-calibrated from the data in Baud et al. (2006)
-const c::Float64 = 0.0#5.0#  # Cohesion (MPa). This is back-calibrated from the data in Baud et al. (2006)
+const Ec::Float64 = 4.65#4.74#  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
+const M::Float64 = 1.7#1.11#  # Critical state line slope in the p-q plane. This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
+const c::Float64 = 0.0#56.8#  # Cohesion (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
 
 
 # ----------------- Set the material parameters that are varied ----------------- #
@@ -53,7 +53,7 @@ const φmax_nought::Float64 = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index
 const φ_nought::Float64 = χ_nought*(φmax_nought - φmin_nought) + φmin_nought  # Initial solid fraction value
 const T_nought::Float64 = (1 - φ_nought)^(-5)
 γ_t_dot_applied::Float64 = 0.0025#0.25#  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+load_type::String = "constant_confining_stress_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 """MOVING THIS HERE TEMPORARILY"""
 p_target::Float64 = 0.3*sqrt(2*K_bar*Ec/θ_γ)
 const ρ_s::Float64 = 1.25*(10^(-3))/φ_nought#2.01*(10^(-3))/0.76#  # Solid grain density (g/mm^3). Taken from Noël (2022) bulk density divided by their reported solid fraction.
