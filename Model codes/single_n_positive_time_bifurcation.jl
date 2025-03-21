@@ -10,7 +10,8 @@ using ProgressBars
 
 
 # Import the material parameters and the bifurcation matrix
-include("nonlinear_material_parameters.jl")
+#include("nonlinear_material_parameters.jl")
+include("original_CBM_material_parameters.jl")
 include("bifurcation_matrix.jl")
 
 # Import the results of the original integration
@@ -175,11 +176,11 @@ function maximisation_run(Λmax)
     for t in ProgressBar(1:n_timesteps + 1)
         # If it's the first time step, take the largest wavelength and the n_1 = 0.5 orientation as the guess
         if t == 1
-            # Take the largest wavelength and the n_1 = 0.5 orientation as the guess
-            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, [Λmax, 0.5])
+            # Take the middle wavelength and the n_1 = 0.5 orientation as the guess
+            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, [Λmax/2, 0.5])
         else
             # Otherwise, take the previous value as the initial guess
-            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, _n_max_vec[1:2, t - 1])
+            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, Λ_n_max_vec[1:2, t - 1])
         end
         # Fill in the values of the normal vector (the 3 component is already zero)
         Λ_n_max_vec[3, t] = sqrt(1 - Λ_n_max_vec[2, t]^2)

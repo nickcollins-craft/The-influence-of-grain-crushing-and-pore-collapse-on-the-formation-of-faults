@@ -184,6 +184,8 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
         κ_p_acc_vals[:, time_step + 1] = κ_p_accumulated
         κ_t_acc_vals[:, time_step + 1] = κ_t_accumulated
         Eep_vals[:, :, time_step + 1] = Eepfunc(current_state_variables)
+        #println("nonlinear Eep = ", Eepfunc(current_state_variables))
+        #readline()
         Fep_vals[:, :, time_step + 1] = Fepfunc(current_state_variables)
         Kep_vals[:, :, time_step + 1] = Kepfunc(current_state_variables)
         Mep_vals[:, :, time_step + 1] = Mepfunc(current_state_variables)

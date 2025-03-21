@@ -381,32 +381,48 @@ end
 
 
 # Now we write the incremental tensors
-function Eep(B, γ_e, κ_e)
-    λ_γ_val = λγ(B, γ_e, κ_e)
-    first_product = (A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_γ_val'
-    Eep_val = dτdγ(B) - first_product
+function Eep(B, γ_e, κ_e, λ)
+    if λ > 0.0
+        λ_γ_val = λγ(B, γ_e, κ_e)
+        first_product = (A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_γ_val'
+        Eep_val = dτdγ(B) - first_product
+    else
+        Eep_val = dτdγ(B)
+    end
     return Eep_val
 end
 
 
-function Fep(B, γ_e, κ_e)
-    λ_κ_val = λκ(B, γ_e, κ_e)
-    Fep_val = -(A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_κ_val'
+function Fep(B, γ_e, κ_e, λ)
+    if λ > 0.0
+        λ_κ_val = λκ(B, γ_e, κ_e)
+        Fep_val = -(A_ij(B, γ_e, κ_e) - B_ij(B, γ_e))*λ_κ_val'
+    else
+        Fep_val = zeros(Float64, (9, 9))
+    end
     return Fep_val
 end
 
 
-function Kep(B, γ_e, κ_e)
-    λ_γ_val = λγ(B, γ_e, κ_e)
-    Kep_val = -(C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_γ_val'
+function Kep(B, γ_e, κ_e, λ)
+    if λ > 0.0
+        λ_γ_val = λγ(B, γ_e, κ_e)
+        Kep_val = -(C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_γ_val'
+    else
+        Kep_val = zeros(Float64, (9, 9))
+    end
     return Kep_val
 end
 
 
-function Mep(B, γ_e, κ_e)
-    λ_κ_val = λκ(B, γ_e, κ_e)
-    first_product = (C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_κ_val'
-    Mep_val = dμdκ(B) - first_product
+function Mep(B, γ_e, κ_e, λ)
+    if λ > 0.0
+        λ_κ_val = λκ(B, γ_e, κ_e)
+        first_product = (C_ij(B, γ_e, κ_e) - D_ij(B, κ_e))*λ_κ_val'
+        Mep_val = dμdκ(B) - first_product
+    else
+        Mep_val = dμdκ(B)
+    end
     return Mep_val
 end
 
@@ -415,18 +431,6 @@ end
 function I_rotational(B)
     I_val = (π/60)*(1 - θ_I*B)*ρ*(x_r^5)
     return I_val
-end
-
-
-# Write a 4th order explicit Runge-Kutta function to do the integration in time
-function RK4_explicit(B, γ_e, κ_e, γ_dot, κ_dot, h_step)
-    # Use the rate function to get the rates
-    B_rate, γ_e_rate, κ_e_rate = RK4_rate(B, γ_e, κ_e, γ_dot, κ_dot, h_step)
-    # Use the rates to get the increments
-    B = B + h_step*B_rate
-    γ_e = γ_e + h_step*γ_e_rate
-    κ_e = κ_e + h_step*κ_e_rate
-    return B, γ_e, κ_e
 end
 
 

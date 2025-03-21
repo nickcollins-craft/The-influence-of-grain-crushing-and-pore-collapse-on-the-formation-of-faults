@@ -45,10 +45,10 @@ end
 
 
 # Differentiate χ with respect to the state variables
-function dχ(state_variables)
-    dχ_val = ForwardDiff.gradient(χ, state_variables)
-    return dχ_val
-end
+#function dχ(state_variables)
+#    dχ_val = ForwardDiff.gradient(χ, state_variables)
+#    return dχ_val
+#end
 
 
 # Get the breakage energy
@@ -109,7 +109,11 @@ end
 
 # F function
 function Ffunc(state_variables)
-    F_val = (sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables))
+    if c == 0
+        F_val = sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables)
+    else
+        F_val = sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables) - Heaviside(-1*pfunc(state_variables))*(pfunc(state_variables)/(state_variables[2]*(1 - state_variables[1])*c))
+    end
     return F_val
 end
 
@@ -123,7 +127,7 @@ end
 
 # Yield function
 function yfunc(state_variables)
-    yfunc_val = (Ffunc(state_variables)^2) + ((EBfunc(state_variables)/Ec)*((1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])^2 - 2*Ffunc(state_variables)*sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2]))*(sin(ωfunc(state_variables))^2) + ((qfunc(state_variables)/(M*pfunc(state_variables)))^2) - 1
+    yfunc_val = (Ffunc(state_variables)^2) + ((EBfunc(state_variables)/Ec)*((1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])^2 - 2*Ffunc(state_variables)*sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2]))*(sin(ωfunc(state_variables))^2) + ((qfunc(state_variables)/(M*pfunc(state_variables) + state_variables[2]*(1 - state_variables[1])*c))^2) - 1
     return yfunc_val
 end
 
@@ -224,13 +228,13 @@ end
 
 
 function dyΦdτfunc(state_variables)
-    dyΦdτfunc_val = (Ffunc(state_variables) - sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])*((2*(1 - state_variables[1]))/(3*pfunc(state_variables)))*sqrt(EBfunc(state_variables)/Ec)*(sin(ωfunc(state_variables))^2)*vectorised_I() + (2/((M*pfunc(state_variables))^2))*(h1*sfunc(state_variables) + h2*sfunc(state_variables)[transpose_9x1])
+    dyΦdτfunc_val = (Ffunc(state_variables) - sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])*((2*(1 - state_variables[1]))/(3*pfunc(state_variables)))*sqrt(EBfunc(state_variables)/Ec)*(sin(ωfunc(state_variables))^2)*vectorised_I() + (2/((M*pfunc(state_variables) + state_variables[2]*(1 - state_variables[1])*c)^2))*(h1*sfunc(state_variables) + h2*sfunc(state_variables)[transpose_9x1])
     return dyΦdτfunc_val
 end
 
 
 function dyΦdμfunc(state_variables)
-    dyΦdμfunc_val = (2/((l_e(state_variables)*M*pfunc(state_variables))^2))*(h3*mfunc(state_variables) + h4*mfunc(state_variables)[transpose_9x1])
+    dyΦdμfunc_val = (2/((l_e(state_variables)*(M*pfunc(state_variables) + state_variables[2]*(1 - state_variables[1])*c)^2)))*(h3*mfunc(state_variables) + h4*mfunc(state_variables)[transpose_9x1])
     return dyΦdμfunc_val
 end
 

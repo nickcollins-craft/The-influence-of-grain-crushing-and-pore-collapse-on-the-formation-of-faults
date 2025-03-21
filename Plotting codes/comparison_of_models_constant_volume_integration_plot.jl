@@ -33,6 +33,16 @@ loc_new_0 = load(load_folder * new_shared_pretag * "0.0" * new_shared_posttag_lo
 loc_new_0_5 = load(load_folder * new_shared_pretag * "0.5" * new_shared_posttag_localisation)
 loc_new_1 = load(load_folder * new_shared_pretag * "1.0" * new_shared_posttag_localisation)
 
+#=for t in 1:1601
+    norm_diff_Eep_0 = norm(mech_original_0["Eepres"][:, :, :, :, t] - mech_new_1["Eepres"][:, :, :, :, t])
+    norm_diff_Eep_45 = norm(mech_original_45["Eepres"][:, :, :, :, t] - mech_new_0_5["Eepres"][:, :, :, :, t])
+    norm_diff_Eep_90 = norm(mech_original_90["Eepres"][:, :, :, :, t] - mech_new_0["Eepres"][:, :, :, :, t])
+    println("norm_diff_Eep_0 at time ", t, " is ", norm_diff_Eep_0)
+    println("norm_diff_Eep_45 at time ", t, " is ", norm_diff_Eep_45)
+    println("norm_diff_Eep_90 at time ", t, " is ", norm_diff_Eep_90)
+    readline()
+end=#
+
 
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)

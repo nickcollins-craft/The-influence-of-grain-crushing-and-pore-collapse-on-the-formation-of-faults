@@ -179,7 +179,7 @@ function maximisation_run(Λmax)
             Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, [Λmax, 0.5])
         else
             # Otherwise, take the previous value as the initial guess
-            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, _n_max_vec[1:2, t - 1])
+            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, Λ_n_max_vec[1:2, t - 1])
         end
         # Fill in the values of the normal vector (the 3 component is already zero)
         Λ_n_max_vec[3, t] = -1.0*sqrt(1 - Λ_n_max_vec[2, t]^2)

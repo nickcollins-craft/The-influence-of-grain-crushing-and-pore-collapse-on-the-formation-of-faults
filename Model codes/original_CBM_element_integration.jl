@@ -120,10 +120,10 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, σ_dot, stress_control
         end
 
         # Now calculate the secondary quantities that we will use in our LSA, namely the incremental elasto-plastic stiffnesses
-        Eep_val = Eep(B, γ_e, κ_e)
-        Fep_val = Fep(B, γ_e, κ_e)
-        Kep_val = Kep(B, γ_e, κ_e)
-        Mep_val = Mep(B, γ_e, κ_e)
+        Eep_val = Eep(B, γ_e, κ_e, λ)
+        Fep_val = Fep(B, γ_e, κ_e, λ)
+        Kep_val = Kep(B, γ_e, κ_e, λ)
+        Mep_val = Mep(B, γ_e, κ_e, λ)
 
         # Save everything
         τ_vals[:, time_step] = τ(B, γ_e)
