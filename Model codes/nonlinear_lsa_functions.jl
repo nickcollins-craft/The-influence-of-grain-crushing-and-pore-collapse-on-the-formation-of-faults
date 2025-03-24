@@ -44,13 +44,6 @@ function l_e(state_variables)
 end
 
 
-# Differentiate χ with respect to the state variables
-#function dχ(state_variables)
-#    dχ_val = ForwardDiff.gradient(χ, state_variables)
-#    return dχ_val
-#end
-
-
 # Get the breakage energy
 function EBfunc(state_variables)
     EB_val = -1*dΨ(state_variables)[1]
@@ -234,7 +227,7 @@ end
 
 
 function dyΦdμfunc(state_variables)
-    dyΦdμfunc_val = (2/((l_e(state_variables)*(M*pfunc(state_variables) + state_variables[2]*(1 - state_variables[1])*c)^2)))*(h3*mfunc(state_variables) + h4*mfunc(state_variables)[transpose_9x1])
+    dyΦdμfunc_val = (2/(((l_e(state_variables)*M*pfunc(state_variables) + state_variables[2]*(1 - state_variables[1])*c)^2)))*(h3*mfunc(state_variables) + h4*mfunc(state_variables)[transpose_9x1])
     return dyΦdμfunc_val
 end
 

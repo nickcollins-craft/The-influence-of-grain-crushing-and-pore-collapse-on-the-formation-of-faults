@@ -10,7 +10,7 @@ using JLD2
 using BenchmarkTools
 include("nonlinear_material_parameters.jl")
 include("nonlinear_model_functions.jl")
-include("lsa_functions.jl")
+include("nonlinear_lsa_functions.jl")
 
 # Print what we're doing
 println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_target = ", p_target)
@@ -89,9 +89,6 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
     kinetic_variables = zeros(Float64, (67))
     dΨ!(dΨ_val, current_state_variables)
     new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
-    println("dΨ_val = ", dΨ_val)
-    println("kinetic_variables = ", kinetic_variables)
-    readline()
     # Construct the extended stress control vector
     extended_stress_control_vector = vcat([false, false], stress_control_vector, [false])
 
@@ -110,8 +107,6 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
     p_vals[1] = kinetic_variables[24]
     q_vals[1] = kinetic_variables[44]
     F_vals[1] = kinetic_variables[45]
-    println("F_vals[1] = ", F_vals[1])
-    readline()
     y_vals[1] = kinetic_variables[46]
     ω_vals[1] = kinetic_variables[47]
     ρ_vals[1] = current_state_variables[2]*ρ_s
@@ -184,8 +179,6 @@ function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress
         κ_p_acc_vals[:, time_step + 1] = κ_p_accumulated
         κ_t_acc_vals[:, time_step + 1] = κ_t_accumulated
         Eep_vals[:, :, time_step + 1] = Eepfunc(current_state_variables)
-        #println("nonlinear Eep = ", Eepfunc(current_state_variables))
-        #readline()
         Fep_vals[:, :, time_step + 1] = Fepfunc(current_state_variables)
         Kep_vals[:, :, time_step + 1] = Kepfunc(current_state_variables)
         Mep_vals[:, :, time_step + 1] = Mepfunc(current_state_variables)
@@ -234,12 +227,7 @@ permeability_ratio_res = results[34]
 time_vec = 1:n_timesteps + 1
 
 # Now save them
-save(integration_save_filename, Dict("τres"=>τres, "μres"=>μres, "γeres"=>γeres, "εveres"=>εveres, "κeres"=>κeres, "yres"=>yres, 
-"γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres, "γpres"=>γpres, "γtotres"=>γtotres, 
-"κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "κpres"=>κpres, "κtotres"=>κtotres, 
-"pres"=>pres, "qres"=>qres, "Bres"=>Bres, "Bdotres"=>Bdotres, "φres"=>φres, "χres"=>χres, 
-"Fres"=>Fres, "EBres"=>EBres, "ωres"=>ωres, "φdotres"=>φdotres, "λres"=>λres, "ρres"=>ρres, "Ires"=>Ires, 
-"Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres, "permeability_ratio"=>permeability_ratio_res, "time_vec"=>time_vec))
+save(integration_save_filename, Dict("τres"=>τres, "μres"=>μres, "γeres"=>γeres, "εveres"=>εveres, "κeres"=>κeres, "yres"=>yres, "γedotres"=>γedotres, "γpdotres"=>γpdotres, "γtdotres"=>γtdotres, "γpres"=>γpres, "γtotres"=>γtotres, "κedotres"=>κedotres, "κpdotres"=>κpdotres, "κtdotres"=>κtdotres, "κpres"=>κpres, "κtotres"=>κtotres, "pres"=>pres, "qres"=>qres, "Bres"=>Bres, "Bdotres"=>Bdotres, "φres"=>φres, "χres"=>χres, "Fres"=>Fres, "EBres"=>EBres, "ωres"=>ωres, "φdotres"=>φdotres, "λres"=>λres, "ρres"=>ρres, "Ires"=>Ires, "Eepres"=>Eepres, "Fepres"=>Fepres, "Kepres"=>Kepres, "Mepres"=>Mepres, "permeability_ratio"=>permeability_ratio_res, "time_vec"=>time_vec))
 
 # Now plot them
 gr()

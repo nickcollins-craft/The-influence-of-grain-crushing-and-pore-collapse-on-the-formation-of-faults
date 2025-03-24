@@ -143,7 +143,7 @@ ax5.plot(mech_original_90["γtotres"][1, 2, loc_original_90["loc_truth_res"]], l
 ax5.plot(mech_new_0["γtotres"][1, 2, loc_new_0["loc_truth_res"]], loc_new_0["Λ_n_res"][1, loc_new_0["loc_truth_res"]], color=colour_map(colour_vec[3]), linestyle=line_split[2])
 ax5.set_xlim(0.0, 0.2)
 ax5.set_xlabel(L"$\Delta\gamma_{12}$")
-ax5.set_ylim(0, 80)
+ax5.set_ylim(0, 40)
 ax5.set_ylabel(L"$\Lambda$ (mm)")
 ax5.minorticks_on()
 ax5.text(text_x_pos, text_y_pos, L"$(f)$", transform=ax5.transAxes, fontsize=10)

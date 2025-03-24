@@ -422,7 +422,7 @@ function elastic_prediction_stress_control_residual!(generalised_strain_guess, g
     else
         # Read the unknown generalised strain guess into the trial state variables
         trial_state_variables[extended_stress_control_vector] = generalised_strain_guess
-        # Get the incrment of volumetric strain
+        # Get the increment of volumetric strain
         Δε_v = h_step*(trial_state_variables[3] + trial_state_variables[7] + trial_state_variables[11] - current_state_variables[3] - current_state_variables[7] - current_state_variables[11])
         if Δε_v <= 1e-12
             trial_state_variables[2] = current_state_variables[2]
@@ -462,7 +462,7 @@ function elastic_prediction_stress_control!(trial_state_variables, (dΨ_val, kin
     trial_state_variables[1:2] = current_state_variables[1:2]
     trial_state_variables[3:20] = current_state_variables[3:20] + h_step*ε_t_dot
     trial_state_variables[21] = 0.0
-    # Get the incrment of volumetric strain
+    # Get the increment of volumetric strain
     Δε_v = h_step*(trial_state_variables[3] + trial_state_variables[7] + trial_state_variables[11] - current_state_variables[3] - current_state_variables[7] - current_state_variables[11])
     if abs(Δε_v) <= 1e-12
         trial_state_variables[2] = current_state_variables[2]

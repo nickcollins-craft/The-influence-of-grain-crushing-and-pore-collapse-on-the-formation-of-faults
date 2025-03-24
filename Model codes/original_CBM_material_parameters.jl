@@ -25,9 +25,7 @@ const θ_κ::Float64 = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - 
 const θ_I::Float64 = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the inertias
 const Ec::Float64 = 4.65  # Grain crushing strength (MPa)
 const M::Float64 = 1.7  # Critical state line slope in the p-q plane
-const ω::Float64 = 0.0#45.  # Plastic coupling angle (in degrees) that controls the ratio between the plastic volumetric shear and the grain breakage
-const x_r::Float64 = dmax  # Reference length for Cosserat
-const ξ::Float64 = 100.  # Power exponent for h^2 plasticity
+const ω::Float64 = 90.0#45.  # Plastic coupling angle (in degrees) that controls the ratio between the plastic volumetric shear and the grain breakage
 const ρ_s::Float64 = 1.25*10^(-3)  # Solid grain density (g/mm^3), which will be treated as the material density in this model
 
 # Set the initial values that we care about
@@ -40,8 +38,11 @@ load_type::String = "constant_volume_shear"  # The type of loading that is being
 
 # Set the time integration parameters
 tmax::Float64 = 80.0  # Maximum integration time
-h_step::Float64 = 0.05  # Time step size
+h_step::Float64 = 0.5  # Time step size
 n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
+
+# Set the vector that does transposition of a 9x1 vector as if we had transposed a 3x3 matrix
+transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]
 
 # Optimisation parameters for finding the value of Λ
 const Λmax_limit::Float64 = 200.0  # Largest wavelength to consider for localisation

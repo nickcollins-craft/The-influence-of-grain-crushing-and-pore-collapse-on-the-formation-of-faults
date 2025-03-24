@@ -153,18 +153,28 @@ end
 
 # Now find the value of Λ that maximises s_bar (we need to phrase as a minimisation problem because that's how NLopt works)
 function smaxfunc(t, Λmax, Λguess)
-    # Declare the optimisation object, the algorithm and tolerance
-    opt = Opt(:LN_NELDERMEAD, 1)
+    # Declare the *global* optimisation object, the algorithm and tolerance
+    opt = Opt(:GN_CRS2_LM, 1)
     # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLopt syntax)
-    opt.min_objective = (Λres, grad) -> srootmax(t, Λres)
+    opt.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
     opt.ftol_abs = 1e-11
     opt.xtol_abs = optimisation_x_tol
     opt.maxeval = optimisation_iterations
     opt.lower_bounds = [dmin]
     opt.upper_bounds = [Λmax]
     # Optimise and get the result (returning just the first entry in the minimiser, which is returned as a vector)
-    (minf, minimiser, ret) = optimize(opt, [Λguess])
-    return minimiser[1]
+    (minf, global_algorithm_minimiser, ret) = optimize(opt, [Λguess])
+    # Now take the global algorithm minimiser and use it as the initial guess for the local algorithm
+    local_opt = Opt(:LN_NELDERMEAD, 1)
+    local_opt.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
+    local_opt.ftol_abs = 1e-11
+    local_opt.xtol_abs = optimisation_x_tol
+    local_opt.maxeval = optimisation_iterations
+    local_opt.lower_bounds = [dmin]
+    local_opt.upper_bounds = [Λmax]
+    (minf, local_algorithm_minimiser, ret) = optimize(local_opt, global_algorithm_minimiser)
+    # Return the minimiser
+    return local_algorithm_minimiser[1]
 end
 
 
