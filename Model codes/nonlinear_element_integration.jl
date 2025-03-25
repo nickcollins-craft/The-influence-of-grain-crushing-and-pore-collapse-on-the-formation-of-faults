@@ -30,7 +30,6 @@ elastic_strain_initial = 0.3*0.02894  # The strain at which the grains crush#p_t
 println("γ_e = ", γ_e)
 println("γ_t_dot = ", γ_t_dot)
 println("B = ", B)
-readline()
 
 
 function loading_protocol(γ_e, κ_e, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector, B, φ, λ)

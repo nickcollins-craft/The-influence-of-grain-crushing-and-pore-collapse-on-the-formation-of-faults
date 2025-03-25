@@ -6,6 +6,7 @@ using PolynomialRoots
 using NLopt
 using FileIO
 using Einsum
+using LinearAlgebra
 using ProgressBars
 
 
@@ -248,7 +249,42 @@ end
 # Get the real and imaginary parts of the roots at all time steps
 real_part_vec, imaginary_part_vec = srootmax_real_imag_all(Λ_n_vec)
 
+# Run a loop that calculates the acoustic tensor
+println("Calculating the acoustic tensor:")
+n_res = Λ_n_vec[2:end, :]
+acoustic_tensor = zeros(3, 3, n_timesteps + 1)
+for t in ProgressBar(1:n_timesteps + 1)
+    # Calculate the acoustic tensor
+    @einsum acoustic_tensor[i, k, t] = n_res[j, t]*Eep_res[i, j, k, l, t]*n_res[l, t]
+end
+
+# Run a loop that calculates the eigenvectors and eigenvalues of the acoustic tensor
+println("Calculating the eigenvectors and eigenvalues of the acoustic tensor:")
+eigenvalues = zeros(3, n_timesteps + 1)
+eigenvectors = zeros(3, 3, n_timesteps + 1)
+for t in ProgressBar(1:n_timesteps + 1)
+    # Calculate the eigenvectors and eigenvalues
+    eigenvalues[:, t], eigenvectors[:, :, t] = eigen(acoustic_tensor[:, :, t])
+end
+
+# Get the eigenvector associated with the zero (or closest to zero) eigenvalue
+println("Calculating the eigenvector associated with the zero eigenvalue:")
+zero_eigenvalue_eigenvector = zeros(3, n_timesteps + 1)
+for t in ProgressBar(1:n_timesteps + 1)
+    # Find the eigenvector associated with the zero eigenvalue
+    zero_eigenvalue_eigenvector[:, t] = eigenvectors[:, findmin(abs.(eigenvalues[:, t]))[2], t]
+end
+
+# Get the product of the eigenvector with the band orientation
+println("Calculating the product of the eigenvector with the band orientation:")
+product_eigenvector_band_orientation = zeros(n_timesteps + 1)
+for t in ProgressBar(1:n_timesteps + 1)
+    # Calculate the product of the eigenvector with the band orientation
+    product_eigenvector_band_orientation[t] = dot(zero_eigenvalue_eigenvector[:, t], n_res[:, t])
+end
+
+
 # Save what we have calculated
 save_filename_Λ = save_folder * "Lambda_n_results.jld2"
-save(save_filename_Λ, Dict("Λ_n_res"=>Λ_n_vec, "loc_truth_res"=>localisation_truth_vec, "real_part_res"=>real_part_vec, "imaginary_part_res"=>imaginary_part_vec))
+save(save_filename_Λ, Dict("Λ_n_res"=>Λ_n_vec, "loc_truth_res"=>localisation_truth_vec, "real_part_res"=>real_part_vec, "imaginary_part_res"=>imaginary_part_vec, "zero_eigenvector"=>zero_eigenvalue_eigenvector, "eigenvector_orientation_product"=>product_eigenvector_band_orientation))
 println("Analysis finished, results saved")

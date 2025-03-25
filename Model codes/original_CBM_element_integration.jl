@@ -24,7 +24,6 @@ B, γ_e, κ_e, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector = i
 println("B = ", B)
 println("γ_e = ", γ_e)
 println("γ_t_dot = ", γ_t_dot)
-readline()
 
 
 # Specify the classical hyperplastic model loading protocol, using a predictor-corrector method
