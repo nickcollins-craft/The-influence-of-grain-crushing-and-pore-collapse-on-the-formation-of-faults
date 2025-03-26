@@ -1,10 +1,8 @@
-#= This is a code to compare the mechanical and localisation behaviours of the original CBM model and the new model when the new model is set up to best match the old one =#
+#= This is a code to compare the mechanical and localisation behaviours of the original CBM model and the new model when the new model is set up to best match the old one, and considering the "negative" orientation of n2 =#
 
 using FileIO
 using PyPlot
 using LaTeXStrings
-#THIS JUST HERE WHILE I'M TESTING"
-using LinearAlgebra
 
 
 # Give the name of the file to save the figure as
@@ -177,4 +175,4 @@ fig.subplots_adjust(top=0.93)
 fig.legend(loc=9, ncol=3, borderaxespad=0.)
 
 # Save it
-#plt.savefig(figure_filename)
+plt.savefig(figure_filename)

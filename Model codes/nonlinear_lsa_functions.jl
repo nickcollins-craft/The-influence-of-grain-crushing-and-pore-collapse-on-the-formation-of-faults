@@ -120,7 +120,7 @@ end
 
 # Yield function
 function yfunc(state_variables)
-    yfunc_val = (Ffunc(state_variables)^2) + ((EBfunc(state_variables)/Ec)*((1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])^2 - 2*Ffunc(state_variables)*sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2]))*(sin(ωfunc(state_variables))^2) + ((qfunc(state_variables)/(M*pfunc(state_variables) + state_variables[2]*(1 - state_variables[1])*c))^2) - 1
+    yfunc_val = Ffunc(state_variables)^2 + ((EBfunc(state_variables)/Ec)*((1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])^2 - 2*Ffunc(state_variables)*NaNMath.sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])*(sin(ωfunc(state_variables))^2) + (qfunc(state_variables)/(M*pfunc(state_variables) + state_variables[2]*(1 - state_variables[1])*c))^2 - 1
     return yfunc_val
 end
 
@@ -221,14 +221,6 @@ end
 
 
 function dyΦdτfunc(state_variables)
-    println("In dyΦdτfunc")
-    println("Ffunc(state_variables) = ", Ffunc(state_variables))
-    println("EBfunc(state_variables) = ", EBfunc(state_variables))
-    println("pfunc(state_variables) = ", pfunc(state_variables))
-    println("dΨ(state_variables)[2] = ", dΨ(state_variables)[2])
-    println("ωfunc(state_variables) = ", ωfunc(state_variables))
-    println("sfunc(state_variables) = ", sfunc(state_variables))
-    readline()
     dyΦdτfunc_val = (Ffunc(state_variables) - sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])*((2*(1 - state_variables[1]))/(3*pfunc(state_variables)))*sqrt(EBfunc(state_variables)/Ec)*(sin(ωfunc(state_variables))^2)*vectorised_I() + (2/((M*pfunc(state_variables) + state_variables[2]*(1 - state_variables[1])*c)^2))*(h1*sfunc(state_variables) + h2*sfunc(state_variables)[transpose_9x1])
     return dyΦdτfunc_val
 end
@@ -305,19 +297,8 @@ end
 # Now write some functions giving us the components of the bifurcation matrix
 function Eepfunc(state_variables)
     elastic_part = dτdγ(state_variables) + dτdφ(state_variables)*dφedotdεvedot(state_variables)*transpose(dεvedotdγedot(state_variables))
-    println("elastic_part = ", elastic_part)
     # Use the (numerical) value of λ to check plasticity
     if state_variables[21] > 0.0
-        println("plasticity triggered")
-        println("dτdφ(state_variables) = ", dτdφ(state_variables))
-        println("dφedotdεvedot(state_variables) = ", dφedotdεvedot(state_variables))
-        println("dεvedotdγedot(state_variables) = ", dεvedotdγedot(state_variables))
-        println("dφpdotdεvpdot(state_variables) = ", dφpdotdεvpdot(state_variables))
-        println("dεvpdotdγpdot(state_variables) = ", dεvpdotdγpdot(state_variables))
-        println("dyΦdτfunc(state_variables) = ", dyΦdτfunc(state_variables))
-        println("dτdκ(state_variables) = ", dτdκ(state_variables))
-        println("dyΦdμfunc(state_variables) = ", dyΦdμfunc(state_variables))
-        println("dτdB(state_variables) = ", dτdB(state_variables))
         Eep_val = elastic_part - ((dτdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dτdγ(state_variables))*dyΦdτfunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) - dτdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_γ(state_variables))
     else
         Eep_val = elastic_part

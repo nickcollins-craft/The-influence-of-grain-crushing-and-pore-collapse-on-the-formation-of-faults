@@ -280,7 +280,7 @@ end
 
 # We write the yield surface function also in terms of Ec and the state variables, excluding any terms that rely on q or M
 function y(state_variables, ζ)
-    y_val = (F(state_variables, ζ))^2 + ((EB(state_variables)/Ec)*(((1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])^2) - 2*F(state_variables, ζ)*NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])*(NaNMath.sin(ω(state_variables, ζ)))^2 + ((q(state_variables)/(M*p(state_variables) + state_variables[2]*(1 - state_variables[1])*c))^2) - 1
+    y_val = F(state_variables, ζ)^2 + ((EB(state_variables)/Ec)*((1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])^2 - 2*F(state_variables, ζ)*NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])*(sin(ω(state_variables, ζ))^2) + (q(state_variables)/(M*p(state_variables) + state_variables[2]*(1 - state_variables[1])*c))^2 - 1
     return y_val
 end
 
@@ -367,45 +367,52 @@ end
 
 
 # Write a function that returns the elastic strains in the 12/21 entries that produce given p-q pairs
-function y_shear_strain_finder(state_variables, ζ)
-     # Set a tolerance on the value of y
-     y_tol = 1e-11
-     # Choose zero volumetric strain to be the initial left bound (on the positive side)
-     left_bound = 0.0
-     # Choose an arbitrary large strain to act as the initial right bound
-     right_bound = 0.5
-     # Initialise the tolerance to some large value
-     norm_val = 1
-     # Now, start marching the volumetric strains rightwards using a bifurcation method
-     γ_e = 0.0
-     while norm_val > y_tol
-        # Bifurcate the left and right bounds to get a guess
-        γ_e = (left_bound + right_bound)/2
-        # Read the guess into the state variables
-        state_variables[4] = γ_e
-        state_variables[6] = γ_e
-        # Evaluate the yield function at the guess value
-        y_val = y(state_variables, ζ)
-        # If the value is negative, move the left bound up, if it's positive, move the right bound down, if we're exactly on zero (by a miracle), choose that
-        if y_val < 0.0
-            left_bound = γ_e
-        elseif y_val > 0.0
-            right_bound = γ_e
-        else
-            break
+function y_shear_strain_finder(state_variables, ζ, γ_e_min, γ_e_max)
+    if state_variables[3] == γ_e_min || state_variables[3] == γ_e_max
+        γ_e = 0.0
+    else
+        # Set a tolerance on the value of y
+        y_tol = 1e-11
+        # Choose zero shear strain to be the initial left bound (on the positive side)
+        left_bound = 0.0
+        # Choose an arbitrary large strain to act as the initial right bound
+        right_bound = 0.5
+        # Initialise the tolerance to some large value
+        norm_val = 1
+        # Now, start marching the shear strains rightwards using a bifurcation method
+        γ_e = 0.0
+        while norm_val > y_tol
+            # Bifurcate the left and right bounds to get a guess
+            γ_e = (left_bound + right_bound)/2
+            # Read the guess into the state variables
+            state_variables[4] = γ_e
+            state_variables[6] = γ_e
+            # Evaluate the yield function at the guess value
+            y_val = y(state_variables, ζ)
+            # If the value is negative, move the left bound up, if it's positive, move the right bound down, if we're exactly on zero (by a miracle), choose that
+            if y_val < 0.0
+                left_bound = γ_e
+            elseif y_val > 0.0
+                right_bound = γ_e
+            elseif isnan(y_val)
+                right_bound = γ_e
+                y_val = 1e6
+            else
+                break
+            end
+            # Update the norm
+            norm_val = norm(y_val)
         end
-        # Update the norm
-        norm_val = norm(y_val)
-     end
-     return γ_e
+    end
+    return γ_e
 end
 
 
 # Now run the loops to get the yield surface points
 yield_surface_points = zeros(Float64, (length(ζ_vec), length(χ_vec), length(B_nought_vec), n_points, 6))
 for (i, ζ) in ProgressBar(enumerate(ζ_vec))
-    for (j, χ_nought) in enumerate(χ_vec)
-        for (k, B_nought) in enumerate(B_nought_vec)
+    for (j, χ_nought) in ProgressBar(enumerate(χ_vec))
+        for (k, B_nought) in ProgressBar(enumerate(B_nought_vec))
             # Get the initiail solid fraction given by B and χ
             φmin_nought = 1 - α_lower*((1 - B_nought)^l_index)*exp(-l_index*B_nought)
             φmax_nought = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index*B_nought)
@@ -420,6 +427,10 @@ for (i, ζ) in ProgressBar(enumerate(ζ_vec))
             end
             # Create a vector ranging from 0 to the maximal value of the volumetric strain
             γ_e_vec = LinRange(γ_e_min, γ_e_max, n_points)
+            # Adjust for the case where γ_e_min = 0.0, which will cause NaNs to appear throughout
+            if γ_e_min == 0.0
+                γ_e_vec = LinRange(γ_e_vec[2], γ_e_max, n_points)
+            end
             # Get the state variables
             state_variables = zeros(Float64, 20)
             state_variables[1] = B_nought
@@ -431,7 +442,7 @@ for (i, ζ) in ProgressBar(enumerate(ζ_vec))
                 state_variables[7] = γ_e
                 state_variables[11] = γ_e
                 # Get the elastic strains that give the point lying on the yield surface
-                γ_e_12 = y_shear_strain_finder(state_variables, ζ)[1]
+                γ_e_12 = y_shear_strain_finder(state_variables, ζ, γ_e_min, γ_e_max)[1]
                 # Insert the elastic strains into the state variables
                 state_variables[4] = γ_e_12
                 state_variables[6] = γ_e_12

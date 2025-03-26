@@ -8,13 +8,12 @@ using FileIO
 using Einsum
 using LinearAlgebra
 using ProgressBars
+using Printf
 
 
 # Import the material parameters and the bifurcation matrix
 include("nonlinear_material_parameters.jl")
 include("nonlinear_lsa_functions.jl")
-#include("original_CBM_material_parameters.jl")
-#include("original_CBM_model_LSA_functions.jl")
 include("bifurcation_matrix.jl")
 
 # Set where the data will be saved
@@ -23,10 +22,6 @@ save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/
 # Import the results of the original integration
 load_results = load(save_directory * "yield_surface_points.jld2")
 yield_surface_points = load_results["yield_surface_points"]
-
-# Calculate the size of the parameter variation in obtaining the yield surface points
-parameter_variation_size = size(yield_surface_points)[1]*size(yield_surface_points)[2]*size(yield_surface_points)[3]
-point_size = size(yield_surface_points)[4]
 
 # We start by simplifying and the bifurcation matrix, by applying the rules constraining the normal vector
 b_m_s = [symbols("b_ms_s$i$j$t") for i in 1:6, j in 1:6]
@@ -39,6 +34,7 @@ for i in 1:6
 end
 
 
+# Define a general Levi-Civita function
 function generalised_LC(index_vector)::Int64
     value = 1
     for index1 in 1:(length(index_vector) - 1)
@@ -62,9 +58,6 @@ row_4 = [symbols("rw_$i") for i in 1:6]
 row_5 = [symbols("rw_$i") for i in 1:6]
 row_6 = [symbols("rw_$i") for i in 1:6]
 polycoeff = [symbols("pc$i") for i in 1:7]
-
-
-# Define a general Levi-Civita function
 
 
 # Get the characteristic polynomial as a function of the time, orientation, wavelength and value of s_bar
@@ -179,7 +172,6 @@ end
 
 # Now, we loop through each set of variables that we have from the yield surface points
 function variable_loop()
-    pbar = ProgressBar(total=parameter_variation_size)
     variable_set_index = 0
     Λn_vals = zeros(Float64, (size(yield_surface_points)[1], size(yield_surface_points)[2], size(yield_surface_points)[3], size(yield_surface_points)[4], 4))
     localisation_truth_vals = zeros(Bool, (size(yield_surface_points)[1], size(yield_surface_points)[2], size(yield_surface_points)[3], size(yield_surface_points)[4]))
@@ -190,8 +182,12 @@ function variable_loop()
         for χ_index in 1:size(yield_surface_points)[2]
             for B_index in 1:size(yield_surface_points)[3]
                 variable_set_index += 1
-                println("Calculating the localisation behaviour for set index: ", variable_set_index)
-                for point_index in 1:size(yield_surface_points)[4]
+                println("Calculating the localisation behaviour for set index: ", variable_set_index, ", ζ index: ", ζ_index, ", χ index: ", χ_index, ", B index: ", B_index)
+                for point_index in ProgressBar(1:size(yield_surface_points)[4])
+                    # Create an exception for the last point, as the autoderivatives are often singular here
+                    if point_index == size(yield_surface_points)[4]
+                        continue
+                    end
                     # Create the bifurcation matrix for this point
                     b_m_s = coefficient_matrix_with_n_rules
                     # Get the critical values out of the stored values
@@ -206,8 +202,6 @@ function variable_loop()
                     Fep_res = reshape(Fepfunc(state_variables), (3, 3, 3, 3))
                     Kep_res = reshape(Kepfunc(state_variables), (3, 3, 3, 3))
                     Mep_res = reshape(Mepfunc(state_variables), (3, 3, 3, 3))
-                    println("Eep_res: ", Eep_res)
-                    readline()
                     # Get the value of the density and the rotational inerty
                     ρ_res = φ_val*ρ_s
                     I_res = (π/60)*(1 - θ_I*B_val)*φ_val*ρ_s*(dmax^5)*I(3)
@@ -217,7 +211,7 @@ function variable_loop()
                                 for l in 1:3
                                     for bm_index1 in 1:6
                                         for bm_index2 in 1:6
-                                            b_m_s[bm_index1, bm_index2] = subs(b_m_s[bm_index1, bm_index2], Eepsym[i, j, k, l]=>Eep_res[i, j, k, l], Fepsym[i, j, k, l]=>Fep_res[i, j, k, l], Kepsym[i, j, k, l]=>Kep_res[i, j, k, l], Mepsym[i, j, k, l]=>Mep_res[i, j, k, l], ρ=>ρ_res[point_index], Irot[i, j]=>I_res[i, j])
+                                            b_m_s[bm_index1, bm_index2] = subs(b_m_s[bm_index1, bm_index2], Eepsym[i, j, k, l]=>Eep_res[i, j, k, l], Fepsym[i, j, k, l]=>Fep_res[i, j, k, l], Kepsym[i, j, k, l]=>Kep_res[i, j, k, l], Mepsym[i, j, k, l]=>Mep_res[i, j, k, l], ρ=>ρ_res, Irot[i, j]=>I_res[i, j])
                                         end
                                     end
                                 end
@@ -249,22 +243,17 @@ function variable_loop()
                     # Calculate the acoustic tensor
                     acoustic_tensor = zeros(Float64, 3, 3)
                     @einsum acoustic_tensor[i, k] = n_res[j]*Eep_res[i, j, k, l]*n_res[l]
-                    println("n_res: ", n_res)
-                    println("Eep_res: ", Eep_res)
-                    println("acoustic_tensor: ", acoustic_tensor)
-                    readline()
                     # Get the eigenvalues and eigenvectors of the acoustic tensor
                     eigenvalues, eigenvectors = eigen(acoustic_tensor)
                     # Get the eigenvector associated with the smallest (in absolute value) eigenvalue, as the best approximation to the zero eigenvalue
                     zero_eigenvalue_index = argmin(abs.(eigenvalues))
                     zero_eigenvalue_eigenvector = eigenvectors[:, zero_eigenvalue_index]
                     # Get the product with the orientation vector
-                    zero_eigenvalue_product = dot(zero_eigenvalue_eigenvector, nres)
+                    zero_eigenvalue_product = dot(zero_eigenvalue_eigenvector, n_res)
                     # Save the results
                     zero_eigenvector_vals[ζ_index, χ_index, B_index, point_index, :] = zero_eigenvalue_eigenvector
                     product_vals[ζ_index, χ_index, B_index, point_index] = zero_eigenvalue_product
                 end
-                update(pbar)
             end
         end
     end
