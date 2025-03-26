@@ -173,11 +173,11 @@ end
 # Now, we loop through each set of variables that we have from the yield surface points
 function variable_loop()
     variable_set_index = 0
-    Λn_vals = zeros(Float64, (size(yield_surface_points)[1], size(yield_surface_points)[2], size(yield_surface_points)[3], size(yield_surface_points)[4], 4))
-    localisation_truth_vals = zeros(Bool, (size(yield_surface_points)[1], size(yield_surface_points)[2], size(yield_surface_points)[3], size(yield_surface_points)[4]))
-    real_and_imag_vals = zeros(Float64, (size(yield_surface_points)[1], size(yield_surface_points)[2], size(yield_surface_points)[3], size(yield_surface_points)[4], 2))
-    zero_eigenvector_vals = zeros(Float64, (size(yield_surface_points)[1], size(yield_surface_points)[2], size(yield_surface_points)[3], size(yield_surface_points)[4], 3))
-    product_vals = zeros(Float64, (size(yield_surface_points)[1], size(yield_surface_points)[2], size(yield_surface_points)[3], size(yield_surface_points)[4]))
+    Λn_vals = zeros(Float64, (size(yield_surface_points)[4], 4))
+    localisation_truth_vals = zeros(Bool, (size(yield_surface_points)[4]))
+    real_and_imag_vals = zeros(Float64, (size(yield_surface_points)[4], 2))
+    zero_eigenvector_vals = zeros(Float64, (size(yield_surface_points)[4], 3))
+    product_vals = zeros(Float64, (size(yield_surface_points)[4]))
     for ζ_index in 1:size(yield_surface_points)[1]
         for χ_index in 1:size(yield_surface_points)[2]
             for B_index in 1:size(yield_surface_points)[3]
@@ -231,15 +231,15 @@ function variable_loop()
                     end
                     real_part, imaginary_part = srootmax_real_imag(expanded_n_m_t, minimiser)
                     # Store the results
-                    Λn_vals[ζ_index, χ_index, B_index, point_index, 1] = minimiser[1]
-                    Λn_vals[ζ_index, χ_index, B_index, point_index, 2] = minimiser[2]
-                    Λn_vals[ζ_index, χ_index, B_index, point_index, 3] = sqrt(1 - minimiser[2]^2)
-                    localisation_truth_vals[ζ_index, χ_index, B_index, point_index] = localisation_truth
-                    real_and_imag_vals[ζ_index, χ_index, B_index, point_index, 1] = real_part
-                    real_and_imag_vals[ζ_index, χ_index, B_index, point_index, 2] = imaginary_part
+                    Λn_vals[point_index, 1] = minimiser[1]
+                    Λn_vals[point_index, 2] = minimiser[2]
+                    Λn_vals[point_index, 3] = sqrt(1 - minimiser[2]^2)
+                    localisation_truth_vals[point_index] = localisation_truth
+                    real_and_imag_vals[point_index, 1] = real_part
+                    real_and_imag_vals[point_index, 2] = imaginary_part
 
                     # Strip out the orientation vector
-                    n_res = Λn_vals[ζ_index, χ_index, B_index, point_index, 2:end]
+                    n_res = Λn_vals[point_index, 2:end]
                     # Calculate the acoustic tensor
                     acoustic_tensor = zeros(Float64, 3, 3)
                     @einsum acoustic_tensor[i, k] = n_res[j]*Eep_res[i, j, k, l]*n_res[l]
@@ -251,20 +251,17 @@ function variable_loop()
                     # Get the product with the orientation vector
                     zero_eigenvalue_product = dot(zero_eigenvalue_eigenvector, n_res)
                     # Save the results
-                    zero_eigenvector_vals[ζ_index, χ_index, B_index, point_index, :] = zero_eigenvalue_eigenvector
-                    product_vals[ζ_index, χ_index, B_index, point_index] = zero_eigenvalue_product
+                    zero_eigenvector_vals[point_index, :] = zero_eigenvalue_eigenvector
+                    product_vals[point_index] = zero_eigenvalue_product
                 end
             end
         end
     end
-    return Λn_vals, localisation_truth_vals, real_and_imag_vals, zero_eigenvector_vals, product_vals
+    # Save what we have calculated
+    save_filename_Λ = save_directory * "zeta_" *  @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%1.f") * "_B_" * @sprintf("%.1f, B") * "_Lambda_n_positive_results.jld2"
+    save(save_filename_Λ, Dict("Λ_n_res"=>Λn_vals, "loc_truth_res"=>localisation_truth_vals, "real_and_imag_res"=>real_and_imag_vals, "zero_eigenvector_res"=>zero_eigenvector_vals, "product_res"=>product_vals))
 end
 
 # Run the loop
 Λn_vals, localisation_truth_vals, real_and_imag_vals, zero_eigenvector_vals, product_vals = variable_loop()
-
-
-# Save what we have calculated
-save_filename_Λ = save_directory * "Lambda_n_positive_results.jld2"
-save(save_filename_Λ, Dict("Λ_n_res"=>Λn_vals, "loc_truth_res"=>localisation_truth_vals, "real_and_imag_res"=>real_and_imag_vals, "zero_eigenvector_res"=>zero_eigenvector_vals, "product_res"=>product_vals))
 println("Analysis finished, results saved")
