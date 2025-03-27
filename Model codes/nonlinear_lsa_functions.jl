@@ -1,7 +1,7 @@
 #= This file hols functions that are used in the linear stability analysis of the model, and not for temporal integration =#
 using ForwardDiff
 using LinearAlgebra
-include("nonlinear_material_parameters.jl")
+include("nonlinear_material_parameters_2.jl")
 include("nonlinear_model_functions.jl")
 
 

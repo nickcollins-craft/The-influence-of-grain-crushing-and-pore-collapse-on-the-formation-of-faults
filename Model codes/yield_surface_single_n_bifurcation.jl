@@ -183,6 +183,11 @@ function variable_loop()
             for B_index in 1:size(yield_surface_points)[3]
                 variable_set_index += 1
                 println("Calculating the localisation behaviour for set index: ", variable_set_index, ", ζ index: ", ζ_index, ", χ index: ", χ_index, ", B index: ", B_index)
+                B_val = yield_surface_points[ζ_index, χ_index, B_index, 1, 1]
+                φ_val = yield_surface_points[ζ_index, χ_index, B_index, 1, 2]
+                state_variables_for_χ = [B_val, φ_val]
+                # Recalculate the relative solid fraction
+                χ_val = χ(state_variables_for_χ)
                 for point_index in ProgressBar(1:size(yield_surface_points)[4])
                     # Create an exception for the last point, as the autoderivatives are often singular here
                     if point_index == size(yield_surface_points)[4]
@@ -191,8 +196,6 @@ function variable_loop()
                     # Create the bifurcation matrix for this point
                     b_m_s = coefficient_matrix_with_n_rules
                     # Get the critical values out of the stored values
-                    B_val = yield_surface_points[ζ_index, χ_index, B_index, point_index, 1]
-                    φ_val = yield_surface_points[ζ_index, χ_index, B_index, point_index, 2]
                     γ_11_val = yield_surface_points[ζ_index, χ_index, B_index, point_index, 3]
                     γ_12_val = yield_surface_points[ζ_index, χ_index, B_index, point_index, 4]
                     # Assemble the state variable vector, with λ given an arbitrary value of 1 to trigger the plastic calculation
@@ -254,14 +257,14 @@ function variable_loop()
                     zero_eigenvector_vals[point_index, :] = zero_eigenvalue_eigenvector
                     product_vals[point_index] = zero_eigenvalue_product
                 end
+                # Save what we have calculated
+                save_filename_Λ = save_directory * "zeta_" *  @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_val) * "_B_" * @sprintf("%.1f", B_val) * "_Lambda_n_positive_results.jld2"
+                save(save_filename_Λ, Dict("Λ_n_res"=>Λn_vals, "loc_truth_res"=>localisation_truth_vals, "real_and_imag_res"=>real_and_imag_vals, "zero_eigenvector_res"=>zero_eigenvector_vals, "product_res"=>product_vals))
             end
         end
     end
-    # Save what we have calculated
-    save_filename_Λ = save_directory * "zeta_" *  @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%1.f") * "_B_" * @sprintf("%.1f, B") * "_Lambda_n_positive_results.jld2"
-    save(save_filename_Λ, Dict("Λ_n_res"=>Λn_vals, "loc_truth_res"=>localisation_truth_vals, "real_and_imag_res"=>real_and_imag_vals, "zero_eigenvector_res"=>zero_eigenvector_vals, "product_res"=>product_vals))
 end
 
 # Run the loop
-Λn_vals, localisation_truth_vals, real_and_imag_vals, zero_eigenvector_vals, product_vals = variable_loop()
+variable_loop()
 println("Analysis finished, results saved")

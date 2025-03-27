@@ -7,39 +7,39 @@ using JLD2
 
 
 # Set where the data will be saved
-save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/yield_surface/new_model_matching/"
+save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/yield_surface/zeta_sensitivity/B_varying_"#"/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/n_epsilon_0.0_n_phi_1.0_zeta_0.5_chi_0.5_p_initial_200.0/"
 # Set the vectors we want to investigate
-χ_vec = [0.0; 0.5; 1.0]
-B_nought_vec = [0.0; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9]
-ζ_vec = [0.0]#[0.0; 0.5; 1.0]
+χ_vec = [0.5]#; 0.48132032930457935; 0.10987385150850701]
+B_nought_vec = [0.0; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9]#0.015880736309057748; 0.2900376255636275]
+ζ_vec = [0.0; 1.0]
 # Set the number of points we want to investigate
 n_points = 600
 
 # Set the known material parameters that we will need
-α_upper = 0.4
-α_lower = 0.6
-u_index = 0.0
-l_index = 0.0
+α_upper = 0.2
+α_lower = 0.25
+u_index = 0.12
+l_index = 0.16
 n_ε = 0.0
-n_φ = 0.0
+n_φ = 0.1
 dmin = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
 α = 2.6
-dmax = 0.105 
-K_bar = 13833.
-G_bar = 7588.
+dmax = 0.5 
+K_bar = (8.5E3)/0.76
+G_bar = (6.9E3)/0.76
 h1 = 6/5.
 h2 = 3/10.
 h3 = 6/5.
 h4 = 3/10.
 L_bar = 0.00001
-Gc_bar = 3*G_bar/(2*(h1 - h2))
-H_bar = 3*G_bar/(2*(h3 + h4))
-Hc_bar = 3*G_bar/(2*(h3 - h4))
+Gc_bar = G_bar/2
+H_bar = G_bar/h3
+Hc_bar = G_bar/h3
 θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
-Ec = 4.65
-M = 1.7
-c = 0.0
+Ec = 4.74
+M = 1.11
+c = 56.8
 
 # Create the transposition vector
 transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]
@@ -335,7 +335,7 @@ function y_vol_negative_strain_finder(B_nought, φ_nought, ζ)
     # Set a tolerance on the value of y
     y_tol = 1e-11
     # Choose zero volumetric strain to be the initial left bound (on the positive side)
-    left_bound = -0.01
+    left_bound = -0.005
     # Choose an arbitrary large strain to act as the initial right bound
     right_bound = 0.0
     # Initialise the tolerance to some large value
@@ -376,7 +376,7 @@ function y_shear_strain_finder(state_variables, ζ, γ_e_min, γ_e_max)
         # Choose zero shear strain to be the initial left bound (on the positive side)
         left_bound = 0.0
         # Choose an arbitrary large strain to act as the initial right bound
-        right_bound = 0.5
+        right_bound = 0.2
         # Initialise the tolerance to some large value
         norm_val = 1
         # Now, start marching the shear strains rightwards using a bifurcation method

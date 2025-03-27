@@ -5,7 +5,7 @@ using NonlinearSolve
 using PreallocationTools
 using NaNMath
 using NLopt
-include("nonlinear_material_parameters.jl")
+include("nonlinear_material_parameters_2.jl")
 
 # ----------------------------------------------------------------------------------------------- #
 # ---------------------- We start with some generic mathematical functions ---------------------- #
@@ -700,9 +700,11 @@ function initialise_system(p_target, B_nought, φ_nought, load_type, γ_t_dot_ap
     stress_control_vector = falses(18)
     # Now specify some common geotechnical loading types
     if load_type == "constant_volume_shear"
+        γ_t_dot[2] = γ_t_dot_applied
         γ_t_dot[4] = γ_t_dot_applied
     elseif load_type == "constant_confining_stress_shear"
         stress_control_vector[1] = true
+        γ_t_dot[2] = γ_t_dot_applied
         γ_t_dot[4] = γ_t_dot_applied
     elseif load_type == "biaxial"
         stress_control_vector[5] = true

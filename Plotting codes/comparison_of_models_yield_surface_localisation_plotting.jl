@@ -13,25 +13,33 @@ figure_filename = figure_folder * "comparison_of_models_yield_surface_plot.pdf"
 load_folder = "../Data/yield_surface/"
 original_shared_pretag = "original_model_matching/"
 original_shared_posttag_points = "yield_surface_points.jld2"
-original_shared_posttag_localisation = "_Lambda_n_positive_results.jld2"
+original_shared_posttag_localisation = "Lambda_n_positive_results.jld2"
 new_shared_pretag = "new_model_matching/"
 new_shared_posttag_points = "yield_surface_points.jld2"
 new_shared_posttag_localisation = "Lambda_n_positive_results.jld2"
 
 # Load the originals
 yield_surface_original = load(load_folder * original_shared_pretag * original_shared_posttag_points)
-#=loc_original_0 = load(load_folder * original_shared_pretag * "0.0" * original_shared_posttag_localisation)
-loc_original_45 = load(load_folder * original_shared_pretag * "45.0" * original_shared_posttag_localisation)
-loc_original_90 = load(load_folder * original_shared_pretag * "90.0" * original_shared_posttag_localisation)=#
+loc_original_0 = load(load_folder * original_shared_pretag * "ω_0.0_B_0.7_Lambda_n_positive_results.jld2")
+#loc_original_45 = load(load_folder * original_shared_pretag * "45.0" * original_shared_posttag_localisation)
+#=loc_original_90 = load(load_folder * original_shared_pretag * "90.0" * original_shared_posttag_localisation)=#
 # Load the new model
 yield_surface_new = load(load_folder * new_shared_pretag * new_shared_posttag_points)
-#=loc_new_0 = load(load_folder * new_shared_pretag * "0.0" * new_shared_posttag_localisation)
-loc_new_0_5 = load(load_folder * new_shared_pretag * "0.5" * new_shared_posttag_localisation)
+loc_new_0 = load(load_folder * new_shared_pretag * "zeta_0.0_chi_0.0_B_0.0_" * new_shared_posttag_localisation)
+#=loc_new_0_5 = load(load_folder * new_shared_pretag * "0.5" * new_shared_posttag_localisation)
 loc_new_1 = load(load_folder * new_shared_pretag * "1.0" * new_shared_posttag_localisation)=#
 
 # Extract the points
 yield_surface_original_points = yield_surface_original["yield_surface_points"]
 yield_surface_new_points = yield_surface_new["yield_surface_points"]
+# Extract the localisation results
+loc_original_ω_0_B_0_truths = loc_original_0["loc_truth_res"]
+loc_original_ω_0_B_0_Λ_n = loc_original_0["Λ_n_res"]
+loc_new_χ_0_B_0 = loc_new_0["loc_truth_res"]
+loc_new_Λ_n = loc_new_0["Λ_n_res"]
+println("loc_new_χ_0_B_0 = ", loc_new_χ_0_B_0)
+println("loc_new_Λ_n = ", loc_new_Λ_n[:, 1])
+readline()
 
 
 # Plot the results
@@ -60,6 +68,7 @@ ax0.plot(yield_surface_original_points[7, :, 4], yield_surface_original_points[7
 ax0.plot(yield_surface_original_points[8, :, 4], yield_surface_original_points[8, :, 5], color=colour_map(colour_vec[3]), linestyle=line_split[3])
 ax0.plot(yield_surface_original_points[9, :, 4], yield_surface_original_points[9, :, 5], color=colour_map(colour_vec[3]), linestyle=line_split[3])
 ax0.plot(yield_surface_original_points[10, :, 4], yield_surface_original_points[10, :, 5], color=colour_map(colour_vec[3]), linestyle=line_split[3])
+ax0.plot(yield_surface_original_points[1, loc_original_ω_0_B_0_truths, 4], yield_surface_original_points[1, loc_original_ω_0_B_0_truths, 5], color=colour_map(colour_vec[1]))
 ax0.set_xlim(0.0, 1150.0)
 ax0.set_xlabel(L"$p$ (MPa)")
 ax0.set_ylim(0.0, 750.0)
