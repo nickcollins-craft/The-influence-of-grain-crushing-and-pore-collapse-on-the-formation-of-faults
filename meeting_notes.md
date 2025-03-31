@@ -1,3 +1,14 @@
+# Meeting notes 2025.03.31 (Jean throughout, Itai at start then Ioannis joined after Itai left)
+ - Make the paper more focused on deformation band rather than fault
+ - Less self-citation, go to the original sources for claims
+ - Show schematics of fault in Figure 1 (can possibly group Breakage together, have a big conceptual figure)
+ - Show fewer things on plots, e.g. just have constitutive behaviour, then go to the localisation on a separate plot
+ - Show kinematics in volumetric strain, and possibly also shear strain ratio (so like an evolving beta parameter in Drucker--Prager)
+ - Appendicise the matching simulations
+ - Show FEM figures with current models (for Ioannis and Jean)
+ - Try replacing Heavide with absolute value or sinus function
+ - Meeting 10:10 a.m. Thursday 10th
+
 # Meeting notes 2025.03.04 (with Jean)
  - Try running code with parameters that should replicate the original system (so same material parameters, and set the values so we get the omega=0 system)
  - Good to see the effect of changing elasticity on localisation

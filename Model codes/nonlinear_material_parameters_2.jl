@@ -38,7 +38,7 @@ const ζ::Float64 = 0.5  # Dilaton parameter. This is free to fit or vary for us
 # Set the initial values that we care about
 p_target::Float64 = 200.0  # Initial confining pressure (left us a generic Float64 rather than const because we change it often)
 const B_nought::Float64 = 0.0  # Initial breakage value
-const χ_nought::Float64 = 1.0  # Initial relative solid fraction value
+const χ_nought::Float64 = 0.5  # Initial relative solid fraction value
 
 # ----------------- Set the material parameters that are derived ----------------- #
 
@@ -57,7 +57,7 @@ load_type::String = "constant_confining_stress_shear"  # The type of loading tha
 const ρ_s::Float64 = 2.01*(10^(-3))/0.76  # Solid grain density (g/mm^3). Taken from Noël (2022) bulk density divided by their reported solid fraction.
 
 # Set the time integration parameters
-tmax::Float64 = 80.0  # Maximum integration time
+tmax::Float64 = 200.0  # Maximum integration time
 h_step::Float64 = 0.5  # Time step size
 n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
 
