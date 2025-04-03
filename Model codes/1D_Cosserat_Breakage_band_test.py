@@ -12,7 +12,7 @@ from dolfin.cpp.io import HDF5File
 from ngeoFE.feproblem import UserFEproblem, General_FEproblem_properties
 from ngeoFE.fedefinitions import FEformulation
 from ngeoFE.materials import UserJuliaMaterial
-from ngeoFE_unittests import ngeo_parameters
+from ngeoFE import ngeo_parameters
 
 
 warnings.simplefilter("once", QuadratureRepresentationDeprecationWarning)
@@ -240,8 +240,9 @@ class Cosserat1DFEproblem(UserFEproblem):
         Gc_bar = G_bar/2  # First Cosserat shear stiffness (MPa)
         H_bar = G_bar/h3  # Second Cosserat shear stiffness (MPa)
         Hc_bar = G_bar/h3  # Third Cosserat shear stiffness (MPa)
-        Ec = 5.20  # Grain crushing strength (MPa)
-        M = 1.49  # Critical state line slope in the p-q plane
+        Ec = 4.74  # Grain crushing strength (MPa)
+        M = 1.11  # Critical state line slope in the p-q plane
+        c = 56.8  # Cohesion (MPa)
 
         # Get the parameters that are calculated from the gsd parameters
         θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)**(5 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the strains
