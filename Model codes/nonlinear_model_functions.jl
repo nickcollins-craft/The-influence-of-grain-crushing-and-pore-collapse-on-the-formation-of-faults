@@ -317,7 +317,6 @@ function permeability_ratio(state_variables)
 end
 
 
-
 # ----------------------------------------------------------------------------------------------- #
 # ----------------- Now the functions that implement the return mapping ------------------------- #
 # ----------------------------------------------------------------------------------------------- #
@@ -335,17 +334,17 @@ function elastic_prediction_strain_control!(trial_state_variables, kinetic_varia
         trial_state_variables[2] = current_state_variables[2]
     else
         # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
-        a = h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9])
-        b = (1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))*kinetic_variables[3] - kinetic_variables[4]
-        c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state_variables[2]
-        trial_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
+        quad_a = h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9])
+        quad_b = (1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))*kinetic_variables[3] - kinetic_variables[4]
+        quad_c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state_variables[2]
+        trial_state_variables[2] = (-1*quad_b + NaNMath.sqrt(quad_b^2 - 4*quad_a*quad_c))/(2*quad_a)
          # Protect against nonsensical values
-         if trial_state_variables[2] < kinetic_variables[3]
+         if trial_state_variables[2] < kinetic_variables[2]
+            trial_state_variables[2] = kinetic_variables[2]
+        elseif trial_state_variables[2] > kinetic_variables[3]
             trial_state_variables[2] = kinetic_variables[3]
-        elseif trial_state_variables[2] > kinetic_variables[4]
-            trial_state_variables[2] = kinetic_variables[4]
         elseif isnan(trial_state_variables[2])
-            trial_state_variables[2] = current_state[2]
+            trial_state_variables[2] = current_state_variables[2]
         end
     end
 end
@@ -438,7 +437,7 @@ function elastic_prediction_stress_control_residual!(generalised_strain_guess, g
             elseif trial_state_variables[2] > kinetic_variables[4]
                 trial_state_variables[2] = kinetic_variables[4]
             elseif isnan(trial_state_variables[2])
-                trial_state_variables[2] = current_state[2]
+                trial_state_variables[2] = current_state_variables[2]
             end
         end
         # Update the gradient of Ψ with the trial state variables
@@ -478,7 +477,7 @@ function elastic_prediction_stress_control!(trial_state_variables, (dΨ_val, kin
         elseif trial_state_variables[2] > kinetic_variables[4]
             trial_state_variables[2] = kinetic_variables[4]
         elseif isnan(trial_state_variables[2])
-            trial_state_variables[2] = current_state[2]
+            trial_state_variables[2] = current_state_variables[2]
         end
     end
     # Initialise the unknown strain guess

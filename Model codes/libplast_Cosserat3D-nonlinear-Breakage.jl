@@ -94,9 +94,23 @@ function ε_v_e(state_variables)
 end
 
 
+# Strain hat function
+function ε_hat(state_variables)
+    # First get the elastic volumetric strain
+    ε_v = ε_v_e(state_variables)
+    # Now apply the hat function
+    if ε_v <= 0.0
+        ε_hat_val = 1.0
+    else
+        ε_hat_val = ε_v^n_ε
+    end
+    return ε_hat_val
+end
+
+
 # Potential energy function
 function Ψ(state_variables)
-    Ψ_val = (state_variables[2]^n_φ)*((state_variables[3] + state_variables[7] + state_variables[11])^n_ε)*(0.5*(1 - θ_γ*state_variables[1])*transpose(state_variables[3:11])*C_matrix*state_variables[3:11] + 0.5*(1 - θ_κ*state_variables[1])*(dmax^2)*transpose(state_variables[12:20])*D_matrix*state_variables[12:20])
+    Ψ_val = (state_variables[2]^n_φ)*ε_hat(state_variables)*(0.5*(1 - θ_γ*state_variables[1])*transpose(state_variables[3:11])*C_matrix*state_variables[3:11] + 0.5*(1 - θ_κ*state_variables[1])*(dmax^2)*transpose(state_variables[12:20])*D_matrix*state_variables[12:20])
     return Ψ_val
 end
 
@@ -153,7 +167,7 @@ function χ!(kinetic_variables, state_variables)
     else
         kinetic_variables[4] = (state_variables[2] - kinetic_variables[2])/(kinetic_variables[3] - kinetic_variables[2])
     end
-    # Protect against nonsensical values
+    # Also protect against nonsensical values that may arise from accumulation of numerical errors
     if kinetic_variables[4] < 0.0
         kinetic_variables[4] = 0.0
     elseif kinetic_variables[4] > 1.0
@@ -221,12 +235,17 @@ function F!(kinetic_variables, state_variables)
     elseif state_variables[1] == NaN
         state_variables[1] = 0.0
     end
-    kinetic_variables[45] = NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1]) - ζ*kinetic_variables[4]
+    # Split based on whether c is zero or not
+    if c == 0.0
+        kinetic_variables[45] = NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1]) - ζ*kinetic_variables[4]
+    else
+        kinetic_variables[45] = NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1]) - ζ*kinetic_variables[4] + Heaviside(-1*kinetic_variables[24])*(kinetic_variables[24]/(c*state_variables[2]*(1 - state_variables[1])))
+    end
 end
 
 
 function y!(kinetic_variables, dΨ_val, state_variables)
-    kinetic_variables[46] = kinetic_variables[45]^2 + ((kinetic_variables[5]/Ec)*((1 - state_variables[1])*(state_variables[2]/kinetic_variables[24])*dΨ_val[2])^2 - 2*kinetic_variables[45]*NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1])*(state_variables[2]/kinetic_variables[24])*dΨ_val[2])*(sin(kinetic_variables[47])^2) + (kinetic_variables[44]/(M*kinetic_variables[24]))^2 - 1
+    kinetic_variables[46] = kinetic_variables[45]^2 + ((kinetic_variables[5]/Ec)*((1 - state_variables[1])*(state_variables[2]/kinetic_variables[24])*dΨ_val[2])^2 - 2*kinetic_variables[45]*NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1])*(state_variables[2]/kinetic_variables[24])*dΨ_val[2])*(sin(kinetic_variables[47])^2) + (kinetic_variables[44]/(M*kinetic_variables[24] + state_variables[2]*(1 - state_variables[1])*c))^2 - 1
 end
 
 
@@ -241,12 +260,12 @@ end
 
 
 function dyΦdτ!(kinetic_variables, dΨ_val, state_variables)
-    kinetic_variables[49:57] = (kinetic_variables[45] - NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1])*(state_variables[2]/kinetic_variables[24])*dΨ_val[2])*(2*(1 - state_variables[1])/(3*kinetic_variables[24]))*NaNMath.sqrt(kinetic_variables[5]/Ec)*(sin(kinetic_variables[47])^2)*vectorised_I() + (2/((M*kinetic_variables[24])^2))*(h1*kinetic_variables[25:33] + h2*kinetic_variables[25:33][transpose_9x1])
+    kinetic_variables[49:57] = (kinetic_variables[45] - NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1])*(state_variables[2]/kinetic_variables[24])*dΨ_val[2])*(2*(1 - state_variables[1])/(3*kinetic_variables[24]))*NaNMath.sqrt(kinetic_variables[5]/Ec)*(sin(kinetic_variables[47])^2)*vectorised_I() + (2/((M*kinetic_variables[24] + state_variables[2]*(1 - state_variables[1])*c)^2))*(h1*kinetic_variables[25:33] + h2*kinetic_variables[25:33][transpose_9x1])
 end
 
 
-function dyΦdμ!(kinetic_variables)
-    kinetic_variables[58:66] = (2/((kinetic_variables[1]*M*kinetic_variables[24])^2))*(h3*kinetic_variables[35:43] + h4*kinetic_variables[35:43][transpose_9x1])
+function dyΦdμ!(kinetic_variables, state_variables)
+    kinetic_variables[58:66] = (2/((kinetic_variables[1]*(M*kinetic_variables[24] + state_variables[2]*(1 - state_variables[1])*c))^2))*(h3*kinetic_variables[35:43] + h4*kinetic_variables[35:43][transpose_9x1])
 end
 
 
@@ -281,7 +300,7 @@ function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
     # Finally, the plastic flow rules are updated, with B_dot in entry 48, γ_p_dot in entries 49:57 and κ_p_dot in entries 58:66. The volumetric part of γ_p_dot is in entry 67
     dyΦdEB!(kinetic_variables, state_variables)
     dyΦdτ!(kinetic_variables, dΨ_val, state_variables)
-    dyΦdμ!(kinetic_variables)
+    dyΦdμ!(kinetic_variables, state_variables)
     volumetric_part_of_plastic_flow!(kinetic_variables)
 end
 
@@ -308,29 +327,34 @@ function permeability_ratio(state_variables)
 end
 
 
+# ----------------------------------------------------------------------------------------------- #
+# ----------------- Now the functions that implement the return mapping ------------------------- #
+# ----------------------------------------------------------------------------------------------- #
+
+
 # Write a function that makes the elastic prediction when all elements are under strain control
-function elastic_prediction!(trial_state_variables, kinetic_variables, current_state, Δε_t)
+function elastic_prediction!(trial_state_variables, kinetic_variables, current_state_variables, Δε_t)
     # Set the initial state to the current state and set λ = 0
-    trial_state_variables[1:20] = current_state[1:20]
+    trial_state_variables[1:20] = current_state_variables[1:20]
     trial_state_variables[21] = 0.0
     # Increment the strains and curvatures by the strain rates
-    trial_state_variables[3:20] = current_state[3:20] + Δε_t
+    trial_state_variables[3:20] = current_state_variables[3:20] + Δε_t
     # If the increment of volumetric strain is (numerically very close to) zero, then the solid fraction is constant
     if abs(Δε_t[1] + Δε_t[5] + Δε_t[9]) <= ABSTOL
-        trial_state_variables[2] = current_state[2]
+        trial_state_variables[2] = current_state_variables[2]
     else
         # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
-        a = Δε_t[1] + Δε_t[5] + Δε_t[9]
-        b = (1 - (Δε_t[1] + Δε_t[5] + Δε_t[9]))*kinetic_variables[3] - kinetic_variables[4]
-        c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state[2]
-        trial_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
+        quad_a = Δε_t[1] + Δε_t[5] + Δε_t[9]
+        quad_b = (1 - (Δε_t[1] + Δε_t[5] + Δε_t[9]))*kinetic_variables[3] - kinetic_variables[4]
+        quad_c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state_variables[2]
+        trial_state_variables[2] = (-1*quad_b + NaNMath.sqrt(quad_b^2 - 4*quad_a*quad_c))/(2*quad_a)
         # Protect against nonsensical values
-        if trial_state_variables[2] < kinetic_variables[3]
+        if trial_state_variables[2] < kinetic_variables[2]
+            trial_state_variables[2] = kinetic_variables[2]
+        elseif trial_state_variables[2] > kinetic_variables[3]
             trial_state_variables[2] = kinetic_variables[3]
-        elseif trial_state_variables[2] > kinetic_variables[4]
-            trial_state_variables[2] = kinetic_variables[4]
         elseif isnan(trial_state_variables[2])
-            trial_state_variables[2] = current_state[2]
+            trial_state_variables[2] = current_state_variables[2]
         end
     end
 end
@@ -427,8 +451,10 @@ function consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variab
                 new_kinetic_variables!(kinetic_local, dΨ_local, new_state_local)
                 return kinetic_local[6:23]
             else
+                """TRY FILLING THESE WITH INFS"""
                 # If it failed, return the trial state stresses
                 return kinetic_local[6:23]
+                #return fill(convert(eltype(x), Inf), 18)
             end
         end
     end
@@ -469,11 +495,11 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
         consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variables, dΨ_val, kinetic_variables, new_state_variables, dt)
         # The current values of the true thermodynamic state variables are updated to the new values. Even in the case where one of the other Gauss points doesn't converge, this will not pose any problems, as Numerical Geolab actually makes a copy of the state variables, passes this copy to the material model, and only updates the true state variables if the return code is good for all Gauss points
         svarsGP_t[22:42] = svarsGP_t[1:21]
-        # We can also read in the accumulated plastic and total strains, although these variaables are not used in the model. We start by adding the total (generalised) strain increment to the total strain
+        # We can also read in the accumulated plastic and total strains, although these variables are not used in the model. We start by adding the total (generalised) strain increment to the total strain
         svarsGP_t[152:169] = svarsGP_t[152:169] + -1*deGP[:]  # The -1 is because the strain increment is tension positive, but the model is compression positive
         # Then, we calculate the accumulated plastic (generalised) strains by subtracting the elastic (generalised) strains from the total accumulated (generalised) strains
         svarsGP_t[170:187] = svarsGP_t[152:169] - svarsGP_t[3:20]
-        # Calculate the permeability ratio using the new state variaables
+        # Calculate the permeability ratio using the new state variables
         svarsGP_t[188] = permeability_ratio(svarsGP_t[1:21])
     end
     # The generalised stresses can be straightforwardly taken from the state variables vector, multiplied by -1 to account for the sign convention

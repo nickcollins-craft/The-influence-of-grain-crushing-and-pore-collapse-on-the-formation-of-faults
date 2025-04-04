@@ -76,8 +76,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set mesh and subdomains
         """
-        self.w = 5.0
-        self.nw = int(50)
+        self.w = 30.0
+        self.nw = int(60)
         mesh = IntervalMesh(self.nw, -self.w/2., self.w/2.)
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
         fd = MeshFunction("size_t", mesh, mesh.topology().dim() - 1)
@@ -140,8 +140,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Modify the state variables (corresponding to the stresses)
         tmp = np.zeros(self.genprops.p_nsvars)
         tmp[22 - 1] = 0.0
-        tmp[23 - 1] = 0.775#1 - 0.000001#
-        tmp[24 - 1] = 0.007647471731789975#0.3*0.02894#
+        tmp[23 - 1] = 0.775
+        tmp[24 - 1] = 0.007647471731789975
         tmp[28 - 1] = 0.007647471731789975
         tmp[32 - 1] = 0.007647471731789975
         # Also write in the initial permeability ratio as one
@@ -151,7 +151,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         
         # Modify the stresses (for Paraview plotting purposes), noting that tension is positive
         tmp = np.zeros(4)
-        tmp[1 - 1] = -200.0#-207.936794#
+        tmp[1 - 1] = -200.0
         self.feobj.sigma2.interpolate(Constant(tmp))
         # Modify the generalised displacements (for Paraview)
         tmp = np.zeros(3)
@@ -162,8 +162,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        u_n = -0.007647471731789975*2*self.w*Cosserat1DFEformulation().scale
-        u_t = -1*0.20*2*self.w*Cosserat1DFEformulation().scale
+        u_n = 0.0#-0.007647471731789975*2*self.w*Cosserat1DFEformulation().scale
+        u_t = 1*0.20*2*self.w*Cosserat1DFEformulation().scale
         if self.problem_step == 0:
             bcs = [
                 [1, [0, [0, 0], 0.]],
@@ -197,10 +197,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 0.5#1.0#
-        φ_nought = 0.775#1 - 0.000001#
+        χ_nought = 0.5
+        φ_nought = 0.775
         # Set the value of the zeta material parameter that we vary
-        ζ = 0.5#0.0#
+        ζ = 0.5
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
@@ -208,10 +208,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         dmax = 0.5#0.105#  # Maximum grain size
 
         # Set the quantities we require to calculate the minimum and maximum solid fractions
-        α_upper = 0.2#0.000001#  # Leading term for the upper bound of the solid fraction
-        α_lower = 0.25#0.0000011#  # Leading term for the lower bound of the solid fraction
-        u_index = 0.12# 0.0# # Index for the upper bound of the solid fraction
-        l_index = 0.16#0.0#  # Index for the lower bound of the solid fraction
+        α_upper = 0.2  # Leading term for the upper bound of the solid fraction
+        α_lower = 0.25 # Leading term for the lower bound of the solid fraction
+        u_index = 0.12 # Index for the upper bound of the solid fraction
+        l_index = 0.16  # Index for the lower bound of the solid fraction
 
         # Perform a check to ensure that the value of φ is coherent with the intended values of the solid fraction and throw an error if it isn't
         φmin_nought = 1 - α_lower*((1 - B_nought)**l_index)*exp(-l_index*B_nought)
@@ -224,16 +224,16 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Set the mechanical material values
         n_ε = 0.0  # Index of nonlinearity in the volumetric elastic strains
         n_φ = 1.0  # Index of nonlinearity in the solid fraction
-        K_bar = (8.5E3)/0.76#13833.#  # Nonlinear bulk stiffness (MPa)
-        G_bar = (6.9E3)/0.76#7588.#  # Nonlinear shear stiffness (MPa)
+        K_bar = (8.5E3)/0.76  # Nonlinear bulk stiffness (MPa)
+        G_bar = (6.9E3)/0.76  # Nonlinear shear stiffness (MPa)
         h1 = 6/5.  # First 3D Cosserat kinematic model parameter
         h2 = 3/10.  # Second 3D Cosserat kinematic model parameter
         h3 = 6/5.  # Third 3D Cosserat kinematic model parameter
         h4 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
         L_bar = 0.000001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
-        Gc_bar = G_bar/2#3*G_bar/(2*(h1 - h2))#  # First Cosserat shear stiffness (MPa)
-        H_bar = G_bar/h3#3*G_bar/(2*(h3 + h4))#  # Second Cosserat shear stiffness (MPa)
-        Hc_bar = G_bar/h3#3*G_bar/(2*(h3 - h4))#  # Third Cosserat shear stiffness (MPa)
+        Gc_bar = G_bar/2  # First Cosserat shear stiffness (MPa)
+        H_bar = G_bar/h3  # Second Cosserat shear stiffness (MPa)
+        Hc_bar = G_bar/h3  # Third Cosserat shear stiffness (MPa)
         Ec = 4.74  # Grain crushing strength (MPa)
         M = 1.11  # Critical state line slope in the p-q plane
         c = 56.8  # Cohesion (MPa)
@@ -261,26 +261,25 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.dtmax = 1.0*self.scale_t
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 5000
-        self.slv.nitermax = 50
-        self.slv.convergence_tol = 10**-6  # 10**-6 is the default value
+        self.slv.nitermax = 100
+        self.slv.convergence_tol = (10**-6)*self.nw  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
-        saveto = save_data_path + "Back_to_calibrated_values_shearing.xdmf"
+        saveto = save_data_path + "Trying for a shear band.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t
-        self.slv.dtmax = 0.005*scale_t
+        self.slv.dtmax = 0.001*scale_t
         self.slv.dt = self.slv.dtmax
         self.slv.tmax = 1
-        self.feobj.symbolic_bcs = sorted(self.set_bcs(), key = itemgetter(1))
+        self.feobj.symbolic_bcs = sorted(self.set_bcs(), key=itemgetter(1))
         self.feobj.initBCs()
         converged = self.solve(saveto, summary=True)
         return converged
 
 
 save_data_path = "./reference_data/"
-p_target = 200.0
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 my_FEproblem = Cosserat1DFEproblem(my_FEformulation)
