@@ -244,8 +244,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         d_Hu = (((3 - α)/(2 - α))*((dmax**(2 - α) - dmin**(2 - α))/(dmax**(3 - α) - dmin**(3 - α))))**(-1)  # Harmonic mean grain size of the ultimate distribution
 
         # Set the numerical tolerance of the Newton-Raphson method
-        ABSTOL = 1.e-12  # Absolute tolerance
-        RELTOL = 1.e-12  # Relative tolerance
+        ABSTOL = 1.e-10  # Absolute tolerance
+        RELTOL = 1.e-10  # Relative tolerance
         # Set the maximum number of iterations for the Newton-Raphson method
         MAXITERS = 100
 
@@ -261,8 +261,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.dtmax = 1.0*self.scale_t
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 5000
-        self.slv.nitermax = 100
-        self.slv.convergence_tol = (10**-6)*self.nw  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
+        self.slv.nitermax = 75
+        self.slv.convergence_tol = 10**-3#(10**-6)*self.nw  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
@@ -270,7 +270,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t
-        self.slv.dtmax = 0.001*scale_t
+        self.slv.dtmax = 0.005*scale_t
         self.slv.dt = self.slv.dtmax
         self.slv.tmax = 1
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key=itemgetter(1))
