@@ -330,13 +330,13 @@ function elastic_prediction_strain_control!(trial_state_variables, kinetic_varia
     # Increment the strains and curvatures by the strain rates
     trial_state_variables[3:20] = current_state_variables[3:20] + h_step*ε_t_dot
     # If the increment of volumetric strain is zero, then the solid fraction is constant (we use a small numeric value for consistency with libplast code)
-    if (ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]) <= 1e-12
+    if abs(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]) <= 1e-12
         trial_state_variables[2] = current_state_variables[2]
     else
         # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
         quad_a = h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9])
-        quad_b = (1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))*kinetic_variables[3] - kinetic_variables[4]
-        quad_c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state_variables[2]
+        quad_b = (1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))*kinetic_variables[3] - kinetic_variables[2]
+        quad_c = -1*(kinetic_variables[3] - kinetic_variables[2])*current_state_variables[2]
         trial_state_variables[2] = (-1*quad_b + NaNMath.sqrt(quad_b^2 - 4*quad_a*quad_c))/(2*quad_a)
          # Protect against nonsensical values
          if trial_state_variables[2] < kinetic_variables[2]
@@ -423,19 +423,19 @@ function elastic_prediction_stress_control_residual!(generalised_strain_guess, g
         trial_state_variables[extended_stress_control_vector] = generalised_strain_guess
         # Get the increment of volumetric strain
         Δε_v = h_step*(trial_state_variables[3] + trial_state_variables[7] + trial_state_variables[11] - current_state_variables[3] - current_state_variables[7] - current_state_variables[11])
-        if Δε_v <= 1e-12
+        if abs(Δε_v) <= 1e-12
             trial_state_variables[2] = current_state_variables[2]
         else
             # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
-            a = Δε_v
-            b = (1 - Δε_v)*kinetic_variables[3] - kinetic_variables[4]
-            c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state_variables[2]
+            quad_a = Δε_v
+            quad_b = (1 - Δε_v)*kinetic_variables[3] - kinetic_variables[2]
+            quad_c = -1*(kinetic_variables[3] - kinetic_variables[2])*current_state_variables[2]
             trial_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
              # Protect against nonsensical values
-            if trial_state_variables[2] < kinetic_variables[3]
+            if trial_state_variables[2] < kinetic_variables[2]
+                trial_state_variables[2] = kinetic_variables[2]
+            elseif trial_state_variables[2] > kinetic_variables[3]
                 trial_state_variables[2] = kinetic_variables[3]
-            elseif trial_state_variables[2] > kinetic_variables[4]
-                trial_state_variables[2] = kinetic_variables[4]
             elseif isnan(trial_state_variables[2])
                 trial_state_variables[2] = current_state_variables[2]
             end
@@ -467,15 +467,15 @@ function elastic_prediction_stress_control!(trial_state_variables, (dΨ_val, kin
         trial_state_variables[2] = current_state_variables[2]
     else
         # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
-        a = Δε_v
-        b = (1 - Δε_v)*kinetic_variables[3] - kinetic_variables[4]
-        c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state_variables[2]
+        quad_a = Δε_v
+        quad_b = (1 - Δε_v)*kinetic_variables[3] - kinetic_variables[2]
+        quad_c = -1*(kinetic_variables[3] - kinetic_variables[2])*current_state_variables[2]
         trial_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
          # Protect against nonsensical values
-         if trial_state_variables[2] < kinetic_variables[3]
+         if trial_state_variables[2] < kinetic_variables[2]
+            trial_state_variables[2] = kinetic_variables[2]
+        elseif trial_state_variables[2] > kinetic_variables[3]
             trial_state_variables[2] = kinetic_variables[3]
-        elseif trial_state_variables[2] > kinetic_variables[4]
-            trial_state_variables[2] = kinetic_variables[4]
         elseif isnan(trial_state_variables[2])
             trial_state_variables[2] = current_state_variables[2]
         end
@@ -500,9 +500,9 @@ function elastic_prediction_stress_control!(trial_state_variables, (dΨ_val, kin
             trial_state_variables[2] = current_state_variables[2]
         else
             # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
-            a = Δε_v
-            b = (1 - Δε_v)*kinetic_variables[3] - kinetic_variables[4]
-            c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state_variables[2]
+            quad_a = Δε_v
+            quad_b = (1 - Δε_v)*kinetic_variables[3] - kinetic_variables[2]
+            quad_c = -1*(kinetic_variables[3] - kinetic_variables[2])*current_state_variables[2]
             trial_state_variables[2] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
         end
     else

@@ -140,10 +140,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Modify the state variables (corresponding to the stresses)
         tmp = np.zeros(self.genprops.p_nsvars)
         tmp[22 - 1] = 0.0
-        tmp[23 - 1] = 0.775
-        tmp[24 - 1] = 0.007647471731789975
-        tmp[28 - 1] = 0.007647471731789975
-        tmp[32 - 1] = 0.007647471731789975
+        tmp[23 - 1] = 0.75
+        tmp[24 - 1] = 0.00785515718271319
+        tmp[28 - 1] = 0.00785515718271319
+        tmp[32 - 1] = 0.00785515718271319
         # Also write in the initial permeability ratio as one
         tmp[188 - 1] = 1.0
 
@@ -162,7 +162,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        u_n = 0.0#-0.007647471731789975*2*self.w*Cosserat1DFEformulation().scale
+        u_n = 0.0
         u_t = 1*0.20*2*self.w*Cosserat1DFEformulation().scale
         if self.problem_step == 0:
             bcs = [
@@ -197,15 +197,15 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 0.5
-        φ_nought = 0.775
+        χ_nought = 0.0
+        φ_nought = 0.75
         # Set the value of the zeta material parameter that we vary
         ζ = 0.5
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
         α = 2.6  # Power law term (between 2 and 3) for the ultimate grain size distribution
-        dmax = 0.5#0.105#  # Maximum grain size
+        dmax = 0.5  # Maximum grain size
 
         # Set the quantities we require to calculate the minimum and maximum solid fractions
         α_upper = 0.2  # Leading term for the upper bound of the solid fraction
@@ -244,8 +244,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         d_Hu = (((3 - α)/(2 - α))*((dmax**(2 - α) - dmin**(2 - α))/(dmax**(3 - α) - dmin**(3 - α))))**(-1)  # Harmonic mean grain size of the ultimate distribution
 
         # Set the numerical tolerance of the Newton-Raphson method
-        ABSTOL = 1.e-10  # Absolute tolerance
-        RELTOL = 1.e-10  # Relative tolerance
+        ABSTOL = 1.e-8  # Absolute tolerance
+        RELTOL = 1.e-8  # Relative tolerance
         # Set the maximum number of iterations for the Newton-Raphson method
         MAXITERS = 100
 
@@ -261,12 +261,12 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.dtmax = 1.0*self.scale_t
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 5000
-        self.slv.nitermax = 75
-        self.slv.convergence_tol = 10**-3#(10**-6)*self.nw  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
+        self.slv.nitermax = 200
+        self.slv.convergence_tol = 0.002  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
-        saveto = save_data_path + "Trying for a shear band.xdmf"
+        saveto = save_data_path + "constant_volume_chi_0_p_200.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t
@@ -279,7 +279,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "./reference_data/"
+save_data_path = "/libre/nicholas-anton.collins-craft/"
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 my_FEproblem = Cosserat1DFEproblem(my_FEformulation)

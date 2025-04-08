@@ -345,8 +345,8 @@ function elastic_prediction!(trial_state_variables, kinetic_variables, current_s
     else
         # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
         quad_a = Δε_t[1] + Δε_t[5] + Δε_t[9]
-        quad_b = (1 - (Δε_t[1] + Δε_t[5] + Δε_t[9]))*kinetic_variables[3] - kinetic_variables[4]
-        quad_c = -1*(kinetic_variables[3] - kinetic_variables[4])*current_state_variables[2]
+        quad_b = (1 - (Δε_t[1] + Δε_t[5] + Δε_t[9]))*kinetic_variables[3] - kinetic_variables[2]
+        quad_c = -1*(kinetic_variables[3] - kinetic_variables[2])*current_state_variables[2]
         trial_state_variables[2] = (-1*quad_b + NaNMath.sqrt(quad_b^2 - 4*quad_a*quad_c))/(2*quad_a)
         # Protect against nonsensical values
         if trial_state_variables[2] < kinetic_variables[2]
