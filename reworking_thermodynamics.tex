@@ -1,0 +1,106 @@
+\documentclass[UKenglish, a4paper]{article}
+\usepackage{amsmath,graphicx,commath,authblk,subcaption,float,dsfont,amssymb,booktabs,xcolor,accents,multirow}
+\usepackage[utf8]{inputenc}
+\usepackage[UKenglish]{babel}
+\usepackage[a4paper,left=1.0cm,right=5cm,top=1.5cm,bottom=2cm]{geometry}
+\usepackage[textwidth=4.5cm,textsize=footnotesize]{todonotes}
+\usepackage[backend=biber,style=authoryear,bibstyle=authoryear,citestyle=authoryear-comp,natbib=true,maxcitenames=2,uniquelist=false,uniquename=false,datamodel=software]{biblatex}
+\addbibresource{CBM_library.bib}
+\graphicspath{{Images/}}
+\def\sf{\mathsf}
+\newcommand\notencc[1]{\todo[author=NCC, fancyline, backgroundcolor=blue!20!white]{#1}}
+\begin{document}
+\title{Reworking with a more refined thermodynamics}
+\maketitle
+Ok following the equations in \citet{Masi2024} (with the caveat that I think the second term in eq 10 of the paper has a sign error):\\\\
+We start by declaring the Clausius--Duhem inequality for an isothermal process:
+\begin{equation}
+	d=\tau_{ij}\dot{\gamma}_{ij}+\mu_{ij}\dot{\kappa}_{ij}-\left(\dot{u}-u\frac{\dot{\rho}}{\rho}\right)\geq0,\label{eq:clausius_duhem}
+\end{equation}
+where $d$ is the dissipation, $\tau_{ij}$ the stress tensor and $\dot{\gamma}_{ij}$ the strain rate tensor (both generalised for Cosserat, so possibly non-symmetric and defined as compression-positive), $\mu_{ij}$ the couple-stress tensor and $\dot{\kappa}_{ij}$ the curvature rate tensor, $u$ the internal energy, $\rho$ the mass density and $\dot{\rho}$ its rate (the superposed dot indicating a time derivative). We apply the Einstein tensor notation.\\\\
+We decompose the strain and curvature rates into elastic (recoverable) and plastic (irrecoverable) parts denoted with $e$ and $p$ superscripts respectively:
+\begin{align}
+	\dot{\gamma}_{ij}&=\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p},\label{eq:strain_decomposition}\\
+	\dot{\kappa}_{ij}&=\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p}\label{eq:curvature_decomposition}.
+\end{align}
+We suppose that the internal energy is a function of the elastic strains and curvatures, the density and the breakage internal variable $B$:
+\begin{equation}
+	u=\hat{u}(\rho,\gamma_{ij}^{e},\kappa_{ij}^{e},B),\label{eq:internal_energy_function}
+\end{equation}
+which gives the time rate of the energy as
+\begin{equation}
+	\dot{u}=\frac{\partial\hat{u}}{\partial\rho}\dot{\rho}+\frac{\partial\hat{u}}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}+\frac{\partial\hat{u}}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}+\frac{\partial\hat{u}}{\partial B}\dot{B}.\label{eq:internal_energy_rate}
+\end{equation}
+The mass balance equation is given by
+\begin{equation}
+	\dot{\rho}+\rho v_{i,i}=0,\label{eq:mass_balance}
+\end{equation}
+with $v_{i}$ the velocity of the material point. This can equivalently be written as
+\begin{equation}
+	\frac{\dot{\rho}}{\rho}=\dot{\gamma}_{ij}\delta_{ij},\label{eq:mass_balance_in_terms_of_strains}
+\end{equation}
+where $\delta_{ij}$ is the Kronecker delta defined such that the entries are equal to 1 when $i=j$ and 0 when $i\neq j$. Now, substituting \eqref{eq:internal_energy_rate} and \eqref{eq:mass_balance_in_terms_of_strains} back into \eqref{eq:clausius_duhem}, we obtain:
+\begin{equation}
+	d=\tau_{ij}\dot{\gamma}_{ij}+\mu_{ij}\dot{\kappa}_{ij}-\left(\frac{\partial\hat{u}}{\partial\rho}\dot{\rho}+\frac{\partial\hat{u}}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}+\frac{\partial\hat{u}}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}+\frac{\partial\hat{u}}{\partial B}\dot{B}-u\dot{\gamma}_{ij}\delta_{ij}\right)\geq0,\label{eq:clausius_duhem_first_substitution}
+\end{equation}
+Then, using the fact that $\dot{\rho}=\rho\dot{\gamma}_{ij}\delta_{ij}$, and substituting in \eqref{eq:strain_decomposition} and \eqref{eq:curvature_decomposition} into \eqref{eq:clausius_duhem_first_substitution}, we get
+\begin{align}
+	d&=\tau_{ij}(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p})+\mu_{ij}(\dot{\kappa}_{ij}^{e}+\dot{\kappa}_{ij}^{p})-\left(\frac{\partial\hat{u}}{\partial\rho}\rho(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p})\delta_{ij}+\frac{\partial\hat{u}}{\partial\gamma_{ij}^{e}}\dot{\gamma}_{ij}^{e}+\frac{\partial\hat{u}}{\partial\kappa_{ij}^{e}}\dot{\kappa}_{ij}^{e}+\frac{\partial\hat{u}}{\partial B}\dot{B}-u(\dot{\gamma}_{ij}^{e}+\dot{\gamma}_{ij}^{p})\delta_{ij}\right)\geq0,\nonumber\\
+	 &=\left(\tau_{ij}-\frac{\partial\hat{u}}{\partial\gamma_{ij}^{e}}-\left(\rho\frac{\partial\hat{u}}{\partial\rho}-u\right)\delta_{ij}\right)\dot{\gamma}_{ij}^{e}+\left(\mu_{ij}-\frac{\partial\hat{u}}{\partial\kappa_{ij}^{e}}\right)\dot{\kappa}_{ij}^{e}+\left(\tau_{ij}-\left(\rho\frac{\partial\hat{u}}{\partial\rho}-u\right)\delta_{ij}\right)\dot{\gamma}_{ij}^{p}\nonumber\\
+	 &\quad\quad+\mu_{ij}\dot{\kappa}_{ij}^{p}-\frac{\partial\hat{u}}{\partial B}\dot{B}\geq0.\label{eq:clauius_duhem_fully_subbed}
+\end{align}
+\eqref{eq:clauius_duhem_fully_subbed} must hold true for arbitrary values of $\dot{\gamma}_{ij}^{e}$, $\dot{\kappa}_{ij}^{e}$, $\dot{\gamma}_{ij}^{p}$, $\dot{\kappa}_{ij}^{p}$ and $\dot{B}$. As purely elastic processes with $\dot{\gamma}_{ij}^{p}$, $\dot{\kappa}_{ij}^{p}$ and $\dot{B}$ all equal to zero must not dissipate energy, we conclude the terms inside the brackets multiplying $\dot{\gamma}_{ij}^{e}$ and $\dot{\kappa}_{ij}^{e}$ must be identically zero so that the relation always holds. We hence define
+\begin{align}
+	\tau_{ij}^{e}&=\frac{\partial\hat{u}}{\partial\gamma_{ij}^{e}},\label{eq:elastic_stress}\\
+	\eta&=\frac{\partial\hat{u}}{\partial\rho},\label{eq:chemical_potential}\\
+	p^{t}&=\rho\eta-u,\label{eq:thermodynamic_pressure}\\
+	\tau_{ij}&=\tau_{ij}^{e}+p^{t}\delta_{ij},\label{eq:true_stress}\\
+	\mu_{ij}&=\frac{\partial\hat{u}}{\partial\kappa_{ij}^{e}},\label{eq:couple_stress}\\
+	E_{B}&=-\frac{\partial\hat{u}}{\partial B},\label{eq:breakage_energy}
+\end{align}
+where we will call $\tau_{ij}^{e}$ the elastic stress, $\eta$ is the chemical potential\notencc{I have gone with $\eta$ because $\mu$ is so strongly identified with couple-stress in Cosserat world, although I appreciate for physics people chemical potential is always $\mu$}, $p^{t}$ is a thermodynamic pressure, and $E_{B}$ is the breakage energy. The couple stresses and breakage energy are standard for Cosserat Breakage Mechanics, but the more refined treatment of the thermodynamics demands consideration of the chemical potential and thermodynamic pressure to correctly obtain the stresses. Then, the dissipation remains
+\begin{equation}
+	d=\tau_{ij}^{e}\dot{\gamma}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}+E_{B}\dot{B}\geq0.
+\end{equation}
+\notencc{Despite the sign error in the paper, the dissipation expression comes out correctly as far as I can tell}Now, it is convenient for us to define the solid density, as $\rho_{s}=m_{s}/V_{s}$, that is the mass of the solid material in the RVE divided by the volume of the solid within the RVE. We can then define the solid fraction by
+\begin{equation}
+	\phi=\frac{\rho}{\rho_{s}}.\label{eq:solid_fraction}
+\end{equation}
+We assume that the solid density does not change in our system (that is $\rho_{s}$ is a constant). We may then specify our energy potential function $\hat{u}$ as
+\begin{equation}
+	\hat{u}(\rho,\gamma_{ij}^{e},\kappa_{ij}^{e},B)=\left(\frac{\rho}{\rho_{s}}\right)^{n_{\phi}}\hat{\varepsilon}_{v}^{e}\left(\frac{1}{2}(1-\theta_{\gamma}B)C_{ijkl}^{e}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{e}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\label{eq:u_function}
+\end{equation}
+where
+\begin{equation}
+	\hat{\varepsilon}_{v}^{e}=\begin{cases}
+		1 & \text{if }\varepsilon_{v}^{e}\leq0 \text{ or}\\
+		{\varepsilon_{v}^{e}}^{n_{\varepsilon}} & \text{if }\varepsilon_{v}^{e}>0.
+	\end{cases}
+\end{equation}
+\notencc{Somewhat ugly functional form remaining for the time being to deal with tension side}, $n_{\phi}$ is an index expressing the energy's nonlinearity in the density, $n_{\varepsilon}$ is an index expressing the energy's nonlinearity in the elastic volumetric strains, $\theta_{\gamma}$ and $\theta_{\kappa}$ are the first and second grading indices as per \citet{Collins-Craft2020}, and $C_{ijkl}^{e}$ and $D_{ijkl}^{e}$ are the elastic stiffness tensors given by
+\begin{align}
+	C_{ijkl}^{e}&=\left(\frac{2\bar{K}}{(n_{\varepsilon}+1)(n_{\varepsilon}+2)}-\frac{\bar{2G}}{3}\right)\delta_{ij}\delta_{kl}+(\bar{G}+\bar{G}_{c})\delta_{ik}\delta_{jl}+(\bar{G}-\bar{G}_{c})\delta_{il}\delta_{jk},\label{eq:nonlinear_strain_stiffness}\\
+	D_{ijkl}^{e}&=\left(\frac{2\bar{L}}{(n_{\varepsilon}+1)(n_{\varepsilon}+2)}-\frac{2\bar{H}}{3}\right)\delta_{ij}\delta_{kl}+(\bar{H}+\bar{H}_{c})\delta_{ik}\delta_{jl}+(\bar{H}-\bar{H}_{c})\delta_{il}\delta_{jk}.\label{eq:nonlinear_curvature_stiffness}
+\end{align}
+$\bar{K}$, $\bar{G}$, $\bar{G}_{c}$, $\bar{L}$, $\bar{H}$ and $\bar{H}_{c}$ are the nonlinear analogues of the corresponding terms in linear Cosserat elasticity. If we set $n_{\varepsilon}=0$ and $n_{\phi}=0$, we recover the linear Cosserat elasticity used in \citet{Collins-Craft2020}, and we can use the same calibration relationships to obtain the values of $\bar{G}_{c}$, $\bar{H}$ and $\bar{H}_{c}$, under the same assumption of $\bar{L}=0$. Our assumption of constant $\rho_{s}$ allowed us to avoid treating the solid density as a separate variable that the internal energy would have to depend on.\\\\
+Then, we assume the existence of a pseudo-potential of dissipation, given by
+\begin{equation}
+	\Phi(\dot{B},\dot{\varepsilon}_{v}^{p},\dot{\gamma}_{s}^{p})=\sqrt{[D_{B}(\dot{B})]^{2}+[D_{v}(\dot{\varepsilon}_{v}^{p})]^{2}+[D_{s}(\dot{\gamma}^{p})]^{2}}+r_{B}D_{B}(\dot{B})+r_{v}D_{v}(\dot{\varepsilon}_{v}^{p})+r_{s}D_{s}(\dot{\gamma}^{p}), \label{eq:explicit_dissipation}
+\end{equation}
+where each of $D_{B}$, $D_{v}$ and $D_{s}$ are homogeneous first order functions of the dissipative rates, and $r_{B}$, $r_{v}$ and $r_{s}$ are functions chosen in such a way as to guarantee the overall positive dissipation, while allowing certain components to contribute negative dissipation. These functions are given by
+\begin{align}
+	D_{B}(\dot{B})&=\frac{\sqrt{E_{B}E_{c}}}{(1-B)\cos(\omega)}\frac{\dot{B}^{2}}{\langle\dot{B}\rangle},\label{eq:B_dissipation}\\
+	D_{v}(\dot{\varepsilon}_{v}^{p})&=\frac{p}{(1-B)\sin(\omega)}\sqrt{\frac{E_{c}}{E_{B}}}\dot{\varepsilon}_{v}^{p},\label{eq:volumetric_dissipation}\\
+	D_{s}(\dot{\gamma}_{s}^{p})&=(Mp+\phi(1-B)c)\dot{\gamma}_{s}^{p},\label{eq:shear_dissipation}\\
+	r_{B}&=\begin{cases}
+		\zeta\chi\cos(\omega) & \text{if }c=0\text{ or }\\
+		\left(\zeta\chi-\mathcal{H}(-p)\frac{p}{\phi(1-B)c}\right)\cos(\omega) & \text{if }c>0,
+	\end{cases} \label{eq:r_B}\\
+	r_{v}&=\begin{cases}
+		\zeta\chi\sin(\omega) & \text{if }c=0\text{ or }\\
+		\left(\zeta\chi-\mathcal{H}(-p)\frac{p}{\phi(1-B)c}\right)\sin(\omega) & \text{if }c>0,
+	\end{cases}\label{eq:r_v}\\
+	r_{s}&=0, \label{eq:r_s}
+\end{align}
+\notencc{Maintaining the somewhat ugly functional form to deal with tension for the time being, this will almost certainly be changed}
+\end{document}
