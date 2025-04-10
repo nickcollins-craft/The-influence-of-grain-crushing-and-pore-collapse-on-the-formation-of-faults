@@ -3,15 +3,16 @@ using LinearAlgebra
 using ForwardDiff
 using NaNMath
 using ProgressBars
+using NLopt
 using JLD2
 
 
 # Set where the data will be saved
-save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/yield_surface/zeta_sensitivity/B_varying_"#"/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/n_epsilon_0.0_n_phi_1.0_zeta_0.5_chi_0.5_p_initial_200.0/"
+save_directory = "../Data/concepts/calibration_yield_surface/experimenting_on_yield_surface_"#"/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/constant_volume_shear/n_epsilon_0.0_n_phi_1.0_zeta_0.5_chi_0.5_p_initial_200.0/"
 # Set the vectors we want to investigate
 χ_vec = [0.5]#; 0.48132032930457935; 0.10987385150850701]
-B_nought_vec = [0.0; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9]#0.015880736309057748; 0.2900376255636275]
-ζ_vec = [0.0; 1.0]
+B_nought_vec = [0.0]#[0.0; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9]#0.015880736309057748; 0.2900376255636275]
+ζ_vec = [0.5]#[0.0; 1.0]
 # Set the number of points we want to investigate
 n_points = 600
 
@@ -21,7 +22,7 @@ n_points = 600
 u_index = 0.12
 l_index = 0.16
 n_ε = 0.0
-n_φ = 0.1
+n_φ = 1.0
 dmin = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
 α = 2.6
 dmax = 0.5 
@@ -197,6 +198,7 @@ end
 # Get the breakage energy from the energy potential
 function EB(state_variables)
     EB_val = -1*dΨ(state_variables)[1]
+    println("EB_val (on initial calculation) = ", EB_val)
     # Put protection against nonsensical values
     if EB_val < 0.0
         EB_val = 0.0
@@ -262,11 +264,11 @@ end
 # Now, we write the F function in terms of the critical breakage energy and the state variables
 function F(state_variables, ζ)
     # Split based on whether c is zero or not
-    if c == 0.0
-        F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables)
-    else
-        F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables) + Heaviside(-1*p(state_variables))*(p(state_variables)/(state_variables[2]*(1 - state_variables[1])*c))
-    end
+    #if c == 0.0
+    F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables)
+    #else
+    #    F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables) + Heaviside(-1*p(state_variables))*(p(state_variables)/(state_variables[2]*(1 - state_variables[1])*c))
+    #end
     return F_val
 end
 
@@ -280,8 +282,58 @@ end
 
 # We write the yield surface function also in terms of Ec and the state variables, excluding any terms that rely on q or M
 function y(state_variables, ζ)
+    println("We are inside the yield function, state variables = ", state_variables)
+    println("F = ", F(state_variables, ζ))
+    println("EB = ", EB(state_variables))
+    println("p = ", p(state_variables))
+    println("dΨ[2] = ", dΨ(state_variables)[2])
+    println("q = ", q(state_variables))
+    println("ω = ", ω(state_variables, ζ))
+    readline()
     y_val = F(state_variables, ζ)^2 + ((EB(state_variables)/Ec)*((1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])^2 - 2*F(state_variables, ζ)*NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])*(sin(ω(state_variables, ζ))^2) + (q(state_variables)/(M*p(state_variables) + state_variables[2]*(1 - state_variables[1])*c))^2 - 1
     return y_val
+end
+
+
+# Write a function that returns the norm of y when given γ_e_11 as a variable, with the other state variables parameters, along with ζ
+function y_norm_func(γ_e_11, (state_variables, ζ))
+    # Read the guess into the state variables
+    state_variables[3] = γ_e_11
+    state_variables[7] = γ_e_11
+    state_variables[11] = γ_e_11
+    println("state_variables inside the norm function = ", state_variables)
+    # Evaluate the yield function at the guess value
+    y_val = y(state_variables, ζ)
+    println("y_val inside the norm function = ", y_val)
+    readline()
+    if isnan(y_val)
+        println("y_val is NaN")
+        return Inf
+    else
+        # Return the norm of the yield function
+        return norm(y_val)
+    end
+end
+
+
+# Write a function that optimises the upper bound of the volumetric strain
+function optimize_y_norm_upper(B_nought, φ_nought, ζ::Float64)
+    # Create the state variables and read in B and φ
+    state_variables = zeros(Float64, 20)
+    state_variables[1] = B_nought
+    state_variables[2] = φ_nought
+    # Set up a 1-dimensional optimization problem using a derivative-free method
+    opt = Opt(:LN_NELDERMEAD, 1)
+    opt.xtol_rel = 1e-10
+    opt.ftol_rel = 1e-10
+
+    # Define the objective: y_norm_func expects a scalar (γ_e_11) and a tuple (state_variables, ζ)
+    opt.min_objective = (x, grad) -> y_norm_func(x[1], (state_variables, ζ))
+    # Define the bounds
+    opt.lower_bounds = [0.000001]
+    opt.upper_bounds = [0.5]
+    (minf, minx, ret) = optimize(opt, [0.25])
+    return minx[1]
 end
 
 
@@ -297,7 +349,7 @@ function y_vol_positive_strain_finder(B_nought, φ_nought, ζ)
     # Choose zero volumetric strain to be the initial left bound (on the positive side)
     left_bound = 0.0
     # Choose an arbitrary large strain to act as the initial right bound
-    right_bound = 0.5
+    right_bound = 0.25
     # Initialise the tolerance to some large value
     norm_val = 1
     # Now, start marching the volumetric strains rightwards using a bifurcation method
@@ -345,12 +397,16 @@ function y_vol_negative_strain_finder(B_nought, φ_nought, ζ)
     while norm_val > y_tol
         # Bifurcate the left and right bounds to get a guess
         γ_e = (left_bound + right_bound)/2
+        println("γ_e = ", γ_e)
         # Read the guess into the state variables
         state_variables[3] = γ_e
         state_variables[7] = γ_e
         state_variables[11] = γ_e
         # Evaluate the yield function at the guess value
         y_val = y(state_variables, ζ)
+        p_val = p(state_variables)
+        println("y_val = ", y_val)
+        println("p_val = ", p_val)
         # If the value is positive, move the left bound up, if it's negative, move the right bound down, if we're exactly on zero (by a miracle), choose that
         if y_val < 0.0
             right_bound = γ_e
@@ -361,6 +417,8 @@ function y_vol_negative_strain_finder(B_nought, φ_nought, ζ)
         end
         # Update the norm
         norm_val = norm(y_val)
+        println("norm_val = ", norm_val)
+        readline()
     end
     return γ_e
 end
@@ -411,26 +469,36 @@ end
 # Now run the loops to get the yield surface points
 yield_surface_points = zeros(Float64, (length(ζ_vec), length(χ_vec), length(B_nought_vec), n_points, 6))
 for (i, ζ) in ProgressBar(enumerate(ζ_vec))
+    println("ζ = ", ζ)
     for (j, χ_nought) in ProgressBar(enumerate(χ_vec))
+        println("χ_nought = ", χ_nought)
         for (k, B_nought) in ProgressBar(enumerate(B_nought_vec))
+            println("B_nought = ", B_nought)
             # Get the initiail solid fraction given by B and χ
             φmin_nought = 1 - α_lower*((1 - B_nought)^l_index)*exp(-l_index*B_nought)
             φmax_nought = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index*B_nought)
             φ_nought = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
+            println("φ_nought = ", φ_nought)
             # Get the maximal value of the volumetric strain
-            γ_e_max = y_vol_positive_strain_finder(B_nought, φ_nought, ζ)
+            #γ_e_max = y_vol_positive_strain_finder(B_nought, φ_nought, ζ)
+            γ_e_max = optimize_y_norm_upper(B_nought, φ_nought, ζ)
+            println("γ_e_max = ", γ_e_max)
             # Get the minimal value of the volumetric strain (when there is cohesion)
             if c == 0.0
                 γ_e_min = 0.0
             else
                 γ_e_min = y_vol_negative_strain_finder(B_nought, φ_nought, ζ)[1]
             end
+            println("γ_e_min = ", γ_e_min)
+            readline()
             # Create a vector ranging from 0 to the maximal value of the volumetric strain
             γ_e_vec = LinRange(γ_e_min, γ_e_max, n_points)
             # Adjust for the case where γ_e_min = 0.0, which will cause NaNs to appear throughout
             if γ_e_min == 0.0
                 γ_e_vec = LinRange(γ_e_vec[2], γ_e_max, n_points)
             end
+            println("γ_e_vec = ", γ_e_vec)
+            readline()
             # Get the state variables
             state_variables = zeros(Float64, 20)
             state_variables[1] = B_nought
@@ -449,6 +517,9 @@ for (i, ζ) in ProgressBar(enumerate(ζ_vec))
                 # Get the values of p and q
                 p_val = p(state_variables)
                 q_val = q(state_variables)
+                println("p_val = ", p_val)
+                println("q_val = ", q_val)
+                readline()
                 # Insert the values into the yield surface points
                 yield_surface_points[i, j, k, l, 1] = B_nought
                 yield_surface_points[i, j, k, l, 2] = φ_nought

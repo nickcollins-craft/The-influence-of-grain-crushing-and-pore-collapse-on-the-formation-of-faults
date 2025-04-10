@@ -58,7 +58,7 @@ const ρ_s::Float64 = 2.01*(10^(-3))/0.76  # Solid grain density (g/mm^3). Taken
 
 # Set the time integration parameters
 tmax::Float64 = 200.0  # Maximum integration time
-h_step::Float64 = 0.125  # Time step size
+h_step::Float64 = 0.5  # Time step size
 n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
 
 # Set the numerical tolerance on the norm of the residual

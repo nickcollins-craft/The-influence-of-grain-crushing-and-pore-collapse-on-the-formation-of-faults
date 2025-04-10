@@ -226,10 +226,10 @@ function F!(kinetic_variables, state_variables)
         state_variables[1] = 0.0
     end
     # Split based on whether c is zero or not
-    if c == 0.0
-        kinetic_variables[45] = NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1]) - ζ*kinetic_variables[4]
-    else
-        kinetic_variables[45] = NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1]) - ζ*kinetic_variables[4] + Heaviside(-1*kinetic_variables[24])*(kinetic_variables[24]/(c*state_variables[2]*(1 - state_variables[1])))
+    #if c == 0.0
+    kinetic_variables[45] = NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1]) - ζ*kinetic_variables[4]
+    #else
+    #    kinetic_variables[45] = NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[1]) - ζ*kinetic_variables[4] + Heaviside(-1*kinetic_variables[24])*(kinetic_variables[24]/(c*state_variables[2]*(1 - state_variables[1])))
     end
 end
 
