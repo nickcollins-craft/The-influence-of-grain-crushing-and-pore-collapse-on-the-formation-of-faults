@@ -140,10 +140,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Modify the state variables (corresponding to the stresses)
         tmp = np.zeros(self.genprops.p_nsvars)
         tmp[22 - 1] = 0.0
-        tmp[23 - 1] = 0.75
-        tmp[24 - 1] = 0.00785515718271319
-        tmp[28 - 1] = 0.00785515718271319
-        tmp[32 - 1] = 0.00785515718271319
+        tmp[23 - 1] = 0.775
+        tmp[24 - 1] = 0.007647471731789975
+        tmp[28 - 1] = 0.007647471731789975
+        tmp[32 - 1] = 0.007647471731789975
         # Also write in the initial permeability ratio as one
         tmp[188 - 1] = 1.0
 
@@ -197,8 +197,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 0.0
-        φ_nought = 0.75
+        χ_nought = 0.5
+        φ_nought = 0.775
         # Set the value of the zeta material parameter that we vary
         ζ = 0.5
 
@@ -266,7 +266,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
-        saveto = save_data_path + "constant_volume_chi_0_p_200.xdmf"
+        saveto = save_data_path + "constant_volume_chi_0_5_p_200.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t

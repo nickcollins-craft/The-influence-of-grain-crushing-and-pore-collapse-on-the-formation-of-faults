@@ -153,7 +153,7 @@ end
 
 # Internal length scale function
 function l_e(state_variables)
-    return dmax*NaNMath.sqrt(1 - θ_κ*state_variables[1])
+    return dmax*(1 - θ_κ*state_variables[1])
 end
 
 
@@ -198,7 +198,6 @@ end
 # Get the breakage energy from the energy potential
 function EB(state_variables)
     EB_val = -1*dΨ(state_variables)[1]
-    println("EB_val (on initial calculation) = ", EB_val)
     # Put protection against nonsensical values
     if EB_val < 0.0
         EB_val = 0.0
@@ -256,7 +255,7 @@ end
 function q(state_variables)
     s_val = s(state_variables)
     m_val = m(state_variables)
-    q_val = NaNMath.sqrt(h1*dot(s_val, s_val) + h2*dot(s_val, s_val[transpose_9x1]) + (1/l_e(state_variables)^2)*(h3*dot(m_val, m_val) + h4*dot(m_val, m_val[transpose_9x1])))
+    q_val = sqrt(h1*dot(s_val, s_val) + h2*dot(s_val, s_val[transpose_9x1]) + (1/l_e(state_variables)^2)*(h3*dot(m_val, m_val) + h4*dot(m_val, m_val[transpose_9x1])))
     return q_val
 end
 
@@ -265,7 +264,7 @@ end
 function F(state_variables, ζ)
     # Split based on whether c is zero or not
     #if c == 0.0
-    F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables)
+    F_val = sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables)
     #else
     #    F_val = NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables) + Heaviside(-1*p(state_variables))*(p(state_variables)/(state_variables[2]*(1 - state_variables[1])*c))
     #end
@@ -282,35 +281,25 @@ end
 
 # We write the yield surface function also in terms of Ec and the state variables, excluding any terms that rely on q or M
 function y(state_variables, ζ)
-    println("We are inside the yield function, state variables = ", state_variables)
-    println("F = ", F(state_variables, ζ))
-    println("EB = ", EB(state_variables))
-    println("p = ", p(state_variables))
-    println("dΨ[2] = ", dΨ(state_variables)[2])
-    println("q = ", q(state_variables))
-    println("ω = ", ω(state_variables, ζ))
-    readline()
     y_val = F(state_variables, ζ)^2 + ((EB(state_variables)/Ec)*((1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])^2 - 2*F(state_variables, ζ)*NaNMath.sqrt(EB(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/p(state_variables))*dΨ(state_variables)[2])*(sin(ω(state_variables, ζ))^2) + (q(state_variables)/(M*p(state_variables) + state_variables[2]*(1 - state_variables[1])*c))^2 - 1
     return y_val
 end
 
 
 # Write a function that returns the norm of y when given γ_e_11 as a variable, with the other state variables parameters, along with ζ
-function y_norm_func(γ_e_11, (state_variables, ζ))
-    # Read the guess into the state variables
-    state_variables[3] = γ_e_11
-    state_variables[7] = γ_e_11
-    state_variables[11] = γ_e_11
-    println("state_variables inside the norm function = ", state_variables)
-    # Evaluate the yield function at the guess value
-    y_val = y(state_variables, ζ)
-    println("y_val inside the norm function = ", y_val)
-    readline()
+function y_norm_func(γ_e_11, params)
+    state_variables, ζ = params
+    # Promote state_variables to the type of γ_e_11 so that arithmetic with duals works.
+    state = map(x -> x + zero(γ_e_11), state_variables)
+    # Set the unknown elastic strain entries to the current guess
+    state[3]  = γ_e_11
+    state[7]  = γ_e_11
+    state[11] = γ_e_11
+    # Evaluate the yield function
+    y_val = y(state, ζ)
     if isnan(y_val)
-        println("y_val is NaN")
         return Inf
     else
-        # Return the norm of the yield function
         return norm(y_val)
     end
 end
@@ -322,17 +311,28 @@ function optimize_y_norm_upper(B_nought, φ_nought, ζ::Float64)
     state_variables = zeros(Float64, 20)
     state_variables[1] = B_nought
     state_variables[2] = φ_nought
-    # Set up a 1-dimensional optimization problem using a derivative-free method
-    opt = Opt(:LN_NELDERMEAD, 1)
+
+    # Set up a 1-dimensional optimization problem using a gradient‐based algorithm (here, LD_LBFGS)
+    opt = Opt(:LD_LBFGS, 1)
     opt.xtol_rel = 1e-10
     opt.ftol_rel = 1e-10
-
-    # Define the objective: y_norm_func expects a scalar (γ_e_11) and a tuple (state_variables, ζ)
-    opt.min_objective = (x, grad) -> y_norm_func(x[1], (state_variables, ζ))
-    # Define the bounds
-    opt.lower_bounds = [0.000001]
+    opt.lower_bounds = [1e-6]
     opt.upper_bounds = [0.5]
-    (minf, minx, ret) = optimize(opt, [0.25])
+
+    # Define the objective function, computing the gradient via ForwardDiff
+    function obj(x, grad)
+        if length(grad) > 0
+            grad[1] = ForwardDiff.derivative(z -> y_norm_func(z, (state_variables, ζ)), x[1])
+        end
+        return y_norm_func(x[1], (state_variables, ζ))
+    end
+    opt.min_objective = obj
+
+    (minf, minx, ret) = optimize(opt, [0.0001])
+    println("minf = ", minf)
+    println("minx = ", minx)
+    println("ret = ", ret)
+    readline()
     return minx[1]
 end
 

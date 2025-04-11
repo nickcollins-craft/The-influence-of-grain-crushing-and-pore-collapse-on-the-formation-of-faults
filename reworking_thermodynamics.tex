@@ -62,7 +62,7 @@ Then, using the fact that $\dot{\rho}=\rho\dot{\gamma}_{ij}\delta_{ij}$, and sub
 \end{align}
 where we will call $\tau_{ij}^{e}$ the elastic stress, $\eta$ is the chemical potential\notencc{I have gone with $\eta$ because $\mu$ is so strongly identified with couple-stress in Cosserat world, although I appreciate for physics people chemical potential is always $\mu$}, $p^{t}$ is a thermodynamic pressure, and $E_{B}$ is the breakage energy. The couple stresses and breakage energy are standard for Cosserat Breakage Mechanics, but the more refined treatment of the thermodynamics demands consideration of the chemical potential and thermodynamic pressure to correctly obtain the stresses. Then, the dissipation remains
 \begin{equation}
-	d=\tau_{ij}^{e}\dot{\gamma}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}+E_{B}\dot{B}\geq0.
+	d=\tau_{ij}^{e}\dot{\gamma}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}+E_{B}\dot{B}\geq0.\label{eq:dissipation_relation}
 \end{equation}
 \notencc{Despite the sign error in the paper, the dissipation expression comes out correctly as far as I can tell. This is also very convenient, as this will give us a nice clean expression allowing me to rewrite the yield surface so it no longer has the ugly correction terms throughout.}Now, it is convenient for us to define the solid density, as $\rho_{s}=m_{s}/V_{s}$, that is the mass of the solid material in the RVE divided by the volume of the solid within the RVE. We can then define the solid fraction by
 \begin{equation}
@@ -102,4 +102,54 @@ as we have assumed that $\rho_{s}$ is constant. Setting \eqref{eq:dot_rho_first_
 \end{align}
 However, what we had previously was $\dot{\phi}=\phi((1-\chi)\dot{\varepsilon}_{v}^{e}+\dot{\varepsilon}_{v}^{p})$, as per \citet{Alaei2021}. To rescue consistency, do I need to take along $\rho_{s}$ as a proper state variable, or do I make the same claim as in that paper, and say that the energy potential $\hat{u}$ has a term $(\rho/\rho_{s}^{\star})$ at the front, with $\rho_{s}^{\star}$ the unstressed material density?
 }
+Taking instead
+\begin{equation}
+	\hat{u}(\rho,\gamma_{ij}^{e},\kappa_{ij}^{e},B)=\left(\frac{\rho}{\rho_{s}^{\star}}\right)^{n_{\phi}}\hat{\varepsilon}_{v}^{e}\left(\frac{1}{2}(1-\theta_{\gamma}B)C_{ijkl}^{e}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{e}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\label{eq:u_function_with_rho_star}
+\end{equation}
+where $\rho_{s}^{\star}$ is the unstressed solid density, we allow $\rho_{s}$ to vary. Then, re-arranging \eqref{eq:solid_fraction} and applying the time derivative, we get
+\begin{equation}
+	\dot{\rho}=\dot{\phi}\rho_{s}+\phi\dot{\rho}_{s},\label{eq:rho_dot_with_varying_rho_s}
+\end{equation}
+We need here to make a constitutive assumption about the solid density evolution law $\dot{\rho}_{s}$. We follow \citet{Alaei2021} in specifying
+\begin{equation}
+	\dot{\rho}_{s}=\rho_{s}\chi\dot{\varepsilon}_{v}^{e},
+\end{equation}
+where $\chi$ is our auxiliary relative solid fraction variable. This gives us the total density rate
+\begin{equation}
+	\dot{\rho}=\rho_{s}\dot{\phi}+\phi\rho_{s}\chi\dot{\varepsilon}_{v}^{e},\label{eq:total_density_rate}
+\end{equation}
+which can be equated with \eqref{eq:dot_rho_first_expression}:
+\begin{align}
+	\rho_{s}\dot{\phi}+\phi\rho_{s}\chi\dot{\varepsilon}_{v}^{e}&=\phi\rho_{s}\dot{\varepsilon}_{v},\nonumber\\
+	\dot{\phi}&=\phi\dot{\varepsilon}_{v}-\phi\chi\dot{\varepsilon}_{v}^{e},\nonumber\\
+	 &=\phi(\dot{\varepsilon}_{v}^{e}+\dot{\varepsilon}_{v}^{p})-\phi\chi\dot{\varepsilon}_{v}^{e},\nonumber\\
+	 &=\phi\left[(1-\chi)\dot{\varepsilon}_{v}^{e}+\dot{\varepsilon}_{v}^{p}\right],\label{eq:dot_phi}
+\end{align}
+which recovers our previous expression. This also allows us to attribute elastic and plastic components to the rate of the solid fraction:
+\begin{align}
+	\dot{\phi}^{e}&=\phi(1-\chi)\dot{\varepsilon}_{v}^{e},\label{eq:dot_phi_e}\\
+	\dot{\phi}^{p}&=\phi\dot{\varepsilon}_{v}^{p}.\label{eq:phi_dot_p}
+\end{align}
+Now, let us return to the dissipation given in \eqref{eq:dissipation_relation}. We once again require constitutive assumption to obtain expressions for the rates of the dissipative variables. We suppose the existence of a pseudo-potential $\hat{\Phi}$:
+\begin{equation}
+	\hat{\Phi}(\dot{B},\dot{\gamma}_{ij}^{p},\dot{\kappa}_{ij}^{p})=\sqrt{{D_{B}}^{2}+{D_{\phi}}^{2}+{D_{s}}^{2}}+r_{B}D_{B}+r_{\phi}D_{\phi}+r_{s}D_{s},\label{eq:dissipation_potential}
+\end{equation}
+where
+\begin{align}
+	D_{B}&=\frac{\sqrt{E_{B}E_{c}}}{(1-B)\cos(\omega)}\frac{\dot{B}^{2}}{\langle\dot{B}\rangle},\label{eq:D_B}\\
+	D_{\phi}&=\frac{p^{e}}{\phi(1-B)\sin(\omega)}\sqrt{\frac{E_{c}}{E_{B}}}\dot{\phi}^{p},\label{eq:D_phi}\\
+	D_{s}&=(Mp^{e}+\phi(1-B)c)\dot{\gamma}_{s}^{p},\label{eq:D_s}\\
+	r_{B}&=\zeta\chi\cos(\omega),\label{eq:r_B}\\
+	r_{\phi}&=\zeta\chi\cos(\omega),\label{eq:r_phi}\\
+	r_{s}&=0,\label{eq:r_s}
+\end{align}
+with $\zeta$ a material parameter and $\omega$ given by a function to be specified below. The function \eqref{eq:dissipation_potential} is strictly non-negative and contains the origin (that is its value is zero when each of the rates are equal to zero), and so fulfils the thermodynamic requirements of both never producing negative dissipation, nor producing dissipation when the dissipative variables are not active. We return to the dissipation expression given in \eqref{eq:dissipation_relation} and rearrange it
+\begin{align}
+		d&=\tau_{ij}^{e}\dot{\gamma}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}+E_{B}\dot{B}\geq0,\nonumber\\
+		&=\left(p^{e}\delta_{ij}+s_{ij}^{e}\right)\left(\frac{1}{3}\dot{\varepsilon}_{v}^{p}\delta_{ij}+\dot{e}_{ij}^{p}\right)+\left(\frac{1}{3}\mu_{kk}\delta_{ij}+m_{ij}\right)\left(\frac{1}{3}\dot{\kappa}_{kk}^{p}+\dot{z}_{ij}^{p}\right)+E_{B}\dot{B}\geq0,\nonumber\\
+		&=p^{e}\dot{\varepsilon}_{v}^{p}+s_{ij}^{e}\dot{e}_{ij}^{p}+m_{ij}\dot{z}_{ij}^{p}+E_{B}\dot{B}\geq0,\nonumber\\
+		&=\frac{p^{e}}{\phi}\dot{\phi}^{p}+s_{ij}^{e}\dot{e}_{ij}^{p}+m_{ij}\dot{z}_{ij}^{p}+E_{B}\dot{B}\geq0,\nonumber\\
+		&=\frac{p^{e}}{\phi}\dot{\phi}^{p}+q^{e}\dot{\gamma}_{s}^{p}+E_{B}\dot{B}\geq0,\label{eq:dissipation_in_terms_of_invariants}
+\end{align}
+where to pass from the first line to the second line we expanded the stress and couple-stress terms into their trace and deviatoric parts, to pass from the second line to the third we applied our assumption that the trace parts of the couple-stress do no work (nor store any energy), from the third to the fourth we used \eqref{eq:phi_dot_p} and from the fourth to the fifth we used the fact that our weighting factors in the stress and strain invariants are chosen such that the equivalence $q^{e}\dot{\gamma}_{s}^{p}=s_{ij}^{e}\dot{e}_{ij}^{p}+m_{ij}\dot{z}_{ij}^{p}$ holds true. Then, we note that the dissipation given by \eqref{eq:dissipation_in_terms_of_invariants} must be equal to that given by \eqref{eq:dissipation_potential
 \end{document}
