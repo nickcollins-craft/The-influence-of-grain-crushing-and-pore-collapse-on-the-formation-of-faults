@@ -68,11 +68,11 @@ where we will call $\tau_{ij}^{e}$ the elastic stress, $\eta$ is the chemical po
 \begin{equation}
 	\phi=\frac{\rho}{\rho_{s}}.\label{eq:solid_fraction}
 \end{equation}
-We assume that the solid density does not change in our system (that is $\rho_{s}$ is a constant). We may then specify our energy potential function $\hat{u}$ as
+We may then specify our energy potential function $\hat{u}$ as
 \begin{equation}
-	\hat{u}(\rho,\gamma_{ij}^{e},\kappa_{ij}^{e},B)=\left(\frac{\rho}{\rho_{s}}\right)^{n_{\phi}}\hat{\varepsilon}_{v}^{e}\left(\frac{1}{2}(1-\theta_{\gamma}B)C_{ijkl}^{e}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{e}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\label{eq:u_function}
+	\hat{u}(\rho,\gamma_{ij}^{e},\kappa_{ij}^{e},B)=\left(\frac{\rho}{\rho_{s}^{\star}}\right)^{n_{\phi}}\hat{\varepsilon}_{v}^{e}\left(\frac{1}{2}(1-\theta_{\gamma}B)C_{ijkl}^{e}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{e}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\label{eq:u_function_with_rho_star}
 \end{equation}
-where
+where $\rho_{s}^{\star}$ is the unstressed solid density that does not change and
 \begin{equation}
 	\hat{\varepsilon}_{v}^{e}=\begin{cases}
 		1 & \text{if }\varepsilon_{v}^{e}\leq0 \text{ or}\\
@@ -84,29 +84,8 @@ where
 	C_{ijkl}^{e}&=\left(\frac{2\bar{K}}{(n_{\varepsilon}+1)(n_{\varepsilon}+2)}-\frac{\bar{2G}}{3}\right)\delta_{ij}\delta_{kl}+(\bar{G}+\bar{G}_{c})\delta_{ik}\delta_{jl}+(\bar{G}-\bar{G}_{c})\delta_{il}\delta_{jk},\label{eq:nonlinear_strain_stiffness}\\
 	D_{ijkl}^{e}&=\left(\frac{2\bar{L}}{(n_{\varepsilon}+1)(n_{\varepsilon}+2)}-\frac{2\bar{H}}{3}\right)\delta_{ij}\delta_{kl}+(\bar{H}+\bar{H}_{c})\delta_{ik}\delta_{jl}+(\bar{H}-\bar{H}_{c})\delta_{il}\delta_{jk}.\label{eq:nonlinear_curvature_stiffness}
 \end{align}
-$\bar{K}$, $\bar{G}$, $\bar{G}_{c}$, $\bar{L}$, $\bar{H}$ and $\bar{H}_{c}$ are the nonlinear analogues of the corresponding terms in linear Cosserat elasticity. If we set $n_{\varepsilon}=0$ and $n_{\phi}=0$, we recover the linear Cosserat elasticity used in \citet{Collins-Craft2020}, and we can use the same calibration relationships to obtain the values of $\bar{G}_{c}$, $\bar{H}$ and $\bar{H}_{c}$, under the same assumption of $\bar{L}=0$. Our assumption of constant $\rho_{s}$ allowed us to avoid treating the solid density as a separate variable that the internal energy would have to depend on.\\\\
-\textcolor{blue}{
-Now, we had previously that $\dot{\rho}=\rho\dot{\gamma}_{ij}\delta_{ij}$ (or equivalently $\dot{\rho}=\rho\dot{\varepsilon}_{v}$). Substituting in \eqref{eq:solid_fraction} and re-arranging slightly we have
-\begin{equation}
-	\dot{\rho}=\phi\rho_{s}\dot{\varepsilon}_{v}.\label{eq:dot_rho_first_expression}
-\end{equation}
-Re-arranging \eqref{eq:solid_fraction} and applying the time derivative, we also have
-\begin{equation}
-	\dot{\rho}=\dot{\phi}\rho_{s},\label{eq:dot_rho_second_expression}
-\end{equation}
-as we have assumed that $\rho_{s}$ is constant. Setting \eqref{eq:dot_rho_first_expression} and \eqref{eq:dot_rho_second_expression} equal, we obtain
-\begin{align}
-	\dot{\phi}\rho_{s}&=\phi\rho_{s}\dot{\varepsilon}_{v},\nonumber\\
-	\dot{\phi}&=\phi\dot{\varepsilon}_{v},\nonumber\\
-	\dot{\phi}&=\phi(\dot{\varepsilon}_{v}^{e}+\dot{\varepsilon}_{v}^{p}).
-\end{align}
-However, what we had previously was $\dot{\phi}=\phi((1-\chi)\dot{\varepsilon}_{v}^{e}+\dot{\varepsilon}_{v}^{p})$, as per \citet{Alaei2021}. To rescue consistency, do I need to take along $\rho_{s}$ as a proper state variable, or do I make the same claim as in that paper, and say that the energy potential $\hat{u}$ has a term $(\rho/\rho_{s}^{\star})$ at the front, with $\rho_{s}^{\star}$ the unstressed material density?
-}
-Taking instead
-\begin{equation}
-	\hat{u}(\rho,\gamma_{ij}^{e},\kappa_{ij}^{e},B)=\left(\frac{\rho}{\rho_{s}^{\star}}\right)^{n_{\phi}}\hat{\varepsilon}_{v}^{e}\left(\frac{1}{2}(1-\theta_{\gamma}B)C_{ijkl}^{e}\gamma_{ij}^{e}\gamma_{kl}^{e}+\frac{1}{2}(1-\theta_{\kappa}B){d_{\textrm{Max}}}^{2}D_{ijkl}^{e}\kappa_{ij}^{e}\kappa_{kl}^{e}\right),\label{eq:u_function_with_rho_star}
-\end{equation}
-where $\rho_{s}^{\star}$ is the unstressed solid density, we allow $\rho_{s}$ to vary. Then, re-arranging \eqref{eq:solid_fraction} and applying the time derivative, we get
+$\bar{K}$, $\bar{G}$, $\bar{G}_{c}$, $\bar{L}$, $\bar{H}$ and $\bar{H}_{c}$ are the nonlinear analogues of the corresponding terms in linear Cosserat elasticity. If we set $n_{\varepsilon}=0$ and $n_{\phi}=0$, we recover the linear Cosserat elasticity used in \citet{Collins-Craft2020}, and we can use the same calibration relationships to obtain the values of $\bar{G}_{c}$, $\bar{H}$ and $\bar{H}_{c}$, under the same assumption of $\bar{L}=0$.\\\\
+Now we need to obtain a time-evolution law for the density. Re-arranging \eqref{eq:solid_fraction} and applying the time derivative, we get
 \begin{equation}
 	\dot{\rho}=\dot{\phi}\rho_{s}+\phi\dot{\rho}_{s},\label{eq:rho_dot_with_varying_rho_s}
 \end{equation}
@@ -118,7 +97,7 @@ where $\chi$ is our auxiliary relative solid fraction variable. This gives us th
 \begin{equation}
 	\dot{\rho}=\rho_{s}\dot{\phi}+\phi\rho_{s}\chi\dot{\varepsilon}_{v}^{e},\label{eq:total_density_rate}
 \end{equation}
-which can be equated with \eqref{eq:dot_rho_first_expression}:
+which can be equated with the time rate of the density given by rearranging \eqref{eq:mass_balance_in_terms_of_strains} and substituting in \eqref{eq:solid_fraction}:
 \begin{align}
 	\rho_{s}\dot{\phi}+\phi\rho_{s}\chi\dot{\varepsilon}_{v}^{e}&=\phi\rho_{s}\dot{\varepsilon}_{v},\nonumber\\
 	\dot{\phi}&=\phi\dot{\varepsilon}_{v}-\phi\chi\dot{\varepsilon}_{v}^{e},\nonumber\\
@@ -143,7 +122,14 @@ where
 	r_{\phi}&=\zeta\chi\cos(\omega),\label{eq:r_phi}\\
 	r_{s}&=0,\label{eq:r_s}
 \end{align}
-with $\zeta$ a material parameter and $\omega$ given by a function to be specified below. The function \eqref{eq:dissipation_potential} is strictly non-negative and contains the origin (that is its value is zero when each of the rates are equal to zero), and so fulfils the thermodynamic requirements of both never producing negative dissipation, nor producing dissipation when the dissipative variables are not active. We return to the dissipation expression given in \eqref{eq:dissipation_relation} and rearrange it
+with $\zeta$ a material parameter and $\omega$ given by a function to be specified below. The function \eqref{eq:dissipation_potential} is strictly non-negative and contains the origin (that is its value is zero when each of the rates are equal to zero), and so fulfils the thermodynamic requirements of both never producing negative dissipation, nor producing dissipation when the dissipative variables are not active. It is supposed that the dissipative thermodynamic stresses can be obtained from this potential by
+\begin{align}
+	\frac{p^{d}}{\phi}&=\frac{\partial\hat{\Phi}}{\partial\dot{\phi}^{p}}=\frac{\partial\hat{\Phi}}{\partial D_{\phi}}\frac{\partial D_{\phi}}{\partial\dot{\phi}^{p}},\label{eq:p_dissipative}\\
+	q^{d}&=\frac{\partial\hat{\Phi}}{\partial\dot{\gamma}_{s}^{p}}=\frac{\partial\hat{\Phi}}{\partial D_{s}}\frac{\partial D_{s}}{\partial\dot{\gamma}_{s}^{p}},\label{eq:q_dissipative}\\
+	E_{B}^{d}&=\frac{\partial\hat{\Phi}}{\partial\dot{B}}=\frac{\partial\hat{\Phi}}{\partial D_{B}}\frac{\partial D_{B}}{\partial\dot{B}},\label{eq:E_B_dissipative}
+\end{align}
+where the $d$ superscripts indicate that these are the dissipative stresses.\\\\
+We return to the dissipation expression given in \eqref{eq:dissipation_relation} and rearrange it
 \begin{align}
 		d&=\tau_{ij}^{e}\dot{\gamma}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}+E_{B}\dot{B}\geq0,\nonumber\\
 		&=\left(p^{e}\delta_{ij}+s_{ij}^{e}\right)\left(\frac{1}{3}\dot{\varepsilon}_{v}^{p}\delta_{ij}+\dot{e}_{ij}^{p}\right)+\left(\frac{1}{3}\mu_{kk}\delta_{ij}+m_{ij}\right)\left(\frac{1}{3}\dot{\kappa}_{kk}^{p}+\dot{z}_{ij}^{p}\right)+E_{B}\dot{B}\geq0,\nonumber\\
@@ -151,5 +137,23 @@ with $\zeta$ a material parameter and $\omega$ given by a function to be specifi
 		&=\frac{p^{e}}{\phi}\dot{\phi}^{p}+s_{ij}^{e}\dot{e}_{ij}^{p}+m_{ij}\dot{z}_{ij}^{p}+E_{B}\dot{B}\geq0,\nonumber\\
 		&=\frac{p^{e}}{\phi}\dot{\phi}^{p}+q^{e}\dot{\gamma}_{s}^{p}+E_{B}\dot{B}\geq0,\label{eq:dissipation_in_terms_of_invariants}
 \end{align}
-where to pass from the first line to the second line we expanded the stress and couple-stress terms into their trace and deviatoric parts, to pass from the second line to the third we applied our assumption that the trace parts of the couple-stress do no work (nor store any energy), from the third to the fourth we used \eqref{eq:phi_dot_p} and from the fourth to the fifth we used the fact that our weighting factors in the stress and strain invariants are chosen such that the equivalence $q^{e}\dot{\gamma}_{s}^{p}=s_{ij}^{e}\dot{e}_{ij}^{p}+m_{ij}\dot{z}_{ij}^{p}$ holds true. Then, we note that the dissipation given by \eqref{eq:dissipation_in_terms_of_invariants} must be equal to that given by \eqref{eq:dissipation_potential
+where to pass from the first line to the second line we expanded the stress and couple-stress terms into their trace and deviatoric parts, to pass from the second line to the third we applied our assumption that the trace parts of the couple-stress do no work (nor store any energy), from the third to the fourth we used \eqref{eq:phi_dot_p} and from the fourth to the fifth we used the fact that our weighting factors in the stress and strain invariants are chosen such that the equivalence $q^{e}\dot{\gamma}_{s}^{p}=s_{ij}^{e}\dot{e}_{ij}^{p}+m_{ij}\dot{z}_{ij}^{p}$ holds true.\\\\
+Now, returning to \eqref{eq:dissipation_potential}, the pseudo-potential (and each of its components) is a first order homogeneous function in the dissipative rates, and so we have
+\begin{equation}
+	\hat{\Phi}=\frac{\partial\hat{\Phi}}{\partial\dot{B}}\dot{B}+\frac{\partial\hat{\Phi}}{\partial\dot{\phi}^{p}}\dot{\phi}^{p}+\frac{\partial\hat{\Phi}}{\partial\dot{\gamma}_{s}^{p}}\dot{\gamma}_{s}^{p}=\frac{\partial\hat{\Phi}}{\partial D_{B}}\frac{\partial D_{B}}{\partial\dot{B}}\dot{B}+\frac{\partial\hat{\Phi}}{\partial D_{\phi}}\frac{\partial D_{\phi}}{\partial\dot{\phi}^{p}}\dot{\phi}^{p}+\frac{\partial\hat{\Phi}}{\partial D_{s}}\frac{\partial D_{s}}{\partial\dot{\gamma}_{s}^{p}}\dot{\gamma}_{s}^{p}.
+\end{equation}
+Here, we apply Ziegler's orthogonality condition and make the assumption that the dissipative stresses and the elastic stresses are equal (that is that $p^{e}=p^{d}$, $q^{e}=q^{d}$ and $E_{B}=E_{B}^{d}$). We then have
+\begin{align}
+	\frac{p^{e}}{\phi}&=\frac{\partial\hat{\Phi}}{\partial D_{\phi}}\frac{\partial D_{\phi}}{\partial\dot{\phi}^{p}},\label{eq:p_e_from_dissipation}\\
+	q^{e}&=\frac{\partial\hat{\Phi}}{\partial D_{s}}\frac{\partial D_{s}}{\partial\dot{\gamma}_{s}^{p}},\label{eq:q_e_from_dissipation}\\
+	E_{B}&=\frac{\partial\hat{\Phi}}{\partial D_{B}}\frac{\partial D_{B}}{\partial\dot{B}},\label{eq:E_B_from_dissipation}
+\end{align}
+Now, we perform a (degenerate) Legendre transform on \eqref{eq:dissipation_in_terms_of_invariants} with respect to the dissipative rate variables:
+\begin{equation}
+	\lambda y_{\Phi}=\frac{p^{e}}{\phi}\dot{\phi}^{p}+q^{e}\dot{\gamma}_{s}^{p}+E_{B}\dot{B}-\hat{\Phi}=0,\label{eq:degenerate_Legendre_transform}
+\end{equation}
+where the degenerate transformation is only determined up to an arbitrary non-negative constant $\lambda$, which is in fact the plastic multiplier. \eqref{eq:degenerate_Legendre_transform} plainly has two solutions, one in which $\lambda=0$, which denotes elastic behaviour, and one in which $y_{\Phi}=0$ which is the plastic yield surface.\\\\
+\textcolor{blue}{
+I have no idea how to extract the yield surface in a logical manner from this. In the paper with Alessandro it is simply asserted that rearranging the equations 34a,b,c of that paper gives the yield surface, but it is not at all obvious to me why this would be the case. In the older papers (or in Chunshun's thesis, where the logic seems laid out most clearly), I can see how to get there but it's using the fact that in those models $\frac{\partial\hat{\Phi}}{\partial D_{B}}\frac{\partial D_{B}}{\partial\dot{B}}=\frac{D_{B}}{\hat{\Phi}}\frac{\partial D_{B}}{\partial\dot{B}}$ (and similar for the other variables), which is not the case for this model because of the $r_{B}$ terms. So, I'm a bit stuck!
+}
 \end{document}

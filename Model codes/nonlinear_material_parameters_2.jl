@@ -54,7 +54,7 @@ const φ_nought::Float64 = χ_nought*(φmax_nought - φmin_nought) + φmin_nough
 const T_nought::Float64 = (1 - φ_nought)^(-5)  # Initial value of the tortuosity (technically this can have a constant in front of it, but as we only care about the ratio, we can set this to 1)
 γ_t_dot_applied::Float64 = 0.0025  # The applied straining rate along which ever directions are being strained
 load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
-const ρ_s::Float64 = 2.01*(10^(-3))/0.76  # Solid grain density (g/mm^3). Taken from Noël (2022) bulk density divided by their reported solid fraction.
+const ρ_s_star::Float64 = 2.01*(10^(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël (2022) bulk density divided by their reported solid fraction.
 
 # Set the time integration parameters
 tmax::Float64 = 200.0  # Maximum integration time
