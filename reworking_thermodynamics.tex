@@ -119,7 +119,7 @@ where
 	D_{\phi}&=\frac{p^{e}}{\phi(1-B)\sin(\omega)}\sqrt{\frac{E_{c}}{E_{B}}}\dot{\phi}^{p},\label{eq:D_phi}\\
 	D_{s}&=(Mp^{e}+\phi(1-B)c)\dot{\gamma}_{s}^{p},\label{eq:D_s}\\
 	r_{B}&=\zeta\chi\cos(\omega),\label{eq:r_B}\\
-	r_{\phi}&=\zeta\chi\cos(\omega),\label{eq:r_phi}\\
+	r_{\phi}&=\zeta\chi\sin(\omega),\label{eq:r_phi}\\
 	r_{s}&=0,\label{eq:r_s}
 \end{align}
 with $\zeta$ a material parameter and $\omega$ given by a function to be specified below. The function \eqref{eq:dissipation_potential} is strictly non-negative and contains the origin (that is its value is zero when each of the rates are equal to zero), and so fulfils the thermodynamic requirements of both never producing negative dissipation, nor producing dissipation when the dissipative variables are not active. It is supposed that the dissipative thermodynamic stresses can be obtained from this potential by
@@ -156,4 +156,58 @@ where the degenerate transformation is only determined up to an arbitrary non-ne
 \textcolor{blue}{
 I have no idea how to extract the yield surface in a logical manner from this. In the paper with Alessandro it is simply asserted that rearranging the equations 34a,b,c of that paper gives the yield surface, but it is not at all obvious to me why this would be the case. In the older papers (or in Chunshun's thesis, where the logic seems laid out most clearly), I can see how to get there but it's using the fact that in those models $\frac{\partial\hat{\Phi}}{\partial D_{B}}\frac{\partial D_{B}}{\partial\dot{B}}=\frac{D_{B}}{\hat{\Phi}}\frac{\partial D_{B}}{\partial\dot{B}}$ (and similar for the other variables), which is not the case for this model because of the $r_{B}$ terms. So, I'm a bit stuck!
 }
+Okay just taking the yield surface in Alessandro as read for the time being, we have
+\begin{equation}
+	y_{\Phi}=\left(\frac{E_{B}}{\partial E_{B}/\dot{B}}-r_{B}\right)^{2}+\left(\frac{p^{e}}{\phi\partial D_{\phi}/\partial\dot{\phi}^{p}}-r_{\phi}\right)^{2}+\left(\frac{q^{e}}{\partial D_{s}/\partial\dot{\gamma}_{s}^{p}}-r_{s}\right)^{2}-1\leq0,\label{eq:yield_surface_in_generalised_stress_space}
+\end{equation}
+which if we substitute in the specific expressions we obtain
+\begin{align}
+	y&=\left(\frac{E_{B}}{\frac{\sqrt{E_{B}E_{c}}}{(1-B)\cos(\omega)}}-\zeta\chi\cos(\omega)\right)^{2}+\left(\frac{p^{e}}{\phi\frac{p^{e}}{\phi(1-B)\sin(\omega)}\sqrt{\frac{E_{c}}{E_{B}}}}-\zeta\chi\sin(\omega)\right)^{2}+\left(\frac{q^{e}}{Mp^{e}+\phi(1-B)c}\right)^{2}-1\leq0,\nonumber\\
+	 &=\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)\cos(\omega)-\zeta\chi\cos(\omega)\right)^{2}+\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)\sin(\omega)-\zeta\chi\sin(\omega)\right)^{2}+\left(\frac{q^{e}}{Mp^{e}+\phi(1-B)c}\right)^{2}-1\leq0,\nonumber\\
+	 &=\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)^{2}\cos^{2}(\omega)+\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)^{2}\sin^{2}(\omega)+\left(\frac{q^{e}}{Mp^{e}+\phi(1-B)c}\right)^{2}-1\leq0,\nonumber\\
+	 &=\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)^{2}+\left(\frac{q^{e}}{Mp^{e}+\phi(1-B)c}\right)^{2}-1\leq0.\label{eq:y_mix}
+\end{align}
+We obtain the flow rules from \eqref{eq:yield_surface_in_generalised_stress_space}:
+\begin{align}
+	\dot{B}&=\lambda\frac{\partial y_{\Phi}}{\partial E_{B}}=\lambda\cdot2\frac{1}{\partial D_{B}/\dot{B}}\left\langle\frac{E_{B}}{\partial D_{B}/\partial\dot{B}}-r_{B}\right\rangle=\lambda\cdot2\frac{1}{\frac{\sqrt{E_{B}E_{c}}}{(1-B)\cos(\omega))}}\left\langle\frac{E_{B}}{\frac{\sqrt{E_{B}E_{c}}}{(1-B)\cos(\omega)}}-\zeta\chi\cos(\omega)\right\rangle,\nonumber\\
+	&=\lambda\left\langle\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right\rangle\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\cos^{2}(\omega),\label{eq:B_dot}\\
+	\dot{\phi}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial(p^{e}/\phi)}=\lambda\cdot2\frac{1}{\partial D_{\phi}/\dot{\phi}^{p}}\left(\frac{p^{e}}{\phi\partial D_{\phi}/\partial\dot{\phi}^{p}}-r_{\phi}\right)=\lambda\cdot2\frac{1}{\frac{p^{e}}{\phi(1-B)\sin(\omega))}\sqrt{\frac{E_{c}}{E_{B}}}}\left(\frac{p^{e}}{\phi\frac{p^{e}}{\phi(1-B)\sin(\omega))}\sqrt{\frac{E_{c}}{E_{B}}}}-\zeta\chi\sin(\omega)\right),\nonumber\\
+	&=\lambda\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2\phi(1-B)}{p^{e}}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega),\label{eq:phi_p_dot},\\
+	\dot{e}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial q^{e}}\frac{\partial q^{e}}{\partial s_{ij}^{e}}=\lambda\cdot2\frac{1}{\partial D_{s}/\partial\dot{\gamma}_{s}^{p}}\left(\frac{q^{e}}{\partial D_{s}/\partial\dot{\gamma}_{s}^{p}}-r_{s}\right)\frac{1}{q^{e}}\left(h_{1}^{\star}s_{ij}^{e}+h_{2}^{\star}s_{ji}^{e}\right),\nonumber\\
+	&=\lambda\cdot2\frac{1}{Mp^{e}+\phi(1-B)c}\frac{q^{e}}{Mp^{e}+\phi(1-B)c}\frac{1}{q^{e}}\left(h_{1}^{\star}s_{ij}^{e}+h_{2}^{\star}s_{ji}^{e}\right),\nonumber\\
+	&=\lambda\frac{2}{(Mp^{e}+\phi(1-B)c)^{2}}\left(h_{1}^{\star}s_{ij}^{e}+h_{2}^{\star}s_{ji}^{e}\right),\label{eq:e_ij_p_dot}\\
+	\dot{\kappa}_{ij}^{p}&=\lambda\frac{\partial y_{\Phi}}{\partial q^{e}}\frac{\partial q^{e}}{\partial m_{ij}}=\lambda\cdot2\frac{1}{\partial D_{s}/\partial\dot{\gamma}_{s}^{p}}\left(\frac{q^{e}}{\partial D_{s}/\partial\dot{\gamma}_{s}^{p}}-r_{s}\right)\frac{1}{q^{e}\ell^{2}}\left(h_{3}^{\star}m_{ij}+h_{4}^{\star}m_{ji}\right),\nonumber\\
+	&=\lambda\cdot2\frac{1}{Mp^{e}+\phi(1-B)c}\frac{q^{e}}{Mp^{e}+\phi(1-B)c}\frac{1}{q^{e}\ell^{2}}\left(h_{3}^{\star}m_{ij}+h_{4}^{\star}m_{ji}\right),\nonumber\\
+	&=\lambda\frac{2}{[\ell(Mp^{e}+\phi(1-B)c)]^{2}}\left(h_{3}^{\star}m_{ij}+h_{4}^{\star}m_{ji}\right),\label{eq:kappa_p_dot}
+\end{align}
+where we note the presence of a recurring function that we will call $F$:
+\begin{equation}
+	F=\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi.\label{eq:F}
+\end{equation}
+Then, the expression for $\omega$ is given by
+\begin{equation}
+	\omega=\frac{\pi}{2}-\chi\mathcal{H}(F),
+\end{equation}
+where $\mathcal{H}$ is the Heaviside step function, defined such that $\mathcal{H}(0)=1$.
+\section*{Return-mapping}
+\subsection*{Trial state}
+Under strain-control, strains and curvatures are straightforward. We have the density rate given by $\dot{\rho}=\rho\dot{\varepsilon}_{v}$, discretise this and we have
+\begin{align}
+	(\Delta t)^{k+1}\dot{\rho}^{k+1}=\rho^{k+1}(\Delta t)^{k+1}\dot{\varepsilon}_{v}^{k+1},\nonumber\\
+	\rho^{k+1}=\rho^{k}+(\Delta t)^{k+1}\dot{\rho}^{k+1},\nonumber\\
+	\rho^{k+1}=\rho^{k}+\rho^{k+1}(\Delta t)^{k+1}\dot{\varepsilon}_{v}^{k+1},\nonumber\\
+	(1-(\Delta t)^{k+1}\dot{\varepsilon}_{v}^{k+1})\rho^{k+1}=\rho^{k},\nonumber\\
+	\rho^{k+1}=\frac{\rho^{k}}{1-\Delta\varepsilon_{v}^{k+1}}.
+\end{align}
+This expression would seem to be valid without regard to elasticity or plasticity, so we can one-and-done this at the start of a step.\\\\
+We have again $\dot{\phi}=\phi(1-\chi)\dot{\varepsilon}_{v}$ during the trial state, which if we discretise is $\dot{\phi}^{k+1}=\phi^{k+1}(1-\chi^{k+1})\dot{\varepsilon}_{v}^{k+1}$ and
+\begin{align}
+	(\Delta t)^{k+1}\dot{\phi}^{k+1}=\phi^{k+1}(1-\chi^{k+1})(\Delta t)^{k+1}\dot{\varepsilon}_{v}^{k+1},\nonumber\\
+	\phi^{k+1}=\phi^{k}+(\Delta t)^{k+1}\dot{\phi}^{k+1},\nonumber\\
+	\phi^{k+1}=\phi^{k}+\phi^{k+1}(1-\chi^{k+1})(\Delta t)^{k+1}\dot{\varepsilon}_{v}^{k+1},\nonumber\\
+	\phi^{k+1}=\phi^{k}+\phi^{k+1}\left(1-\frac{\phi^{k+1}-\phi_{min}^{k}}{\phi_{max}^{k}-\phi_{min}^{k}}\right)\Delta\varepsilon_{v}^{k+1},\nonumber\\
+	\phi^{k+1}=\phi^{k}+\Delta\varepsilon_{v}^{k+1}\phi^{k+1}-\frac{\Delta\varepsilon_{v}^{k+1}{\phi^{k+1}}^{2}}{\phi_{max}^{k}-\phi_{min}^{k}}+\frac{\Delta\varepsilon_{v}^{k+1}\phi_{min}^{k}\phi^{k+1}}{\phi_{max}^{k}-\phi_{min}^{k}},\nonumber\\
+	-\frac{\Delta\varepsilon_{v}^{k+1}}{\phi_{max}^{k}-\phi_{min}^{k}}{\phi^{k+1}}^{2}+\left(\Delta\varepsilon_{v}^{k+1}\left(1+\frac{\phi_{min}^{k}\phi^{k+1}}{\phi_{max}^{k}-\phi_{min}^{k}}\right)-1\right)+\phi^{k}=0,\nonumber\\
+	\implies\phi^{k+1}=\text{positive solution of quadratic equation}
+\end{align}
 \end{document}

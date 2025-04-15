@@ -261,76 +261,85 @@ function ω!(kinetic_variables, state_variables)
     kinetic_variables[58] = (π/2)*(1 - kinetic_variables[55]*Heaviside(kinetic_variables[56]))
 end
 
-"""UP TO HERE"""
+
+# Breakage flow rule
 function dyΦdEB!(kinetic_variables, state_variables)
-    kinetic_variables[48] = Mac(kinetic_variables[45])*(2*(1 - state_variables[100])/NaNMath.sqrt(kinetic_variables[5]*Ec))*(cos(kinetic_variables[47])^2)
+    kinetic_variables[59] = Mac(kinetic_variables[56])*(2*(1 - state_variables[21])/NaNMath.sqrt(kinetic_variables[21]*Ec))*(cos(kinetic_variables[58])^2)
 end
 
 
-function dyΦdτ!(kinetic_variables, dΨ_val, state_variables)
-    kinetic_variables[49:57] = (kinetic_variables[45] - NaNMath.sqrt(kinetic_variables[5]/Ec)*(1 - state_variables[100])*(state_variables[200]/kinetic_variables[24])*dΨ_val[2])*(2*(1 - state_variables[100])/(3*kinetic_variables[24]))*NaNMath.sqrt(kinetic_variables[5]/Ec)*(sin(kinetic_variables[47])^2)*vectorised_I() + (2/((M*kinetic_variables[24] + state_variables[200]*(1 - state_variables[100])*c)^2))*(h1*kinetic_variables[25:33] + h2*kinetic_variables[25:33][transpose_9x1])
+# Plastic solid fraction flow rule
+function dyΦdpφ!(kinetic_variables, state_variables)
+    kinetic_variables[60] = kinetic_variables[56]*(2*state_variables[20]*(1 - state_variables[21])/kinetic_variables[31])*NaNMath.sqrt(kinetic_variables[21]/Ec)*(sin(kinetic_variables[58])^2)
+end
+
+
+function dyΦds!(kinetic_variables, state_variables)
+    kinetic_variables[61:69] = (2/((M*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c)^2))*(h1*kinetic_variables[32:40] + h2*kinetic_variables[32:40][transpose_9x1])
 end
 
 
 function dyΦdμ!(kinetic_variables, state_variables)
-    kinetic_variables[58:66] = (2/((kinetic_variables[1]*(M*kinetic_variables[24] + state_variables[200]*(1 - state_variables[100])*c))^2))*(h3*kinetic_variables[35:43] + h4*kinetic_variables[35:43][transpose_9x1])
-end
-
-
-function volumetric_part_of_plastic_flow!(kinetic_variables)
-    kinetic_variables[67] = kinetic_variables[49] + kinetic_variables[53] + kinetic_variables[57]
+    kinetic_variables[70:78] = (2/((kinetic_variables[51]*(M*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c))^2))*(h3*kinetic_variables[42:50] + h4*kinetic_variables[42:50][transpose_9x1])
 end
 
 
 # Write the kinetic variable update function
 function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
-    # We start by updating the internal length scale, the minimum and maximum solid fractions, and the relative solid fraction
+    # Entries 1:9 are the elastic stress, 10:18 the couple stress
+    τ_e!(kinetic_variables, dΨ_val)
+    μ!(kinetic_variables, dΨ_val)
+    # Chemical potential is entry 19
+    η!(kinetic_variables, dΨ_val)
+    # The thermodynamic pressure is entry 20
+    p_t!(kinetic_variables, state_variables)
+    # The breakage energy is entry 21
+    EB!(kinetic_variables, dΨ_val)
+    # The total stress is entries 22:30
+    τ!(kinetic_variables)
+    # Elastic mean stress is entry 31, and the elastic deviatoric stress is entries 32:40
+    p!(kinetic_variables)
+    s!(kinetic_variables)
+    # Similarly, the mean couple-stress is entry 41, and the deviatoric couple-stress is entries 42:50
+    μ_p!(kinetic_variables)
+    m!(kinetic_variables)
+    # The internal length scale is entry 51
     l_e!(kinetic_variables, state_variables)
+    # The second deviatoric stress invariant is entry 52
+    q!(kinetic_variables)
+    # The minimum and maximum solid fractions and the relative solid fraction are entries 53, 54 and 55, respectively
     φmin!(kinetic_variables, state_variables)
     φMax!(kinetic_variables, state_variables)
     χ!(kinetic_variables, state_variables)
-    # Entry 5 is the breakage energy, entries 6:15 are the stress components and entries 16:23 are the couple stress components
-    EB!(kinetic_variables, dΨ_val)
-    τ!(kinetic_variables, dΨ_val, state_variables)
-    μ!(kinetic_variables, dΨ_val)
-    # Then, the mean stress is entry 24, and the deviatoric stress is entries 25:33
-    p!(kinetic_variables)
-    s!(kinetic_variables)
-    # Similarly, the mean couple-stress is entry 34, and the deviatoric couple-stress is entries 35:43
-    μ_p!(kinetic_variables)
-    m!(kinetic_variables)
-    # The second deviatoric stress invariant is entry 44
-    q!(kinetic_variables)
-    # Then, F, y and ω are entries 45, 46 and 47, respectively
+    # Then, F, y and ω are entries 56, 57 and 58, respectively
     F!(kinetic_variables, state_variables)
-    y!(kinetic_variables, dΨ_val, state_variables)
+    y!(kinetic_variables, state_variables)
     ω!(kinetic_variables, state_variables)
-    # Finally, the plastic flow rules are updated, with B_dot in entry 48, γ_p_dot in entries 49:57 and κ_p_dot in entries 58:66. The volumetric part of γ_p_dot is in entry 67
+    # Finally, the plastic flow rules are updated, with B_dot in entry 59, φ_p_dot in entry 60, e_p_dot in entries 61:69 and κ_p_dot in entries 70:78.
     dyΦdEB!(kinetic_variables, state_variables)
     dyΦdτ!(kinetic_variables, dΨ_val, state_variables)
     dyΦdμ!(kinetic_variables, state_variables)
-    volumetric_part_of_plastic_flow!(kinetic_variables)
 end
 
 
 # Write the function that calculates the tortuosity as a function of the solid fraction
 function tortuosity(state_variables)
     # In principal this should have a coefficient in front of it, but this will be absorbed when we calculate the relative permeability
-    tortuosity_val = (1 - state_variables[200])^(-5)
+    tortuosity_val = (1 - state_variables[20])^(-5)
     return tortuosity_val
 end
 
 
 # Get the harmonic mean of the current grain size distribution
 function d_H(state_variables)
-    d_H_val = ((1 - state_variables[100])*(1/dmax) + state_variables[100]*(1/d_Hu))^(-1)
+    d_H_val = ((1 - state_variables[21])*(1/dmax) + state_variables[21]*(1/d_Hu))^(-1)
     return d_H_val
 end
 
 
 # Now get the permeability ratio as a function of the tortuosity and the harmonic mean grain size
 function permeability_ratio(state_variables)
-    permeability_ratio_val = ((((1 - state_variables[200])^3)*(T_nought^2))/(((1 - φ_nought)^3)*(tortuosity(state_variables)^2)))*(d_H(state_variables)/dmax)^2
+    permeability_ratio_val = ((((1 - state_variables[20])^3)*(T_nought^2))/(((1 - φ_nought)^3)*(tortuosity(state_variables)^2)))*(d_H(state_variables)/dmax)^2
     return permeability_ratio_val
 end
 
@@ -343,26 +352,26 @@ end
 # Write a function that makes the elastic prediction when all elements are under strain control
 function elastic_prediction_strain_control!(trial_state_variables, kinetic_variables, current_state_variables, ε_t_dot)
     # Set the initial state to the current state and set λ = 0
-    trial_state_variables[1:20] = current_state_variables[1:20]
-    trial_state_variables[21] = 0.0
-    # Increment the strains and curvatures by the strain rates
-    trial_state_variables[3:20] = current_state_variables[3:20] + h_step*ε_t_dot
+    trial_state_variables[1:21] = current_state_variables[1:21]
+    trial_state_variables[22] = 0.0
+    # Increment the strains and curvatures by the genarlised strain rates
+    trial_state_variables[1:18] = current_state_variables[1:18] + h_step*ε_t_dot
     # If the increment of volumetric strain is zero, then the solid fraction is constant (we use a small numeric value for consistency with libplast code)
     if abs(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]) <= 1e-12
-        trial_state_variables[200] = current_state_variables[200]
+        trial_state_variables[20] = current_state_variables[20]
     else
         # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
         quad_a = h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9])
         quad_b = (1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))*kinetic_variables[3] - kinetic_variables[2]
-        quad_c = -1*(kinetic_variables[3] - kinetic_variables[2])*current_state_variables[200]
-        trial_state_variables[200] = (-1*quad_b + NaNMath.sqrt(quad_b^2 - 4*quad_a*quad_c))/(2*quad_a)
+        quad_c = -1*(kinetic_variables[3] - kinetic_variables[2])*current_state_variables[20]
+        trial_state_variables[20] = (-1*quad_b + NaNMath.sqrt(quad_b^2 - 4*quad_a*quad_c))/(2*quad_a)
          # Protect against nonsensical values
-         if trial_state_variables[200] < kinetic_variables[2]
-            trial_state_variables[200] = kinetic_variables[2]
-        elseif trial_state_variables[200] > kinetic_variables[3]
-            trial_state_variables[200] = kinetic_variables[3]
-        elseif isnan(trial_state_variables[200])
-            trial_state_variables[200] = current_state_variables[200]
+         if trial_state_variables[20] < kinetic_variables[2]
+            trial_state_variables[20] = kinetic_variables[2]
+        elseif trial_state_variables[20] > kinetic_variables[3]
+            trial_state_variables[20] = kinetic_variables[3]
+        elseif isnan(trial_state_variables[20])
+            trial_state_variables[20] = current_state_variables[20]
         end
     end
 end
@@ -477,7 +486,7 @@ end
 function elastic_prediction_stress_control!(trial_state_variables, (dΨ_val, kinetic_variables, current_state_variables, ε_t_dot, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector))
     # Initialise the trial state variables and make an initial guess of the unknown new elastic strains and curvatures
     trial_state_variables[1:2] = current_state_variables[1:2]
-    trial_state_variables[3:20] = current_state_variables[3:20] + h_step*ε_t_dot
+    trial_state_variables[1:18] = current_state_variables[1:18] + h_step*ε_t_dot
     trial_state_variables[21] = 0.0
     # Get the increment of volumetric strain
     Δε_v = h_step*(trial_state_variables[1] + trial_state_variables[5] + trial_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9])
@@ -643,7 +652,7 @@ function consistent_elastoplastic_tangent_operator(trial_state_variables::Vector
 
     # Calculate the Jacobian including the implicit return map
     full_derivative_set = ForwardDiff.jacobian(σ_update, trial_state_variables)
-    dσdε_trial = full_derivative_set[:, 3:20]
+    dσdε_trial = full_derivative_set[:, 1:18]
     return dσdε_trial
 end
 
