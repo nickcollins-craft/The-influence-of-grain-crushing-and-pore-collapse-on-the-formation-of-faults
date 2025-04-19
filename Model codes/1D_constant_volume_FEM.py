@@ -28,7 +28,7 @@ class Cosserat1DFEformulation(FEformulation):
         # Number of stress/deformation components
         self.p_nstr = 4
         # Number of Gauss points
-        self.ns = 1
+        self.ns = 2
         # Set the scaling factor for the deformation vector
         self.scale = 1
     
@@ -49,8 +49,8 @@ class Cosserat1DFEformulation(FEformulation):
         """
         Set desired element
         """
-        element1 = VectorElement("Lagrange", cell, degree=1, dim=2)
-        element2 = FiniteElement("Lagrange", cell, degree=1)
+        element1 = VectorElement("Lagrange", cell, degree=2, dim=2, quad_scheme="default")
+        element2 = FiniteElement("Lagrange", cell, degree=1, quad_scheme="default")
         element = MixedElement([element1, element2])
         return element
 
@@ -77,7 +77,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         Set mesh and subdomains
         """
         self.w = 30.0
-        self.nw = int(60)
+        self.nw = int(30)#int(60)
         mesh = IntervalMesh(self.nw, -self.w/2., self.w/2.)
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
         fd = MeshFunction("size_t", mesh, mesh.topology().dim() - 1)
@@ -279,7 +279,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "/libre/nicholas-anton.collins-craft/"
+save_data_path = "./reference_data/"#"/libre/nicholas-anton.collins-craft/"
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 my_FEproblem = Cosserat1DFEproblem(my_FEformulation)
