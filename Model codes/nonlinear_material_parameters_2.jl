@@ -6,7 +6,8 @@ using Printf
 # Set the the grain size distribution parameters
 const dmin::Float64 = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
 const α::Float64 = 2.6  # Power law term (between 2 and 3) for the ultimate grain size distribution. Value chosen in line with Sammis et al. (1986, 1987) and Sammis & Biegel (1989)
-const dmax::Float64 = 0.5  # Maximum grain size. From Klein et al. (2001) the maximum grain size is 0.5mm
+const dmax::Float64 = 0.5  # Maximum grain size (mm). From Klein et al. (2001) the maximum grain size is 0.5mm
+const dmax_star::Float64 = 1.0  # Reference maximum grain size (mm) for E_c dependent on grain size, following Zhang et al. (2016)
 
 # Set the quantities we require to calculate the minimum and maximum solid fractions
 const α_upper::Float64 = 0.2  # Leading term for the upper bound of the solid fraction. My estimate based on Klein et al. (2001) reported porosity values
@@ -27,8 +28,11 @@ const L_bar::Float64 = 0.000001  # Cosserat torsional stiffness (zero, but given
 const Gc_bar::Float64 = G_bar/2  # First Cosserat shear stiffness (MPa). Chosen purely to keep the same ratio of G_bar/Gc_bar as G/Gc in Sulem et al. (2011)
 const H_bar::Float64 = G_bar/h3  # Second Cosserat shear stiffness (MPa). Chosen to avoid generating out-of-plane moments, following Rattez (2018)
 const Hc_bar::Float64 = G_bar/h3  # Third Cosserat shear stiffness (MPa). Also chosen to avoid generating out-of-plane moments, following Rattez (2018)
-const Ec::Float64 = 4.74  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
-const M::Float64 = 1.11  # Critical state line slope in the p-q plane. This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
+"""THESE NEXT ONES REQUIRE GREATER THOUGHT, JUST PUTTING PLACE HOLDER VALUES IN FOR NOW WHILE I MAKE SURE THE CODE RUNS"""
+const w::Float64 = 4.2  # Weibull modulus of mineral for the critical breakage energy. Following Zhang et al. (2016) reported values of Nakata et al. (1999)
+const Ec_star::Float64 = 0.5  # Reference critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
+const Ec::Float64 = Ec_star*(dmax_star/dmax)^(9/(2*w))  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
+const varφ::Float64 = π/6  # Angle of internal friction (radians). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
 const c::Float64 = 56.8  # Cohesion (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
 
 
