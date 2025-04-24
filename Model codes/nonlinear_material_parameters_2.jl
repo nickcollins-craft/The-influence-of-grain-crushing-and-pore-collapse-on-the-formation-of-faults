@@ -30,7 +30,7 @@ const H_bar::Float64 = G_bar/h3  # Second Cosserat shear stiffness (MPa). Chosen
 const Hc_bar::Float64 = G_bar/h3  # Third Cosserat shear stiffness (MPa). Also chosen to avoid generating out-of-plane moments, following Rattez (2018)
 """THESE NEXT ONES REQUIRE GREATER THOUGHT, JUST PUTTING PLACE HOLDER VALUES IN FOR NOW WHILE I MAKE SURE THE CODE RUNS"""
 const w::Float64 = 4.2  # Weibull modulus of mineral for the critical breakage energy. Following Zhang et al. (2016) reported values of Nakata et al. (1999)
-const Ec_star::Float64 = 0.5  # Reference critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
+const Ec_star::Float64 = 4.0  # Reference critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
 const Ec::Float64 = Ec_star*(dmax_star/dmax)^(9/(2*w))  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
 const varφ::Float64 = π/6  # Angle of internal friction (radians). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
 const c::Float64 = 56.8  # Cohesion (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
@@ -42,7 +42,7 @@ const ζ::Float64 = 0.5  # Dilaton parameter. This is free to fit or vary for us
 # Set the initial values that we care about
 p_target::Float64 = 200.0  # Initial confining pressure (left us a generic Float64 rather than const because we change it often)
 const B_nought::Float64 = 0.0  # Initial breakage value
-const χ_nought::Float64 = 0.5  # Initial relative solid fraction value
+const χ_nought::Float64 = 1.0  # Initial relative solid fraction value
 
 # ----------------- Set the material parameters that are derived ----------------- #
 
@@ -57,7 +57,7 @@ const φmax_nought::Float64 = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index
 const φ_nought::Float64 = χ_nought*(φmax_nought - φmin_nought) + φmin_nought  # Initial solid fraction value
 const T_nought::Float64 = (1 - φ_nought)^(-5)  # Initial value of the tortuosity (technically this can have a constant in front of it, but as we only care about the ratio, we can set this to 1)
 γ_t_dot_applied::Float64 = 0.0025  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+load_type::String = "constant_confining_stress_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 const ρ_s_star::Float64 = 2.01*(10^(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël (2022) bulk density divided by their reported solid fraction.
 
 # Set the time integration parameters

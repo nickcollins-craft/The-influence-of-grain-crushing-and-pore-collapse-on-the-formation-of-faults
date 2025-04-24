@@ -176,13 +176,15 @@ It remains for us to show that \eqref{eq:dissipation_in_terms_of_invariants} is 
 \end{align}
 We have that the parameters $E_{c},\zeta,M,c$ are all positive, the variables $\phi,B,E_{B}$ likewise and $0\leq\omega\leq\pi/2$. In combination with the Macaulay brackets this guarantees that the third term is non-negative. Similarly, we have only positive $p$ and $q$ which also ensures that the second term is positive. In the case of $F\geq0$, the first term is also straightforwardly non-negative. For $F<0$, the analysis is slightly more complicated. We return to \eqref{eq:y_mix} and rearrange it in terms of ${q^{e}}^{2}$ to obtain ${q^{e}}^{2}=(1-F^{2})(Mp^{e}+\phi(1-B)c)^{2}$. Substituting this back in to \eqref{eq:dissipation_equation}, cancelling out the common factors and suppressing the third term as we have assumed $F<0$, we have
 \begin{equation}
-	(1-B)\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)F+1-F^{2}\geq0,\label{eq:rearranged_dissipation_equation}
+	(1-B)\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)F+1-F^{2}\geq0.\label{eq:rearranged_dissipation_equation}
 \end{equation}
-or equivalently $F^{2}+bF-1\leq0$ where we have grouped $-(1-B)\sqrt{E_{B}/E_{c}}\sin^{2}(\omega)$ into one term $b$ which is constrained to be between 0 and -1. The quadratic equation has two roots:
-\begin{equation}
-	F=-\frac{b}{2}-\frac{\sqrt{b^{2}+4}}{2}\text{ and }F=-\frac{b}{2}+\frac{\sqrt{b^{2}+4}}{2}.\label{eq:quadratic_roots}
-\end{equation}
-We see that the first root must be at most -1 while the second root must be positive. The quadratic function is convex and so remains negative between the two roots (indeed between the lower root which is at most -1 and the limiting value of $F=0$ related to our assumption of negativity), thus respecting the inequality $F^{2}+bF-1\leq0$. This guarantees thermodynamic admissibility for $-1\leq F\leq0$, and thus we have demonstrated that the dissipation relationship \eqref{eq:dissipation_equation} is respected for all admissible values.
+As we have assumed $F<0$ we also have $\omega=\pi/2$ and hence $\sin^{2}(\omega)=1$, so we can remove it from the equation. We recall also that the value of $\sqrt{E_{B}/E_{c}}(1-B)$ is conditioned by our choice of $F$, namely $\sqrt{E_{B}/E_{c}}(1-B)=F+\zeta\chi$. Substituting this relationship back in to \eqref{eq:rearranged_dissipation_equation} we have
+\begin{align}
+	(F+\zeta\chi)F+1-F^{2}&\geq0,\nonumber\\
+	F^{2}+\zeta\chi F+1-F^{2}&\geq0,\nonumber\\
+	1+\zeta\chi F&\geq0,\label{eq:final_dissipation_inequality}
+\end{align}
+We see that this inequality is respected for all admissible values ($\zeta\in[0,1],\chi\in[0,1],F\in[-1,0]$) coherent with our assumption of $F<0$. This guarantees thermodynamic admissibility for $-1\leq F\leq0$, and thus we have demonstrated that the dissipation relationship \eqref{eq:dissipation_equation} is respected for \textit{all} admissible values of the variables.
 \section*{Return-mapping}
 \subsection*{Trial state}
 Under strain-control, strains and curvatures are straightforward. We have the density rate given by $\dot{\rho}=\rho\dot{\varepsilon}_{v}$, discretise this and we have

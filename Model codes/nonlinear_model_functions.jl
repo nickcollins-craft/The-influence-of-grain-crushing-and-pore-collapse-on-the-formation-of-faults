@@ -263,9 +263,14 @@ end
 
 # Lode angle function
 function β_Lode!(kinetic_variables)
-    # We need to protect against the case where q is zero, in which case we set the Lode angle to zero
-    if kinetic_variables[52] == 0.0
+    # We need to protect against the case where q is (very close to) zero, in which case we set the Lode angle to zero
+    if kinetic_variables[52] <= 1E-10
         kinetic_variables[58] = 0.0
+    # We also protect against the ratio being <-1 or >1
+    elseif (-27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3)) < -1
+        kinetic_variables[58] = (1/3)*asin(-1)
+    elseif ((-27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3))) > 1
+        kinetic_variables[58] = (1/3)*asin(1)
     else
         # We can then calculate the Lode angle
         kinetic_variables[58] = (1/3)*asin((-27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3)))
@@ -287,7 +292,7 @@ end
 
 # Yield surface
 function y!(kinetic_variables, state_variables)
-    kinetic_variables[61] = kinetic_variables[56]^2 + (kinetic_variables[52]/(M*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c))^2 - 1
+    kinetic_variables[61] = kinetic_variables[56]^2 + (kinetic_variables[52]/(kinetic_variables[60]*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c))^2 - 1
 end
 
 
@@ -299,13 +304,13 @@ end
 
 # Deviatoric plastic strain rate flow rule
 function dyΦds!(kinetic_variables, state_variables)
-    kinetic_variables[63:71] = (2/((M*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c)^2))*(h1*kinetic_variables[32:40] + h2*kinetic_variables[32:40][transpose_9x1])
+    kinetic_variables[63:71] = (2/((kinetic_variables[60]*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c)^2))*(h1*kinetic_variables[32:40] + h2*kinetic_variables[32:40][transpose_9x1])
 end
 
 
 # Plastic curvature rate flow rule
 function dyΦdμ!(kinetic_variables, state_variables)
-    kinetic_variables[72:80] = (2/((kinetic_variables[51]*(M*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c))^2))*(h3*kinetic_variables[42:50] + h4*kinetic_variables[42:50][transpose_9x1])
+    kinetic_variables[72:80] = (2/((kinetic_variables[51]*(kinetic_variables[60]*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c))^2))*(h3*kinetic_variables[42:50] + h4*kinetic_variables[42:50][transpose_9x1])
 end
 
 
@@ -416,14 +421,14 @@ function elastic_prediction_strain_control!(trial_state_variables, kinetic_varia
     else
         # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
         quad_a = h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9])
-        quad_b = (1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))*kinetic_variables[3] - kinetic_variables[2]
-        quad_c = -1*(kinetic_variables[3] - kinetic_variables[2])*current_state_variables[20]
+        quad_b = (1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))*kinetic_variables[54] - kinetic_variables[53]
+        quad_c = -1*(kinetic_variables[54] - kinetic_variables[53])*current_state_variables[20]
         trial_state_variables[20] = (-1*quad_b + NaNMath.sqrt(quad_b^2 - 4*quad_a*quad_c))/(2*quad_a)
          # Protect against nonsensical values
-         if trial_state_variables[20] < kinetic_variables[2]
-            trial_state_variables[20] = kinetic_variables[2]
-        elseif trial_state_variables[20] > kinetic_variables[3]
-            trial_state_variables[20] = kinetic_variables[3]
+         if trial_state_variables[20] < kinetic_variables[53]
+            trial_state_variables[20] = kinetic_variables[53]
+        elseif trial_state_variables[20] > kinetic_variables[54]
+            trial_state_variables[20] = kinetic_variables[54]
         elseif isnan(trial_state_variables[20])
             trial_state_variables[20] = current_state_variables[20]
         end
@@ -442,8 +447,6 @@ function inplace_implicit_return_map_residual_strain_control!(residual, new_stat
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
     new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
-    # Get the deviatoric part of the elastic strains
-    #println("new_state_variables = ", new_state_variables)
     # Calculate the residual of the fully implicit problem using the trial state, first starting with the elastic strains
     residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[83:91]  
     # Then, the elastic curvatures
@@ -456,18 +459,16 @@ function inplace_implicit_return_map_residual_strain_control!(residual, new_stat
     residual[21] = new_state_variables[21] - trial_state_variables[21] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[82]
     # Residual 22 is the yield surface
     residual[22] = kinetic_variables_from_preallocation[61]
-    #println("residual = ", residual)
-    #readline()
     return nothing
 end
 
 
 # Write a function that returns the solution from the fully implicit problem when all elements are under strain control
-function implicit_return_map_strain_control(new_state_variables, dΨ_val, kinetic_variables, trial_state)
+function implicit_return_map_strain_control(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables)
     # Set the initial state to the trial state, but with λ = 1
-    new_state_variables[1:21] = trial_state[1:21]
+    new_state_variables[1:21] = trial_state_variables[1:21]
     new_state_variables[22] = 1.0
-    prob = NonlinearProblem(inplace_implicit_return_map_residual_strain_control!, new_state_variables, (DiffCache(dΨ_val), DiffCache(kinetic_variables), trial_state))
+    prob = NonlinearProblem(inplace_implicit_return_map_residual_strain_control!, new_state_variables, (DiffCache(dΨ_val), DiffCache(kinetic_variables), trial_state_variables))
     sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = 1e-12, abstol = 1e-12)
     return sol
 end
@@ -500,107 +501,63 @@ function one_step_predictor_corrector_strain_control(new_state_variables, curren
 end
 
 
-# Try writing a function that will be passed to an optimisation solver
-function elastic_prediction_stress_control_residual!(generalised_strain_guess, gradient, (trial_state_variables, residual_vec, dΨ_val, kinetic_variables, current_state_variables, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector))
-    # Apply gradient-free method so set the grad vector to zero
-    if length(gradient) > 0
-        gradient[:] .= 0.0
-    end
+# Write a function that returns the elastic residual when the system has entires under stress control
+function elastic_prediction_stress_control_residual!(residual, trial_state_variables, (dΨ_val, kinetic_variables, current_state_variables, ε_t_dot, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector))
     # Protect against NaN values breaking the system
-    if any(isnan.(generalised_strain_guess))
-        residual_norm = Inf
-    else
-        # Read the unknown generalised strain guess into the trial state variables
-        trial_state_variables[extended_stress_control_vector] = generalised_strain_guess
-        # Get the increment of volumetric strain
-        Δε_v = h_step*(trial_state_variables[1] + trial_state_variables[5] + trial_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9])
-        if abs(Δε_v) <= 1e-12
-            trial_state_variables[200] = current_state_variables[200]
-        else
-            # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
-            quad_a = Δε_v
-            quad_b = (1 - Δε_v)*kinetic_variables[3] - kinetic_variables[2]
-            quad_c = -1*(kinetic_variables[3] - kinetic_variables[2])*current_state_variables[200]
-            trial_state_variables[200] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
-             # Protect against nonsensical values
-            if trial_state_variables[200] < kinetic_variables[2]
-                trial_state_variables[200] = kinetic_variables[2]
-            elseif trial_state_variables[200] > kinetic_variables[3]
-                trial_state_variables[200] = kinetic_variables[3]
-            elseif isnan(trial_state_variables[200])
-                trial_state_variables[200] = current_state_variables[200]
-            end
-        end
-        # Update the gradient of Ψ with the trial state variables
-        dΨ!(dΨ_val, trial_state_variables)
-        # Update the kinetic variables with the trial state variables
-        new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
-        # First get the residual of the strain-controlled entries
-        # Now get the solid fraction residual
-        residual_vec[1] = trial_state_variables[200] - current_state_variables[200] - trial_state_variables[200]*(1 - kinetic_variables[4])*Δε_v
-        # Finally, get the residual of the stress-controlled entries
-        residual_vec[2:end] = (kinetic_variables[6:23] - σ_at_previous_time_step - h_step*σ_dot)[stress_control_vector]
-        residual_norm = norm(residual_vec)
-    end
-    return residual_norm
-end
-
-
-# Write a function that implements the optimisation-based elastic prediction under stress control
-function elastic_prediction_stress_control!(trial_state_variables, (dΨ_val, kinetic_variables, current_state_variables, ε_t_dot, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector))
-    # Initialise the trial state variables and make an initial guess of the unknown new elastic strains and curvatures
-    trial_state_variables[1:2] = current_state_variables[1:2]
-    trial_state_variables[1:18] = current_state_variables[1:18] + h_step*ε_t_dot
-    trial_state_variables[21] = 0.0
+    trial_state_variables[isnan.(trial_state_variables)] = current_state_variables[isnan.(trial_state_variables)]
+    # Using preallocation tools to get the right types
+    dΨ_from_preallocation = get_tmp(dΨ_val, trial_state_variables)
+    kinetic_variables_from_preallocation = get_tmp(kinetic_variables, trial_state_variables)
     # Get the increment of volumetric strain
     Δε_v = h_step*(trial_state_variables[1] + trial_state_variables[5] + trial_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9])
+    # Get the value of φ that is coherent with the trial strains
     if abs(Δε_v) <= 1e-12
-        trial_state_variables[200] = current_state_variables[200]
+        φ_coherent = current_state_variables[20]
     else
         # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
         quad_a = Δε_v
-        quad_b = (1 - Δε_v)*kinetic_variables[3] - kinetic_variables[2]
-        quad_c = -1*(kinetic_variables[3] - kinetic_variables[2])*current_state_variables[200]
-        trial_state_variables[200] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
-         # Protect against nonsensical values
-         if trial_state_variables[200] < kinetic_variables[2]
-            trial_state_variables[200] = kinetic_variables[2]
-        elseif trial_state_variables[200] > kinetic_variables[3]
-            trial_state_variables[200] = kinetic_variables[3]
-        elseif isnan(trial_state_variables[200])
-            trial_state_variables[200] = current_state_variables[200]
+        quad_b = (1 - Δε_v)*kinetic_variables_from_preallocation[54] - kinetic_variables_from_preallocation[53]
+        quad_c = -1*(kinetic_variables_from_preallocation[54] - kinetic_variables_from_preallocation[53])*current_state_variables[20]
+        φ_coherent = (-1*quad_b + NaNMath.sqrt(quad_b^2 - 4*quad_a*quad_c))/(2*quad_a)
+        # Protect against nonsensical values
+        if φ_coherent < kinetic_variables_from_preallocation[53]
+            φ_coherent = kinetic_variables_from_preallocation[53]
+        elseif φ_coherent > kinetic_variables_from_preallocation[54]
+            φ_coherent = kinetic_variables_from_preallocation[54]
+        elseif isnan(φ_coherent)
+            φ_coherent = current_state_variables[20]
         end
     end
-    # Initialise the unknown strain guess
-    ε_u = trial_state_variables[extended_stress_control_vector]
-    # Establish the residual vector
-    residual_vec = zeros(size(ε_u)[1] + 1)
-    # Establish the optimisation problem, starting with the choice of algorithm
-    opt = Opt(:LN_NELDERMEAD, size(ε_u)[1])
-    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLopt syntax)
-    opt.min_objective = (ε_u, grad) -> elastic_prediction_stress_control_residual!(ε_u, grad, (trial_state_variables, residual_vec, dΨ_val, kinetic_variables, current_state_variables, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector))
-    opt.ftol_abs = 1e-12
-    # Optimise and get the result (returning just the first entry in the minimiser, which is returned as a vector)
-    (minf, minimiser, ret) = optimize(opt, ε_u)
-    if ret == :XTOL_REACHED || ret == :FTOL_REACHED || ret == :SUCCESS || ret == :STOPVAL_REACHED
-        # We have a successful minimiser, so update the trial state variables
-        trial_state_variables[extended_stress_control_vector] = minimiser
-        # Get the corresponding solid fraction that goes with it
-        Δε_v = h_step*(trial_state_variables[1] + trial_state_variables[5] + trial_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9])
-        if abs(Δε_v) <= 1e-12
-            trial_state_variables[200] = current_state_variables[200]
-        else
-            # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
-            quad_a = Δε_v
-            quad_b = (1 - Δε_v)*kinetic_variables[3] - kinetic_variables[2]
-            quad_c = -1*(kinetic_variables[3] - kinetic_variables[2])*current_state_variables[200]
-            trial_state_variables[200] = (-1*b + NaNMath.sqrt(b^2 - 4*a*c))/(2*a)
-        end
-    else
-        # We have not found a successful minimiser, so throw an error
-        println("ret is ", ret)
-        ErrorException("ret is not Success, terminating")
-    end
+    # Get the residual of the strain-controlled entries
+    residual[1:18] = trial_state_variables[1:18] - current_state_variables[1:18] - h_step*ε_t_dot
+    # The density residual should also be trivially easy to satisfy
+    residual[19] = trial_state_variables[19] - current_state_variables[19]/(1 - Δε_v)
+    # Now get the solid fraction residual
+    residual[20] = trial_state_variables[20] - φ_coherent
+    # Breakage residual should again be trivial
+    residual[21] = trial_state_variables[21] - current_state_variables[21]
+    # The plastic multiplier residual is also trivial, this should force the system to set it to zero
+    residual[22] = trial_state_variables[22]
+    # Get the residual of the stress-controlled entries, overwriting the strain and curvature residuals where appropriate
+    residual[extended_stress_control_vector] = (vcat(kinetic_variables_from_preallocation[22:30], kinetic_variables_from_preallocation[10:18]) - σ_at_previous_time_step - h_step*σ_dot)[stress_control_vector]
+end
+
+
+# Write a function that returns the solution from the fully implicit problem when some elements are under stress control
+function elastic_prediction_stress_control!(trial_state_variables, dΨ_val, kinetic_variables, current_state_variables, ε_t_dot, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector)
+    # Set the initial guess of the trial state to the current state + ε_t_dot, but with λ = 0 in case it isn't already
+    trial_state_variables[1:18] = current_state_variables[1:18] + h_step*ε_t_dot
+    # Make the obvious adjustment to the density
+    trial_state_variables[19] = current_state_variables[19]/(1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))
+    # We just guess the current value of φ to initialise the system
+    trial_state_variables[20] = current_state_variables[20]
+    # The breakage index is set to the current value
+    trial_state_variables[21] = current_state_variables[21]
+    # The plastic multiplier is set to zero
+    trial_state_variables[22] = 0.0
+    prob = NonlinearProblem(elastic_prediction_stress_control_residual!, trial_state_variables, (DiffCache(dΨ_val), DiffCache(kinetic_variables), current_state_variables, ε_t_dot, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector))
+    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = 1e-12, abstol = 1e-12)
+    return sol
 end
 
 
@@ -613,14 +570,19 @@ function inplace_implicit_return_map_stress_control_residual!(residual, new_stat
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
     new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
-    # Calculate the residual of the fully implicit problem using the trial state and the current state (for the solid fraction)
-    residual[1] = new_state_variables[100] - trial_state_variables[100] - h_step*new_state_variables[21]*kinetic_variables_from_preallocation[48]
-    residual[2] = (1 - (1 - kinetic_variables_from_preallocation[4])*(new_state_variables[1] + new_state_variables[5] + new_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9]))*new_state_variables[200] - current_state_variables[200] - h_step*new_state_variables[21]*new_state_variables[200]*kinetic_variables_from_preallocation[4]*kinetic_variables_from_preallocation[67]
-    residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[21]*kinetic_variables_from_preallocation[49:57]
-    residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[21]*kinetic_variables_from_preallocation[58:66]
-    residual[21] = kinetic_variables_from_preallocation[46]
-    # Now calculate the residual of the stress-controlled entries
-    residual[extended_stress_control_vector] = (kinetic_variables_from_preallocation[6:23] .- σ_at_previous_time_step .- h_step*σ_dot)[stress_control_vector]
+    # Calculate the residual of the fully implicit problem using the trial state and the current state, starting with strains and curvatures (easy)
+    residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[83:91]
+    residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[72:80]
+    # The new density must account for possible changes to the volumetric strain when being returned from the trial state
+    residual[19] = new_state_variables[19] - current_state_variables[19]/(1 - (((new_state_variables[1] + new_state_variables[5] + new_state_variables[9]) - (current_state_variables[1] + current_state_variables[5] + current_state_variables[9])) + h_step*new_state_variables[22]*(kinetic_variables_from_preallocation[83] + kinetic_variables_from_preallocation[87] + kinetic_variables_from_preallocation[91])))
+    # Likewise we don't use the trial state for the solid fraction due to possible changes to the volumetric strain
+    residual[20] = new_state_variables[20]*(1 - (1 - kinetic_variables_from_preallocation[55])*(new_state_variables[1] + new_state_variables[5] + new_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9])) - current_state_variables[20] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[81]
+    # The breakage index proceeds normally
+    residual[21] = new_state_variables[21] - trial_state_variables[21] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[82]
+    # Residual 22 is the yield surface
+    residual[22] = kinetic_variables_from_preallocation[61]
+    # Now we overwrite the residual for the stress-controlled entries and insert the stress residuals
+    residual[extended_stress_control_vector] = (vcat(kinetic_variables_from_preallocation[22:30], kinetic_variables_from_preallocation[10:18]) .- σ_at_previous_time_step .- h_step*σ_dot)[stress_control_vector]
     return nothing
 end
 
@@ -628,26 +590,26 @@ end
 # Write a function that solves the return map under stress control
 function implicit_return_map_stress_control(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables, current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
     # Set the initial state to the trial state, but with λ = 1
-    new_state_variables[1:20] = trial_state_variables[1:20]
-    new_state_variables[21] = 1.0
+    new_state_variables[1:21] = trial_state_variables[1:21]
+    new_state_variables[22] = 1.0
     prob = NonlinearProblem(inplace_implicit_return_map_stress_control_residual!, new_state_variables, (DiffCache(dΨ_val), DiffCache(kinetic_variables), trial_state_variables, current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector))
     sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff(; chunksize = NonlinearSolve.pickchunksize(prob.u0))), reltol = 1e-12, abstol = 1e-12)
     return sol
 end
 
 
-# Write the one-step predictor-corrector algorithm under stress control
+# Write the one-step predictor-corrector algorithm when some entries are under stress control
 function one_step_predictor_corrector_stress_control(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
     # First, predict the elastic evolution
-    elastic_prediction_stress_control!(trial_state_variables, (dΨ_val, kinetic_variables, current_state_variables, ε_t_dot, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector))
-    # Update the gradient of with the trial state variables
+    elastic_prediction_stress_control!(trial_state_variables, dΨ_val, kinetic_variables, current_state_variables, ε_t_dot, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector)
+    # Update the gradient of Ψ with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
     new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
     # Check the yield surface
-    if kinetic_variables[46] < 0.0
+    if kinetic_variables[61] < 0.0
         # If the yield surface is negative, we can return the trial state as the new state
-        new_state_variables = trial_state_variables
+        new_state_variables[:] = trial_state_variables[:]
     else
         # If the yield surface is positive, we need to run the fully implicit return map
         plastic_solution = implicit_return_map_stress_control(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables, current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
@@ -696,7 +658,7 @@ function consistent_elastoplastic_tangent_operator(trial_state_variables::Vector
         new_kinetic_variables!(kinetic_local, dΨ_local, x)
         
         # Check yield condition
-        if kinetic_local[57] < 0.0
+        if kinetic_local[61] < 0.0
             return kinetic_local[6:23]
         else
             # Plastic solution with implicit return map
@@ -750,7 +712,7 @@ function p_target_strain_finder(p_target, B_nought, φ_nought)
    # Initialise the state variables
    state_variables = zeros(Float64, 21)
    dΨ_val = zeros(Float64, 21)
-   kinetic_variables = zeros(Float64, 87)
+   kinetic_variables = zeros(Float64, 91)
    # Set up the optimisation problem
    opt = Opt(:LN_NELDERMEAD, 3)
    # Set the tolerance

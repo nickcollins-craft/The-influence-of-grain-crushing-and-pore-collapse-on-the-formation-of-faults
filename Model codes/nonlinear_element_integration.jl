@@ -46,6 +46,10 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
     q_e_vals = zeros(Float64, (n_timesteps + 1))
     χ_vals = zeros(Float64, (n_timesteps + 1))
     F_vals = zeros(Float64, (n_timesteps + 1))
+    χ_cs_vals = zeros(Float64, (n_timesteps + 1))
+    β_Lode_vals = zeros(Float64, (n_timesteps + 1))
+    M0_vals = zeros(Float64, (n_timesteps + 1))
+    M_vals = zeros(Float64, (n_timesteps + 1))
     y_vals = zeros(Float64, (n_timesteps + 1))
     ω_vals = zeros(Float64, (n_timesteps + 1))
 
@@ -69,11 +73,6 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
     ε_v_p_vals = zeros(Float64, (n_timesteps + 1))
     ε_v_t_vals = zeros(Float64, (n_timesteps + 1))
     
-    # Declare a holding value for the plastic and total strains and curvatures
-    γ_p_accumulated = zeros(Float64, (9))
-    γ_t_accumulated = zeros(Float64, (9))
-    κ_p_accumulated = zeros(Float64, (9))
-    κ_t_accumulated = zeros(Float64, (9))
     # Declare storage matrices for the incremental stiffnesses
     Eep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
     Fep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
@@ -91,11 +90,11 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
     σ_dot = vcat(τ_dot, μ_dot)
     # Construct the dΨ and kinetic variables vectors and initialise them
     dΨ_val = zeros(Float64, (22))
-    kinetic_variables = zeros(Float64, (87))
+    kinetic_variables = zeros(Float64, (91))
     dΨ!(dΨ_val, current_state_variables)
     new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
     # Construct the extended stress control vector
-    extended_stress_control_vector = vcat([false, false], stress_control_vector, [false])
+    extended_stress_control_vector = vcat(stress_control_vector, [false, false, false, false])
     # Get the initial values of the total stresses
     σ_original = kinetic_variables[22:30]
 
@@ -117,11 +116,17 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
     q_e_vals[1] = kinetic_variables[52]
     χ_vals[1] = kinetic_variables[55]
     F_vals[1] = kinetic_variables[56]
-    y_vals[1] = kinetic_variables[57]
-    ω_vals[1] = kinetic_variables[58]
+    χ_cs_vals[1] = kinetic_variables[57]
+    β_Lode_vals[1] = kinetic_variables[58]
+    M0_vals[1] = kinetic_variables[59]
+    M_vals[1] = kinetic_variables[60]
+    y_vals[1] = kinetic_variables[61]
+    ω_vals[1] = kinetic_variables[62]
     p_vals[1] = kinetic_variables[20] + kinetic_variables[31]
     I_vals[:, :, 1] = (π/60)*current_state_variables[19]*(1 - θ_I*current_state_variables[1])*(dmax^5)*I(3)
     ε_v_e_vals[1] = ε_v_e(current_state_variables)
+    ε_v_t_vals[1] = ε_v_e(current_state_variables)
+    γ_t_acc_vals[:, 1] = current_state_variables[1:9]
     #Eep_vals[:, :, 1] = Eepfunc(current_state_variables)
     #Fep_vals[:, :, 1] = Fepfunc(current_state_variables)
     #Kep_vals[:, :, 1] = Kepfunc(current_state_variables)
@@ -144,21 +149,14 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
         # Make sure that dΨ and kinetic variables are updated (should be anyway, this is insurance)
         dΨ!(dΨ_val, new_state_variables)
         new_kinetic_variables!(kinetic_variables, dΨ_val, new_state_variables)
-        # Get the increments of the plastic parts
-        e_p_dot = new_state_variables[22]*kinetic_variables[59:67]
-        κ_p_dot = new_state_variables[22]*kinetic_variables[68:76]
-        φ_p_dot = new_state_variables[22]*kinetic_variables[77]
-        γ_p_dot = (1/3)*(φ_p_dot/new_state_variables[20])*vectorised_I() + e_p_dot
+        # Get the increments of the plastic parts of the strains and curvatures
+        κ_p_dot = new_state_variables[22]*kinetic_variables[72:80]
+        γ_p_dot = new_state_variables[22]*kinetic_variables[83:91]
         # Get the total increments and insert into ε_t_dot (taking care only to replace the unknown values)
         γ_t_dot = γ_e_dot + γ_p_dot
         κ_t_dot = κ_e_dot + κ_p_dot
         ε_t_dot_composed = vcat(γ_t_dot, κ_t_dot)
         ε_t_dot[stress_control_vector] = ε_t_dot_composed[stress_control_vector]
-        # Accumulate the plastic and total parts
-        γ_p_accumulated = γ_p_accumulated + h_step*γ_p_dot
-        γ_t_accumulated = γ_t_accumulated + h_step*γ_t_dot
-        κ_p_accumulated = κ_p_accumulated + h_step*κ_p_dot
-        κ_t_accumulated = κ_t_accumulated + h_step*κ_t_dot
 
         # Update the system
         current_state_variables[:] = new_state_variables[:]
@@ -182,20 +180,24 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
         q_e_vals[time_step + 1] = kinetic_variables[52]
         χ_vals[time_step + 1] = kinetic_variables[55]
         F_vals[time_step + 1] = kinetic_variables[56]
-        y_vals[time_step + 1] = kinetic_variables[57]
-        ω_vals[time_step + 1] = kinetic_variables[58]
+        χ_cs_vals[time_step + 1] = kinetic_variables[57]
+        β_Lode_vals[time_step + 1] = kinetic_variables[58]
+        M0_vals[time_step + 1] = kinetic_variables[59]
+        M_vals[time_step + 1] = kinetic_variables[60]
+        y_vals[time_step + 1] = kinetic_variables[61]
+        ω_vals[time_step + 1] = kinetic_variables[62]
         
         # Save the other quantities we want
         γ_e_dot_vals[:, time_step + 1] = γ_e_dot
         γ_p_dot_vals[:, time_step + 1] = γ_p_dot
         γ_t_dot_vals[:, time_step + 1] = γ_t_dot
-        γ_p_acc_vals[:, time_step + 1] = γ_p_accumulated
-        γ_t_acc_vals[:, time_step + 1] = γ_t_accumulated
+        γ_p_acc_vals[:, time_step + 1] =  γ_p_acc_vals[:, time_step] + h_step*γ_p_dot
+        γ_t_acc_vals[:, time_step + 1] = γ_t_acc_vals[:, time_step] + h_step*γ_t_dot
         κ_e_dot_vals[:, time_step + 1] = κ_e_dot
         κ_p_dot_vals[:, time_step + 1] = κ_p_dot
         κ_t_dot_vals[:, time_step + 1] = κ_t_dot
-        κ_p_acc_vals[:, time_step + 1] = κ_p_accumulated
-        κ_t_acc_vals[:, time_step + 1] = κ_t_accumulated
+        κ_p_acc_vals[:, time_step + 1] = κ_p_acc_vals[:, time_step] + h_step*κ_p_dot
+        κ_t_acc_vals[:, time_step + 1] = κ_t_acc_vals[:, time_step] + h_step*κ_t_dot
         ρ_dot_vals[time_step + 1] = ρ_dot
         φ_dot_vals[time_step + 1] = φ_dot
         B_dot_vals[time_step + 1] = B_dot
@@ -210,7 +212,7 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
         #Mep_vals[:, :, time_step + 1] = Mepfunc(current_state_variables)
         permeability_ratio_vec[time_step  + 1] = permeability_ratio(current_state_variables)
     end
-    return γ_e_vals, κ_e_vals, ρ_vals, φ_vals, B_vals, λ_vals, τ_e_vals, μ_vals, η_vals, p_t_vals, EB_vals, τ_vals, p_e_vals, q_e_vals, χ_vals, F_vals, y_vals, ω_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, ρ_dot_vals, φ_dot_vals, B_dot_vals, p_vals, I_vals, ε_v_e_vals, ε_v_p_vals, ε_v_t_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals, permeability_ratio_vec
+    return γ_e_vals, κ_e_vals, ρ_vals, φ_vals, B_vals, λ_vals, τ_e_vals, μ_vals, η_vals, p_t_vals, EB_vals, τ_vals, p_e_vals, q_e_vals, χ_vals, F_vals, χ_cs_vals, β_Lode_vals, M0_vals, M_vals, y_vals, ω_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, ρ_dot_vals, φ_dot_vals, B_dot_vals, p_vals, I_vals, ε_v_e_vals, ε_v_p_vals, ε_v_t_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals, permeability_ratio_vec
 end
 
 
@@ -232,36 +234,40 @@ p_e_res = results[13]
 q_e_res = results[14]
 χres = results[15]
 Fres = results[16]
-yres = results[17]
-ωres = results[18]
-γedotres = reshape(results[19], (3, 3, n_timesteps + 1))
-γpdotres = reshape(results[20], (3, 3, n_timesteps + 1))
-γtdotres = reshape(results[21], (3, 3, n_timesteps + 1))
-γpres = reshape(results[22], (3, 3, n_timesteps + 1))
-γtotres = reshape(results[23], (3, 3, n_timesteps + 1))
-κedotres = reshape(results[24], (3, 3, n_timesteps + 1))
-κpdotres = reshape(results[25], (3, 3, n_timesteps + 1))
-κtdotres = reshape(results[26], (3, 3, n_timesteps + 1))
-κpres = reshape(results[27], (3, 3, n_timesteps + 1))
-κtotres = reshape(results[28], (3, 3, n_timesteps + 1))
-ρdotres = results[29]
-φdotres = results[30]
-Bdotres = results[31]
-pres = results[32]
-Ires = results[33]
-εveres = results[34]
-εvpres = results[35]
-εvtres = results[36]
-Eepres = reshape(results[37], (3, 3, 3, 3, n_timesteps + 1))
-Fepres = reshape(results[38], (3, 3, 3, 3, n_timesteps + 1))
-Kepres = reshape(results[39], (3, 3, 3, 3, n_timesteps + 1))
-Mepres = reshape(results[40], (3, 3, 3, 3, n_timesteps + 1))
-permeability_ratio_res = results[41]
+χcsres = results[17]
+βLoderes = results[18]
+M0res = results[19]
+Mres = results[20]
+yres = results[21]
+ωres = results[22]
+γedotres = reshape(results[23], (3, 3, n_timesteps + 1))
+γpdotres = reshape(results[24], (3, 3, n_timesteps + 1))
+γtdotres = reshape(results[25], (3, 3, n_timesteps + 1))
+γpres = reshape(results[26], (3, 3, n_timesteps + 1))
+γtotres = reshape(results[27], (3, 3, n_timesteps + 1))
+κedotres = reshape(results[28], (3, 3, n_timesteps + 1))
+κpdotres = reshape(results[29], (3, 3, n_timesteps + 1))
+κtdotres = reshape(results[30], (3, 3, n_timesteps + 1))
+κpres = reshape(results[31], (3, 3, n_timesteps + 1))
+κtotres = reshape(results[32], (3, 3, n_timesteps + 1))
+ρdotres = results[33]
+φdotres = results[34]
+Bdotres = results[35]
+pres = results[36]
+Ires = results[37]
+εveres = results[38]
+εvpres = results[39]
+εvtres = results[40]
+Eepres = reshape(results[41], (3, 3, 3, 3, n_timesteps + 1))
+Fepres = reshape(results[42], (3, 3, 3, 3, n_timesteps + 1))
+Kepres = reshape(results[43], (3, 3, 3, 3, n_timesteps + 1))
+Mepres = reshape(results[44], (3, 3, 3, 3, n_timesteps + 1))
+permeability_ratio_res = results[45]
 time_vec = 1:n_timesteps + 1
 
 # Now save them
 save(integration_save_filename, Dict(
-    "γ_e_res"=>γeres, "κ_e_res"=>κeres, "ρres"=>ρres, "φres"=>φres, "Bres"=>Bres, "λres"=>λres, "τ_e_res"=>τ_e_res, "μres"=>μres, "ηres"=>η_res, "p_t_res"=>p_t_res, "EBres"=>EBres, "τres"=>τres, "p_e_res"=>p_e_res, "q_e_res"=>q_e_res, "χres"=>χres, "Fres"=>Fres, "yres"=>yres, "ωres"=>ωres, "γ_e_dot_res"=>γedotres, "γ_p_dot_res"=>γpdotres, "γ_t_dot_res"=>γtdotres, "γ_p_accumulated_res"=>γpres, "γ_t_accumulated_res"=>γtotres, "κ_e_dot_res"=>κedotres, "κ_p_dot_res"=>κpdotres, "κ_t_dot_res"=>κtdotres, "κ_p_accumulated_res"=>κpres, "κ_t_accumulated_res"=>κtotres, "ρ_dot_res"=>ρdotres, "φ_dot_res"=>φdotres, "B_dot_res"=>Bdotres, "p_res"=>pres, "I_res"=>Ires, "ε_v_e_res"=>εveres, "ε_v_p_res"=>εvpres, "ε_v_t_res"=>εvtres, "Eep_res"=>Eepres, "Fep_res"=>Fepres, "Kep_res"=>Kepres, "Mep_res"=>Mepres, "permeability_ratio_res"=>permeability_ratio_res, "time_vec"=>time_vec)
+    "γ_e_res"=>γeres, "κ_e_res"=>κeres, "ρres"=>ρres, "φres"=>φres, "Bres"=>Bres, "λres"=>λres, "τ_e_res"=>τ_e_res, "μres"=>μres, "ηres"=>η_res, "p_t_res"=>p_t_res, "EBres"=>EBres, "τres"=>τres, "p_e_res"=>p_e_res, "q_e_res"=>q_e_res, "χres"=>χres, "Fres"=>Fres,"χcsres"=>χcsres, "βLoderes"=>βLoderes, "M0res"=>M0res, "Mres"=>Mres,"yres"=>yres, "ωres"=>ωres, "γ_e_dot_res"=>γedotres, "γ_p_dot_res"=>γpdotres, "γ_t_dot_res"=>γtdotres, "γ_p_accumulated_res"=>γpres, "γ_t_accumulated_res"=>γtotres, "κ_e_dot_res"=>κedotres, "κ_p_dot_res"=>κpdotres, "κ_t_dot_res"=>κtdotres, "κ_p_accumulated_res"=>κpres, "κ_t_accumulated_res"=>κtotres, "ρ_dot_res"=>ρdotres, "φ_dot_res"=>φdotres, "B_dot_res"=>Bdotres, "p_res"=>pres, "I_res"=>Ires, "ε_v_e_res"=>εveres, "ε_v_p_res"=>εvpres, "ε_v_t_res"=>εvtres, "Eep_res"=>Eepres, "Fep_res"=>Fepres, "Kep_res"=>Kepres, "Mep_res"=>Mepres, "permeability_ratio_res"=>permeability_ratio_res, "time_vec"=>time_vec)
     )
 
 # Now plot them
