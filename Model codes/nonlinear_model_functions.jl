@@ -84,23 +84,9 @@ function ε_v_e(state_variables)
 end
 
 
-# Strain hat function
-function ε_hat(state_variables)
-    # First get the elastic volumetric strain
-    ε_v = ε_v_e(state_variables)
-    # Now apply the hat function
-    if ε_v <= 0.0
-        ε_hat_val = 1.0
-    else
-        ε_hat_val = ε_v^n_ε
-    end
-    return ε_hat_val
-end
-
-
 # Potential energy function
 function Ψ(state_variables)
-    Ψ_val = ((state_variables[19]/ρ_s_star)^n_φ)*ε_hat(state_variables)*(0.5*(1 - θ_γ*state_variables[21])*transpose(state_variables[1:9])*C_matrix*state_variables[1:9] + 0.5*(1 - θ_κ*state_variables[21])*(dmax^2)*transpose(state_variables[10:18])*D_matrix*state_variables[10:18])
+    Ψ_val = ((state_variables[19]/ρ_s_star)^n_φ)*(ε_v_e(state_variables)^n_ε)*(0.5*(1 - θ_γ*state_variables[21])*transpose(state_variables[1:9])*C_matrix*state_variables[1:9] + 0.5*(1 - θ_κ*state_variables[21])*(dmax^2)*transpose(state_variables[10:18])*D_matrix*state_variables[10:18])
     return Ψ_val
 end
 

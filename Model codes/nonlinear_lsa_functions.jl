@@ -19,109 +19,211 @@ function d²Ψ(state_variables)
 end
 
 
-# Similarly, allocating versions of φmin, φmax, χ and l_e
-function φmin(state_variables)
-    φmin_val = 1 - α_lower*((1 - state_variables[1])^l_index)*exp(-l_index*state_variables[1])
-    return φmin_val
+# Get τ from the energy potential
+function τ_efunc(state_variables)
+   τ_efunc_val = dΨ(state_variables)[1:9]
+   return τ_efunc_val
 end
 
 
-function φmax(state_variables)
-    φmax_val = 1 - α_upper*((1 - state_variables[1])^u_index)*exp(-u_index*state_variables[1])
-    return φmax_val
-end
-
-
-function χ(state_variables)
-    χ_val = (state_variables[2] - φmin(state_variables))/(φmax(state_variables) - φmin(state_variables))
-    return χ_val
-end
-
-
-function l_e(state_variables)
-    l_e_val = dmax*sqrt(1 - θ_κ*state_variables[1])
-    return l_e_val
-end
-
-
-# Get the breakage energy
-function EBfunc(state_variables)
-    EB_val = -1*dΨ(state_variables)[1]
-    return EB_val
-end
-
-
-# Get the stress
-function τfunc(state_variables)
-    τ_val = dΨ(state_variables)[3:11] + state_variables[2]*(1 - χ(state_variables))*dΨ(state_variables)[2]*vectorised_I()
-    return τ_val
-end
-
-
-# Mean stress
-function pfunc(state_variables)
-    p_val = (τfunc(state_variables)[1] + τfunc(state_variables)[5] + τfunc(state_variables)[9])/3
-    return p_val
-end
-
-
-# Deviatoric stress
-function sfunc(state_variables)
-    sfunc_val = τfunc(state_variables) - pfunc(state_variables)*vectorised_I()
-    return sfunc_val
-end
-
-
-# Couple stress
+# Get μ from the energy potential
 function μfunc(state_variables)
-    μ_val = dΨ(state_variables)[12:20]
-    return μ_val
+    μfunc_val = dΨ(state_variables)[10:18]
+    return μfunc_val
 end
 
 
-# Mean couple stress
-function μpfunc(state_variables)
-    μp_val = (μfunc(state_variables)[1] + μfunc(state_variables)[5] + μfunc(state_variables)[9])/3
-    return μp_val
+# Get η from the energy potential
+function ηfunc(state_variables)
+    ηfunc_val = dΨ(state_variables)[19]
+    return ηfunc_val
+end
+
+# Get the thermodynamic pressure from the energy potential
+function p_tfunc(state_variables)
+    p_tfuncval = state_variables[19]*ηfunc(state_variables) - Ψ(state_variables)
+    return p_tfuncval
 end
 
 
-# Deviatoric couple stress
-function mfunc(state_variables)
-    mfunc_val = μfunc(state_variables) - μpfunc(state_variables)*vectorised_I()
-    return mfunc_val
-end
-
-
-# Deviatoric stress invariant
-function qfunc(state_variables)
-    q_val = sqrt(h1*dot(sfunc(state_variables), sfunc(state_variables)) + h2*dot(sfunc(state_variables), sfunc(state_variables)[transpose_9x1]) + (1/(l_e(state_variables)^2))*(h3*dot(mfunc(state_variables), mfunc(state_variables)) + h4*dot(mfunc(state_variables), mfunc(state_variables)[transpose_9x1])))
-    return q_val
-end
-
-
-# F function
-function Ffunc(state_variables)
-    if c == 0
-        F_val = sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables)
-    else
-        F_val = sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1]) - ζ*χ(state_variables) - Heaviside(-1*pfunc(state_variables))*(pfunc(state_variables)/(state_variables[2]*(1 - state_variables[1])*c))
+# Get the breakage energy from the energy potential
+function EBfunc(state_variables)
+    EBfuncval = -1*dΨ(state_variables)[21]
+    # Put protection against nonsensical values
+    if EBfuncval < 0.0
+        EBfuncval = 0.0
+    elseif EBfuncval == NaN
+        EBfuncval = 0.0
     end
-    return F_val
+    return EBfuncval
 end
 
 
-# ω function
-function ωfunc(state_variables)
-    ωfunc_val = (π/2)*(1 - χ(state_variables)*Heaviside(Ffunc(state_variables)))
-    return ωfunc_val
+# Get the total stress
+function τfunc(state_variables)
+    τfuncvals = τ_efunc(state_variables) + p_tfunc(state_variables)*vectorised_I()
+    return τfuncvals
 end
 
 
-# Yield function
+# Get the elastic mean stress
+function p_efunc(state_variables)
+    p_efuncval = (1/3)*(τ_efunc(state_variables)[1] + τ_efunc(state_variables)[5] + τ_efunc(state_variables)[9])
+    return p_efuncval
+end
+
+
+# Get the elastic deviatoric stress
+function s_efunc(state_variables)
+    s_efuncvals = τ_efunc(state_variables) - p_efunc(state_variables)*vectorised_I()
+    return s_efuncvals
+end
+
+
+# Get the mean couple stress
+function μ_pfunc(state_variables)
+    μ_pfuncval = (1/3)*(μfunc(state_variables)[1] + μfunc(state_variables)[5] + μfunc(state_variables)[9])
+    return μ_pfuncval
+end
+
+
+# Get the deviatoric couple-stress
+function mfunc(state_variables)
+    mfuncval = μfunc(state_variables) - μ_pfunc(state_variables)*vectorised_I()
+    return mfuncval
+end
+
+
+# Internal length scale function
+function l_efunc(state_variables)
+    l_efuncval = dmax*NaNMath.sqrt(1 - θ_κ*state_variables[21])
+    return l_efuncval
+end
+
+
+function q_efunc(state_variables)
+    q_efuncval = NaNMath.sqrt(h1*dot(s_efunc(state_variables), s_efunc(state_variables)) + h2*dot(s_efunc(state_variables), s_efunc(state_variables)[transpose_9x1]) + (1/l_efunc(state_variables)^2)*(h3*dot(mfunc(state_variables), mfunc(state_variables)) + h4*dot(mfunc(state_variables), mfunc(state_variables)[transpose_9x1])))
+    return q_efuncval
+end
+
+
+# Minimum solid fraction
+function φminfunc(state_variables)
+    if state_variables[21] < 0.0
+        state_variables[21] = 0.0
+    elseif state_variables[21] > 1.0
+        state_variables[21] = 1.0
+    elseif state_variables[21] == NaN
+        state_variables[21] = 0.0
+    end
+    φminfuncval = 1 - α_lower*((1 - state_variables[21])^l_index)*exp(-l_index*state_variables[21])
+    return φminfuncval
+end
+
+
+# Maximum solid fraction
+function φMaxfunc(state_variables)
+    if state_variables[21] < 0.0
+        state_variables[21] = 0.0
+    elseif state_variables[21] > 1.0
+        state_variables[21] = 1.0
+    elseif state_variables[21] == NaN
+        state_variables[21] = 0.0
+    end
+    φMaxfuncval = 1 - α_upper*((1 - state_variables[21])^u_index)*exp(-u_index*state_variables[21])
+    return φMaxfuncval
+end
+
+
+# Relative solid fraction
+function χfunc(state_variables)
+    # Protect the case of B = 1 from causing a divide by zero
+    if state_variables[21] == 1.0
+        # In this case, the solid fraction is 1, so we should not be able to compact anymore, but can still dilate, so we want χ = 1
+        χfuncval = 1
+    else
+        χfuncval = (state_variables[20] - φminfunc(state_variables))/(φminfunc(state_variables) - φminfunc(state_variables))
+    end
+    # Also protect against nonsensical values that may arise from accumulation of numerical errors
+    if χfuncval < 0.0
+        χfuncval = 0.0
+    elseif χfuncval > 1.0
+        χfuncval = 1.0
+    end
+    return χfuncval
+end
+
+
+# State locator function
+function Ffunc(state_variables)
+    # Protect from nonsenical B values
+    if state_variables[21] < 0.0
+        state_variables[21] = 0.0
+    elseif state_variables[21] > 1.0
+        state_variables[21] = 1.0
+    elseif state_variables[21] == NaN
+        state_variables[21] = 0.0
+    end
+    Ffuncval = NaNMath.sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[21]) - ζ*χfunc(state_variables)
+    return Ffuncval
+end
+
+
+# Critical state χ function
+function χ_csfunc(state_variables)
+    # If ζ = 0, we can never actually achieve the critical state and we just take χ_cs to be equal to 1 to avoid numerical blow υ
+    if ζ == 0.0
+        χ_csfuncval = 1.0
+    else
+        χ_csfuncval = (1/ζ)*NaNMath.sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[21])
+    end
+    return χ_csfuncval
+end
+
+
+# Lode angle function
+function β_Lodefunc(state_variables)
+    # We need to protect against the case where q is (very close to) zero, in which case we set the Lode angle to zero
+    if q_efunc(state_variables) <= 1E-10
+        β_Lodefuncval = 0.0
+    # We also protect against the ratio being <-1 or >1
+    elseif (-27/2)*det(reshape(s_efunc(state_variables), (3, 3)))/((q_efunc(state_variables)^3)) < -1
+        β_Lodefuncval = (1/3)*asin(-1)
+    elseif ((-27/2)*det(reshape(s_efunc(state_variables), (3, 3)))/((q_efunc(state_variables)^3))) > 1
+        β_Lodefuncval = (1/3)*asin(1)
+    else
+        # We can then calculate the Lode angle
+        β_Lodefuncval = (1/3)*asin((-27/2)*det(reshape(s_efunc(state_variables), (3, 3)))/((q_efunc(state_variables)^3)))
+    end
+    return β_Lodefuncval
+end
+
+
+# Now we get the stress ratio that depends on the Lode angle
+function M_0func(state_variables)
+    M_0funcval = 3*sin(varφ)/(sqrt(3)*cos(varφ) - sin(β_Lodefunc(state_variables)*sin(varφ)))
+    return M_0funcval
+end
+
+
+# Now the stress ratio that depends on position relative to the critical state
+function Mfunc(state_variables)
+    Mfuncval = M_0func(state_variables)*(1 + ζ*(χfunc(state_variables) - χ_csfunc(state_variables)))
+    return Mfuncval
+end
+
+
+# Yield surface
 function yfunc(state_variables)
-    yfunc_val = Ffunc(state_variables)^2 + ((EBfunc(state_variables)/Ec)*((1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])^2 - 2*Ffunc(state_variables)*NaNMath.sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])*(sin(ωfunc(state_variables))^2) + (qfunc(state_variables)/(M*pfunc(state_variables) + state_variables[2]*(1 - state_variables[1])*c))^2 - 1
-    return yfunc_val
+    yfuncval = Ffunc(state_variables)^2 + (q_efunc(state_variables)/(Mfunc(state_variables)*p_efunc(state_variables) + state_variables[20]*(1 - state_variables[21])*c))^2 - 1
+    return yfuncval
+end
+
+
+# Coupling angle
+function ωfunc(state_variables)
+    ωfuncval = (π/2)*(1 - χfunc(state_variables)*Heaviside(Ffunc(state_variables)))
+    return ωfuncval
 end
 
 
@@ -213,22 +315,34 @@ function dεvpdotdγpdot(state_variables)
 end
 
 
-# Get the (non λ) parts of the flow rules
-function dyΦdEBfunc(state_variables)
-    dyΦdEBfunc_val = Mac(Ffunc(state_variables))*((2*(1 - state_variables[1])/(sqrt(EBfunc(state_variables)*Ec))))*cos(ωfunc(state_variables))^2
-    return dyΦdEBfunc_val
+# Deviatoric plastic strain rate flow rule
+function dyΦdsfunc(kinetic_variables, state_variables)
+    kinetic_variables[63:71] = (2/((Mfunc(state_variables)*p_efunc(state_variables) + state_variables[20]*(1 - state_variables[21])*c)^2))*(h1*s_efunc(state_variables) + h2*s_efunc(state_variables)[transpose_9x1])
 end
 
 
-function dyΦdτfunc(state_variables)
-    dyΦdτfunc_val = (Ffunc(state_variables) - sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[1])*(state_variables[2]/pfunc(state_variables))*dΨ(state_variables)[2])*((2*(1 - state_variables[1]))/(3*pfunc(state_variables)))*sqrt(EBfunc(state_variables)/Ec)*(sin(ωfunc(state_variables))^2)*vectorised_I() + (2/((M*pfunc(state_variables) + state_variables[2]*(1 - state_variables[1])*c)^2))*(h1*sfunc(state_variables) + h2*sfunc(state_variables)[transpose_9x1])
-    return dyΦdτfunc_val
+# Plastic curvature rate flow rule
+function dyΦdμfunc(kinetic_variables, state_variables)
+    kinetic_variables[72:80] = (2/((l_efunc(state_variables)*(Mfunc(state_variables)*p_efunc(state_variables) + state_variables[20]*(1 - state_variables[21])*c))^2))*(h3*mfunc(state_variables) + h4*mfunc(state_variables)[transpose_9x1])
 end
 
 
-function dyΦdμfunc(state_variables)
-    dyΦdμfunc_val = (2/(((l_e(state_variables)*M*pfunc(state_variables) + state_variables[2]*(1 - state_variables[1])*c)^2)))*(h3*mfunc(state_variables) + h4*mfunc(state_variables)[transpose_9x1])
-    return dyΦdμfunc_val
+# Plastic solid fraction flow rule
+function dyΦdpφfunc(kinetic_variables, state_variables)
+    kinetic_variables[81] = Ffunc(state_variables)*(2*state_variables[20]*(1 - state_variables[21])/p_efunc(state_variables))*NaNMath.sqrt(EBfunc(state_variables)/Ec)*(sin(ωfunc(state_variables))^2)
+end
+
+
+# Breakage flow rule
+function dyΦdEBfunc(kinetic_variables, state_variables)
+    kinetic_variables[82] = Mac(Ffunc(state_variables))*(2*(1 - state_variables[21])/NaNMath.sqrt(EBfunc(state_variables)*Ec))*(cos(ωfunc(state_variables))^2)
+end
+
+
+# Full plastic flow rule
+function dyΦdτefunc(kinetic_variables, state_variables)
+    # The shear part is identically the same as the deviatoric plastic strain rate flow rule, the volumetric part is the solid fraction flow rule divided by (3*φ) and acting on the 11, 22 and 33 components
+    kinetic_variables[83:91] = kinetic_variables[63:71] + (1/(3*state_variables[20]))*kinetic_variables[81]*vectorised_I()
 end
 
 
