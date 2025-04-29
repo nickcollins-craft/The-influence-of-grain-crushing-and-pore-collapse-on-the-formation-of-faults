@@ -17,7 +17,7 @@ const l_index::Float64 = 0.16  # Index for the lower bound of the solid fraction
 
 # Set the mechanical parameters
 const n_ε::Float64 = 0.0  # Index of nonlinearity in the volumetric elastic strains. Values between 1/2 and 1 are typical (correspond to apparent pressure dependency indices of 1/3 and 1/2 respectively). This is set to zero to avoid the large shears in our intended application generating large changes to the mean stress.
-const n_φ::Float64 = 1.0  # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
+const n_ρ::Float64 = 1.0  # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
 const K_bar::Float64 = (8.5E3)/0.76  # Nonlinear bulk stiffness (MPa). Taken from Noël et al. (2022) and divided by the solid fraction to get the volumetric tangent stiffness.
 const G_bar::Float64 = (6.9E3)/0.76  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2022) and divided by the solid fraction to get the shear tangent stiffness.
 const h1::Float64 = 6/5.  # First 3D Cosserat kinematic model parameter
@@ -38,7 +38,7 @@ const c::Float64 = 56.8  # Cohesion (MPa). This is back-calibrated from the data
 
 # ----------------- Set the material parameters that are varied ----------------- #
 
-const ζ::Float64 = 0.5  # Dilaton parameter. This is free to fit or vary for us.
+const ζ::Float64 = 1.0  # Dilaton parameter. This is free to fit or vary for us.
 # Set the initial values that we care about
 p_target::Float64 = 200.0  # Initial confining pressure (left us a generic Float64 rather than const because we change it often)
 const B_nought::Float64 = 0.0  # Initial breakage value
@@ -77,7 +77,7 @@ const optimisation_iterations::Int = 25  # Number of iterations for the optimisa
 const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation solver in the x direction (Λ)
 
 # Set the save file for the data in julia's version of pickling
-subfolder = "/n_epsilon_" * @sprintf("%.1f", n_ε) * "_n_phi_" * @sprintf("%.1f", n_φ) * "_zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
+subfolder = "/n_epsilon_" * @sprintf("%.1f", n_ε) * "_n_phi_" * @sprintf("%.1f", n_ρ) * "_zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
 save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/" * load_type * subfolder
 # Make the folder if it doesn't exist
 if !isdir(save_folder)

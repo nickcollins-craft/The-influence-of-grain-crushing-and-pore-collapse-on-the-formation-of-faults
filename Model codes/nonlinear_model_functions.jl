@@ -86,7 +86,7 @@ end
 
 # Potential energy function
 function Ψ(state_variables)
-    Ψ_val = ((state_variables[19]/ρ_s_star)^n_φ)*(ε_v_e(state_variables)^n_ε)*(0.5*(1 - θ_γ*state_variables[21])*transpose(state_variables[1:9])*C_matrix*state_variables[1:9] + 0.5*(1 - θ_κ*state_variables[21])*(dmax^2)*transpose(state_variables[10:18])*D_matrix*state_variables[10:18])
+    Ψ_val = ((state_variables[19]/ρ_s_star)^n_ρ)*(ε_v_e(state_variables)^n_ε)*(0.5*(1 - θ_γ*state_variables[21])*transpose(state_variables[1:9])*C_matrix*state_variables[1:9] + 0.5*(1 - θ_κ*state_variables[21])*(dmax^2)*transpose(state_variables[10:18])*D_matrix*state_variables[10:18])
     return Ψ_val
 end
 
@@ -400,7 +400,7 @@ function elastic_prediction_strain_control!(trial_state_variables, kinetic_varia
     # Increment the strains and curvatures by the generalised strain rates
     trial_state_variables[1:18] = current_state_variables[1:18] + h_step*ε_t_dot
     # The density update follows straightforwardly from the volumetric strain rate (regardless of elasticity or plasticity or the sign of the volumetric strain rate)
-    trial_state_variables[19] = current_state_variables[19]/(1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))
+    trial_state_variables[19] = current_state_variables[19]*exp(h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))
     # If the increment of volumetric strain is zero, then the solid fraction is constant (we use a small numerical value for consistency with libplast code)
     if abs(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]) <= 1e-12
         trial_state_variables[20] = current_state_variables[20]
@@ -517,7 +517,7 @@ function elastic_prediction_stress_control_residual!(residual, trial_state_varia
     # Get the residual of the strain-controlled entries
     residual[1:18] = trial_state_variables[1:18] - current_state_variables[1:18] - h_step*ε_t_dot
     # The density residual should also be trivially easy to satisfy
-    residual[19] = trial_state_variables[19] - current_state_variables[19]/(1 - Δε_v)
+    residual[19] = trial_state_variables[19] - current_state_variables[19]*exp(Δε_v)
     # Now get the solid fraction residual
     residual[20] = trial_state_variables[20] - φ_coherent
     # Breakage residual should again be trivial
@@ -534,7 +534,7 @@ function elastic_prediction_stress_control!(trial_state_variables, dΨ_val, kine
     # Set the initial guess of the trial state to the current state + ε_t_dot, but with λ = 0 in case it isn't already
     trial_state_variables[1:18] = current_state_variables[1:18] + h_step*ε_t_dot
     # Make the obvious adjustment to the density
-    trial_state_variables[19] = current_state_variables[19]/(1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))
+    trial_state_variables[19] = current_state_variables[19]*exp(h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))
     # We just guess the current value of φ to initialise the system
     trial_state_variables[20] = current_state_variables[20]
     # The breakage index is set to the current value
@@ -560,7 +560,7 @@ function inplace_implicit_return_map_stress_control_residual!(residual, new_stat
     residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[83:91]
     residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[72:80]
     # The new density must account for possible changes to the volumetric strain when being returned from the trial state
-    residual[19] = new_state_variables[19] - current_state_variables[19]/(1 - (((new_state_variables[1] + new_state_variables[5] + new_state_variables[9]) - (current_state_variables[1] + current_state_variables[5] + current_state_variables[9])) + h_step*new_state_variables[22]*(kinetic_variables_from_preallocation[83] + kinetic_variables_from_preallocation[87] + kinetic_variables_from_preallocation[91])))
+    residual[19] = new_state_variables[19] - current_state_variables[19]*exp((new_state_variables[1] + new_state_variables[5] + new_state_variables[9]) - (current_state_variables[1] + current_state_variables[5] + current_state_variables[9]) + h_step*new_state_variables[22]*(kinetic_variables_from_preallocation[83] + kinetic_variables_from_preallocation[87] + kinetic_variables_from_preallocation[91]))
     # Likewise we don't use the trial state for the solid fraction due to possible changes to the volumetric strain
     residual[20] = new_state_variables[20]*(1 - (1 - kinetic_variables_from_preallocation[55])*(new_state_variables[1] + new_state_variables[5] + new_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9])) - current_state_variables[20] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[81]
     # The breakage index proceeds normally
@@ -680,7 +680,7 @@ function p_target_optimisation_function(γ_e, gradient, (p_target, B_nought, φ_
     state_variables[5] = γ_e[2]
     state_variables[9] = γ_e[3]
     # Get the density from the volumetric strain
-    state_variables[19] = ρ_s_star/(1 - (state_variables[1] + state_variables[5] + state_variables[9]))
+    state_variables[19] = ρ_s_star*exp(state_variables[1] + state_variables[5] + state_variables[9])
     # Set the initial values of the solid fraction and the breakage index
     state_variables[20] = φ_nought
     state_variables[21] = B_nought
@@ -729,7 +729,7 @@ function initialise_system(p_target, B_nought, φ_nought, load_type, γ_t_dot_ap
     γ_e[1] = γ_target[1]
     γ_e[5] = γ_target[2]
     γ_e[9] = γ_target[3]
-    ρ = ρ_s_star/(1 - (γ_e[1] + γ_e[5] + γ_e[9]))
+    ρ = ρ_s_star*exp(γ_e[1] + γ_e[5] + γ_e[9])
     # Set the initial strain and curvature rates
     γ_t_dot = zeros(Float64, (9, 1))
     κ_t_dot = zeros(Float64, (9, 1))

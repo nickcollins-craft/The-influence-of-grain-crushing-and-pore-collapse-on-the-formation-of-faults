@@ -8,7 +8,6 @@ using ProgressBars
 using JLD2
 include("nonlinear_material_parameters_2.jl")
 include("nonlinear_model_functions.jl")
-include("nonlinear_lsa_functions.jl")
 
 # Print what we're doing
 println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_target = ", p_target)
@@ -72,13 +71,6 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
     ε_v_e_vals = zeros(Float64, (n_timesteps + 1))
     ε_v_p_vals = zeros(Float64, (n_timesteps + 1))
     ε_v_t_vals = zeros(Float64, (n_timesteps + 1))
-    
-    # Declare storage matrices for the incremental stiffnesses
-    Eep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
-    Fep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
-    Kep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
-    Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
-    # Declare storarge vector for the permeability ratio
     permeability_ratio_vec = zeros(Float64, (n_timesteps + 1))
 
     # Initialise the current state, the new state and the trial state
@@ -127,10 +119,6 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
     ε_v_e_vals[1] = ε_v_e(current_state_variables)
     ε_v_t_vals[1] = ε_v_e(current_state_variables)
     γ_t_acc_vals[:, 1] = current_state_variables[1:9]
-    #Eep_vals[:, :, 1] = Eepfunc(current_state_variables)
-    #Fep_vals[:, :, 1] = Fepfunc(current_state_variables)
-    #Kep_vals[:, :, 1] = Kepfunc(current_state_variables)
-    #Mep_vals[:, :, 1] = Mepfunc(current_state_variables)
     permeability_ratio_vec[1] = permeability_ratio(current_state_variables)
 
     # Now iterate through the time steps
@@ -206,13 +194,9 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
         ε_v_e_vals[time_step + 1] = ε_v_e(current_state_variables)
         ε_v_p_vals[time_step + 1] = ε_v_e(γ_p_acc_vals)
         ε_v_t_vals[time_step + 1] = ε_v_e(γ_t_acc_vals)
-        #Eep_vals[:, :, time_step + 1] = Eepfunc(current_state_variables)
-        #Fep_vals[:, :, time_step + 1] = Fepfunc(current_state_variables)
-        #Kep_vals[:, :, time_step + 1] = Kepfunc(current_state_variables)
-        #Mep_vals[:, :, time_step + 1] = Mepfunc(current_state_variables)
         permeability_ratio_vec[time_step  + 1] = permeability_ratio(current_state_variables)
     end
-    return γ_e_vals, κ_e_vals, ρ_vals, φ_vals, B_vals, λ_vals, τ_e_vals, μ_vals, η_vals, p_t_vals, EB_vals, τ_vals, p_e_vals, q_e_vals, χ_vals, F_vals, χ_cs_vals, β_Lode_vals, M0_vals, M_vals, y_vals, ω_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, ρ_dot_vals, φ_dot_vals, B_dot_vals, p_vals, I_vals, ε_v_e_vals, ε_v_p_vals, ε_v_t_vals, Eep_vals, Fep_vals, Kep_vals, Mep_vals, permeability_ratio_vec
+    return γ_e_vals, κ_e_vals, ρ_vals, φ_vals, B_vals, λ_vals, τ_e_vals, μ_vals, η_vals, p_t_vals, EB_vals, τ_vals, p_e_vals, q_e_vals, χ_vals, F_vals, χ_cs_vals, β_Lode_vals, M0_vals, M_vals, y_vals, ω_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, ρ_dot_vals, φ_dot_vals, B_dot_vals, p_vals, I_vals, ε_v_e_vals, ε_v_p_vals, ε_v_t_vals, permeability_ratio_vec
 end
 
 
@@ -258,11 +242,7 @@ Ires = results[37]
 εveres = results[38]
 εvpres = results[39]
 εvtres = results[40]
-Eepres = reshape(results[41], (3, 3, 3, 3, n_timesteps + 1))
-Fepres = reshape(results[42], (3, 3, 3, 3, n_timesteps + 1))
-Kepres = reshape(results[43], (3, 3, 3, 3, n_timesteps + 1))
-Mepres = reshape(results[44], (3, 3, 3, 3, n_timesteps + 1))
-permeability_ratio_res = results[45]
+permeability_ratio_res = results[41]
 time_vec = 1:n_timesteps + 1
 
 # Now save them

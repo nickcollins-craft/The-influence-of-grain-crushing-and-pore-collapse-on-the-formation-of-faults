@@ -77,7 +77,7 @@ where $\rho_{s}^{\star}$ is the unstressed solid density that does not change, $
 	C_{ijkl}^{e}&=\left(\frac{2\bar{K}}{(n_{\varepsilon}+1)(n_{\varepsilon}+2)}-\frac{\bar{2G}}{3}\right)\delta_{ij}\delta_{kl}+(\bar{G}+\bar{G}_{c})\delta_{ik}\delta_{jl}+(\bar{G}-\bar{G}_{c})\delta_{il}\delta_{jk},\label{eq:nonlinear_strain_stiffness}\\
 	D_{ijkl}^{e}&=\left(\frac{2\bar{L}}{(n_{\varepsilon}+1)(n_{\varepsilon}+2)}-\frac{2\bar{H}}{3}\right)\delta_{ij}\delta_{kl}+(\bar{H}+\bar{H}_{c})\delta_{ik}\delta_{jl}+(\bar{H}-\bar{H}_{c})\delta_{il}\delta_{jk}.\label{eq:nonlinear_curvature_stiffness}
 \end{align}
-$\bar{K}$, $\bar{G}$, $\bar{G}_{c}$, $\bar{L}$, $\bar{H}$ and $\bar{H}_{c}$ are the nonlinear analogues of the corresponding terms in linear Cosserat elasticity. If we set $n_{\varepsilon}=0$ and $n_{\phi}=0$, we recover the linear Cosserat elasticity used in \citet{Collins-Craft2020}, and we can use the same calibration relationships to obtain the values of $\bar{G}_{c}$, $\bar{H}$ and $\bar{H}_{c}$, under the same assumption of $\bar{L}=0$.\\\\
+$\bar{K}$, $\bar{G}$, $\bar{G}_{c}$, $\bar{L}$, $\bar{H}$ and $\bar{H}_{c}$ are the nonlinear analogues of the corresponding terms in linear Cosserat elasticity. If we set $n_{\varepsilon}=0$ and $n_{\phi}=0$, we recover the linear Cosserat elasticity used in \citet{Collins-Craft2020}, and we can use the same calibration relationships to obtain the values of $\bar{G}_{c}$, $\bar{H}$ and $\bar{H}_{c}$, under the same assumption of $\bar{L}=0$ as in that paper.\\\\
 Now we need to obtain a time-evolution law for the density. Re-arranging \eqref{eq:solid_fraction} and applying the time derivative, we get
 \begin{equation}
 	\dot{\rho}=\dot{\phi}\rho_{s}+\phi\dot{\rho}_{s},\label{eq:rho_dot_with_varying_rho_s}
@@ -97,20 +97,11 @@ which can be equated with the time rate of the density given by rearranging \eqr
 	 &=\phi(\dot{\varepsilon}_{v}^{e}+\dot{\varepsilon}_{v}^{p})-\phi\chi\dot{\varepsilon}_{v}^{e},\nonumber\\
 	 &=\phi\left[(1-\chi)\dot{\varepsilon}_{v}^{e}+\dot{\varepsilon}_{v}^{p}\right],\label{eq:dot_phi}
 \end{align}
-which recovers our previous expression. This also allows us to attribute elastic and plastic components to the rate of the solid fraction:
+which recovers our desired expression. This also allows us to attribute elastic and plastic components to the rate of the solid fraction:
 \begin{align}
 	\dot{\phi}^{e}&=\phi(1-\chi)\dot{\varepsilon}_{v}^{e},\label{eq:dot_phi_e}\\
 	\dot{\phi}^{p}&=\phi\dot{\varepsilon}_{v}^{p}.\label{eq:phi_dot_p}
 \end{align}
-We return to the dissipation expression given in \eqref{eq:dissipation_relation} and rearrange it
-\begin{align}
-		d&=\tau_{ij}^{e}\dot{\gamma}_{ij}^{p}+\mu_{ij}\dot{\kappa}_{ij}^{p}+E_{B}\dot{B}\geq0,\nonumber\\
-		&=\left(p^{e}\delta_{ij}+s_{ij}^{e}\right)\left(\frac{1}{3}\dot{\varepsilon}_{v}^{p}\delta_{ij}+\dot{e}_{ij}^{p}\right)+\left(\frac{1}{3}\mu_{kk}\delta_{ij}+m_{ij}\right)\left(\frac{1}{3}\dot{\kappa}_{kk}^{p}+\dot{z}_{ij}^{p}\right)+E_{B}\dot{B}\geq0,\nonumber\\
-		&=p^{e}\dot{\varepsilon}_{v}^{p}+s_{ij}^{e}\dot{e}_{ij}^{p}+m_{ij}\dot{z}_{ij}^{p}+E_{B}\dot{B}\geq0,\nonumber\\
-		&=\frac{p^{e}}{\phi}\dot{\phi}^{p}+s_{ij}^{e}\dot{e}_{ij}^{p}+m_{ij}\dot{z}_{ij}^{p}+E_{B}\dot{B}\geq0,\nonumber\\
-		&=\frac{p^{e}}{\phi}\dot{\phi}^{p}+q\dot{\gamma}_{s}^{p}+E_{B}\dot{B}\label{eq:dissipation_in_terms_of_invariants}
-\end{align}
-where to pass from the first line to the second line we expanded the stress and couple-stress terms into their trace and deviatoric parts, to pass from the second line to the third we applied our assumption that the trace parts of the couple-stress do no work (nor store any energy), from the third to the fourth we used \eqref{eq:phi_dot_p}, and from the fourth to the fifth we used the fact that the weighting factors in our invariants are those for which the equality $q\dot{\gamma}_{s}^{p}=s_{ij}\dot{e}_{ij}^{p}+m_{ij}\dot{z}_{ij}^{p}$ holds.\\\\
 We postulate the existence of a yield surface in generalised stress space given by
 \begin{equation}
 	y_{\Phi}=\left(\frac{E_{B}}{\partial E_{B}/\dot{B}}-r_{B}\right)^{2}+\left(\frac{p^{e}}{\phi\partial D_{\phi}/\partial\dot{\phi}^{p}}-r_{\phi}\right)^{2}+\left(\frac{q^{e}}{\partial D_{s}/\partial\dot{\gamma}_{s}^{p}}-r_{s}\right)^{2}-1\leq0,\label{eq:yield_surface_in_generalised_stress_space}
@@ -131,17 +122,17 @@ with $\zeta$ a material parameter and $M$ and $\omega$ given by functions to be 
 	 &=\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)^{2}\cos^{2}(\omega)+\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)^{2}\sin^{2}(\omega)+\left(\frac{q^{e}}{Mp^{e}+\phi(1-B)c}\right)^{2}-1\leq0,\nonumber\\
 	 &=\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)^{2}+\left(\frac{q^{e}}{Mp^{e}+\phi(1-B)c}\right)^{2}-1\leq0.\label{eq:y_mix}
 \end{align}
-We also hypothesise the flow rules:
+\notencc{I can probably also suppress the above between ``$q\dot{\gamma}_{s}^{p}=s_{ij}\dot{e}_{ij}^{p}+m_{ij}\dot{z}_{ij}^{p}$ holds'' and the last line of the yield surface as well, I imagine it's probably not necessary if we are simply asserting the yield surface and flow rules}We also hypothesise the flow rules:
 \begin{align}
 	\dot{B}&=\lambda\left\langle\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right\rangle\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\cos^{2}(\omega),\label{eq:B_dot}\\
 	\dot{\phi}^{p}&=\lambda\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2\phi(1-B)}{p^{e}}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega),\label{eq:phi_p_dot}\\
-	\dot{\gamma}_{s}^{p}&=\lambda\frac{2q^{e}}{(Mp^{e}+\phi(1-B)c)^{2}},\label{eq:gamma_s_p_dot}\\
+	\dot{\gamma}_{s}^{p}&=\lambda\frac{2q^{e}}{(Mp^{e}+\phi(1-B)c)^{2}},\label{eq:gamma_s_p_dot}
 \end{align}
 where $\lambda$ is the (non-negative) plastic multiplier and where we also note the presence of a recurring function that we will call $F$:
 \begin{equation}
 	F=\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi.\label{eq:F}
 \end{equation}
-We note that when $F=0$ we are in a state of zero breakage and isochoric plastic straining, \textit{i.e.} the critical state. Thus, for given values of $E_{B}$ and $B$, we can determine the value of $\chi$ that lies on the critical state, denoted $\chi_{cs}$:
+We note that when $F=0$ we are in a state of zero breakage growth and isochoric plastic straining, \textit{i.e.} the critical state. Thus, for given values of $E_{B}$ and $B$, we can determine the value of $\chi$ that lies on the critical state, denoted $\chi_{cs}$:
 \begin{equation}
 	\chi_{cs}=\frac{1}{\zeta}\sqrt{\frac{E_{B}}{E_{c}}}(1-B).\label{eq:chi_cs}
 \end{equation}
@@ -149,22 +140,21 @@ We note that when $F=0$ we are in a state of zero breakage and isochoric plastic
 \begin{equation}
 	M=M_{0}[1+\zeta(\chi-\chi_{cs})].\label{eq:M_variable}
 \end{equation}
-Thus, where our system is dense and able to dilate, $M$ is larger, while looser systems have a correspondingly lower value of $M$.\notencc{Should include the citations given in the Ebrahim paper too} Plainly, $M$ is positive for all admissible values of $\chi$ and $\zeta$, so long as $M_{0}$ is. $M_{0}$ is given by another function
+Thus, where our system is dense and able to dilate, $M$ is larger, while looser systems have a correspondingly lower value of $M$.\notencc{I will include the citations given in the Ebrahim paper too} Plainly, $M$ is positive for all admissible values of $\chi$ and $\zeta$, so long as $M_{0}$ is. $M_{0}$ is given by another function
 \begin{equation}
 	M_{0}=\frac{3\sin(\varphi)}{\sqrt{3}\cos(\varphi)-\sin(\beta)\sin(\varphi)},\label{eq:M_0_expression}
 \end{equation}
-where $\varphi$ is the internal friction angle (a material parameter) and $\beta$ is the Lode angle. In the Cosserat continuum, this angle may be defined as\notencc{We seem to have at least two possible choices, I'm following Euripides here}:
+where $\varphi$ is the internal friction angle (a material parameter with $\varphi\geq0$) and $\beta$ is the Lode angle. In the Cosserat continuum, this angle may be defined as\notencc{We seem to have at least two possible choices, I'm following Euripides here}:
 \begin{equation}
-	\beta=\frac{1}{3}\arcsin\left(-\frac{27}{2}\frac{\det(s_{ij})}{{q^{e}}^{3}}\right),
+	\beta=\frac{1}{3}\arcsin\left(\frac{27}{2}\frac{\det(s_{ij})}{{q^{e}}^{3}}\right),
 \end{equation}
-and classically lies between $-\pi/6$ and $\pi/6$
-\notencc{We have a different fraction out the front to account for him using von Mises stress rather than our $q$. This lines up with Panteghini \& Lagioia, but they argue for using classical $q$ and symmetric part of $s_{ij}$, seemingly mostly for numerical reasons}Once again $M_{0}$ is positive for any admissible values of $\varphi$ and $\beta$, and so ultimately is $M$.
+and classically lies between $-\pi/6$ and $\pi/6$. \notencc{We have a different sign because he used tension-positive and a different fraction out the front to account for him using von Mises stress rather than our $q$. This lines up with the coefficient in Panteghini \& Lagioia (who are also tension-positive), but they argue for using classical $q$ and symmetric part of $s_{ij}$, seemingly mostly for numerical reasons}Once again $M_{0}$ is positive for any admissible values of $\varphi$ and $\beta$, and so ultimately is $M$.
 We can use \eqref{eq:phi_p_dot} in combination with \eqref{eq:phi_dot_p}, as well as the derivative of \eqref{eq:gamma_s_p_dot} with respect to the plastic deviatoric strain and curvature rates to deduce the flow rule for the complete set of plastic strain and curvature rates:
 \begin{align}
 	\dot{\gamma}_{ij}^{p}&=\lambda\left[F\cdot\frac{2(1-B)}{3p^{e}}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp^{e}+\phi(1-B)c)^{2}}\left(h_{1}^{\star}s_{ij}^{e}+h_{2}^{\star}s_{ji}^{e}\right)\right],\label{eq:gamma_p_dot}\\
 	\dot{\kappa}_{ij}^{p}&=\lambda\frac{2}{[\ell(Mp^{e}+\phi(1-B)c)]^{2}}\left(h_{3}^{\star}m_{ij}+h_{4}^{\star}m_{ji}\right).\label{eq:kappa_p_dot}
 \end{align}
-Then, the expression for $\omega$ is given by
+Then, the expression for $\omega$ is chosen to be
 \begin{equation}
 	\omega=\frac{\pi}{2}[1-\chi\mathcal{H}(F)],
 \end{equation}
@@ -174,7 +164,7 @@ It remains for us to show that \eqref{eq:dissipation_in_terms_of_invariants} is 
 	0\leq&\frac{p^{e}}{\phi}\cdot\lambda\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2\phi(1-B)}{p^{e}}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)+\lambda\frac{2{q^{e}}^{2}}{(Mp^{e}+\phi(1-B)c)^{2}}\nonumber\\
 	&\quad+E_{B}\lambda\left\langle\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right\rangle\frac{2(1-B)}{\sqrt{E_{B}E_{c}}}\cos^{2}(\omega).\label{eq:dissipation_equation}
 \end{align}
-We have that the parameters $E_{c},\zeta,M,c$ are all positive, the variables $\phi,B,E_{B}$ likewise and $0\leq\omega\leq\pi/2$. In combination with the Macaulay brackets this guarantees that the third term is non-negative. Similarly, we have only positive $p$ and $q$ which also ensures that the second term is positive. In the case of $F\geq0$, the first term is also straightforwardly non-negative. For $F<0$, the analysis is slightly more complicated. We return to \eqref{eq:y_mix} and rearrange it in terms of ${q^{e}}^{2}$ to obtain ${q^{e}}^{2}=(1-F^{2})(Mp^{e}+\phi(1-B)c)^{2}$. Substituting this back in to \eqref{eq:dissipation_equation}, cancelling out the common factors and suppressing the third term as we have assumed $F<0$, we have
+We have that the parameters $E_{c},\zeta,M,c$ are all positive, the variables $\phi,B,E_{B}$ likewise, $0\leq\omega\leq\pi/2$ and $\lambda$ is non-negative. We consider only the case of positive $p^{e}$ in this model, as tensile failure is governed by different physics (macroscopic cracking) that requires dramatically different models to address. In combination with the Macaulay brackets all these restrictions on the values of the variables guarantee that the third term is non-negative. The second term is composed of a ratio of two squared terms and thus is straightforwardly never negative. In the case of $F\geq0$, the first term is also straightforwardly non-negative given our restrictions on the variable values. For $F<0$, the analysis is slightly more complicated. We return to \eqref{eq:y_mix} and rearrange it in terms of ${q^{e}}^{2}$ and $F$ to obtain ${q^{e}}^{2}=(1-F^{2})(Mp^{e}+\phi(1-B)c)^{2}$. Substituting this back in to \eqref{eq:dissipation_equation}, cancelling out the common factors and suppressing the third term as we have assumed $F<0$, we have
 \begin{equation}
 	(1-B)\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)F+1-F^{2}\geq0.\label{eq:rearranged_dissipation_equation}
 \end{equation}
@@ -184,26 +174,5 @@ As we have assumed $F<0$ we also have $\omega=\pi/2$ and hence $\sin^{2}(\omega)
 	F^{2}+\zeta\chi F+1-F^{2}&\geq0,\nonumber\\
 	1+\zeta\chi F&\geq0,\label{eq:final_dissipation_inequality}
 \end{align}
-We see that this inequality is respected for all admissible values ($\zeta\in[0,1],\chi\in[0,1],F\in[-1,0]$) coherent with our assumption of $F<0$. This guarantees thermodynamic admissibility for $-1\leq F\leq0$, and thus we have demonstrated that the dissipation relationship \eqref{eq:dissipation_equation} is respected for \textit{all} admissible values of the variables.
-\section*{Return-mapping}
-\subsection*{Trial state}
-Under strain-control, strains and curvatures are straightforward. We have the density rate given by $\dot{\rho}=\rho\dot{\varepsilon}_{v}$, discretise this and we have
-\begin{align}
-	(\Delta t)^{k+1}\dot{\rho}^{k+1}=\rho^{k+1}(\Delta t)^{k+1}\dot{\varepsilon}_{v}^{k+1},\nonumber\\
-	\rho^{k+1}=\rho^{k}+(\Delta t)^{k+1}\dot{\rho}^{k+1},\nonumber\\
-	\rho^{k+1}=\rho^{k}+\rho^{k+1}(\Delta t)^{k+1}\dot{\varepsilon}_{v}^{k+1},\nonumber\\
-	(1-(\Delta t)^{k+1}\dot{\varepsilon}_{v}^{k+1})\rho^{k+1}=\rho^{k},\nonumber\\
-	\rho^{k+1}=\frac{\rho^{k}}{1-\Delta\varepsilon_{v}^{k+1}}.
-\end{align}
-This expression would seem to be valid without regard to elasticity or plasticity, so we can one-and-done this at the start of a step.\\\\
-We have again $\dot{\phi}=\phi(1-\chi)\dot{\varepsilon}_{v}$ during the trial state, which if we discretise is $\dot{\phi}^{k+1}=\phi^{k+1}(1-\chi^{k+1})\dot{\varepsilon}_{v}^{k+1}$ and
-\begin{align}
-	(\Delta t)^{k+1}\dot{\phi}^{k+1}=\phi^{k+1}(1-\chi^{k+1})(\Delta t)^{k+1}\dot{\varepsilon}_{v}^{k+1},\nonumber\\
-	\phi^{k+1}=\phi^{k}+(\Delta t)^{k+1}\dot{\phi}^{k+1},\nonumber\\
-	\phi^{k+1}=\phi^{k}+\phi^{k+1}(1-\chi^{k+1})(\Delta t)^{k+1}\dot{\varepsilon}_{v}^{k+1},\nonumber\\
-	\phi^{k+1}=\phi^{k}+\phi^{k+1}\left(1-\frac{\phi^{k+1}-\phi_{min}^{k}}{\phi_{max}^{k}-\phi_{min}^{k}}\right)\Delta\varepsilon_{v}^{k+1},\nonumber\\
-	\phi^{k+1}=\phi^{k}+\Delta\varepsilon_{v}^{k+1}\phi^{k+1}-\frac{\Delta\varepsilon_{v}^{k+1}{\phi^{k+1}}^{2}}{\phi_{max}^{k}-\phi_{min}^{k}}+\frac{\Delta\varepsilon_{v}^{k+1}\phi_{min}^{k}\phi^{k+1}}{\phi_{max}^{k}-\phi_{min}^{k}},\nonumber\\
-	-\frac{\Delta\varepsilon_{v}^{k+1}}{\phi_{max}^{k}-\phi_{min}^{k}}{\phi^{k+1}}^{2}+\left(\Delta\varepsilon_{v}^{k+1}\left(1+\frac{\phi_{min}^{k}\phi^{k+1}}{\phi_{max}^{k}-\phi_{min}^{k}}\right)-1\right)+\phi^{k}=0,\nonumber\\
-	\implies\phi^{k+1}=\text{positive solution of quadratic equation}
-\end{align}
+We see that this inequality is respected for all admissible values ($\zeta\in[0,1],\chi\in[0,1],F\in[-1,0)$) coherent with our assumption of $F<0$. This guarantees thermodynamic admissibility for $-1\leq F<0$, and in combination with the demonstrations above for $F\geq0$ we have demonstrated that the dissipation relationship \eqref{eq:dissipation_equation} is respected for \textit{all} admissible values of the variables.
 \end{document}

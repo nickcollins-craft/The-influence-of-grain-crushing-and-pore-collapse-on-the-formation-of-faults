@@ -1,4 +1,4 @@
-#= This file hols functions that are used in the linear stability analysis of the model, and not for temporal integration =#
+#= This file holds functions that are used in the linear stability analysis of the model, and not for temporal integration =#
 using ForwardDiff
 using LinearAlgebra
 include("nonlinear_material_parameters_2.jl")
@@ -187,13 +187,13 @@ function β_Lodefunc(state_variables)
     if q_efunc(state_variables) <= 1E-10
         β_Lodefuncval = 0.0
     # We also protect against the ratio being <-1 or >1
-    elseif (-27/2)*det(reshape(s_efunc(state_variables), (3, 3)))/((q_efunc(state_variables)^3)) < -1
+    elseif (27/2)*det(reshape(s_efunc(state_variables), (3, 3)))/((q_efunc(state_variables)^3)) < -1
         β_Lodefuncval = (1/3)*asin(-1)
-    elseif ((-27/2)*det(reshape(s_efunc(state_variables), (3, 3)))/((q_efunc(state_variables)^3))) > 1
+    elseif ((27/2)*det(reshape(s_efunc(state_variables), (3, 3)))/((q_efunc(state_variables)^3))) > 1
         β_Lodefuncval = (1/3)*asin(1)
     else
         # We can then calculate the Lode angle
-        β_Lodefuncval = (1/3)*asin((-27/2)*det(reshape(s_efunc(state_variables), (3, 3)))/((q_efunc(state_variables)^3)))
+        β_Lodefuncval = (1/3)*asin((27/2)*det(reshape(s_efunc(state_variables), (3, 3)))/((q_efunc(state_variables)^3)))
     end
     return β_Lodefuncval
 end
@@ -253,12 +253,6 @@ function dτdρ(state_variables)
 end
 
 
-function dτdφ(state_variables)
-    dτdφ_val = dτ(state_variables)[:, 20]
-    return dτdφ_val
-end
-
-
 function dτdB(state_variables)
     dτdB_val = dτ(state_variables)[:, 21]
     return dτdB_val
@@ -283,12 +277,6 @@ function dμdρ(state_variables)
 end
 
 
-function dμdφ(state_variables)
-    dμdφ_val = d²Ψ(state_variables)[10:18, 20]
-    return dμdφ_val
-end
-
-
 function dμdB(state_variables)
     dμdB_val = d²Ψ(state_variables)[10:18, 21]
     return dμdB_val
@@ -302,21 +290,15 @@ function dy(state_variables)
 end
 
 # Get the terms that act on the density rate
-function dρdotdεvdot(state_variables)
-    dρdotdεvdot = state_variables[19]
-    return dρdotdεvdot
-end
-
-
-function dεvdotdγdot(state_variables)
-    dεvdotdγdot_val = vectorised_I()
-    return dεvedotdγedot_val
+function dρdotdγdot(state_variables)
+    dρdotdγdot_val = state_variables[19]*vectorised_I()
+    return dρdotdγdot_val
 end
 
 
 # Get the terms that act on the solid fraction rates
 function dφedotdεvedot(state_variables)
-    dφedotdεvedot = state_variables[20]*(1 - χ(state_variables))
+    dφedotdεvedot = state_variables[20]*(1 - χfunc(state_variables))
     return dφedotdεvedot
 end
 
@@ -326,18 +308,6 @@ function dεvedotdγedot(state_variables)
     return dεvedotdγedot_val
 end
 
-#=
-function dφpdotdεvpdot(state_variables)
-    dφpdotdεvpdot = state_variables[20]
-    return dφpdotdεvpdot
-end
-
-
-function dεvpdotdγpdot(state_variables)
-    dεvpdotdγpdot_val = vectorised_I()
-    return dεvpdotdγpdot_val
-end
-=#
 
 # Deviatoric plastic strain rate flow rule
 function dyΦdsfunc(state_variables)
@@ -407,7 +377,7 @@ end
 
 
 function λ_γ_numerator(state_variables)
-    λ_γ_val = dy(state_variables)[1:9] + dy(state_variables)[19]*dρdotdεvdot(state_variables)*dεvdotdγdot(state_variables) + dy(state_variables)[20]*dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables)
+    λ_γ_val = dy(state_variables)[1:9] + dy(state_variables)[19]*dρdotdγdot(state_variables) + dy(state_variables)[20]*dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables)
     return λ_γ_val
 end
 
@@ -439,10 +409,10 @@ end
 
 # Now write some functions giving us the components of the bifurcation matrix
 function Eepfunc(state_variables)
-    elastic_part = dτdγ(state_variables) + dτdρ(state_variables)*dρdotdεvdot(state_variables)*dεvdotdγdot(state_variables) + dτdφ(state_variables)*dφedotdεvedot(state_variables)*transpose(dεvedotdγedot(state_variables))
+    elastic_part = dτdγ(state_variables) + dτdρ(state_variables)*transpose(dρdotdγdot(state_variables))
     # Use the (numerical) value of λ to check plasticity
     if state_variables[22] > 0.0
-        Eep_val = elastic_part - (dτdγ(state_variables)*dyΦdτefunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) + dτdφ(state_variables)*(transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables))*dyΦdτefunc(state_variables) - dyΦdpφfunc(state_variables)) - dτdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_γ(state_variables))
+        Eep_val = elastic_part - (dτdγ(state_variables)*dyΦdτefunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) - dτdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_γ(state_variables))
     else
         Eep_val = elastic_part
     end
@@ -454,7 +424,7 @@ function Fepfunc(state_variables)
     elastic_part = dτdκ(state_variables)
     # Use the (numerical) value of λ to check plasticity
     if state_variables[22] > 0.0
-        Fep_val = elastic_part - (dτdγ(state_variables)*dyΦdτefunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) + dτdφ(state_variables)*(transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables))*dyΦdτefunc(state_variables) - dyΦdpφfunc(state_variables)) - dτdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_κ(state_variables))
+        Fep_val = elastic_part - (dτdγ(state_variables)*dyΦdτefunc(state_variables) + dτdκ(state_variables)*dyΦdμfunc(state_variables) - dτdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_κ(state_variables))
     else
         Fep_val = elastic_part
     end
@@ -463,10 +433,10 @@ end
 
 
 function Kepfunc(state_variables)
-    elastic_part = dμdγ(state_variables) + dμdφ(state_variables)*dφedotdεvedot(state_variables)*transpose(dεvedotdγedot(state_variables))
+    elastic_part = dμdγ(state_variables) + dμdρ(state_variables)*transpose(dρdotdγdot(state_variables))
     # Use the (numerical) value of λ to check plasticity
     if state_variables[22] > 0.0
-        Kep_val = elastic_part - ((dμdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dμdγ(state_variables))*dyΦdτefunc(state_variables) + dμdκ(state_variables)*dyΦdμfunc(state_variables) - dμdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_γ(state_variables))
+        Kep_val = elastic_part - (dμdγ(state_variables)*dyΦdτefunc(state_variables) + dμdκ(state_variables)*dyΦdμfunc(state_variables) - dμdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_γ(state_variables))
     else
         Kep_val = elastic_part
     end
@@ -478,7 +448,7 @@ function Mepfunc(state_variables)
     elastic_part = dμdκ(state_variables)
     # Use the (numerical) value of λ to check plasticity
     if state_variables[22] > 0.0
-        Mep_val = elastic_part - ((dμdφ(state_variables)*transpose(dφedotdεvedot(state_variables)*dεvedotdγedot(state_variables) - dφpdotdεvpdot(state_variables)*dεvpdotdγpdot(state_variables)) + dμdγ(state_variables))*dyΦdτefunc(state_variables) + dμdκ(state_variables)*dyΦdμfunc(state_variables) - dμdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_κ(state_variables))
+        Mep_val = elastic_part - (dμdγ(state_variables)*dyΦdτefunc(state_variables) + dμdκ(state_variables)*dyΦdμfunc(state_variables) - dμdB(state_variables)*dyΦdEBfunc(state_variables))*transpose(λ_κ(state_variables))
     else
         Mep_val = elastic_part
     end
