@@ -289,31 +289,31 @@ end
 
 
 # Deviatoric plastic strain rate flow rule
-function dyΦds!(kinetic_variables, state_variables)
+function e_p_bar!(kinetic_variables, state_variables)
     kinetic_variables[63:71] = (2/((kinetic_variables[60]*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c)^2))*(h1*kinetic_variables[32:40] + h2*kinetic_variables[32:40][transpose_9x1])
 end
 
 
 # Plastic curvature rate flow rule
-function dyΦdμ!(kinetic_variables, state_variables)
+function κ_p_bar!(kinetic_variables, state_variables)
     kinetic_variables[72:80] = (2/((kinetic_variables[51]*(kinetic_variables[60]*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c))^2))*(h3*kinetic_variables[42:50] + h4*kinetic_variables[42:50][transpose_9x1])
 end
 
 
 # Plastic solid fraction flow rule
-function dyΦdpφ!(kinetic_variables, state_variables)
+function φ_p_bar!(kinetic_variables, state_variables)
     kinetic_variables[81] = kinetic_variables[56]*(2*state_variables[20]*(1 - state_variables[21])/kinetic_variables[31])*NaNMath.sqrt(kinetic_variables[21]/Ec)*(sin(kinetic_variables[62])^2)
 end
 
 
 # Breakage flow rule
-function dyΦdEB!(kinetic_variables, state_variables)
+function B_bar!(kinetic_variables, state_variables)
     kinetic_variables[82] = Mac(kinetic_variables[56])*(2*(1 - state_variables[21])/NaNMath.sqrt(kinetic_variables[21]*Ec))*(cos(kinetic_variables[62])^2)
 end
 
 
 # Full plastic flow rule
-function dyΦdτe!(kinetic_variables, state_variables)
+function γ_p_bar!(kinetic_variables, state_variables)
     # The shear part is identically the same as the deviatoric plastic strain rate flow rule, the volumetric part is the solid fraction flow rule divided by (3*φ) and acting on the 11, 22 and 33 components
     kinetic_variables[83:91] = kinetic_variables[63:71] + (1/(3*state_variables[20]))*kinetic_variables[81]*vectorised_I()
 end
@@ -357,11 +357,11 @@ function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
     y!(kinetic_variables, state_variables)
     ω!(kinetic_variables)
     # Finally, the plastic flow rules are updated, with e_p_dot in entries 63:71, κ_p_dot in entries 72:80, φ_p_dot in entry 81 and B_dot in entry 82. We then get the full plastic flow rule in entries 83:91 by combining the shear and volumetric parts
-    dyΦds!(kinetic_variables, state_variables)
-    dyΦdμ!(kinetic_variables, state_variables)
-    dyΦdpφ!(kinetic_variables, state_variables)
-    dyΦdEB!(kinetic_variables, state_variables)
-    dyΦdτe!(kinetic_variables, state_variables)
+    e_p_bar!(kinetic_variables, state_variables)
+    κ_p_bar!(kinetic_variables, state_variables)
+    φ_p_bar!(kinetic_variables, state_variables)
+    B_bar!(kinetic_variables, state_variables)
+    γ_p_bar!(kinetic_variables, state_variables)
 end
 
 
@@ -405,11 +405,11 @@ function elastic_prediction_strain_control!(trial_state_variables, kinetic_varia
     if abs(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]) <= 1e-12
         trial_state_variables[20] = current_state_variables[20]
     else
-        # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
-        quad_a = h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9])
-        quad_b = (1 - h_step*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]))*kinetic_variables[54] - kinetic_variables[53]
-        quad_c = -1*(kinetic_variables[54] - kinetic_variables[53])*current_state_variables[20]
-        trial_state_variables[20] = (-1*quad_b + NaNMath.sqrt(quad_b^2 - 4*quad_a*quad_c))/(2*quad_a)
+        # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution of the Bernoulli differntial equation
+        A_helper = -(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9])/(kinetic_variables[54] - kinetic_variables[53])
+        B_helper = (1 + kinetic_variables[53]/(kinetic_variables[54] - kinetic_variables[53]))*(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9])
+        C_helper = current_state_variables[20]/(A_helper*current_state_variables[20] + B_helper)
+        trial_state_variables[20] = C_helper*B_helper*exp(B_helper*h_step)/(1 - A_helper*C_helper*exp(B_helper*h_step))
          # Protect against nonsensical values
          if trial_state_variables[20] < kinetic_variables[53]
             trial_state_variables[20] = kinetic_variables[53]
@@ -494,17 +494,18 @@ function elastic_prediction_stress_control_residual!(residual, trial_state_varia
     # Using preallocation tools to get the right types
     dΨ_from_preallocation = get_tmp(dΨ_val, trial_state_variables)
     kinetic_variables_from_preallocation = get_tmp(kinetic_variables, trial_state_variables)
-    # Get the increment of volumetric strain
-    Δε_v = h_step*(trial_state_variables[1] + trial_state_variables[5] + trial_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9])
+    # Get the internal iterate volumetric strain rate
+    ε_v_t_dot = (trial_state_variables[1] + trial_state_variables[5] + trial_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9])/h_step
     # Get the value of φ that is coherent with the trial strains
-    if abs(Δε_v) <= 1e-12
+    if abs(ε_v_t_dot) <= 1e-12
         φ_coherent = current_state_variables[20]
     else
-        # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution (positive root of the quadratic equation)
-        quad_a = Δε_v
-        quad_b = (1 - Δε_v)*kinetic_variables_from_preallocation[54] - kinetic_variables_from_preallocation[53]
-        quad_c = -1*(kinetic_variables_from_preallocation[54] - kinetic_variables_from_preallocation[53])*current_state_variables[20]
-        φ_coherent = (-1*quad_b + NaNMath.sqrt(quad_b^2 - 4*quad_a*quad_c))/(2*quad_a)
+        # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution of the Bernoulli differntial equation
+        A_helper = -ε_v_t_dot/(kinetic_variables_from_preallocation[54] - kinetic_variables_from_preallocation[53])
+        B_helper = (1 + kinetic_variables_from_preallocation[53]/(kinetic_variables_from_preallocation[54] - kinetic_variables_from_preallocation[53]))*ε_v_t_dot
+        C_helper = current_state_variables[20]/(A_helper*current_state_variables[20] + B_helper)
+        # This gives the value of φ that is coherent with the trial strains
+        φ_coherent = C_helper*B_helper*exp(B_helper*h_step)/(1 - A_helper*C_helper*exp(B_helper*h_step))
         # Protect against nonsensical values
         if φ_coherent < kinetic_variables_from_preallocation[53]
             φ_coherent = kinetic_variables_from_preallocation[53]
@@ -517,7 +518,7 @@ function elastic_prediction_stress_control_residual!(residual, trial_state_varia
     # Get the residual of the strain-controlled entries
     residual[1:18] = trial_state_variables[1:18] - current_state_variables[1:18] - h_step*ε_t_dot
     # The density residual should also be trivially easy to satisfy
-    residual[19] = trial_state_variables[19] - current_state_variables[19]*exp(Δε_v)
+    residual[19] = trial_state_variables[19] - current_state_variables[19]*exp(ε_v_t_dot*h_step)
     # Now get the solid fraction residual
     residual[20] = trial_state_variables[20] - φ_coherent
     # Breakage residual should again be trivial
@@ -559,7 +560,7 @@ function inplace_implicit_return_map_stress_control_residual!(residual, new_stat
     # Calculate the residual of the fully implicit problem using the trial state and the current state, starting with strains and curvatures (easy)
     residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[83:91]
     residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[72:80]
-    # The new density must account for possible changes to the volumetric strain when being returned from the trial state
+    # The new density must account for possible changes to the volumetric strain so we don't use the trial state
     residual[19] = new_state_variables[19] - current_state_variables[19]*exp((new_state_variables[1] + new_state_variables[5] + new_state_variables[9]) - (current_state_variables[1] + current_state_variables[5] + current_state_variables[9]) + h_step*new_state_variables[22]*(kinetic_variables_from_preallocation[83] + kinetic_variables_from_preallocation[87] + kinetic_variables_from_preallocation[91]))
     # Likewise we don't use the trial state for the solid fraction due to possible changes to the volumetric strain
     residual[20] = new_state_variables[20]*(1 - (1 - kinetic_variables_from_preallocation[55])*(new_state_variables[1] + new_state_variables[5] + new_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9])) - current_state_variables[20] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[81]
