@@ -650,40 +650,48 @@ The plastic corrector resembles the closest-point projection algorithm, however 
 In this case, some of the elements of ${\dot{\gamma}_{ij}}^{\sf{k+1}}$ and ${\dot{\kappa}_{ij}}^{\sf{k+1}}$ are known and some are unknown, and the corresponding elements of ${\dot{\tau}_{ij}}^{\sf{k+1}}$ and ${\dot{\mu}_{ij}}^{\sf{k+1}}$ are unknown or known, respectively. For simplicity, we will refer to the entries with known strain- or curvature-rates as strain-controlled, and those with known stress- or couple-stress-rates as stress-controlled. We once again make the assumption that the step is elastic ($\lambda^{\sf{trial}}=0$, $B^{\sf{trial}}=B^{\sf{k}}$) and accumulate the strain and curvature rates to the elastic strains and curvatures. For the entries that are stress-controlled, and hence where the corresponding ${\dot{\gamma}_{ij}}^{\sf{k+1}}$ or ${\dot{\kappa}_{ij}}^{\sf{k+1}}$ entries are unknown, we use the values of the rate entries at $t^{\sf{k}}$ as an initial guess. Then, we obtain the unknown elastic strains and curvatures, the density and the solid fraction by solving the system of equations
 \begin{equation}
 	\begin{bmatrix}
+		\textsf{strain-controlled}\begin{cases}
+			{\gamma_{ij}^{e}}^{(\sf{n+1})}-{\gamma_{ij}^{e}}^{(\sf{k})}-(\Delta t)^{(\sf{k+1})}{\dot{\gamma}_{ij}}^{(\sf{n+1})}\\
+			{\kappa_{ij}^{e}}^{(\sf{n+1})}-{\kappa_{ij}^{e}}^{(\sf{k})}-(\Delta t)^{(\sf{k+1})}{\dot{\kappa}_{ij}}^{(\sf{n+1})}\end{cases}\\
 		\textsf{stress-controlled}\begin{cases}
 			{\tau_{ij}}^{(\sf{n+1})}-{\tau_{ij}}^{\sf{k}}-(\Delta t)^{\sf{k+1}}{\dot{\tau}_{ij}}^{\sf{k+1}}\\
 			{\mu_{ij}}^{(\sf{n+1})}-{\mu_{ij}}^{\sf{k}}-(\Delta t)^{\sf{k+1}}{\dot{\mu}_{ij}}^{\sf{k+1}}
 		\end{cases}\\
-		\rho^{\sf{trial}}-\rho^{k}\exp(\Delta\varepsilon_{v}^{(\sf{n+1})})\\
-		\phi^{\sf{trial}}-\frac{\sf{C}^{(\sf{n+1})}\sf{B}^{(\sf{n+1})}\exp(\sf{B}^{(\sf{n+1})}(\Delta t)^{\sf{k+1}})}{1-\sf{A}^{(\sf{n+1})}\sf{C}^{(\sf{n+1})}\exp(\sf{B}^{(\sf{n+1})}(\Delta t)^{\sf{k+1}})}
+		\rho^{(\sf{n+1})}-\rho^{k}\exp\left({\varepsilon_{v}^{e}}^{(\sf{n+1})}-{\varepsilon_{v}^{e}}^{\sf{k}}\right)\\
+		\phi^{(\sf{n+1})}-\frac{\sf{C}^{(\sf{n+1})}\sf{B}^{(\sf{n+1})}\exp(\sf{B}^{(\sf{n+1})}(\Delta t)^{\sf{k+1}})}{1-\sf{A}^{(\sf{n+1})}\sf{C}^{(\sf{n+1})}\exp(\sf{B}^{(\sf{n+1})}(\Delta t)^{\sf{k+1}})}\\
+		B^{(\sf{n+1})}-B^{\sf{k}}\\
+		\lambda^{(\sf{n+1})}
 	\end{bmatrix}=\begin{bmatrix}
+		\textsf{strain-controlled}\begin{cases}
+			0_{ij}\\
+			0_{ij}\\
+		\end{cases}\\
 		\textsf{stress-controlled}\begin{cases}
 			0_{ij}\\
 			0_{ij}\\
 		\end{cases}\\
+		0\\
+		0\\
 		0\\
 		0
 	\end{bmatrix},\label{eq:stress_control_trial_state}
 \end{equation}
-where the $(\sf{n+1})$ superscript once again represents the internal iteration, the $\textsf{stress-controlled}$ label indicates that the discrete stress rate balance is only evaluated for the stress-controlled entries, $\sf{A}^{(\sf{n+1})}=-\dot{\varepsilon}_{v}^{(\sf{n+1})}/(\phi_{\textrm{\textrm{Max}}}^{\sf{k}}-\phi_{\textrm{\textrm{min}}}^{\sf{k}})$, $\sf{B}^{(\sf{n+1})}=[1+\phi_{\textrm{\textrm{min}}}^{\sf{k}}/(\phi_{\textrm{\textrm{Max}}}^{\sf{k}}-\phi_{\textrm{\textrm{min}}}^{\sf{k}})]\dot{\varepsilon}_{v}^{(\sf{n+1})}$ and $\sf{C}^{(\sf{n+1})}=\phi^{\sf{k}}/(\sf{A}^{(\sf{n+1})}\phi^{\sf{k}}+\sf{B}^{(\sf{n+1})})$ (\textit{i.e.} the helper terms are those of the strain-controlled case with the known strain rates at $\sf{k+1}$ replaced by the internal iterate at $(\sf{n+1})$).\\\\
-\textcolor{blue}{I AM UP TO HERE, NEED TO REWRITE BELOW TO GET RID OF THE OPTIMISATION STUFF, REORDER ETC}\\\\
-The system of equations is solved \textit{via} formulation as an optimisation method. We take the ($L^{2}$) norm of the residual, and minimise it using NLopt \citep{NLopt} with the Nelder--Mead algorithm \citep{Nelder1965}\notencc{Once again subject to potential autodiffing}. Only the value of $\phi$ and the unknown entries of $\gamma_{ij}^{e}$ and $\kappa_{ij}^{e}$ are varied by the solver, with the entries subject to known strain and curvature rates treated as fixed parameters of the problem. If the solver successfully converges, the trial state variables are updated to the values of the internal iterates that converged \textit{i.e.} $\{B^{\sf{trial}},\phi^{\sf{trial}},{\gamma_{ij}^{e}}^{\sf{trial}},{\kappa_{ij}^{e}}^{\sf{trial}},\lambda^{\sf{trial}}\}=\{B^{\sf{k}},\phi^{(\sf{n+1})},{\gamma_{ij}^{e}}^{(\sf{n+1})},{\kappa_{ij}^{e}}^{(\sf{n+1})},0\}$. Then, $y^{\sf{trial}}$ is evaluated, and if it is less than zero, the trial values are accepted as the values at $t^{\sf{k+1}}$ and we set $\{B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{ij}^{e}}^{\sf{k+1}},{\kappa_{ij}^{e}}^{\sf{k+1}},\lambda^{\sf{k+1}}\}=\{B^{\sf{k}},\phi^{\sf{trial}},{\gamma_{ij}^{e}}^{\sf{trial}},{\kappa_{ij}^{e}}^{\sf{trial}},0\}$. These values are used to back-calculate the strain and curvature rates for the entries in which those quantities are unknown, and then the system advances to the next time step.\\\\
+where the $(\sf{n+1})$ superscript once again represents the internal iteration, the $\textsf{strain-controlled}$ label indicates that the discrete strain balance is only evaluated for the strain-controlled entries, the $\textsf{stress-controlled}$ label indicates that the discrete stress rate balance is only evaluated for the stress-controlled entries, $\sf{A}^{(\sf{n+1})}=-\dot{\varepsilon}_{v}^{(\sf{n+1})}/(\phi_{\textrm{\textrm{Max}}}^{\sf{k}}-\phi_{\textrm{\textrm{min}}}^{\sf{k}})$, $\sf{B}^{(\sf{n+1})}=[1+\phi_{\textrm{\textrm{min}}}^{\sf{k}}/(\phi_{\textrm{\textrm{Max}}}^{\sf{k}}-\phi_{\textrm{\textrm{min}}}^{\sf{k}})]\dot{\varepsilon}_{v}^{(\sf{n+1})}$ and $\sf{C}^{(\sf{n+1})}=\phi^{\sf{k}}/(\sf{A}^{(\sf{n+1})}\phi^{\sf{k}}+\sf{B}^{(\sf{n+1})})$ (\textit{i.e.} the helper terms are those of the strain-controlled case with the known strain rates at $\sf{k+1}$ replaced by the internal iterate at $(\sf{n+1})$). We once again use the Newton--Raphson root finding method from NonlinearSolve.jl \citep{Pal2024} with gradients calculated using ForwardDiff.jl \citep{Revels2016}) to resolve this system. If the solver successfully converges, the trial state variables are updated to the values of the internal iterates that converged \textit{i.e.} $\{{\gamma_{ij}^{e}}^{\sf{trial}},{\kappa_{ij}^{e}}^{\sf{trial}},\rho^{\sf{trial}},\phi^{\sf{trial}},B^{\sf{trial}},\lambda^{\sf{trial}}\}=\{{\gamma_{ij}^{e}}^{(\sf{n+1})},{\kappa_{ij}^{e}}^{(\sf{n+1})},\rho^{(\sf{n+1})},\phi^{(\sf{n+1})},B^{\sf{k}},0\}$. Then, $y^{\sf{trial}}$ is evaluated, and if it is less than zero, the trial values are accepted as the values at $t^{\sf{k+1}}$ and we set $\{{\gamma_{ij}^{e}}^{\sf{k+1}},{\kappa_{ij}^{e}}^{\sf{k+1}},\rho^{k+1},\phi^{\sf{k+1}},B^{\sf{k+1}},\lambda^{\sf{k+1}}\}=\{{\gamma_{ij}^{e}}^{\sf{trial}},{\kappa_{ij}^{e}}^{\sf{trial}},\rho^{\sf{trial}},\phi^{\sf{trial}},B^{\sf{k}},0\}$. These values are used to back-calculate the strain and curvature rates for the entries in which those quantities are unknown, and then the system advances to the next time step.\\\\
 In the event that $y^{\sf{trial}}\geq0$, plastic correction must once again be applied, this time using a modified return-mapping algorithm similar to that typically used in  plane-stress plasticity. In this case, the total strain cannot be held constant within the correction step, as this quantity may need to be varied in order to allow the solver to respect the stress-controlled conditions. This results in the elastic part of the solid fraction rate needing to be taken into account during the plastic correction, producing a somewhat more complicated expression. We once again denote the internal iterations of the correction step with the $(\sf{n+1})$ superscript, and we set the initial internal iterate of the augmented state variables $\{B^{(1)},\phi^{(1)},{\gamma_{ij}^{e}}^{(1)},{\kappa{ij}^{e}}^{(1)},\lambda^{(1)}\}$ to $\{B^{\sf{trial}},\phi^{\sf{trial}},{\gamma_{ij}^{e}}^{\sf{trial}},{\kappa{ij}^{e}}^{\sf{trial}},1\}$. Then, the system of equations to be solved is
 \begin{equation}
 	\label{eq:pure_implicit_return_mapping_stress_control}
 	\begin{bmatrix}
-		B^{(\sf{n+1})}-B^{\sf{trial}}-(\Delta t)^{(\sf{k+1})}\lambda^{(\sf{n+1})}\left(\overline{B}\right)^{(\sf{n+1})}\\
-		\left[1-\left(1-\chi^{(\sf{n+1})}\right)\left({\varepsilon_{v}^{e}}^{(\sf{n+1})}-{\varepsilon_{v}^{e}}^{\sf{k}}\right)\right]\phi^{(\sf{n+1})}-\phi^{\sf{k}}-(\Delta t)^{(\sf{k+1})}\lambda^{(\sf{n+1})}\phi^{(\sf{n+1})}\chi^{(\sf{n+1})}\left(\overline{\gamma_{ij}^{p}}\right)_{\varepsilon_{v}}^{(\sf{n+1})}\\
 		\textsf{strain-controlled}\begin{cases}
-			{\gamma_{ij}^{e}}^{(\sf{n+1})}-{\gamma_{ij}^{e}}^{\sf{trial}}+(\Delta t)^{(\sf{k+1})}\lambda^{(\sf{n+1})}\left(\overline{\gamma_{ij}^{p}}\right)^{(\sf{n+1})}\\
-			{\kappa_{ij}^{e}}^{(\sf{n+1})}-{\kappa_{ij}^{e}}^{\sf{trial}}+(\Delta t)^{(\sf{k+1})}\lambda^{(\sf{n+1})}\left(\overline{\kappa_{ij}^{p}}\right)^{(\sf{n+1})}\end{cases}\\
+			{\gamma_{ij}^{e}}^{(\sf{n+1})}-{\gamma_{ij}^{e}}^{\sf{trial}}+(\Delta t)^{(\sf{k+1})}\lambda^{(\sf{n+1})}\overline{\gamma_{ij}^{p}}^{(\sf{n+1})}\\
+			{\kappa_{ij}^{e}}^{(\sf{n+1})}-{\kappa_{ij}^{e}}^{\sf{trial}}+(\Delta t)^{(\sf{k+1})}\lambda^{(\sf{n+1})}\overline{\kappa_{ij}^{p}}^{(\sf{n+1})}\end{cases}\\
 		\textsf{stress-controlled}\begin{cases}
 			{\tau_{ij}}^{(\sf{n+1})}-{\tau_{ij}}^{\sf{k}}-(\Delta t)^{\sf{k+1}}{\dot{\tau}_{ij}}^{\sf{k+1}}\\
 			{\mu_{ij}}^{(\sf{n+1})}-{\mu_{ij}}^{\sf{k}}-(\Delta t)^{\sf{k+1}}{\dot{\mu}_{ij}}^{\sf{k+1}}\end{cases}\\
+		\rho^{(\sf{n+1})}-\rho^{\sf{k}}\exp\left({\varepsilon_{v}^{e}}^{(\sf{n+1})}-{\varepsilon_{v}^{e}}^{\sf{k}}+(\Delta t)^{(\sf{k+1})}\lambda^{(\sf{n+1})}\overline{\gamma_{v}^{p}}^{(\sf{n+1})}\right)\\
+		\left[1-\left(1-\chi^{(\sf{n+1})}\right)\left({\varepsilon_{v}^{e}}^{(\sf{n+1})}-{\varepsilon_{v}^{e}}^{\sf{k}}\right)\right]\phi^{(\sf{n+1})}-\phi^{\sf{k}}-(\Delta t)^{\sf{k+1}}\lambda^{(\sf{n+1})}\overline{\phi^{p}}^{(\sf{n+1})}\\
+		B^{(\sf{n+1})}-B^{\sf{trial}}-(\Delta t)^{(\sf{k+1})}\lambda^{(\sf{n+1})}\overline{B}^{(\sf{n+1})}\\
 		y^{(\sf{n+1})}
 	\end{bmatrix}=\begin{bmatrix}
-		0\\
-		0\\
 		\textsf{strain-controlled}\begin{cases}
 			0_{ij}\\
 			0_{ij}
@@ -693,37 +701,19 @@ In the event that $y^{\sf{trial}}\geq0$, plastic correction must once again be a
 			0_{ij}
 		\end{cases}\\
 		0\\
+		0\\
+		0\\
+		0\\
 	\end{bmatrix},
 \end{equation}
-the $\textsf{stress-controlled}$ label indicates that the discrete stress rate balance is only evaluated for the stress-controlled entries, the $\textsf{strain-controlled}$ label indicates that the constant total strain balance in only evaluated for the strain-controlled entries, and the system of equations in solved via the Newton--Raphson root finding method in NonlinearSolve.jl. In the event that the solver indicates successful convergence, the state variables are updated to the values of the internal iterates that converged \textit{i.e.} $\{B^{\sf{k+1}},\phi^{\sf{k+1}},{\gamma_{ij}^{e}}^{\sf{k+1}},{\kappa_{ij}^{e}}^{\sf{k+1}},\lambda^{\sf{k+1}}\}=\{B^{(\sf{n+1})},\phi^{(\sf{n+1})},{\gamma_{ij}^{e}}^{(\sf{n+1})},{\kappa_{ij}^{e}}^{(\sf{n+1})},\lambda^{(\sf{n+1})}\}$. These values are used to back-calculate the elastic strain and curvature rates for the stress-controlled entries, and the corresponding plastic rates can be obtained by evaluating the flow rules using the updated state variables. These two quantities can then be summed to obtain the total strain and curvature rates for the stress-controlled entries, which are used to improve the quality of the initial guess at the next time step.\\\\
-We emphasise that in \eqref{eq:pure_implicit_return_mapping_stress_control}, the strains and curvatures in the stress-controlled entries still contribute to the value of $\left(\overline{\gamma_{ij}^{p}}\right)^{(\sf{n+1})}$ and $\left(\overline{\kappa_{ij}^{p}}\right)^{(\sf{n+1})}$, but do not have to fulfil the strain and curvature balances. Similarly, the strains and curvatures in the strain-controlled entries still contribute to the value of ${\tau_{ij}}^{(\sf{n+1})}$ and ${\mu_{ij}}^{(\sf{n+1})}$, but do not have to fulfil the stress and couple-stress balances. As an example, for a system where a constant confining stress is applied on the $\tau_{11}$ entry, but all other entries are strain-controlled, we must strictly have ${\tau_{11}}^{(\sf{n+1})}-{\tau_{11}}^{\sf{k}}-\Delta t^{(\sf{n+1})}{\dot{\tau}_{11}}^{(\sf{n+1})}=0$ but ${\gamma_{11}^{e}}^{(\sf{n+1})}-{\gamma_{11}^{e}}^{\sf{trial}}+(\Delta t)^{(\sf{k+1})}\lambda^{(\sf{n+1})}\left(\overline{\gamma_{11}^{p}}\right)^{(\sf{n+1})}\neq0$ (in general, it may incidentally be equal to zero).\\\\
-\textcolor{blue}{--------------------------------------------- KINEMATICS GO HERE ---------------------------------------------}\\
-Here is a list of the kinematic\_variable vector entries, so I can keep it straight\notencc{This can definitely be removed from the final paper, this is just for my own convenience as I work on it}:\\
-$[1] = \ell^{e}$\\
-$[2] = \phi_{min}$\\
-$[3] = \phi_{max}$\\
-$[4] = \chi$\\
-$[5] = E_{B}$\\
-$[6:14] = \tau_{ij}$\\
-$[15:23] = \mu_{ij}$\\
-$[24] = p$\\
-$[25:33] = s_{ij}$\\
-$[34] = p_{\mu}$\\
-$[35:43] = m_{ij}$\\
-$[44] = q$\\
-$[45] = F$\\
-$[46] = y$\\
-$[47] = \omega$\\
-$[48] = \overline{B}$\\
-$[49:57] = \overline{\gamma_{ij}^{p}}$\\
-$[58:66] = \overline{\kappa_{ij}^{p}}$\\
-$[67] = \varepsilon_{v}\left(\overline{\gamma_{ij}^{p}}\right)$
+where the $\textsf{strain-controlled}$ label indicates that the constant total strain balance is only evaluated for the strain-controlled entries, the $\textsf{stress-controlled}$ label indicates that the discrete stress rate balance is only evaluated for the stress-controlled entries, $\overline{\gamma_{v}^{p}}$ indicates the volumetric part of $\overline{\gamma_{ij}^{p}}$ and the system of equations in solved via the Newton--Raphson root finding method in NonlinearSolve.jl. In the event that the solver indicates successful convergence, the state variables are updated to the values of the internal iterates that converged \textit{i.e.} $\{{\gamma_{ij}^{e}}^{\sf{k+1}},{\kappa_{ij}^{e}}^{\sf{k+1}},\rho^{\sf{k+1}},\phi^{\sf{k+1}},B^{\sf{k+1}},\lambda^{\sf{k+1}}\}=\{{\gamma_{ij}^{e}}^{(\sf{n+1})},{\kappa_{ij}^{e}}^{(\sf{n+1})},\rho^{(\sf{n+1})},\phi^{(\sf{n+1})},B^{(\sf{n+1})},\lambda^{(\sf{n+1})}\}$. These values are used to back-calculate the elastic strain and curvature rates for the stress-controlled entries, and the corresponding plastic rates can be obtained by evaluating the flow rules using the updated state variables. These two quantities can then be summed to obtain the total strain and curvature rates for the stress-controlled entries, which are used to improve the quality of the initial guess at the next time step.\\\\
+We emphasise that in \eqref{eq:pure_implicit_return_mapping_stress_control}, the strains and curvatures in the stress-controlled entries still contribute to the value of $\overline{\gamma_{ij}^{p}}^{(\sf{n+1})}$ and $\overline{\kappa_{ij}^{p}}^{(\sf{n+1})}$, but do not have to fulfil the strain and curvature balances. Similarly, the strains and curvatures in the strain-controlled entries still contribute to the value of ${\tau_{ij}}^{(\sf{n+1})}$ and ${\mu_{ij}}^{(\sf{n+1})}$, but do not have to fulfil the stress and couple-stress balances. As an example, for a system where a constant confining stress is applied on the $\tau_{11}$ entry, but all other entries are strain-controlled, we must strictly have ${\tau_{11}}^{(\sf{n+1})}-{\tau_{11}}^{\sf{k}}-\Delta t^{\sf{k+1}}{\dot{\tau}_{11}}^{\sf{k+1}}=0$ but ${\gamma_{11}^{e}}^{(\sf{n+1})}-{\gamma_{11}^{e}}^{\sf{trial}}+(\Delta t)^{(\sf{k+1})}\lambda^{(\sf{n+1})}\overline{\gamma_{11}^{p}}^{(\sf{n+1})}\neq0$ (in general, it may incidentally be equal to zero).
 \subsection{Consistent elastoplastic tangent operator}\label{sec:consistent_elastoplastic_tangent_operator}
 For our finite element implementation, we require the consistent elastoplastic tangent operator that will be assembled to create the global stiffness matrix that is in turn used to satisfy global equilibrium of the system. As the (Lagrangian) finite element implementation is displacement-based, the solver varies the nodal displacements and as a consequence the strains at each Gauss point are imposed. Hence, the consistent elastoplastic operator is obtained from the fully strain-driven return-mapping scheme described in \secref{sec:fully_strain_driven_algorithm}.\\\\
 To obtain the consistent operator, we first define the incremental (generalised) stress update function using the compact notation $\bar{\sigma}^{\sf{k+1}}$ where $\sigma$ includes both the true stresses $\tau_{ij}^{\sf{k+1}}$ and the couple stresses $\mu_{ij}^{\sf{k+1}}$, and consider the (generalised) strains $\varepsilon^{\sf{k+1}}$ which includes the strains $\gamma_{ij}^{\sf{k+1}}$ and the curvatures $\kappa_{ij}^{\sf{k+1}}$. Here, $\sigma$ and $\varepsilon$ are distinct from the Cauchy stresses and strains. Then, we can define the incremental stress update function as
 \begin{equation}
 	\label{eq:incremental_stress_update_function}
-	\bar{\sigma}^{\sf{k+1}}=\bar{\sigma}(B^{\sf{k}},\phi^{\sf{k}},{\varepsilon^{e}}^{\sf{trial}}),
+	\bar{\sigma}^{\sf{k+1}}=\bar{\sigma}({\varepsilon^{e}}^{\sf{trial}},\rho^{\sf{trial}},\phi^{\sf{k}},B^{\sf{k}}),
 \end{equation}
 where $\bar{\sigma}^{\sf{k+1}}$ is an implicit function that encapsulates the algorithmic process of applying the trial strains, checking the yield condition and either returning the generalised stresses directly in the case of elastic loading, or performing the return-mapping process \eqref{eq:pure_implicit_return_mapping} and returning the resulting generalised stresses in the case of plastic loading. Then, the consistent elastoplastic tangent operator is obtained by differentiation:
 \begin{equation}
@@ -733,7 +723,7 @@ where $\bar{\sigma}^{\sf{k+1}}$ is an implicit function that encapsulates the al
 In the case where loading is purely elastic, the operator is equivalent to the continuum elastic stiffness matrices. In the case of plastic loading, the consistent operator differs slightly from the continuum incremental elastoplastic tensors given in \eqref{eq:incremental_constitutive_partial_tensors}, \eqref{eq:Eep}, \eqref{eq:Fep}, \eqref{eq:Kep} and \eqref{eq:Mep}, however as the step size $\Delta t\rightarrow0$, the consistent operator converges to the continuum value. The consistent operator is used as in combination with the Newton--Raphson method, it allows optimal convergence during the nonlinear solution of the global finite element balance equations \citep{DeSouzaNeto2008}.\\\\
 In our implementation of the operator, we once again obtain our desired expression using automatic differentiation \textit{via} ForwardDiff.jl \citep{Revels2016}. It should be noted that as the global finite element solver can pass increments of strain that are too large and cause the return-mapping process in \eqref{eq:pure_implicit_return_mapping} to fail, we implement a check within our implementation of $\bar{\sigma}^{\sf{k+1}}$ where if NonlinearSolve.jl returns an error code indicating it could not solve \eqref{eq:pure_implicit_return_mapping}, $\bar{\sigma}^{\sf{k+1}}$ returns the generalised stresses associated with the purely elastic trial state. As this results in an out-of-equilibrium system, the solver tries again with a different increment of strain until convergence is obtained.
 \section{Finite element implementation}\label{sec:finite_element_implementation}
-In order to examine the system at more than one material point (\textit{i.e.} when our model has a real spatial extent), we turn to the finite element method. As we do not wish to examine any transitory phenomena such as stress waves, and our problem is located at sufficient depth that the gravitational forces can be neglected, we consider the static momentum balance equations of the Cosserat continuum without body forces, namely:
+In order to examine the system at more than one material point (\textit{i.e.} when our model has a real spatial extent), we turn to the finite element method. As we do not wish to examine any transitory phenomena such as stress waves, and our problem is located at sufficient depth that the variation in gravitational forces with depth can be neglected, we consider the static momentum balance equations of the Cosserat continuum without body forces, namely:
 \begin{align}
 	\tau_{ij,j}&=0,\label{eq:static_linear_momentum_balance}\\
 	\mu_{ij,j}-\epsilon_{ijk}\tau_{jk}&=0\label{eq:static_angular_momentum_balance},
@@ -743,6 +733,6 @@ Labelling the Dirichlet and Neumann boundary conditions as in \secref{sec:equili
 	-\int_{\mathcal{V}}\tau_{ij}\psi_{i,j}\dif\mathcal{V}+\int_{\partial\mathcal{V}_{N}}\tau_{ij}\bar{n}_{j}\dif\partial\mathcal{V}&=0,\label{eq:linear_balance_weak_form}\\
 	-\int_{\mathcal{V}}\mu_{ij}\psi_{i,j}\dif\mathcal{V}+\int_{\partial\mathcal{V}_{N}}\mu_{ij}\bar{n}_{j}\psi_{i}\dif\partial\mathcal{V}-\int_{\mathcal{V}}\epsilon_{ijk}\tau_{jk}\psi_{i}\dif\mathcal{V}&=0,\label{eq:rotational_balance_weak_form}
 \end{align}
-where $\psi_{i}$ are test functions. We choose linear Lagrangian test functions for both the displacement and micro-rotation fields. The system is integrated using the Numerical Geolab framework \citep{Stefanou2024}, which provides a generalised continuum layer on top of the finite element solver FEniCS \citep{Alnæs2015}.
+where $\psi_{i}$ are test functions. We choose quadratic Lagrangian test functions for the displacement fields and linear Lagrangian test functions for the micro-rotation fields, as this has been shown to deliver performance that is superior to both doubly-linear and doubly-quadratic formulations in plane geometries \citep{Providas2002} and we are unconcerned with the out-of-plane bending behaviour for which a doubly-quadratic formulation has demonstrated superiority \citep{Godio2015}. We use full integration, which in the case of our one-dimensional elements amounts to two Gauss points per element. The system is integrated using the Numerical Geolab framework \citep{Stefanou2024}, which provides a generalised continuum layer on top of the finite element solver FEniCS \citep{Alnæs2015}.
 \printbibliography
 \end{document}

@@ -28,13 +28,9 @@ const L_bar::Float64 = 0.000001  # Cosserat torsional stiffness (zero, but given
 const Gc_bar::Float64 = G_bar/2  # First Cosserat shear stiffness (MPa). Chosen purely to keep the same ratio of G_bar/Gc_bar as G/Gc in Sulem et al. (2011)
 const H_bar::Float64 = G_bar/h3  # Second Cosserat shear stiffness (MPa). Chosen to avoid generating out-of-plane moments, following Rattez (2018)
 const Hc_bar::Float64 = G_bar/h3  # Third Cosserat shear stiffness (MPa). Also chosen to avoid generating out-of-plane moments, following Rattez (2018)
-"""THESE NEXT ONES REQUIRE GREATER THOUGHT, JUST PUTTING PLACE HOLDER VALUES IN FOR NOW WHILE I MAKE SURE THE CODE RUNS"""
-const w::Float64 = 4.2  # Weibull modulus of mineral for the critical breakage energy. Following Zhang et al. (2016) reported values of Nakata et al. (1999)
-const Ec_star::Float64 = 4.0  # Reference critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
-const Ec::Float64 = Ec_star*(dmax_star/dmax)^(9/(2*w))  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
+const Ec::Float64 = 4.2  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
 const varφ::Float64 = π/6  # Angle of internal friction (radians). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
 const c::Float64 = 56.8  # Cohesion (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
-
 
 # ----------------- Set the material parameters that are varied ----------------- #
 
