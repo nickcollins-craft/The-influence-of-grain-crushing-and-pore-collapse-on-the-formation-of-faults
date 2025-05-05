@@ -3,6 +3,7 @@ using LinearAlgebra
 using ForwardDiff
 using NaNMath
 using NLopt
+using Statistics
 
 # Set the the density per the reported value in Noël et al. (2021), the initial solid fraction per the reported value in Klein et al. (2001) and Baud et al. (2006) and B to zero
 ρ_nought = 2.01*(10^(-3))
@@ -262,49 +263,38 @@ function F!(kinetic_variables, state_variables)
 end
 
 
-# Critical state χ function
-function χ_cs!(kinetic_variables, state_variables)
-    # If ζ = 0, we can never actually achieve the critical state and we just take χ_cs to be equal to 1 to avoid numerical blow υ
-    if ζ == 0.0
-        kinetic_variables[57] = 1.0
-    else
-        kinetic_variables[57] = (1/ζ)*NaNMath.sqrt(kinetic_variables[21]/Ec)*(1 - state_variables[21])
-    end
-end
-
-
 # Lode angle function
 function β_Lode!(kinetic_variables)
     # We need to protect against the case where q is (very close to) zero, in which case we set the Lode angle to zero
     if kinetic_variables[52] <= 1E-10
-        kinetic_variables[58] = 0.0
+        kinetic_variables[57] = 0.0
     # We also protect against the ratio being <-1 or >1
     elseif (27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3)) < -1
-        kinetic_variables[58] = (1/3)*asin(-1)
+        kinetic_variables[57] = (1/3)*asin(-1)
     elseif ((27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3))) > 1
-        kinetic_variables[58] = (1/3)*asin(1)
+        kinetic_variables[57] = (1/3)*asin(1)
     else
         # We can then calculate the Lode angle
-        kinetic_variables[58] = (1/3)*asin((27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3)))
+        kinetic_variables[57] = (1/3)*asin((27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3)))
     end
 end
 
 
 # Now we get the stress ratio that depends on the Lode angle
-function M_0!(kinetic_variables)
-    kinetic_variables[59] = 3*sin(varφ)/(sqrt(3)*cos(varφ) - sin(kinetic_variables[58]*sin(varφ)))
+function M_0!(kinetic_variables, varφ)
+    kinetic_variables[58] = 3*sin(varφ)/(sqrt(3)*cos(varφ) - sin(kinetic_variables[57]*sin(varφ)))
 end
 
 
 # Now the stress ratio that depends on position relative to the critical state
 function M!(kinetic_variables)
-    kinetic_variables[60] = kinetic_variables[59]*(1 + ζ*(kinetic_variables[55] - kinetic_variables[57]))
+    kinetic_variables[59] = kinetic_variables[58]*(1 + ζ*Heaviside(-1*kinetic_variables[56])*kinetic_variables[56])
 end
 
 
 # Yield surface
-function y!(kinetic_variables, state_variables)
-    kinetic_variables[61] = kinetic_variables[56]^2 + (kinetic_variables[52]/(kinetic_variables[60]*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c))^2 - 1
+function y!(kinetic_variables, state_variables, c)
+    kinetic_variables[60] = kinetic_variables[56]^2 + (kinetic_variables[52]/(kinetic_variables[59]*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c))^2 - 1
 end
 
 
@@ -396,7 +386,7 @@ end
 
 # Now get the strains associated with the crushing pressure reported in Baud et al. (2006)
 dΨ_val = zeros(Float64, 21)
-kinetic_variables = zeros(Float64, 61)
+kinetic_variables = zeros(Float64, 60)
 state_variables_crushing = p_val_strain_finder(420.0, ρ_nought, φ_nought_Baud, B_nought, dΨ_val, kinetic_variables)
 dΨ!(dΨ_val, state_variables_crushing)
 EB!(kinetic_variables, dΨ_val)
@@ -405,48 +395,48 @@ Ec = kinetic_variables[21]/(((1 + ζ*kinetic_variables[55])/(1 - B_nought))^2)
 println("Ec = ", Ec)
 
 
-# Write the function that is optimised in order to find the isotropic strains associated with a given mean stress
+# Write the function that is optimised in order to find the strains associated with a given p-q pair
 function pq_val_optimisation_function(γ_e, gradient, (p_target, q_target, ρ_nought, φ_nought, B_nought, state_variables, dΨ_val, kinetic_variables))
     # Apply gradient-free method so set the grad vector to zero
-   if length(gradient) > 0
-       gradient[:] .= 0.0
-   end
-   # Decompose our p and q into σ_a and σ_r
-   σ_r = p_target - q_target/3
-   σ_a = p_target + 2*q_target/3
-   # We pass in γ_11 and γ_22 because we are in triaxial compression
-   state_variables[1] = γ_e[1]
-   state_variables[5] = γ_e[2]
-   state_variables[9] = γ_e[2]
-   # Update the density, making a Δε_v measured from zero elastic strain
-   state_variables[19] = ρ_nought*exp(γ_e[1] + 2*γ_e[2])
-   # Read in the breakage value
-   state_variables[21] = B_nought
-   # Force an update of φmin and φmax
-   φmin!(kinetic_variables, state_variables)
-   φMax!(kinetic_variables, state_variables)
-   # Update the solid fraction, making a Δε_v measured from zero elastic strain and using the φ_nought value to increment the solid fraction
-   A_helper = -1/(kinetic_variables[54] - kinetic_variables[53])
-   B_helper = (1 + kinetic_variables[53]/(kinetic_variables[54] - kinetic_variables[53]))
-   C_helper = φ_nought/(A_helper*φ_nought + B_helper)
-   state_variables[20] = C_helper*B_helper*exp(B_helper*(state_variables[1] + state_variables[5] + state_variables[9]))/(1 - A_helper*C_helper*exp(B_helper*(state_variables[1] + state_variables[5] + state_variables[9])))
-   # Protect against nonsensical values
-   if state_variables[20] < kinetic_variables[53]
-       state_variables[20] = kinetic_variables[53]
-   elseif state_variables[20] > kinetic_variables[54]
-       state_variables[20] = kinetic_variables[54]
-   elseif isnan(state_variables[20])
-       state_variables[20] = φ_nought
-   end
-   # Force updates of the stress state
-   dΨ!(dΨ_val, state_variables)
-   τ_e!(kinetic_variables, dΨ_val)
-   η!(kinetic_variables, dΨ_val)
-   p_t!(kinetic_variables, state_variables)
-   τ!(kinetic_variables)
-   # Get the value of the stress differences, making sure each entry is counted individually and adding a term that will force τ_22 and τ_33 to be equal, as well as one that will force τ_11 to be greater than τ_22
-   opt_val = norm((kinetic_variables[22] - σ_a) + (kinetic_variables[26] - σ_r) + (kinetic_variables[30] - σ_r) + (kinetic_variables[26] - kinetic_variables[30]) + Mac(kinetic_variables[26] - kinetic_variables[22]))
-   return opt_val
+    if length(gradient) > 0
+        gradient[:] .= 0.0
+    end
+    # We pass in γ_11 and γ_22 because we are in triaxial compression
+    state_variables[1] = γ_e[1]
+    state_variables[5] = γ_e[2]
+    state_variables[9] = γ_e[2]
+    # Update the density, making a Δε_v measured from zero elastic strain
+    state_variables[19] = ρ_nought*exp(γ_e[1] + 2*γ_e[2])
+    # Read in the breakage value
+    state_variables[21] = B_nought
+    # Force an update of φmin and φmax
+    φmin!(kinetic_variables, state_variables)
+    φMax!(kinetic_variables, state_variables)
+    # Update the solid fraction, making a Δε_v measured from zero elastic strain and using the φ_nought value to increment the solid fraction
+    A_helper = -1/(kinetic_variables[54] - kinetic_variables[53])
+    B_helper = (1 + kinetic_variables[53]/(kinetic_variables[54] - kinetic_variables[53]))
+    C_helper = φ_nought/(A_helper*φ_nought + B_helper)
+    state_variables[20] = C_helper*B_helper*exp(B_helper*(state_variables[1] + state_variables[5] + state_variables[9]))/(1 - A_helper*C_helper*exp(B_helper*(state_variables[1] + state_variables[5] + state_variables[9])))
+    # Protect against nonsensical values
+    if state_variables[20] < kinetic_variables[53]
+        state_variables[20] = kinetic_variables[53]
+    elseif state_variables[20] > kinetic_variables[54]
+        state_variables[20] = kinetic_variables[54]
+    elseif isnan(state_variables[20])
+        state_variables[20] = φ_nought
+    end
+    # Force updates of the stress state
+    dΨ!(dΨ_val, state_variables)
+    τ_e!(kinetic_variables, dΨ_val)
+    μ!(kinetic_variables, dΨ_val)
+    p_e!(kinetic_variables)
+    s_e!(kinetic_variables)
+    m!(kinetic_variables)
+    l_e!(kinetic_variables, state_variables)
+    q_e!(kinetic_variables)
+    # Get the value of the stress differences, making sure each entry is counted individually and adding a term that will force τ_22 and τ_33 to be equal
+    opt_val = sqrt((kinetic_variables[31] - p_target)^2 + (kinetic_variables[52] - q_target)^2 + (kinetic_variables[5] - kinetic_variables[9])^2)
+    return opt_val
 end
 
 
@@ -493,107 +483,18 @@ function pq_val_strain_finder(p_val, q_val, ρ_nought, φ_nought, B_nought, dΨ_
     return state_variables
 end
 
-# Write a function that finds the strains associated with the crushing pressure, using a crude (but robust!) bifurcation method
-#=function y_vol_positive_strain_finder(parameter_vec, state_variables)
-    # Zero the state variables
-    state_variables = zeros(Float64, 20)
-    # Insert B and φ into the state variables
-    state_variables[1] = B_nought
-    state_variables[2] = φ_nought
-    # Set a tolerance on the value of y
-    y_tol = 1e-11
-    # Choose zero volumetric strain to be the initial left bound (on the positive side)
-    left_bound = 0.0
-    # Choose an arbitrary large strain to act as the initial right bound
-    right_bound = 0.5
-    # Initialise the tolerance to some large value
-    norm_val = 1
-    # Now, start marching the volumetric strains rightwards using a bifurcation method
-    γ_e = 0.0
-    while norm_val > y_tol
-        # Bifurcate the left and right bounds to get a guess
-        γ_e = (left_bound + right_bound)/2
-        # Read the guess into the state variables
-        state_variables[3] = γ_e
-        state_variables[7] = γ_e
-        state_variables[11] = γ_e
-        # Evaluate the yield function at the guess value
-        y_val = y(parameter_vec, state_variables)
-        # If the value is negative, move the left bound up, if it's positive, move the right bound down, if we're exactly on zero (by a miracle), choose that
-        if y_val < 0.0
-            left_bound = γ_e
-        elseif y_val > 0.0
-            right_bound = γ_e
-        else
-            break
-        end
-        # Update the norm
-        norm_val = norm(y_val)
-    end
-    return γ_e
-end
-
-
-# Write a function that returns the elastic strains in the 12/21 entries that lie on the yield surface, given isotropic strains and B and φ
-function y_shear_strain_finder(parameter_vec, state_variables)
-    # Set a tolerance on the value of y
-    y_tol = 1e-11
-    # Choose zero volumetric strain to be the initial left bound (on the positive side)
-    left_bound = 0.0
-    # Choose an arbitrary large strain to act as the initial right bound
-    right_bound = 0.5
-    # Initialise the tolerance to some large value
-    norm_val = 1
-    # Now, start marching the volumetric strains rightwards using a bifurcation method
-    γ_e = 0.0
-    while norm_val > y_tol
-        # Bifurcate the left and right bounds to get a guess
-        γ_e = (left_bound + right_bound)/2
-        # Read the guess into the state variables
-        state_variables[4] = γ_e
-        state_variables[6] = γ_e
-        # Evaluate the yield function at the guess value
-        y_val = y(parameter_vec, state_variables)
-        # If the value is negative, move the left bound up, if it's positive, move the right bound down, if we're exactly on zero (by a miracle), choose that
-        if y_val < 0.0
-            left_bound = γ_e
-        elseif y_val > 0.0
-            right_bound = γ_e
-        else
-            break
-        end
-        # Update the norm
-        norm_val = norm(y_val)
-    end
-    return γ_e
-end
-
-
-# Write a function that finds the γ12/γ21 values that lie on the yield surface for a given p value
-function q_strains_on_yield_surface_given_volumetric_strains_finder(parameter_vec, state_variables)
-    # Get the shear strains that lie on the yield surface
-    γ_12 = y_shear_strain_finder(parameter_vec, state_variables)
-    # Read them into the state_variables
-    state_variables[4] = γ_12
-    state_variables[6] = γ_12
-    return state_variables
-end=#
-
 
 # Specify all the p-q pairs given in Baud et al. (2006) for Bentheim sandstone
-p_vec_Baud = [111; 138; 165; 195; 227; 253; 280; 314; 358; 394; 420]
-q_vec_Baud = [181; 203; 224; 225; 228; 216; 210; 193; 170; 129; 0]
+p_vec_Baud = [111; 138; 165; 195; 227; 253; 280; 314; 358; 394]#; 420]
+q_vec_Baud = [181; 203; 224; 225; 228; 216; 210; 193; 170; 129]#; 0]
 # Specify the pairs of σ_3 and σ_1 given in Klein & Reuschlé (2003) for Bentheim sandstone at "onset of dilatancy" then process them to get p and q
 σ_3_vec = [0; 5; 10; 10; 15; 20; 25; 30; 30; 35]
 σ_1_vec = [32; 45; 60; 52; 79; 95; 118; 130; 132; 150]
 p_vec_Klein = (σ_1_vec .+ 2*σ_3_vec)/3
 q_vec_Klein = σ_1_vec .- σ_3_vec
-# Now take the (large) sets of data from Reviron et al. (2009) for the same sandstone at "onset of dilatancy"
-p_vec_Reviron = [2; 2; 2; 2; 2; 2; 10; 10; 10; 10; 10; 10; 20; 20; 20; 20; 20; 20; 30; 30; 30; 30; 30; 30; 40; 40; 40; 40; 40; 40; 50; 50; 50; 50; 50; 50]
-q_vec_Reviron = [26; 24; 28; 26; 29; 27; 42; 43; 44; 40; 49; 45; 69; 66; 68; 66; 79; 64; 100; 105; 97; 100; 93; 90; 141; 132; 124; 133; 125; 126; 157; 150; 153; 152; 155; 146]
 # Merge all the data into one set
-p_vec = [p_vec_Baud; p_vec_Klein]#; p_vec_Reviron]
-q_vec = [q_vec_Baud; q_vec_Klein]#; q_vec_Reviron]
+p_vec = [p_vec_Baud; p_vec_Klein]
+q_vec = [q_vec_Baud; q_vec_Klein]
 # Sort the data
 p_sort_key = sortperm(p_vec)
 p_vec = p_vec[p_sort_key]
@@ -602,87 +503,81 @@ q_vec = q_vec[p_sort_key]
 state_variables_vec = zeros(Float64, length(p_vec), 21)
 for i in eachindex(p_vec)
     state_variables_vec[i, :] = pq_val_strain_finder(p_vec[i], q_vec[i], ρ_nought, φ_nought_Baud, B_nought, dΨ_val, kinetic_variables)
-    println("p_vec[", i, "] = ", p_vec[i])
-    println("q_vec[", i, "] = ", q_vec[i])
-    println("state_variables_vec[", i, ", :] = ", state_variables_vec[i, :])
-    println("τ = ", kinetic_variables[22:30])
-    readline()
 end
 
 
 # Now write the function that is optimised in order to find the Values of Ec, M and c
-function Ec_M_c_optimisation_function(parameter_vec, gradient, (B_nought, φ_nought, γ_vec, p_vec, q_vec))
+function varφ_c_optimisation_function(parameter_vec, gradient, (state_variables_vec, dΨ_val, kinetic_variables))
     # Apply gradient-free method so set the grad vector to zero
     if length(gradient) > 0
         gradient[:] .= 0.0
     end
-    opt_val = 0.0
-    state_variables = zeros(Float64, 20)
-    state_variables[1] = B_nought
-    state_variables[2] = φ_nought
-    # Start with the last point first, we find the isotropic strains associated with the crushing pressure
-    state_variables[3] = y_vol_positive_strain_finder(parameter_vec, state_variables)
-    state_variables[7] = state_variables[3]
-    state_variables[11] = state_variables[3]
-    # Zero the shear strains
-    state_variables[4] = 0.0
-    state_variables[6] = 0.0
-    # Calculate the p value associated with the crushing pressure
-    p_val = p(state_variables)
-    # Now get the difference between the calculated p value and the experimentally measured p value
-    opt_val += norm(p_val - p_vec[11])
-    # Now, check if the any of the other experimental data points are *greater* than the crushing pressure
-    if any(p_vec[1:end - 1] .>= p_val)
-        opt_val = 1e10
-    # Otherwise, continue onwards
-    else
-        for i in 1:length(p_vec) - 1
-            # Get the isotropic strains associated with each p
-            state_variables[3] = γ_vec[i, 1]
-            state_variables[7] = γ_vec[i, 2]
-            state_variables[11] = γ_vec[i, 3]
-            # Get the elastic strains in γ_12 and γ_21 that lie on the yield surface
-            state_variables = q_strains_on_yield_surface_given_volumetric_strains_finder(parameter_vec, state_variables)
-            # Get the value of q that corresponds to the p value
-            q_val = q(state_variables)
-            # Now get the norm of the difference between the q value and the q value from the data
-            opt_val += norm(q_val - q_vec[i])
-        end
+    # Zero the norm value
+    norm_val = 0.0
+    # Loop through each of the p-q pairs
+    for i in eachindex(state_variables_vec[:, 1])
+        # Force updates of the kinetic_variables that are independent of the parameters we are optimising
+        dΨ!(dΨ_val, state_variables_vec[i, :])
+        τ_e!(kinetic_variables, dΨ_val)
+        μ!(kinetic_variables, dΨ_val)
+        η!(kinetic_variables, dΨ_val)
+        EB!(kinetic_variables, dΨ_val)
+        p_e!(kinetic_variables)
+        s_e!(kinetic_variables)
+        m!(kinetic_variables)
+        l_e!(kinetic_variables, state_variables_vec[i, :])
+        q_e!(kinetic_variables)
+        φmin!(kinetic_variables, state_variables_vec[i, :])
+        φMax!(kinetic_variables, state_variables_vec[i, :])
+        χ!(kinetic_variables, state_variables_vec[i, :])
+        F!(kinetic_variables, state_variables_vec[i, :])
+        β_Lode!(kinetic_variables)
+        # Get the value of M_0 that depends on varφ. This will then be passed through to M
+        M_0!(kinetic_variables, parameter_vec[1])
+        M!(kinetic_variables)
+        # Get the value of the yield surface that depends on c
+        y!(kinetic_variables, state_variables_vec[i, :], parameter_vec[2])
+        # Get the norm of the yield surface at this point and add it to the total
+        norm_val += kinetic_variables[60]^2
     end
-    return opt_val
+    return norm_val
 end
 
 
 # Write the function that finds the values of M and c
-function Ec_M_c_finder(B_nought, φ_nought, γ_vec)
+function varφ_c_finder(state_variables_vec, dΨ_val, kinetic_variables)
     # Set up the optimisation problem
-    opt = Opt(:LN_NELDERMEAD, 3)
+    opt = Opt(:LN_NELDERMEAD, 2)
     # Set the tolerance
     opt.ftol_abs = 1e-11
     opt.xtol_abs = 1e-11
-    # Set the bounds, making sure we don't go to zero for Ec or M or negative for c, nor unreasonably large for any
-    opt.lower_bounds = [0.001, 0.001, 0.0]
-    opt.upper_bounds = [15.0, 5.0, 200.0]
+    # Set the bounds, making sure we don't go to zero for varφ or negative for c, nor unreasonably large for either
+    opt.lower_bounds = [0.001, 0.0]
+    opt.upper_bounds = [π/2, 75.0]
     # Make an initial guess
-    parameter_vec = [7.5; 2.5; 10.0]
+    parameter_vec = [π/6; 10.0]
     # Set the function to optimise
-    opt.min_objective = (parameter_vec, grad) -> Ec_M_c_optimisation_function(parameter_vec, grad, (B_nought, φ_nought, γ_vec, p_vec, q_vec))
+    opt.min_objective = (parameter_vec, grad) -> varφ_c_optimisation_function(parameter_vec, grad, (state_variables_vec, dΨ_val, kinetic_variables))
     # Optimise
     (minf, minx, ret) = optimize(opt, parameter_vec)
-    println("minf = ", minf)
     return minx
 end
 
 
 # Run the optimisation
-parameter_vec = Ec_M_c_finder(B_nought, φ_nought, γ_vec)
-Ec = parameter_vec[1]
-M = parameter_vec[2]
-c = parameter_vec[3]
-println("Ec = ", Ec)
-println("M = ", M)
+parameter_vec = varφ_c_finder(state_variables_vec, dΨ_val, kinetic_variables)
+varφ = parameter_vec[1]
+c = parameter_vec[2]
+println("varφ = ", varφ)
+println("varφ in degrees = ", varφ*180/π)
 println("c = ", c)
 
 # Get the strains associated with a confining pressure of 200 MPa
-γ_vec_200 = p_val_strain_finder(200, B_nought, φ_nought)
+γ_vec_200 = p_val_strain_finder(200, ρ_nought, φ_nought_Baud, B_nought, dΨ_val, kinetic_variables)
 println("γ_vec_200 = ", γ_vec_200)
+# Get the value of χ associated with the initial porosity
+zero_state_variables = zeros(Float64, 21)
+zero_state_variables[20] = φ_nought_Baud
+zero_state_variables[21] = B_nought
+χ!(kinetic_variables, zero_state_variables)
+println("χ = ", kinetic_variables[55])

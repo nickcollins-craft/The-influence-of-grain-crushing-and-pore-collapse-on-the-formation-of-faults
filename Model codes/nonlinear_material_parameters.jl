@@ -73,7 +73,7 @@ const optimisation_iterations::Int = 25  # Number of iterations for the optimisa
 const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation solver in the x direction (Λ)
 
 # Set the save file for the data in julia's version of pickling
-subfolder = "/n_epsilon_" * @sprintf("%.1f", n_ε) * "_n_phi_" * @sprintf("%.1f", n_ρ) * "_zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
+subfolder = "/n_epsilon_" * @sprintf("%.1f", n_ε) * "_n_rho_" * @sprintf("%.1f", n_ρ) * "_zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
 save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/" * load_type * subfolder
 # Make the folder if it doesn't exist
 if !isdir(save_folder)

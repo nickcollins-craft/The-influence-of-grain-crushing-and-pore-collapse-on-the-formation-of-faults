@@ -236,86 +236,75 @@ function F!(kinetic_variables, state_variables)
 end
 
 
-# Critical state χ function
-function χ_cs!(kinetic_variables, state_variables)
-    # If ζ = 0, we can never actually achieve the critical state and we just take χ_cs to be equal to 1 to avoid numerical blow υ
-    if ζ == 0.0
-        kinetic_variables[57] = 1.0
-    else
-        kinetic_variables[57] = (1/ζ)*NaNMath.sqrt(kinetic_variables[21]/Ec)*(1 - state_variables[21])
-    end
-end
-
-
 # Lode angle function
 function β_Lode!(kinetic_variables)
     # We need to protect against the case where q is (very close to) zero, in which case we set the Lode angle to zero
     if kinetic_variables[52] <= 1E-10
-        kinetic_variables[58] = 0.0
+        kinetic_variables[57] = 0.0
     # We also protect against the ratio being <-1 or >1
     elseif (27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3)) < -1
-        kinetic_variables[58] = (1/3)*asin(-1)
+        kinetic_variables[57] = (1/3)*asin(-1)
     elseif ((27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3))) > 1
-        kinetic_variables[58] = (1/3)*asin(1)
+        kinetic_variables[57] = (1/3)*asin(1)
     else
         # We can then calculate the Lode angle
-        kinetic_variables[58] = (1/3)*asin((27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3)))
+        kinetic_variables[57] = (1/3)*asin((27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3)))
     end
 end
 
 
 # Now we get the stress ratio that depends on the Lode angle
 function M_0!(kinetic_variables)
-    kinetic_variables[59] = 3*sin(varφ)/(sqrt(3)*cos(kinetic_variables[58]) - sin(kinetic_variables[58]*sin(varφ)))
+    kinetic_variables[58] = 3*sin(varφ)/(sqrt(3)*cos(kinetic_variables[57]) - sin(kinetic_variables[57]*sin(varφ)))
 end
 
 
 # Now the stress ratio that depends on position relative to the critical state
 function M!(kinetic_variables)
-    kinetic_variables[60] = kinetic_variables[59]*(1 + ζ*(kinetic_variables[55] - kinetic_variables[57]))
+    kinetic_variables[59] = kinetic_variables[58]*(1 + ζ*Heaviside(-1*kinetic_variables[56])*kinetic_variables[56])
 end
 
 
 # Yield surface
 function y!(kinetic_variables, state_variables)
-    kinetic_variables[61] = kinetic_variables[56]^2 + (kinetic_variables[52]/(kinetic_variables[60]*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c))^2 - 1
+    kinetic_variables[60] = kinetic_variables[56]^2 + (kinetic_variables[52]/(kinetic_variables[59]*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c))^2 - 1
 end
 
 
 # Coupling angle
 function ω!(kinetic_variables)
-    kinetic_variables[62] = (π/2)*(1 - kinetic_variables[55]*Heaviside(kinetic_variables[56]))
+    kinetic_variables[61] = (π/2)*(1 - kinetic_variables[55]*Heaviside(kinetic_variables[56]))
 end
 
 
 # Deviatoric plastic strain rate flow rule
 function e_p_bar!(kinetic_variables, state_variables)
-    kinetic_variables[63:71] = (2/((kinetic_variables[60]*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c)^2))*(h1*kinetic_variables[32:40] + h2*kinetic_variables[32:40][transpose_9x1])
+    kinetic_variables[62:70] = (2/((kinetic_variables[59]*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c)^2))*(h1*kinetic_variables[32:40] + h2*kinetic_variables[32:40][transpose_9x1])
 end
 
 
 # Plastic curvature rate flow rule
 function κ_p_bar!(kinetic_variables, state_variables)
-    kinetic_variables[72:80] = (2/((kinetic_variables[51]*(kinetic_variables[60]*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c))^2))*(h3*kinetic_variables[42:50] + h4*kinetic_variables[42:50][transpose_9x1])
+    kinetic_variables[71:79] = (2/((kinetic_variables[51]*(kinetic_variables[59]*kinetic_variables[31] + state_variables[20]*(1 - state_variables[21])*c))^2))*(h3*kinetic_variables[42:50] + h4*kinetic_variables[42:50][transpose_9x1])
 end
 
 
 # Plastic solid fraction flow rule
 function φ_p_bar!(kinetic_variables, state_variables)
-    kinetic_variables[81] = kinetic_variables[56]*(2*state_variables[20]*(1 - state_variables[21])/kinetic_variables[31])*NaNMath.sqrt(kinetic_variables[21]/Ec)*(sin(kinetic_variables[62])^2)
+    kinetic_variables[80] = kinetic_variables[56]*(2*state_variables[20]*(1 - state_variables[21])/kinetic_variables[31])*NaNMath.sqrt(kinetic_variables[21]/Ec)*(sin(kinetic_variables[61])^2)
 end
 
 
 # Breakage flow rule
 function B_bar!(kinetic_variables, state_variables)
-    kinetic_variables[82] = Mac(kinetic_variables[56])*(2*(1 - state_variables[21])/NaNMath.sqrt(kinetic_variables[21]*Ec))*(cos(kinetic_variables[62])^2)
+    kinetic_variables[81] = Mac(kinetic_variables[56])*(2*(1 - state_variables[21])/NaNMath.sqrt(kinetic_variables[21]*Ec))*(cos(kinetic_variables[61])^2)
 end
 
 
 # Full plastic flow rule
 function γ_p_bar!(kinetic_variables, state_variables)
     # The shear part is identically the same as the deviatoric plastic strain rate flow rule, the volumetric part is the solid fraction flow rule divided by (3*φ) and acting on the 11, 22 and 33 components
-    kinetic_variables[83:91] = kinetic_variables[63:71] + (1/(3*state_variables[20]))*kinetic_variables[81]*vectorised_I()
+    kinetic_variables[82:90] = kinetic_variables[62:70] + (1/(3*state_variables[20]))*kinetic_variables[80]*vectorised_I()
 end
 
 
@@ -346,17 +335,16 @@ function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
     φmin!(kinetic_variables, state_variables)
     φMax!(kinetic_variables, state_variables)
     χ!(kinetic_variables, state_variables)
-    # Then, F and χ_cs are entries 56 and 57, respectively
+    # Then, F is entry 56
     F!(kinetic_variables, state_variables)
-    χ_cs!(kinetic_variables, state_variables)
-    # Then we get the Lode angle and the stress ratio part that depends on it, as well as the stress ratio that depends on the relative solid fraction (58, 59 and 60)
+    # Then we get the Lode angle and the stress ratio part that depends on it, as well as the stress ratio that depends on F (entries 57, 58 and 59 respectively)
     β_Lode!(kinetic_variables)
     M_0!(kinetic_variables)
     M!(kinetic_variables)
-    # Then we get y and ω in entries 61 and 62, respectively 
+    # Then we get y and ω in entries 60 and 61, respectively 
     y!(kinetic_variables, state_variables)
     ω!(kinetic_variables)
-    # Finally, the plastic flow rules are updated, with e_p_dot in entries 63:71, κ_p_dot in entries 72:80, φ_p_dot in entry 81 and B_dot in entry 82. We then get the full plastic flow rule in entries 83:91 by combining the shear and volumetric parts
+    # Finally, the plastic flow rules are updated, with e_p_dot in entries 62:70, κ_p_dot in entries 71:79, φ_p_dot in entry 80 and B_dot in entry 81. We then get the full plastic flow rule in entries 82:90 by combining the shear and volumetric parts
     e_p_bar!(kinetic_variables, state_variables)
     κ_p_bar!(kinetic_variables, state_variables)
     φ_p_bar!(kinetic_variables, state_variables)
@@ -434,17 +422,17 @@ function inplace_implicit_return_map_residual_strain_control!(residual, new_stat
     # Update the kinetic variables with the new state variables
     new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
     # Calculate the residual of the fully implicit problem using the trial state, first starting with the elastic strains
-    residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[83:91]  
+    residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[82:90]  
     # Then, the elastic curvatures
-    residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[72:80]
+    residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[71:79]
     # Residual 19 is the density which a priori doesn't need to be varied implicity, however we impose equality with the trial value just to keep a consistent system
     residual[19] = new_state_variables[19] - trial_state_variables[19]
     # We then get the solid fraction, noting that the sign of the plastic flow rules is negative
-    residual[20] = new_state_variables[20] - trial_state_variables[20] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[55]*kinetic_variables_from_preallocation[81]
+    residual[20] = new_state_variables[20] - trial_state_variables[20] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[55]*kinetic_variables_from_preallocation[80]
     # Residual 21 is the breakage index, once again with a negative sign in front of the plastic flow rule
-    residual[21] = new_state_variables[21] - trial_state_variables[21] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[82]
+    residual[21] = new_state_variables[21] - trial_state_variables[21] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[81]
     # Residual 22 is the yield surface
-    residual[22] = kinetic_variables_from_preallocation[61]
+    residual[22] = kinetic_variables_from_preallocation[60]
     return nothing
 end
 
@@ -469,7 +457,7 @@ function one_step_predictor_corrector_strain_control(new_state_variables, curren
     # Update the kinetic variables with the trial state variables
     new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
     # Check the yield surface
-    if kinetic_variables[61] < 0.0
+    if kinetic_variables[60] < 0.0
         # If the yield surface is negative, we can return the trial state as the new state
         new_state_variables[:] = trial_state_variables[:]
     else
@@ -612,16 +600,16 @@ function inplace_implicit_return_map_stress_control_residual!(residual, new_stat
     # Update the kinetic variables with the new state variables
     new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
     # Calculate the residual of the fully implicit problem using the trial state and the current state, starting with strains and curvatures (easy)
-    residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[83:91]
-    residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[72:80]
+    residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[82:90]
+    residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[71:79]
     # The new density must account for possible changes to the volumetric strain so we don't use the trial state
-    residual[19] = new_state_variables[19] - current_state_variables[19]*exp(new_state_variables[1] + new_state_variables[5] + new_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9] + h_step*new_state_variables[22]*(kinetic_variables_from_preallocation[83] + kinetic_variables_from_preallocation[87] + kinetic_variables_from_preallocation[91]))
+    residual[19] = new_state_variables[19] - current_state_variables[19]*exp(new_state_variables[1] + new_state_variables[5] + new_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9] + h_step*new_state_variables[22]*(kinetic_variables_from_preallocation[82] + kinetic_variables_from_preallocation[86] + kinetic_variables_from_preallocation[90]))
     # Likewise we don't use the trial state for the solid fraction due to possible changes to the volumetric strain
-    residual[20] = new_state_variables[20]*(1 - (1 - kinetic_variables_from_preallocation[55])*(new_state_variables[1] + new_state_variables[5] + new_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9])) - current_state_variables[20] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[81]
+    residual[20] = new_state_variables[20]*(1 - (1 - kinetic_variables_from_preallocation[55])*(new_state_variables[1] + new_state_variables[5] + new_state_variables[9] - current_state_variables[1] - current_state_variables[5] - current_state_variables[9])) - current_state_variables[20] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[80]
     # The breakage index proceeds normally
-    residual[21] = new_state_variables[21] - trial_state_variables[21] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[82]
+    residual[21] = new_state_variables[21] - trial_state_variables[21] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[81]
     # Residual 22 is the yield surface
-    residual[22] = kinetic_variables_from_preallocation[61]
+    residual[22] = kinetic_variables_from_preallocation[60]
     # Now we overwrite the residual for the stress-controlled entries and insert the stress residuals
     residual[extended_stress_control_vector] = (vcat(kinetic_variables_from_preallocation[22:30], kinetic_variables_from_preallocation[10:18]) .- σ_at_previous_time_step .- h_step*σ_dot)[stress_control_vector]
     return nothing
@@ -648,7 +636,7 @@ function one_step_predictor_corrector_stress_control(new_state_variables, curren
     # Update the kinetic variables with the trial state variables
     new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
     # Check the yield surface
-    if kinetic_variables[61] < 0.0
+    if kinetic_variables[60] < 0.0
         # If the yield surface is negative, we can return the trial state as the new state
         new_state_variables[:] = trial_state_variables[:]
     else
@@ -699,7 +687,7 @@ function consistent_elastoplastic_tangent_operator(trial_state_variables::Vector
         new_kinetic_variables!(kinetic_local, dΨ_local, x)
         
         # Check yield condition
-        if kinetic_local[61] < 0.0
+        if kinetic_local[60] < 0.0
             return kinetic_local[6:23]
         else
             # Plastic solution with implicit return map
@@ -753,7 +741,7 @@ function p_target_strain_finder(p_target, B_nought, φ_nought)
    # Initialise the state variables
    state_variables = zeros(Float64, 21)
    dΨ_val = zeros(Float64, 21)
-   kinetic_variables = zeros(Float64, 91)
+   kinetic_variables = zeros(Float64, 90)
    # Set up the optimisation problem
    opt = Opt(:LN_NELDERMEAD, 3)
    # Set the tolerance
