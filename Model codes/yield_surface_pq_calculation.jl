@@ -8,12 +8,12 @@ using NLopt
 
 
 # Set where the data will be saved
-save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/yield_surface/calibrated_values/"
+save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/yield_surface/zeta_sensitivity/"
 # Set the vectors we want to investigate
 ρ_nought = 2.01*(10^(-3))
-χ_vec = [0.0; 0.25; 0.5; 0.75; 1.0]#[0.5]#
-B_nought_vec = [0.0]#[0.0; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9]#
-ζ_vec = [0.5]#[0.0; 0.5; 1.0]
+χ_vec = [0.5]#[0.0; 0.25; 0.5; 0.75; 1.0]#
+B_nought_vec = [0.0; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9]#[0.0]#
+ζ_vec = [0.0; 1.0]#[0.0; 0.5; 1.0]
 # Set the number of points we want to investigate
 n_points = 1200
 
@@ -546,4 +546,4 @@ for (i, ζ) in ProgressBar(enumerate(ζ_vec))
     end
 end
                 
-save(save_directory * "chi_varying_yield_surface_points.jld2", "yield_surface_points", yield_surface_points)
+save(save_directory * "B_varying_yield_surface_points.jld2", "yield_surface_points", yield_surface_points)

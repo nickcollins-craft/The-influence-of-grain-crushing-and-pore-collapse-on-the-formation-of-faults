@@ -24,8 +24,8 @@ n_points = 600
 u_index = 0.12
 l_index = 0.16
 ρ_s_star = 2.01*(10^(-3))/0.76
-n_ε = 0.0
-n_ρ = 1.0
+n_ε = 1.0
+n_ρ = 3.0
 dmin = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
 α = 2.6
 dmax = 0.5 
@@ -41,9 +41,9 @@ H_bar = G_bar/h3
 Hc_bar = G_bar/h3
 θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
-Ec = 4.342
-varφ = 0.557
-c = 22.9
+Ec = 11.31
+varφ = 0.614
+c = 3.37
 
 # Create the transposition vector
 transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]

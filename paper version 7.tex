@@ -256,7 +256,7 @@ In this work we use Bentheim sandstone as a model material. This sandstone has b
 		Upper fitting coefficient & $u_{\phi}$ & 0.12 & \\
 		Lower fitting coefficient & $l_{\phi}$ & 0.16 & \\ \hline
 		\multicolumn{4}{c}{Mechanical parameters}\\ \hline
-		Strain nonlinearity index & $n_{\varepsilon}$ & 0 & \\
+		Strain nonlinearity index & $n_{\varepsilon}$ & 1 & \\
 		Density nonlinearity index & $n_{\rho}$ & 1 & \\
 		Nonlinear bulk stiffness & $\bar{K}$ & 11184 & MPa \\
 		Nonlinear shear stiffness & $\bar{G}$ & 9079 & MPa \\
@@ -265,7 +265,7 @@ In this work we use Bentheim sandstone as a model material. This sandstone has b
 		Nonlinear Cosserat torsion stiffness & $\bar{L}$ & 0 & MPa \\
 		Second nonlinear Cosserat shear stiffness & $\bar{H}$ & 1891 & MPa \\
 		Third nonlinear Cosserat shear stiffness & $\bar{H}_{c}$ & 1891 & MPa \\
-		Unstress solid mass density & $\rho_{s}^{\star}$ & $2.645\times10^{-3}$ & g/mm$^{3}$ \\
+		Unstressed solid mass density & $\rho_{s}^{\star}$ & $2.645\times10^{-3}$ & g/mm$^{3}$ \\
 		Critical breakage energy & $E_{c}$ & 4.74 & MPa \\
 		Critical state line slope in $p-q$ space & $M$ & 1.11 & \\
 		Cohesion & $c$ & 56.8 & MPa \\
@@ -302,32 +302,51 @@ We can also observe how the yield surface changes as we vary the breakage index 
 	\label{fig:calibrated_yield_surface_varying_B_and_chi}
 \end{figure}
 \notencc{I'm yet to find a nice way of putting legends on the figure, however I'm not sure if they're required here. Also the yield surface has a small ``toe'' on the tensile side for $\chi=0$ and $0.2$, the cause of which I'm not certain of.}We can see that as the breakage value increases, the yield surface grows steadily larger and moves rightward, with decreasing tensile capacity, as well as decreases in the shear capacity at lower confining stresses. Similarly, as the solid fraction is increased the yield surface also enlarges, although the effect on the tensile and shear behaviour is much smaller than that of the breakage index.\\\\
-We may study the effect of varying the initial value of $\chi$ on the behaviour of the system as it is integrated, once more carrying out a linear stability analysis of the simulation results. The results of these simulations are shown in \figref{fig:chi_sensitivity_constant_volume}:\\\\
-\textcolor{blue}{OLD MODEL, NOT RELEVANT}
+We may study the effect of varying the initial value of $\chi$ on the behaviour of the system as it is integrated, once more carrying out a linear stability analysis of the simulation results. The results of these simulations are shown in \figref{fig:chi_sensitivity_constant_volume}:
 \begin{figure}[H]
 	\centering
 	\includegraphics{sensitivity_analysis/chi_sensitivity_constant_volume_shear_p_initial_200.0.pdf}
 	\caption{Sensitivity in $\chi$}
 	\label{fig:chi_sensitivity_constant_volume}
 \end{figure}
-\notencc{Visibly very weird and wrong in $\chi=0$, this was super stiff numerically as well} We can also examine the effect of changing the parameter $\zeta$, the tendency to dilate, on the system. We explore the two extreme values, $\zeta=0$ (minimal dilation) and $\zeta=1$ (maximal dilation) in \figref{fig:zeta_sensitivity_yield_surface_varying_B_and_chi}:\\\\
-\textcolor{blue}{OLD MODEL, NOT RELEVANT}
+\notencc{$\chi=0$ excluded for numerical reasons for the moment} We can also examine the effect of changing the parameter $\zeta$, the tendency to dilate, on the system. We explore the two extreme values, $\zeta=0$ (minimal dilation) and $\zeta=1$ (maximal dilation) in \figref{fig:zeta_sensitivity_yield_surface_varying_B_and_chi}:
 \begin{figure}[H]
 	\centering
 	\includegraphics{sensitivity_analysis/zeta_sensitivity_yield_surface_varying_B_and_chi.pdf}
 	\caption{The changes in the yield surface in $p-q$ space as (a) the breakage is varied from $0$ to $0.9$ in increments of $0.1$ (in increasingly light colours) with $\zeta=0$, (b) the relative solid fraction is varied from $0$ to $1$ in increments of $0.2$ (in increasingly light colours) with $\zeta=0$, (c) the breakage is varied from $0$ to $0.9$ in increments of $0.1$ (in increasingly light colours) with $\zeta=1$, (d) the relative solid fraction is varied from $0$ to $1$ in increments of $0.2$ (in increasingly light colours) with $\zeta=1$.}
 	\label{fig:zeta_sensitivity_yield_surface_varying_B_and_chi}
 \end{figure}
-Once again we may observe that for all values of $\zeta$, increasing the breakage moves the enlarges the yield surface and moves it rightwards, decreasing the tensile and (low-confinement) shear capacities. In the case of $\zeta=0$, we see that varying the relative solid fraction has an essentially negligible effect, as this choice largely ``turns off'' consideration of the solid fraction in the plastic behaviour of the system. However, as the stiffness depends on the solid fraction, we can see that the denser systems have slightly larger yield surfaces by virtue of being slightly stiffer. However, in the case of $\zeta=1$, we see that varying $\chi$ has a very large effect. Not only does the crushing pressure change significantly with increasing relative solid fraction, but the shear and tensile capacity does likewise, and in fact the \textit{shape} of the yield surface is also visibly modified at lower confining pressures. We may also consider the effect of varying $\zeta$ on individual integration paths, shown in \figref{fig:zeta_sensitivity_constant_volume}:\\\\
-\textcolor{blue}{OLD MODEL, NOT RELEVANT}
+\notencc{Obviously something has gone wrong in the calculations in the bottom left corner, will fix it ASAP}Once again we may observe that for all values of $\zeta$, increasing the breakage moves the enlarges the yield surface and moves it rightwards, decreasing the tensile and (low-confinement) shear capacities. In the case of $\zeta=0$, we see that varying the relative solid fraction has an essentially negligible effect, as this choice largely ``turns off'' consideration of the solid fraction in the plastic behaviour of the system. However, as the stiffness depends on the solid fraction, we can see that the denser systems have slightly larger yield surfaces by virtue of being slightly stiffer. However, in the case of $\zeta=1$, we see that varying $\chi$ has a very large effect. Not only does the crushing pressure change significantly with increasing relative solid fraction, but the shear and tensile capacity does likewise, and in fact the \textit{shape} of the yield surface is also visibly modified at lower confining pressures. We may also consider the effect of varying $\zeta$ on individual integration paths, shown in \figref{fig:zeta_sensitivity_constant_volume}:
 \begin{figure}[H]
 	\centering
 	\includegraphics{sensitivity_analysis/zeta_sensitivity_constant_volume_shear_p_initial_200.0.pdf}
 	\caption{Sensitivity in $\zeta$}
 	\label{fig:zeta_sensitivity_constant_volume}
 \end{figure}
+We can also examine the simulations under constant confining stress
+\begin{figure}[H]
+	\centering
+	\includegraphics{sensitivity_analysis/calibrated_constant_confining_stress_shear_p_initial_200.0.pdf}
+	\caption{The results of a simulation of shearing under constant confining stress with an initial confining stress of 200~MPa. (a) The shear stress $\tau_{12}$ against the increment of shear strain $\Delta\gamma_{12}$, (b) the mean stress $p$ against the increment of shear strain $\Delta\gamma_{12}$, (c) the deviatoric stress invariant $q$ against the increment of shear strain $\Delta\gamma_{12}$, (d) the deviatoric stress invariant $q$ against the mean stress $p$, with the yield surfaces at the start of the simulation, first yielding and the end of the simulation, (e) the breakage index $B$ against the increment of shear strain $\Delta\gamma_{12}$, (f) the solid fraction $\phi$ against the increment of shear strain $\Delta\gamma_{12}$, (g) the relative solid fraction $\chi$ against the increment of shear strain $\Delta\gamma_{12}$, and (h) the ratio of the permeability to its initial value against the increment of shear strain $\Delta\gamma_{12}$.}
+	\label{fig:calibrated_constant_confining_stress_integration_p_initial_200}
+\end{figure}
+We can look at the sensitivity to the initial relative solid fraction:
+\begin{figure}[H]
+	\centering
+	\includegraphics{sensitivity_analysis/chi_sensitivity_constant_confining_stress_shear_p_initial_200.0.pdf}
+	\caption{Sensitivity in $\chi$}
+	\label{fig:chi_sensitivity_constant_confining_stress}
+\end{figure}
+We can look at the sensitivity in $\zeta$:
+We can look at the sensitivity to the initial relative solid fraction:
+\begin{figure}[H]
+	\centering
+	\includegraphics{sensitivity_analysis/zeta_sensitivity_constant_confining_stress_shear_p_initial_200.0.pdf}
+	\caption{Sensitivity in $\zeta$}
+	\label{fig:zeta_sensitivity_constant_confining_stress}
+\end{figure}
 \textcolor{blue}{WHAT IS MISSING:\\\\
-	Constant confining stress\\
+	Localisation over the integrations\\
 	Localisation analysis over the yield surfaces\\
 	Permeability analysis\\
 	Finite element simulations}

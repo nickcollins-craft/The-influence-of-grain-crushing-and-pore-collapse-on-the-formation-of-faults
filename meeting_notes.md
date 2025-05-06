@@ -1,3 +1,11 @@
+# Meeting notes 2025.05.06 (Ioannis throughout, then Itai drop out 90% of the way through, Jean drop out 95% through)
+ - Comparison with experiments can be good
+ - Nonlinear in volumetric strain elasticity
+ - I get the feeling Itai isn't quite satisfied with the energy expression that doesn't depend on rho_s
+ - He has also suggested in this case having unchanging rho_s (rather than following Ebrahim)
+ - Has mentioned he is working on something with Yanni (or has already done??) that includes energy dependence on rho_s
+ - Otherwise, full steam ahead, they are generally happy with calibration (can maybe use more points however) and the details of the model
+
 # Meeting notes 2025.03.31 (Jean throughout, Itai at start then Ioannis joined after Itai left)
  - Make the paper more focused on deformation band rather than fault
  - Less self-citation, go to the original sources for claims

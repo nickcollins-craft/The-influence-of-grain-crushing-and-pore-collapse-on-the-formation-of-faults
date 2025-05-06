@@ -55,4 +55,4 @@ ax0.legend(loc="lower center", fontsize=10)
 plt.tight_layout()
 
 # Save it
-plt.savefig(figure_filename)
+#plt.savefig(figure_filename)

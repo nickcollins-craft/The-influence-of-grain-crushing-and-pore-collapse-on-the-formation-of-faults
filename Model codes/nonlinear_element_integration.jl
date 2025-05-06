@@ -15,6 +15,8 @@ println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_target 
 
 # Initialise the model, setting ε_crush to be ε_ref
 γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector = initialise_system(p_target, B_nought, φ_nought, load_type, γ_t_dot_applied)
+γ_e = γ_e*0.7
+B = 0.5
 
 println("target strain = ", γ_t_dot_applied*tmax)
 println("γ_e = ", γ_e)

@@ -16,8 +16,8 @@ B_nought = 0.0
 u_index = 0.12
 l_index = 0.16
 ρ_s_star = 2.01*(10^(-3))/0.76
-n_ε = 0.0
-n_ρ = 1.0
+n_ε = 1.0
+n_ρ = 3.0
 dmin = 0.001
 α = 2.6
 dmax = 0.5 
@@ -84,19 +84,22 @@ end
 # Write the unmodified stiffness tensors
 Celastic_linear_part = zeros(Float64, (3, 3, 3, 3))
 Delastic_linear_part = zeros(Float64, (3, 3, 3, 3))
-for l in 1:3
-    for k in 1:3
-        for j in 1:3
-            for i in 1:3
-                Celastic_linear_part[i, j, k, l] = ((2*K_bar/((n_ε + 1)*(n_ε + 2))) - 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
-                Delastic_linear_part[i, j, k, l] = ((2*L_bar/((n_ε + 1)*(n_ε + 2))) - 2*H_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (H_bar + Hc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (H_bar - Hc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
+function stiffness_tensors!(C, D)
+    for l in 1:3
+        for k in 1:3
+            for j in 1:3
+                for i in 1:3
+                    C[i, j, k, l] = ((2*K_bar/((n_ε + 1)*(n_ε + 2))) - 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
+                    D[i, j, k, l] = ((2*L_bar/((n_ε + 1)*(n_ε + 2))) - 2*H_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (H_bar + Hc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (H_bar - Hc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
+                end
             end
         end
     end
+    # Re-arrange to a matrix form
+    C_matrix = reshape(C, (9, 9))
+    D_matrix = reshape(D, (9, 9))
 end
-# Re-arrange to a matrix form
-C_matrix = reshape(Celastic_linear_part, (9, 9))
-D_matrix = reshape(Delastic_linear_part, (9, 9))
+
 
 
 # ----------------------------------------------------------------------------------------------- #

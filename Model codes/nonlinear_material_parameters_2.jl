@@ -18,8 +18,8 @@ const l_index::Float64 = 0.16  # Index for the lower bound of the solid fraction
 const ρ_s_star::Float64 = 2.01*(10^(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël et al. (2021) bulk density divided by their reported solid fraction.
 
 # Set the mechanical parameters
-const n_ε::Float64 = 0.0  # Index of nonlinearity in the volumetric elastic strains. Values between 1/2 and 1 are typical (correspond to apparent pressure dependency indices of 1/3 and 1/2 respectively). This is set to zero to avoid the large shears in our intended application generating large changes to the mean stress.
-const n_ρ::Float64 = 1.0  # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
+const n_ε::Float64 = 1.0  # Index of nonlinearity in the volumetric elastic strains. Values between 1/2 and 1 are typical (correspond to apparent pressure dependency indices of 1/3 and 1/2 respectively). This is set to zero to avoid the large shears in our intended application generating large changes to the mean stress.
+const n_ρ::Float64 = 3.0  # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
 const K_bar::Float64 = (8.5E3)/0.76  # Nonlinear bulk stiffness (MPa). Taken from Noël et al. (2021) based on the p-wave and s-wave velocities measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the bulk tangent stiffness.
 const G_bar::Float64 = (6.9E3)/0.76  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2021) based on the s-wave velocity measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the shear tangent stiffness.
 const h1::Float64 = 6/5.  # First 3D Cosserat kinematic model parameter
