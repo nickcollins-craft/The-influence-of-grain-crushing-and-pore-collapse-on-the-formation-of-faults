@@ -5,6 +5,8 @@ using PyPlot
 using LaTeXStrings
 using JLD2
 using Statistics
+using CSV
+using DataFrames
 
 
 # Determine what we want to save the figure as
@@ -25,6 +27,11 @@ q_Baud = [181; 203; 224; 225; 228; 216; 210; 193; 170; 129; 0]
 p_Klein = (σ_1_vec + 2*σ_3_vec)/3
 q_Klein = σ_1_vec - σ_3_vec
 
+# Load the data from Klein et al. (2001) and process it
+data = CSV.read("/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/experimental/Klein_et_al_Fig_5_C_dash_and_C_star_and_P_star.csv", DataFrame)
+p_data = collect(data[:, 1])
+q_data = collect(data[:, 2])
+
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)/1.5
 fig, axes = plt.subplots(nrows=1, ncols=1, figsize=(width_in_inches, 0.625*width_in_inches))
@@ -43,6 +50,7 @@ text_y_pos = 0.93
 ax0 = plt.subplot(111)
 ax0.scatter(p_Baud, q_Baud, marker="o", color=colour_map(colour_vec[1]), label=L"\textrm{Baud et al. (2006)}")
 ax0.scatter(p_Klein, q_Klein, marker="X", color=colour_map(colour_vec[1]), label=L"\textrm{Klein \& Reuschlé (2003)}")
+ax0.scatter(p_data, q_data, marker="s", color=colour_map(colour_vec[1]), label=L"\textrm{Klein et al. (2001)}")
 ax0.plot(p_vals, q_vals, color=colour_map(colour_vec[2]), linestyle=line_split[2], label=L"\textrm{Calibrated yield surface}")
 ax0.set_xlim(0, 450)
 ax0.set_xlabel(L"$p$ (MPa)")

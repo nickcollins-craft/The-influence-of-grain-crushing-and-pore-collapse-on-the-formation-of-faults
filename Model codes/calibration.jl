@@ -4,6 +4,8 @@ using ForwardDiff
 using NaNMath
 using NLopt
 using Statistics
+using CSV
+using DataFrames
 
 # Set the the density per the reported value in Noël et al. (2021), the initial solid fraction per the reported value in Klein et al. (2001) and Baud et al. (2006) and B to zero
 ρ_nought = 2.01*(10^(-3))
@@ -21,8 +23,8 @@ n_ρ = 3.0
 dmin = 0.001
 α = 2.6
 dmax = 0.5 
-K_bar = 8.5E3/0.76
-G_bar = (6.9E3)/0.76
+K_bar = 971585#8.5E3/0.76
+G_bar = 61776#(6.9E3)/0.76
 h1 = 6/5.
 h2 = 3/10.
 h3 = 6/5.
@@ -84,21 +86,19 @@ end
 # Write the unmodified stiffness tensors
 Celastic_linear_part = zeros(Float64, (3, 3, 3, 3))
 Delastic_linear_part = zeros(Float64, (3, 3, 3, 3))
-function stiffness_tensors!(C, D)
-    for l in 1:3
-        for k in 1:3
-            for j in 1:3
-                for i in 1:3
-                    C[i, j, k, l] = ((2*K_bar/((n_ε + 1)*(n_ε + 2))) - 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
-                    D[i, j, k, l] = ((2*L_bar/((n_ε + 1)*(n_ε + 2))) - 2*H_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (H_bar + Hc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (H_bar - Hc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
-                end
+for l in 1:3
+    for k in 1:3
+        for j in 1:3
+            for i in 1:3
+                Celastic_linear_part[i, j, k, l] = ((2*K_bar/((n_ε + 1)*(n_ε + 2))) - 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
+                Delastic_linear_part[i, j, k, l] = ((2*L_bar/((n_ε + 1)*(n_ε + 2))) - 2*H_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (H_bar + Hc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (H_bar - Hc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
             end
         end
     end
-    # Re-arrange to a matrix form
-    C_matrix = reshape(C, (9, 9))
-    D_matrix = reshape(D, (9, 9))
 end
+# Re-arrange to a matrix form
+C_matrix = reshape(Celastic_linear_part, (9, 9))
+D_matrix = reshape(Delastic_linear_part, (9, 9))
 
 
 
@@ -352,6 +352,7 @@ function p_val_strain_finder(p_val, ρ_nought, φ_nought, B_nought, dΨ_val, kin
     state_variables[19] = ρ_nought
     state_variables[20] = φ_nought
     state_variables[21] = B_nought
+    println("p_val = ", p_val)
     # Set up the optimisation problem
     opt = Opt(:LN_NELDERMEAD, 1)
     # Set the tolerance
@@ -387,10 +388,15 @@ function p_val_strain_finder(p_val, ρ_nought, φ_nought, B_nought, dΨ_val, kin
 end
 
 
+# Load the data from Klein et al. (2001) and process it
+data = CSV.read("/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/experimental/Klein_et_al_Fig_5_C_dash_and_C_star_and_P_star.csv", DataFrame)
+p_data = collect(data[:, 1])
+q_data = collect(data[:, 2])
+
 # Now get the strains associated with the crushing pressure reported in Baud et al. (2006)
 dΨ_val = zeros(Float64, 21)
 kinetic_variables = zeros(Float64, 60)
-state_variables_crushing = p_val_strain_finder(420.0, ρ_nought, φ_nought_Baud, B_nought, dΨ_val, kinetic_variables)
+state_variables_crushing = p_val_strain_finder(p_data[end], ρ_nought, φ_nought_Baud, B_nought, dΨ_val, kinetic_variables)
 dΨ!(dΨ_val, state_variables_crushing)
 EB!(kinetic_variables, dΨ_val)
 χ!(kinetic_variables, state_variables_crushing)
@@ -404,6 +410,7 @@ function pq_val_optimisation_function(γ_e, gradient, (p_target, q_target, ρ_no
     if length(gradient) > 0
         gradient[:] .= 0.0
     end
+    println("γ_e (in the pq val optimisation function) = ", γ_e)
     # We pass in γ_11 and γ_22 because we are in triaxial compression
     state_variables[1] = γ_e[1]
     state_variables[5] = γ_e[2]
@@ -437,8 +444,12 @@ function pq_val_optimisation_function(γ_e, gradient, (p_target, q_target, ρ_no
     m!(kinetic_variables)
     l_e!(kinetic_variables, state_variables)
     q_e!(kinetic_variables)
+    println("p_e = ", kinetic_variables[31])
+    println("q_e = ", kinetic_variables[52])
     # Get the value of the stress differences, making sure each entry is counted individually and adding a term that will force τ_22 and τ_33 to be equal
     opt_val = sqrt((kinetic_variables[31] - p_target)^2 + (kinetic_variables[52] - q_target)^2 + (kinetic_variables[5] - kinetic_variables[9])^2)
+    println("opt_val = ", opt_val)
+    readline()
     return opt_val
 end
 
@@ -457,8 +468,10 @@ function pq_val_strain_finder(p_val, q_val, ρ_nought, φ_nought, B_nought, dΨ_
     # Set the tolerance
     opt.ftol_abs = 1e-11
     opt.xtol_abs = 1e-11
+    println("p_val = ", p_val)
+    println("q_val = ", q_val)
     # Set the bounds, making sure we don't go negative nor unreasonably large
-    opt.lower_bounds = [0.0, -0.0005]
+    opt.lower_bounds = [0.0, -0.05]
     opt.upper_bounds = [0.2, 0.2]
     # Make an initial guess
     γ_e = [0.01, 0.00]
@@ -506,6 +519,10 @@ q_vec = q_vec[p_sort_key]
 state_variables_vec = zeros(Float64, length(p_vec), 21)
 for i in eachindex(p_vec)
     state_variables_vec[i, :] = pq_val_strain_finder(p_vec[i], q_vec[i], ρ_nought, φ_nought_Baud, B_nought, dΨ_val, kinetic_variables)
+    println("p_vec[", i, "] = ", p_vec[i])
+    println("q_vec[", i, "] = ", q_vec[i])
+    println("state_variables_vec[", i, ", :] = ", state_variables_vec[i, :])
+    readline()
 end
 
 
@@ -555,10 +572,10 @@ function varφ_c_finder(state_variables_vec, dΨ_val, kinetic_variables)
     opt.ftol_abs = 1e-11
     opt.xtol_abs = 1e-11
     # Set the bounds, making sure we don't go to zero for varφ or negative for c, nor unreasonably large for either
-    opt.lower_bounds = [0.001, 0.0]
+    opt.lower_bounds = [0.001, 10.0]
     opt.upper_bounds = [π/2, 75.0]
     # Make an initial guess
-    parameter_vec = [π/6; 10.0]
+    parameter_vec = [π/6; 50.0]
     # Set the function to optimise
     opt.min_objective = (parameter_vec, grad) -> varφ_c_optimisation_function(parameter_vec, grad, (state_variables_vec, dΨ_val, kinetic_variables))
     # Optimise
