@@ -24,26 +24,26 @@ n_points = 600
 u_index = 0.12
 l_index = 0.16
 ρ_s_star = 2.01*(10^(-3))/0.76
-n_ε = 1.0
+n_ε = 0.0
 n_ρ = 3.0
 dmin = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
 α = 2.6
-dmax = 0.5 
-K_bar = 8.5E3/0.76
-G_bar = (6.9E3)/0.76
+dmax = 0.5
+K_bar = 8.5E3/(0.76^n_ρ)
+G_bar = 6.9E3/(0.76^n_ρ)
 h1 = 6/5.
 h2 = 3/10.
 h3 = 6/5.
 h4 = 3/10.
 L_bar = 0.00001
-Gc_bar = G_bar/2
-H_bar = G_bar/h3
-Hc_bar = G_bar/h3
+Gc_bar = 3*G_bar/(2*(h1 - h2))
+H_bar = 3*G_bar/(2*(h3 + h4))
+Hc_bar = 3*G_bar/(2*(h3 - h4))
 θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
-Ec = 11.31
-varφ = 0.614
-c = 3.37
+Ec = 3.54
+varφ = 0.576
+c = 22.4
 
 # Create the transposition vector
 transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]
@@ -532,7 +532,7 @@ for (i, ζ) in ProgressBar(enumerate(ζ_vec))
                 dΨ!(dΨ_val, state_variables)
                 update_kinetic_variables!(kinetic_variables, dΨ_val, state_variables, ζ)
                 # Insert the values into the yield surface points
-                yield_surface_points[i, j, k, l, 1] = kinetic_variables[31]
+                yield_surface_points[i, j, k, l, 1] = (1/3)*(kinetic_variables[22] + kinetic_variables[26] + kinetic_variables[30])
                 yield_surface_points[i, j, k, l, 2] = kinetic_variables[52]
             end
         end

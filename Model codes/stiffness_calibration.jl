@@ -11,7 +11,7 @@ using Revise
 const ρ_s_star::Float64 = 2.01*(10^(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël et al. (2021) bulk density divided by their reported solid fraction.
 
 const n_ρ::Float64 = 3.0  # Index of nonlinearity in the solid fraction.
-const n_ε::Float64 = 0.0  # Index of nonlinearity in the volumetric strain.
+const n_ε::Float64 = 1.0  # Index of nonlinearity in the volumetric strain.
 # Set the quantities we require to calculate the minimum and maximum solid fractions
 const α_upper::Float64 = 0.2  # Leading term for the upper bound of the solid fraction. My estimate based on Klein et al. (2001) reported porosity values
 const α_lower::Float64 = 0.25  # Leading term for the lower bound of the solid fraction.  My estimate based on Klein et al. (2001) and Noël et al. (2021) reported porosity values
@@ -174,7 +174,6 @@ function bulk_stiffness_optimisation_function(x, grad, (ε_v_data, p_data, C_tru
     end
     # Get the parameters (only K_bar, G_bar should be irrelevant here)
     K_bar = x[1]
-    println("K_bar (in the function): ", K_bar)
     G_bar = 0.0
     # Zero the optimisation value
     opt_val = 0.0
@@ -199,12 +198,7 @@ function bulk_stiffness_optimisation_function(x, grad, (ε_v_data, p_data, C_tru
         # Calculate the mean stress from the model
         p_model = (kinetic_variables[21] + kinetic_variables[25] + kinetic_variables[29])/3
         # Work out the difference between the model and the data
-        opt_val += sqrt((p_model - p_data[i])^2)/p_data[i]
-        println("p_model: ", p_model)
-        println("p_data: ", p_data[i])
-        println("relative stress difference: ", (p_model - p_data[i])/p_data[i])
-        println("opt_val: ", opt_val)
-        #readline()
+        opt_val += sqrt((p_model - p_data[i])^2)
     end
     # Protect again
     if isnan(opt_val)
@@ -221,7 +215,7 @@ function bulk_stiffness_optimisation(K_bar, ε_v_data, p_data, C_true, D_true, s
     opt = NLopt.Opt(:LN_NELDERMEAD, 1)
     # Set the lower and upper bounds
     lower_bounds = [1E5]
-    upper_bounds = [5E7]
+    upper_bounds = [1E7]
     opt.lower_bounds = lower_bounds
     opt.upper_bounds = upper_bounds
     # Set the initial guess
@@ -287,7 +281,7 @@ function shear_stiffness_optimisation_function(x, grad, (ε_a_data, q_val_data, 
     end
     # Get the parameters (only G_bar)
     G_bar = x[1]
-    #println("G_bar (in the function): ", G_bar)
+    println("G_bar (in the function): ", G_bar)
     # Zero the optimisation value
     opt_val = 0.0
     # Get the stiffness tensors associated with the guess of K_bar and G_bar
@@ -295,26 +289,26 @@ function shear_stiffness_optimisation_function(x, grad, (ε_a_data, q_val_data, 
     # Now, for each element of the data, we get the state variables, the gradient of the potential energy, and the kinetic variables
     for i in eachindex(ε_a_data)
         # Get the state variables
-        #=println("i: ", i)
+        println("i: ", i)
         println("ε_a_data: ", ε_a_data[i])
         println("p_val_data: ", p_val_data[i])
-        println("q_val_data: ", q_val_data[i])=#
+        println("q_val_data: ", q_val_data[i])
         ε_v = state_variables_optimisation(ε_a_data[i], p_val_data[i], q_val_data[i], C_true, D_true, K_bar, G_bar, n_ε, state_variables, dΨ_val, kinetic_variables)[1]
-        #println("ε_v: ", ε_v)
+        println("ε_v: ", ε_v)
         ε_s = q_val_data[i]/(exp(n_ρ*ε_v)*3*G_bar*ε_v^n_ε)
         ε_a_model = ε_s + (1/3)*ε_v
         # Calculate a stress difference between the model value of ε_a and the measured value and add it to the opt val
         opt_val += sqrt((G_bar*(ε_a_model - ε_a_data[i]))^2)/q_val_data[i]
-        #println("ε_a_model: ", ε_a_model)
+        println("ε_a_model: ", ε_a_model)
         #println("ε_a_data: ", ε_a_data[i])
-        #println("relative stress difference: ", G_bar*(ε_a_model - ε_a_data[i])/q_val_data[i])
+        println("relative stress difference: ", G_bar*(ε_a_model - ε_a_data[i])/q_val_data[i])
         #readline()
     end
     # Protect again
     if isnan(opt_val)
         opt_val = Inf
     end
-    #println("opt_val: ", opt_val)
+    println("opt_val: ", opt_val)
     # Return the optimisation value
     return opt_val
 end
@@ -326,7 +320,7 @@ function shear_stiffness_optimisation(G_bar, ε_a_data, q_val_data, confining_st
     opt = NLopt.Opt(:LN_NELDERMEAD, 1)
     # Set the lower and upper bounds
     lower_bounds = [1E4]
-    upper_bounds = [5E6]
+    upper_bounds = [5E7]
     opt.lower_bounds = lower_bounds
     opt.upper_bounds = upper_bounds
     opt.xtol_abs = 1e-11
@@ -344,7 +338,7 @@ function shear_stiffness_optimisation(G_bar, ε_a_data, q_val_data, confining_st
 end
 
 # Initialise the system
-K_bar = 5E6
+K_bar = 1E6
 G_bar = 0.0
 # Initialise the stiffness tensors
 C_true = zeros(3, 3, 3, 3)
@@ -404,12 +398,12 @@ for i in eachindex(ε_v_data)
 end=#
 
 # Now load in the shear data
-data = CSV.read("/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/experimental/Klein_et_al_Fig_unlabelled_triangle_data.csv", DataFrame)
+data = CSV.read("/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/experimental/Klein_et_al_Fig_unlabelled_square_data.csv", DataFrame)
 # Separate the data in ε_a and σ_a - σ_r
 ε_a_data = collect(data[:, 1])
 q_val_data = collect(data[:, 2])
-ε_a_data = ε_a_data[2:end]
-q_val_data = q_val_data[2:end]
+#ε_a_data = ε_a_data[2:end]
+#q_val_data = q_val_data[2:end]
 # Create an array of sets of state variables that correspond with the data and fill in the first set
 ε_v_equivalent = zeros(length(ε_a_data))
 # Now, using the fundamental relation that dq/dp = 3 in drained triaxial compression, we can calculate the confinining pressure from the data, knowing we start at 300 MPa
@@ -443,7 +437,7 @@ println("p_model (for initial point): ", p_model)
 # We know that q_val should be zero at the first data point, so we enforce that
 #q_val_data[1] = 0.0
 # Reinitialise G_bar
-G_bar = 1E5
+G_bar = 1E6
 # Now, we can run the optimisation
 G_bar = shear_stiffness_optimisation(G_bar, ε_a_data, q_val_data, p_data_axial, ε_v_equivalent, C_true, D_true, K_bar, n_ε, dΨ_val, kinetic_variables)[1]
 # Print the result
