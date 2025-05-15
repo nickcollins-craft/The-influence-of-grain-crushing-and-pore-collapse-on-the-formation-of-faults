@@ -18,7 +18,6 @@ B_nought = 0.0
 u_index = 0.12
 l_index = 0.16
 ρ_s_star = 2.01*(10^(-3))/0.76
-n_ε = 0.0
 n_ρ = 3.0
 dmin = 0.001
 α = 2.6
@@ -90,8 +89,8 @@ for l in 1:3
     for k in 1:3
         for j in 1:3
             for i in 1:3
-                Celastic_linear_part[i, j, k, l] = ((2*K_bar/((n_ε + 1)*(n_ε + 2))) - 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
-                Delastic_linear_part[i, j, k, l] = ((2*L_bar/((n_ε + 1)*(n_ε + 2))) - 2*H_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (H_bar + Hc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (H_bar - Hc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
+                Celastic_linear_part[i, j, k, l] = (K_bar/ - 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
+                Delastic_linear_part[i, j, k, l] = (L_bar - 2*H_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (H_bar + Hc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (H_bar - Hc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
             end
         end
     end
@@ -116,7 +115,7 @@ end
 
 # Potential energy function
 function Ψ(state_variables)
-    Ψ_val = ((state_variables[19]/ρ_s_star)^n_ρ)*(ε_v_e(state_variables)^n_ε)*(0.5*(1 - θ_γ*state_variables[21])*transpose(state_variables[1:9])*C_matrix*state_variables[1:9] + 0.5*(1 - θ_κ*state_variables[21])*(dmax^2)*transpose(state_variables[10:18])*D_matrix*state_variables[10:18])
+    Ψ_val = ((state_variables[19]/ρ_s_star)^n_ρ)*(0.5*(1 - θ_γ*state_variables[21])*transpose(state_variables[1:9])*C_matrix*state_variables[1:9] + 0.5*(1 - θ_κ*state_variables[21])*(dmax^2)*transpose(state_variables[10:18])*D_matrix*state_variables[10:18])
     return Ψ_val
 end
 
@@ -608,13 +607,3 @@ c = parameter_vec[2]
 println("varφ = ", varφ)
 println("varφ in degrees = ", varφ*180/π)
 println("c = ", c)
-
-# Get the strains associated with a confining pressure of 200 MPa
-γ_vec_200 = p_val_strain_finder(200, ρ_nought, φ_nought_Baud, B_nought, dΨ_val, kinetic_variables)
-println("γ_vec_200 = ", γ_vec_200)
-# Get the value of χ associated with the initial porosity
-zero_state_variables = zeros(Float64, 21)
-zero_state_variables[20] = φ_nought_Baud
-zero_state_variables[21] = B_nought
-χ!(kinetic_variables, zero_state_variables)
-println("χ = ", kinetic_variables[55])

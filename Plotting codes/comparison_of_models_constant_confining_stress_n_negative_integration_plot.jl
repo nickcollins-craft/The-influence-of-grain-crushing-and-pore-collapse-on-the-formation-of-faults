@@ -14,7 +14,7 @@ load_folder = "../Data/constant_confining_stress_shear/"
 original_shared_pretag = "original/omega_"
 original_shared_posttag_integration = "_p_frac_0.3/integration_results.jld2"
 original_shared_posttag_localisation = "_p_frac_0.3/Lambda_n_negative_results.jld2"
-new_shared_pretag = "n_epsilon_0.0_n_phi_0.0_zeta_0.0_chi_"
+new_shared_pretag = "n_phi_0.0_zeta_0.0_chi_"
 new_shared_posttag_integration = "_p_initial_120.1/integration_results.jld2"
 new_shared_posttag_localisation = "_p_initial_120.1/Lambda_n_negative_results.jld2"
 

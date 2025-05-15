@@ -1,6 +1,7 @@
 #= This file holds functions that are used in the linear stability analysis of the model, and not for temporal integration =#
 using ForwardDiff
 using LinearAlgebra
+using Revise
 include("nonlinear_material_parameters_2.jl")
 include("nonlinear_model_functions.jl")
 
@@ -142,7 +143,7 @@ function χfunc(state_variables)
         # In this case, the solid fraction is 1, so we should not be able to compact anymore, but can still dilate, so we want χ = 1
         χfuncval = 1
     else
-        χfuncval = (state_variables[20] - φminfunc(state_variables))/(φminfunc(state_variables) - φminfunc(state_variables))
+        χfuncval = (state_variables[20] - φminfunc(state_variables))/(φMaxfunc(state_variables) - φminfunc(state_variables))
     end
     # Also protect against nonsensical values that may arise from accumulation of numerical errors
     if χfuncval < 0.0
@@ -169,18 +170,6 @@ function Ffunc(state_variables)
 end
 
 
-# Critical state χ function
-function χ_csfunc(state_variables)
-    # If ζ = 0, we can never actually achieve the critical state and we just take χ_cs to be equal to 1 to avoid numerical blow υ
-    if ζ == 0.0
-        χ_csfuncval = 1.0
-    else
-        χ_csfuncval = (1/ζ)*NaNMath.sqrt(EBfunc(state_variables)/Ec)*(1 - state_variables[21])
-    end
-    return χ_csfuncval
-end
-
-
 # Lode angle function
 function β_Lodefunc(state_variables)
     # We need to protect against the case where q is (very close to) zero, in which case we set the Lode angle to zero
@@ -201,14 +190,14 @@ end
 
 # Now we get the stress ratio that depends on the Lode angle
 function M_0func(state_variables)
-    M_0funcval = 3*sin(varφ)/(sqrt(3)*cos(varφ) - sin(β_Lodefunc(state_variables)*sin(varφ)))
+    M_0funcval = 3*sin(varφ)/(sqrt(3)*cos(β_Lodefunc(state_variables)) - sin(β_Lodefunc(state_variables)*sin(varφ)))
     return M_0funcval
 end
 
 
 # Now the stress ratio that depends on position relative to the critical state
 function Mfunc(state_variables)
-    Mfuncval = M_0func(state_variables)*(1 + ζ*(χfunc(state_variables) - χ_csfunc(state_variables)))
+    Mfuncval = M_0func(state_variables)*(1 + ζ*Heaviside(-1*Ffunc(state_variables))*Ffunc(state_variables))
     return Mfuncval
 end
 

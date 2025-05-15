@@ -7,8 +7,8 @@ using LaTeXStrings
 target_stress = string(200.0)
 load_type = "constant_confining_stress_shear"
 load_folder = "../Data/" * load_type * "/"
-shared_tag_integration = "n_epsilon_0.0_n_phi_1.0_zeta_0.5_chi_0.5_p_initial_" * target_stress * "/integration_results.jld2"
-shared_tag_localisation = "n_epsilon_0.0_n_phi_1.0_zeta_0.5_chi_0.5_p_initial_" * target_stress * "/Lambda_n_results.jld2"
+shared_tag_integration = "n_phi_1.0_zeta_0.5_chi_0.5_p_initial_" * target_stress * "/integration_results.jld2"
+shared_tag_localisation = "n_phi_1.0_zeta_0.5_chi_0.5_p_initial_" * target_stress * "/Lambda_n_results.jld2"
 #linear_tag_integration = "original/omega_0.0_p_frac_0.3/integration_results.jld2"
 #linear_tag_localisation = "original/omega_0.0_p_frac_0.3/Lambda_n_results.jld2"
 nonlinear_integration = load_folder * shared_tag_integration

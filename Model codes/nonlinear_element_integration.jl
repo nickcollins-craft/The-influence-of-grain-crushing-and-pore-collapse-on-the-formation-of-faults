@@ -15,8 +15,6 @@ println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_target 
 
 # Initialise the model, setting ε_crush to be ε_ref
 γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector = initialise_system(p_target, B_nought, φ_nought, load_type, γ_t_dot_applied)
-γ_e = γ_e*0.7
-B = 0.5
 
 println("target strain = ", γ_t_dot_applied*tmax)
 println("γ_e = ", γ_e)
@@ -127,16 +125,17 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
         σ_at_previous_time_step = σ_analytical((time_step - 1)*h_step, load_type, σ_dot, σ_original)
         # Apply the predictor-corrector method to find the new state variables
         new_state_variables = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
+        
+        # Make sure that dΨ and kinetic variables are updated (should be anyway, this is insurance)
+        dΨ!(dΨ_val, new_state_variables)
+        new_kinetic_variables!(kinetic_variables, dΨ_val, new_state_variables)
+        
         # Get the increments of the state variables
         γ_e_dot = (new_state_variables[1:9] - current_state_variables[1:9])/h_step
         κ_e_dot = (new_state_variables[10:18] - current_state_variables[10:18])/h_step
         ρ_dot = (new_state_variables[19] - current_state_variables[19])/h_step
         φ_dot = (new_state_variables[20] - current_state_variables[20])/h_step
         B_dot = (new_state_variables[21] - current_state_variables[21])/h_step
-       
-        # Make sure that dΨ and kinetic variables are updated (should be anyway, this is insurance)
-        dΨ!(dΨ_val, new_state_variables)
-        new_kinetic_variables!(kinetic_variables, dΨ_val, new_state_variables)
         # Get the increments of the plastic parts of the strains and curvatures
         κ_p_dot = new_state_variables[22]*kinetic_variables[71:79]
         γ_p_dot = new_state_variables[22]*kinetic_variables[82:90]

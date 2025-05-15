@@ -10,7 +10,7 @@ figure_folder = "../Images/sensitivity_analysis/"
 figure_filename = figure_folder * "chi_sensitivity_constant_confining_stress_shear_p_initial_200.0.pdf"
 
 # Specify where the data is loaded from
-load_folder = "../Data/constant_confining_stress_shear/n_epsilon_0.0_n_rho_1.0_zeta_0.5_chi_" 
+load_folder = "../Data/constant_confining_stress_shear/n_rho_3.0_zeta_0.5_chi_" 
 shared_posttag_integration = "_p_initial_200.0/integration_results.jld2"
 shared_posttag_localisation = "_p_initial_200.0/Lambda_n_results.jld2"
 shared_posttag_yield_surface = "_p_initial_200.0/yield_surface_points.jld2"

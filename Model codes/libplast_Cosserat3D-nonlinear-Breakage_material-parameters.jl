@@ -15,7 +15,6 @@ const h1::Float64 = 1.2
 const h2::Float64 = 0.3
 const h3::Float64 = 1.2
 const h4::Float64 = 0.3
-const n_ε::Float64 = 0.0
 const n_ρ::Float64 = 1.0
 const Ec::Float64 = 4.74
 const M::Float64 = 1.11
