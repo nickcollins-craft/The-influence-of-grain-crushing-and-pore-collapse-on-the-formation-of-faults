@@ -65,6 +65,8 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
     κ_t_dot_vals = zeros(Float64, (9, n_timesteps + 1))
     κ_p_acc_vals = zeros(Float64, (9, n_timesteps + 1))
     κ_t_acc_vals = zeros(Float64, (9, n_timesteps + 1))
+    ε_v_p_dot_vals = zeros(Float64, (n_timesteps + 1))
+    γ_s_p_dot_vals = zeros(Float64, (n_timesteps + 1))
     p_vals = zeros(Float64, (n_timesteps + 1))
     I_vals = zeros(Float64, (3, 3, n_timesteps + 1))
     ε_v_e_vals = zeros(Float64, (n_timesteps + 1))
@@ -114,8 +116,8 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
     y_vals[1] = kinetic_variables[60]
     ω_vals[1] = kinetic_variables[61]
     I_vals[:, :, 1] = (π/60)*current_state_variables[19]*(1 - θ_I*current_state_variables[1])*(dmax^5)*I(3)
-    ε_v_e_vals[1] = ε_v_e(current_state_variables)
-    ε_v_t_vals[1] = ε_v_e(current_state_variables)
+    ε_v_e_vals[1] = ε_v(current_state_variables)
+    ε_v_t_vals[1] = ε_v(current_state_variables)
     γ_t_acc_vals[:, 1] = current_state_variables[1:9]
     permeability_ratio_vec[1] = permeability_ratio(current_state_variables)
 
@@ -184,17 +186,19 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
         κ_t_dot_vals[:, time_step + 1] = κ_t_dot
         κ_p_acc_vals[:, time_step + 1] = κ_p_acc_vals[:, time_step] + h_step*κ_p_dot
         κ_t_acc_vals[:, time_step + 1] = κ_t_acc_vals[:, time_step] + h_step*κ_t_dot
+        ε_v_p_dot_vals[time_step + 1] = ε_v(γ_p_dot)
+        γ_s_p_dot_vals[time_step + 1] = γ_s(kinetic_variables, vcat(γ_p_dot, κ_p_dot))
         ρ_dot_vals[time_step + 1] = ρ_dot
         φ_dot_vals[time_step + 1] = φ_dot
         B_dot_vals[time_step + 1] = B_dot
         p_vals[time_step + 1] = kinetic_variables[20] + kinetic_variables[31]
         I_vals[:, :, time_step + 1] = (π/60)*current_state_variables[19]*(1 - θ_I*current_state_variables[1])*(dmax^5)*I(3)
-        ε_v_e_vals[time_step + 1] = ε_v_e(current_state_variables)
-        ε_v_p_vals[time_step + 1] = ε_v_e(γ_p_acc_vals)
-        ε_v_t_vals[time_step + 1] = ε_v_e(γ_t_acc_vals)
+        ε_v_e_vals[time_step + 1] = ε_v(current_state_variables)
+        ε_v_p_vals[time_step + 1] = ε_v(γ_p_acc_vals)
+        ε_v_t_vals[time_step + 1] = ε_v(γ_t_acc_vals)
         permeability_ratio_vec[time_step  + 1] = permeability_ratio(current_state_variables)
     end
-    return γ_e_vals, κ_e_vals, ρ_vals, φ_vals, B_vals, λ_vals, τ_e_vals, μ_vals, η_vals, p_t_vals, EB_vals, τ_vals, p_e_vals, q_e_vals, χ_vals, F_vals, β_Lode_vals, M0_vals, M_vals, y_vals, ω_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, ρ_dot_vals, φ_dot_vals, B_dot_vals, p_vals, I_vals, ε_v_e_vals, ε_v_p_vals, ε_v_t_vals, permeability_ratio_vec
+    return γ_e_vals, κ_e_vals, ρ_vals, φ_vals, B_vals, λ_vals, τ_e_vals, μ_vals, η_vals, p_t_vals, EB_vals, τ_vals, p_e_vals, q_e_vals, χ_vals, F_vals, β_Lode_vals, M0_vals, M_vals, y_vals, ω_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, ε_v_p_dot_vals, γ_s_p_dot_vals, ρ_dot_vals, φ_dot_vals, B_dot_vals, p_vals, I_vals, ε_v_e_vals, ε_v_p_vals, ε_v_t_vals, permeability_ratio_vec
 end
 
 
@@ -231,20 +235,22 @@ yres = results[20]
 κtdotres = reshape(results[29], (3, 3, n_timesteps + 1))
 κpres = reshape(results[30], (3, 3, n_timesteps + 1))
 κtotres = reshape(results[31], (3, 3, n_timesteps + 1))
-ρdotres = results[32]
-φdotres = results[33]
-Bdotres = results[34]
-pres = results[35]
-Ires = results[36]
-εveres = results[37]
-εvpres = results[38]
-εvtres = results[39]
-permeability_ratio_res = results[40]
+εvpdotres = results[32]
+γspdotres = results[33]
+ρdotres = results[34]
+φdotres = results[35]
+Bdotres = results[36]
+pres = results[37]
+Ires = results[38]
+εveres = results[39]
+εvpres = results[40]
+εvtres = results[41]
+permeability_ratio_res = results[42]
 time_vec = 1:n_timesteps + 1
 
 # Now save them
 save(integration_save_filename, Dict(
-    "γ_e_res"=>γeres, "κ_e_res"=>κeres, "ρres"=>ρres, "φres"=>φres, "Bres"=>Bres, "λres"=>λres, "τ_e_res"=>τ_e_res, "μres"=>μres, "ηres"=>η_res, "p_t_res"=>p_t_res, "EBres"=>EBres, "τres"=>τres, "p_e_res"=>p_e_res, "q_e_res"=>q_e_res, "χres"=>χres, "Fres"=>Fres, "βLoderes"=>βLoderes, "M0res"=>M0res, "Mres"=>Mres,"yres"=>yres, "ωres"=>ωres, "γ_e_dot_res"=>γedotres, "γ_p_dot_res"=>γpdotres, "γ_t_dot_res"=>γtdotres, "γ_p_accumulated_res"=>γpres, "γ_t_accumulated_res"=>γtotres, "κ_e_dot_res"=>κedotres, "κ_p_dot_res"=>κpdotres, "κ_t_dot_res"=>κtdotres, "κ_p_accumulated_res"=>κpres, "κ_t_accumulated_res"=>κtotres, "ρ_dot_res"=>ρdotres, "φ_dot_res"=>φdotres, "B_dot_res"=>Bdotres, "p_res"=>pres, "I_res"=>Ires, "ε_v_e_res"=>εveres, "ε_v_p_res"=>εvpres, "ε_v_t_res"=>εvtres, "permeability_ratio_res"=>permeability_ratio_res, "time_vec"=>time_vec)
+    "γ_e_res"=>γeres, "κ_e_res"=>κeres, "ρres"=>ρres, "φres"=>φres, "Bres"=>Bres, "λres"=>λres, "τ_e_res"=>τ_e_res, "μres"=>μres, "ηres"=>η_res, "p_t_res"=>p_t_res, "EBres"=>EBres, "τres"=>τres, "p_e_res"=>p_e_res, "q_e_res"=>q_e_res, "χres"=>χres, "Fres"=>Fres, "βLoderes"=>βLoderes, "M0res"=>M0res, "Mres"=>Mres,"yres"=>yres, "ωres"=>ωres, "γ_e_dot_res"=>γedotres, "γ_p_dot_res"=>γpdotres, "γ_t_dot_res"=>γtdotres, "γ_p_accumulated_res"=>γpres, "γ_t_accumulated_res"=>γtotres, "κ_e_dot_res"=>κedotres, "κ_p_dot_res"=>κpdotres, "κ_t_dot_res"=>κtdotres, "κ_p_accumulated_res"=>κpres, "κ_t_accumulated_res"=>κtotres, "ε_v_p_dot_res"=>εvpdotres, "γ_s_p_dot_res"=>γspdotres, "ρ_dot_res"=>ρdotres, "φ_dot_res"=>φdotres, "B_dot_res"=>Bdotres, "pres"=>pres, "I_res"=>Ires, "ε_v_e_res"=>εveres, "ε_v_p_res"=>εvpres, "ε_v_t_res"=>εvtres, "permeability_ratio_res"=>permeability_ratio_res, "time_vec"=>time_vec)
     )
 
 # Now plot them

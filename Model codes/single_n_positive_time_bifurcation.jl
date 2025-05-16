@@ -166,7 +166,7 @@ function smaxfunc(t, Λmax, Λ_n_guess)
     opt.lower_bounds = [dmin, 0]
     opt.upper_bounds = [Λmax, 1]
     # Optimise and get the result (returning just the first entry in the minimiser, which is returned as a vector)
-    (minf, global_algorithm_minimiser, ret) = optimize(opt, Λ_n_guess)
+    (minf_global, global_algorithm_minimiser, ret) = optimize(opt, Λ_n_guess)
     # Now take the global algorithm minimiser and use it as the initial guess for the local algorithm
     local_opt = Opt(:LN_NELDERMEAD, 2)
     local_opt.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
@@ -175,7 +175,48 @@ function smaxfunc(t, Λmax, Λ_n_guess)
     local_opt.maxeval = optimisation_iterations
     local_opt.lower_bounds = [dmin, 0]
     local_opt.upper_bounds = [Λmax, 1]
-    (minf, local_algorithm_minimiser, ret) = optimize(local_opt, global_algorithm_minimiser)
+    (minf_local, local_algorithm_minimiser, ret) = optimize(local_opt, global_algorithm_minimiser)
+    # We also check a local minimisation run from the initial guess
+    local_opt2 = Opt(:LN_NELDERMEAD, 2)
+    local_opt2.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
+    local_opt2.ftol_abs = 1e-11
+    local_opt2.xtol_abs = optimisation_x_tol
+    local_opt2.maxeval = optimisation_iterations
+    local_opt2.lower_bounds = [dmin, 0]
+    local_opt2.upper_bounds = [Λmax, 1]
+    (minf_local2, local_algorithm_minimiser2, ret) = optimize(local_opt2, Λ_n_guess)
+    # Check if the local algorithm minimiser starting from the last value is better than the one started from the global minimiser
+    if minf_local2 < minf_local
+        local_algorithm_minimiser = local_algorithm_minimiser2
+        minf_local = minf_local2
+    end
+    # Check some local minimisation runs from other key orientations
+    local_opt3 = Opt(:LN_NELDERMEAD, 2)
+    local_opt3.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
+    local_opt3.ftol_abs = 1e-11
+    local_opt3.xtol_abs = optimisation_x_tol
+    local_opt3.maxeval = optimisation_iterations
+    local_opt3.lower_bounds = [dmin, 0]
+    local_opt3.upper_bounds = [Λmax, 1]
+    (minf_local3, local_algorithm_minimiser3, ret) = optimize(local_opt3, [Λmax/2, 0.75])
+    # Check if the local algorithm minimiser starting from this value is better than the previous one
+    if minf_local3 < minf_local
+        local_algorithm_minimiser = local_algorithm_minimiser3
+        minf_local = minf_local3
+    end
+    local_opt4 = Opt(:LN_NELDERMEAD, 2)
+    local_opt4.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
+    local_opt4.ftol_abs = 1e-11
+    local_opt4.xtol_abs = optimisation_x_tol
+    local_opt4.maxeval = optimisation_iterations
+    local_opt4.lower_bounds = [dmin, 0]
+    local_opt4.upper_bounds = [Λmax, 1]
+    (minf_local4, local_algorithm_minimiser4, ret) = optimize(local_opt4, [Λmax/2, 0.25])
+    # Check if the local algorithm minimiser starting from this value is better than the previous one
+    if minf_local4 < minf_local
+        local_algorithm_minimiser = local_algorithm_minimiser4
+        minf_local = minf_local4
+    end
     # Return the minimiser
     return local_algorithm_minimiser
 end
@@ -189,7 +230,7 @@ function maximisation_run(Λmax)
         # If it's the first time step, take the largest wavelength and the n_1 = 0.5 orientation as the guess
         if t == 1
             # Take the middle wavelength and the n_1 = 0.5 orientation as the guess
-            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, [Λmax/2, 0.5])
+            Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, [Λmax/2, 0.75])
         else
             # Otherwise, take the previous value as the initial guess
             Λ_n_max_vec[1:2, t] = smaxfunc(t, Λmax, Λ_n_max_vec[1:2, t - 1])

@@ -77,13 +77,6 @@ D_matrix = reshape(Delastic_linear_part, (9, 9))
 # ----------------------------------------------------------------------------------------------- #
 
 
-# Volumetric strain function
-function ε_v_e(state_variables)
-    ε_v = state_variables[1] + state_variables[5] + state_variables[9]
-    return ε_v
-end
-
-
 # Potential energy function
 function Ψ(state_variables)
     Ψ_val = ((state_variables[19]/ρ_s_star)^n_ρ)*(0.5*(1 - θ_γ*state_variables[21])*transpose(state_variables[1:9])*C_matrix*state_variables[1:9] + 0.5*(1 - θ_κ*state_variables[21])*(dmax^2)*transpose(state_variables[10:18])*D_matrix*state_variables[10:18])
@@ -353,6 +346,11 @@ function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
 end
 
 
+# ------------------------------------------------------------------------------------------------- #
+# -Now some functions that we don't need for the integration, but produce useful information for us-#
+# ------------------------------------------------------------------------------------------------- #
+
+
 # Write the function that calculates the tortuosity as a function of the solid fraction
 function tortuosity(state_variables)
     # In principal this should have a coefficient in front of it, but this will be absorbed when we calculate the relative permeability
@@ -372,6 +370,34 @@ end
 function permeability_ratio(state_variables)
     permeability_ratio_val = ((((1 - state_variables[20])^3)*(T_nought^2))/(((1 - φ_nought)^3)*(tortuosity(state_variables)^2)))*(d_H(state_variables)/dmax)^2
     return permeability_ratio_val
+end
+
+
+# Volumetric strain function
+function ε_v(state_variables)
+    ε_v_val = state_variables[1] + state_variables[5] + state_variables[9]
+    return ε_v_val
+end
+
+
+# Deviatoric strain function
+function e(state_variables)
+    e_val = state_variables[1:9] - (1/3)*(state_variables[1] + state_variables[5] + state_variables[9])*vectorised_I()
+    return e_val
+end
+
+
+# Deviatoric curvature function
+function z(state_variables)
+    z_val = state_variables[10:18] - (1/3)*(state_variables[10] + state_variables[14] + state_variables[18])*vectorised_I()
+    return z_val
+end
+
+
+# Shear strain invariant function
+function γ_s(kinetic_variables, state_variables)
+    γ_s_val = sqrt(g1*dot(e(state_variables), e(state_variables)) + g2*dot(e(state_variables), e(state_variables)[transpose_9x1]) + (kinetic_variables[51]^2)*(g3*dot(z(state_variables), z(state_variables)) + g4*dot(z(state_variables), z(state_variables)[transpose_9x1])))
+    return γ_s_val
 end
 
 

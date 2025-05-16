@@ -21,14 +21,8 @@ const ρ_s_star::Float64 = 2.01*(10^(-3))/0.76  # Unstressed solid grain density
 const n_ρ::Float64 = 3.0  # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
 const K_bar::Float64 = 8.5E3/(0.76^n_ρ)  # Nonlinear bulk stiffness (MPa). Taken from Noël et al. (2021) based on the p-wave and s-wave velocities measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the bulk tangent stiffness.
 const G_bar::Float64 = 6.9E3/(0.76^n_ρ)  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2021) based on the s-wave velocity measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the shear tangent stiffness.
-const h1::Float64 = 6/5.  # First 3D Cosserat kinematic model parameter
-const h2::Float64 = 3/10.  # Second 3D Cosserat kinematic model parameter
-const h3::Float64 = 6/5.  # Third 3D Cosserat kinematic model parameter
-const h4::Float64 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
-const L_bar::Float64 = 0.000001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons). Chosen on the basis we don't expect the torsions to play any role in our application.
-const Gc_bar::Float64 = G_bar/2#3*G_bar/(2*(h1 - h2))  # First Cosserat shear stiffness (MPa), using the relationships from Collins-Craft et al. (2020)
-const H_bar::Float64 = G_bar/h3#3*G_bar/(2*(h3 + h4))  # Second Cosserat shear stiffness (MPa), using the relationships from Collins-Craft et al. (2020)
-const Hc_bar::Float64 = G_bar/h3#3*G_bar/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa), using the relationships from Collins-Craft et al. (2020)
+const model_dimension::Int = 3  # The dimension of the model (2D or 3D). This is used to set the stress invariant factors.
+const model_type::String = "kinematic"  # The type of model (kinematic or static). This is used to set the stress invariant factors.
 const Ec::Float64 = 3.54  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006)
 const varφ::Float64 = 0.576  # Angle of internal friction (radians). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
 const c::Float64 = 22.4  # Cohesion (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
@@ -47,6 +41,61 @@ const θ_γ::Float64 = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - 
 const θ_κ::Float64 = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the curvatures
 const θ_I::Float64 = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the inertias
 const d_Hu::Float64 = (((3 - α)/(2 - α))*((dmax^(2 - α) - dmin^(2 - α))/(dmax^(3 - α) - dmin^(3 - α))))^-1  # Harmonic mean grain size
+if model_dimension == 2
+    if model_type == "static"
+        const h1::Float64 = 9/4.  # First 2D Cosserat static model parameter
+        const h2::Float64 = -3/4.  # Second 2D Cosserat static model parameter
+        const h3::Float64 = 3.  # Third 2D Cosserat static model parameter
+        const h4::Float64 = 0.
+        # Then the g factors follow as
+        const g1::Float64 = 1/2.
+        const g2::Float64 = 1/6.
+        const g3::Float64 = 1/3.
+        const g4::Float64 = 0.
+    elseif model_type == "kinematic"
+        const g1::Float64 = 1.  # First 2D Cosserat kinematic model parameter
+        const g2::Float64 = -1/3/2.  # Second 2D Cosserat kinematic model parameter
+        const g3::Float64 = 4/3.  # Third 2D Cosserat kinematic model parameter
+        const g4::Float64 = 0.  # Fourth 2D Cosserat kinematic model parameter
+        # Then the h factors follow as
+        const h1::Float64 = 9/8.
+        const h2::Float64 = 3/8.
+        const h3::Float64 = 3/4.
+        const h4::Float64 = 0.
+    else
+        error("Model type not recognised")
+    end
+elseif model_dimension == 3
+    if model_type == "static"
+        const h1::Float64 = 2.  # First 3D Cosserat static model parameter
+        const h2::Float64 = -1/2.  # Second 3D Cosserat static model parameter
+        const h3::Float64 = 2.  # Third 3D Cosserat static model parameter
+        const h4::Float64 = -1/2.  # Fourth 3D Cosserat static model parameter
+        # Then the g factors follow as
+        const g1::Float64 = 8/15.
+        const g2::Float64 = 2/15.
+        const g3::Float64 = 8/15.
+        const g4::Float64 = 2/15.
+    elseif model_type == "kinematic"
+        const g1::Float64 = 8/9.  # First 3D Cosserat kinematic model parameter
+        const g2::Float64 = -2/9.  # Second 3D Cosserat kinematic model parameter
+        const g3::Float64 = 8/9.  # Third 3D Cosserat kinematic model parameter
+        const g4::Float64 = -2/9.  # Fourth 3D Cosserat kinematic model parameter
+        # Then the h factors follow as
+        const h1::Float64 = 6/5.
+        const h2::Float64 = 3/10.
+        const h3::Float64 = 6/5.
+        const h4::Float64 = 3/10.
+    else
+        error("Model type not recognised")
+    end
+else
+    error("Model dimension not recognised")
+end
+const L_bar::Float64 = 0.000001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons). Chosen on the basis we don't expect the torsions to play any role in our application.
+const Gc_bar::Float64 = 3*G_bar/(2*(h1 - h2))  # First Cosserat shear stiffness (MPa), using the relationships from Collins-Craft et al. (2020)
+const H_bar::Float64 = 3*G_bar/(2*(h3 + h4))  # Second Cosserat shear stiffness (MPa), using the relationships from Collins-Craft et al. (2020)
+const Hc_bar::Float64 = 3*G_bar/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa), using the relationships from Collins-Craft et al. (2020)
 
 # Calculate other initial values
 const φmin_nought::Float64 = 1 - α_lower*((1 - B_nought)^l_index)*exp(-l_index*B_nought)  # Minimum solid fraction value
@@ -54,7 +103,7 @@ const φmax_nought::Float64 = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index
 const φ_nought::Float64 = χ_nought*(φmax_nought - φmin_nought) + φmin_nought  # Initial solid fraction value
 const T_nought::Float64 = (1 - φ_nought)^(-5)  # Initial value of the tortuosity (technically this can have a constant in front of it, but as we only care about the ratio, we can set this to 1)
 γ_t_dot_applied::Float64 = 0.0025  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+load_type::String = "constant_confining_stress_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 
 # Set the time integration parameters
 tmax::Float64 = 200.0  # Maximum integration time
