@@ -22,6 +22,9 @@ println("κ_e = ", κ_e)
 println("ρ = ", ρ)
 println("φ = ", φ)
 println("B = ", B)
+println("tortuosity = ", tortuosity(vcat(γ_e, κ_e, ρ, φ, B)))
+println("d_H = ", d_H(vcat(γ_e, κ_e, ρ, φ, B)))
+println("permeability_ratio = ", permeability_ratio(vcat(γ_e, κ_e, ρ, φ, B)))
 readline()
 
 

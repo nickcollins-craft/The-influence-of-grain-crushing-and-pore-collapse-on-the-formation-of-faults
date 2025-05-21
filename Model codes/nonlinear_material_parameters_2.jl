@@ -23,9 +23,9 @@ const K_bar::Float64 = 8.5E3/(0.76^n_ρ)  # Nonlinear bulk stiffness (MPa). Take
 const G_bar::Float64 = 6.9E3/(0.76^n_ρ)  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2021) based on the s-wave velocity measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the shear tangent stiffness.
 const model_dimension::Int = 3  # The dimension of the model (2D or 3D). This is used to set the stress invariant factors.
 const model_type::String = "kinematic"  # The type of model (kinematic or static). This is used to set the stress invariant factors.
-const Ec::Float64 = 3.54  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006)
-const varφ::Float64 = 0.576  # Angle of internal friction (radians). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
-const c::Float64 = 22.4  # Cohesion (MPa). This is back-calibrated from the data in Baud et al. (2006), Klein & Reuschlé (2003) and Reviron et al. (2009)
+const Ec::Float64 = 3.32#3.54  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006)
+const varφ::Float64 = 0.583#0.576  # Angle of internal friction (radians). This is back-calibrated from the data in Klein et al. (2001), Klein & Reuschlé (2003) and Baud et al. (2006), 
+const c::Float64 = 21.5#22.4  # Cohesion (MPa). This is back-calibrated from the data in Klein et al. (2001), Klein & Reuschlé (2003) and  Baud et al. (2006)
 
 # ----------------- Set the material parameters that are varied ----------------- #
 
@@ -115,6 +115,8 @@ const residual_tol = 1e-10
 
 # Set the vector that does transposition of a 9x1 vector as if we had transposed a 3x3 matrix
 transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]
+# Set the vector that accesses the kinetic variables in the order of total stress than couple stress
+indices_stress_couple_stress = [22; 23; 24; 25; 26; 27; 28; 29; 30; 10; 11; 12; 13; 14; 15; 16; 17; 18]
 
 # Optimisation parameters for finding the values of n and Λ
 const Λmax_limit::Float64 = 200.0  # Largest wavelength to consider for localisation

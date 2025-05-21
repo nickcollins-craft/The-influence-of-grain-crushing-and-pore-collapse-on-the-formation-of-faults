@@ -62,7 +62,7 @@ for l in 1:3
         for j in 1:3
             for i in 1:3
                 Celastic_linear_part[i, j, k, l] = (K_bar - 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
-                Delastic_linear_part[i, j, k, l] = (L_bar/ - 2*H_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (H_bar + Hc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (H_bar - Hc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
+                Delastic_linear_part[i, j, k, l] = (L_bar - 2*H_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (H_bar + Hc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (H_bar - Hc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
             end
         end
     end
@@ -351,28 +351,6 @@ end
 # ------------------------------------------------------------------------------------------------- #
 
 
-# Write the function that calculates the tortuosity as a function of the solid fraction
-function tortuosity(state_variables)
-    # In principal this should have a coefficient in front of it, but this will be absorbed when we calculate the relative permeability
-    tortuosity_val = (1 - state_variables[20])^(-5)
-    return tortuosity_val
-end
-
-
-# Get the harmonic mean of the current grain size distribution
-function d_H(state_variables)
-    d_H_val = ((1 - state_variables[21])*(1/dmax) + state_variables[21]*(1/d_Hu))^(-1)
-    return d_H_val
-end
-
-
-# Now get the permeability ratio as a function of the tortuosity and the harmonic mean grain size
-function permeability_ratio(state_variables)
-    permeability_ratio_val = ((((1 - state_variables[20])^3)*(T_nought^2))/(((1 - φ_nought)^3)*(tortuosity(state_variables)^2)))*(d_H(state_variables)/dmax)^2
-    return permeability_ratio_val
-end
-
-
 # Volumetric strain function
 function ε_v(state_variables)
     ε_v_val = state_variables[1] + state_variables[5] + state_variables[9]
@@ -398,6 +376,28 @@ end
 function γ_s(kinetic_variables, state_variables)
     γ_s_val = sqrt(g1*dot(e(state_variables), e(state_variables)) + g2*dot(e(state_variables), e(state_variables)[transpose_9x1]) + (kinetic_variables[51]^2)*(g3*dot(z(state_variables), z(state_variables)) + g4*dot(z(state_variables), z(state_variables)[transpose_9x1])))
     return γ_s_val
+end
+
+
+# Write the function that calculates the tortuosity as a function of the solid fraction
+function tortuosity(state_variables)
+    # In principal this should have a coefficient in front of it, but this will be absorbed when we calculate the relative permeability
+    tortuosity_val = (1 - state_variables[20])^(-5)
+    return tortuosity_val
+end
+
+
+# Get the harmonic mean of the current grain size distribution
+function d_H(state_variables)
+    d_H_val = ((1 - state_variables[21])*(1/dmax) + state_variables[21]*(1/d_Hu))^(-1)
+    return d_H_val
+end
+
+
+# Now get the permeability ratio as a function of the tortuosity and the harmonic mean grain size
+function permeability_ratio(state_variables)
+    permeability_ratio_val = ((((1 - state_variables[20])^3)*(T_nought^2))/(((1 - φ_nought)^3)*(tortuosity(state_variables)^2)))*(d_H(state_variables)/dmax)^2
+    return permeability_ratio_val
 end
 
 
@@ -447,9 +447,8 @@ function inplace_implicit_return_map_residual_strain_control!(residual, new_stat
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
     new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
-    # Calculate the residual of the fully implicit problem using the trial state, first starting with the elastic strains
-    residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[82:90]  
-    # Then, the elastic curvatures
+    # Calculate the residual of the fully implicit problem using the trial state, first starting with the elastic strains and curvatures
+    residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[82:90]
     residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[71:79]
     # Residual 19 is the density which a priori doesn't need to be varied implicity, however we impose equality with the trial value just to keep a consistent system
     residual[19] = new_state_variables[19] - trial_state_variables[19]
@@ -713,7 +712,7 @@ function consistent_elastoplastic_tangent_operator(trial_state_variables::Vector
         
         # Check yield condition
         if kinetic_local[60] < 0.0
-            return kinetic_local[6:23]
+            return kinetic_local[indices_stress_couple_stress]
         else
             # Plastic solution with implicit return map
             plastic_solution = implicit_return_map_strain_control(new_state_local, dΨ_local, kinetic_local, x)
@@ -723,7 +722,7 @@ function consistent_elastoplastic_tangent_operator(trial_state_variables::Vector
                 # Update gradient and kinetic variables with converged solution
                 dΨ!(dΨ_local, new_state_local)
                 new_kinetic_variables!(kinetic_local, dΨ_local, new_state_local)
-                return kinetic_local[6:23]
+                return kinetic_local[indices_stress_couple_stress]
             else
                 return fill(convert(eltype(x), Inf), 18)
             end

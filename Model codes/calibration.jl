@@ -89,7 +89,7 @@ for l in 1:3
     for k in 1:3
         for j in 1:3
             for i in 1:3
-                Celastic_linear_part[i, j, k, l] = (K_bar/ - 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
+                Celastic_linear_part[i, j, k, l] = (K_bar - 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
                 Delastic_linear_part[i, j, k, l] = (L_bar - 2*H_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (H_bar + Hc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (H_bar - Hc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
             end
         end
@@ -551,7 +551,7 @@ p_vec_Klein_Reuschlé = (σ_1_vec .+ 2*σ_3_vec)/3
 q_vec_Klein_Reuschlé = σ_1_vec .- σ_3_vec
 
 # Take the average of the crushing pressures given in Klein et al. (2001) and Baud et al. (2006)
-p_crushing = (p_data_Klein_et_al[end] + p_vec_Baud[end])/2
+p_crushing = (p_data_Klein_et_al[end])# + p_vec_Baud[end])/2
 
 # Now we trim the data to exclude these last points because they will interfere with the optimisation if left in
 p_data_Klein_et_al = p_data_Klein_et_al[1:end - 1]
