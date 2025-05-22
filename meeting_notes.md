@@ -1,3 +1,11 @@
+# Meeting notes 2025.05.22 Short discussion with Jean
+ - Also had a meeting on the 21st to discuss LSA results
+ - Constant volume FEM simulation completed, two shear bands
+ - Partial results for constant confining stress, three shear bands
+ - Jean would like me to try doing sensitivity analysis on the mesh (i.e. make sure we have enough elements)
+ - Also should try varying dmax to see if that changes the shear band pattern
+ - Should try the constant confining stress in two dimensions to see what happens
+
 # Meeting notes 2025.05.06 (Ioannis throughout, then Itai drop out 90% of the way through, Jean drop out 95% through)
  - Comparison with experiments can be good
  - Nonlinear in volumetric strain elasticity
