@@ -171,15 +171,14 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         u_n = 0.0
         u_t = 1*0.20*2*self.w*Cosserat1DFEformulation().scale
-        if self.problem_step == 0:
-            bcs = [
-                [1, [0, [0, 0], 0.]],
-                [1, [0, [0, 1], 0.]],
-                [1, [0, [1], 0.]],
-                [2, [2, [0, 0], u_n]],
-                [2, [0, [0, 1], u_t]],
-                [2, [0, [1], 0.]],
-                ]
+        bcs = [
+            [1, [0, [0, 0], 0.]],
+            [1, [0, [0, 1], 0.]],
+            [1, [0, [1], 0.]],
+            [2, [2, [0, 0], u_n]],
+            [2, [0, [0, 1], u_t]],
+            [2, [0, [1], 0.]],
+            ]
         return bcs
 
     def set_materials(self):
@@ -283,7 +282,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
-        saveto = save_data_path + "constant_volume_chi_0_5_p_200.xdmf"
+        saveto = save_data_path + "constant_volume_chi_0_5_zeta_0_5_p_200.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t
