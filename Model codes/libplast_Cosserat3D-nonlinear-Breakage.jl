@@ -567,13 +567,13 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     # aux_deGP is the auxiliary strain increment at the Gauss point. It is not used in this model, and is retained for formal compatibilty with the existing Numerical Geolab code
     
     # First, use the increment of the generalised strain and the current value of the state variables, plus the time step, to predict the new state variables, and return a flag for whether the numerical return code is good
-    println("stressGP_t = $stressGP_t")
+    #=println("stressGP_t = $stressGP_t")
     println("deGP = $deGP")
     println("svarsGP_t = $svarsGP_t")
     println("dsdeGP_t = $dsdeGP_t")
     println("dt = $dt")
     println("GP_id = $GP_id")
-    println("aux_deGP = $aux_deGP")
+    println("aux_deGP = $aux_deGP")=#
     kinetic_variables = svarsGP_t[1:90]
     current_state_variables = svarsGP_t[91:112]
     trial_state_variables = zeros(22)
@@ -584,9 +584,9 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
     # Because the deGP given by Numerical Geolab is tension positive, but the material model is compression postive, we multiply by -1 when we pass the argument into the one_step_predictor_corrector function
     new_state_variables, C_type_return_val = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, -1*deGP, dt, C_type_return_val)
-    println("new_state_variables = $new_state_variables")
+    #=println("new_state_variables = $new_state_variables")
     println("C_type_return_val = $C_type_return_val")
-    readline()
+    readline()=#
     if C_type_return_val == 0
         # If the return code is good, read the variables back into svarsGP_t
         svarsGP_t[1:90] = kinetic_variables
@@ -618,9 +618,9 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     end
     # The generalised stresses can be straightforwardly taken from the state variables vector, multiplied by -1 to account for the sign convention
     stressGP_t[:] = -1*svarsGP_t[indices_stress_couple_stress]
-    println("svarsGP_t[22:30] = $(svarsGP_t[22:30])")
+    #=println("svarsGP_t[22:30] = $(svarsGP_t[22:30])")
     println("svarsGP_t[10:18] = $(svarsGP_t[10:18])")
-    readline()
+    readline()=#
     if C_type_return_val == 1
         println("C_type_return_val = $C_type_return_val")
         println("new_state_variables = $new_state_variables")
