@@ -17,7 +17,7 @@ from ngeoFE import ngeo_parameters
 
 start_time = time.time()
 
-warnings.simplefilter("once", QuadratureRepresentationDeprecationWarning)
+warnings.simplefilter("ignore", QuadratureRepresentationDeprecationWarning)
 
 
 class Cosserat1DFEformulation(FEformulation):
@@ -77,7 +77,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         Set mesh and subdomains
         """
         self.w = 50.0
-        self.nw = int(100)
+        self.nw = int(200)
         mesh = IntervalMesh(self.nw, -self.w/2., self.w/2.)
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
         fd = MeshFunction("size_t", mesh, mesh.topology().dim() - 1)

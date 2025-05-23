@@ -17,7 +17,7 @@ from ngeoFE import ngeo_parameters
 
 start_time = time.time()
 
-warnings.simplefilter("once", QuadratureRepresentationDeprecationWarning)
+warnings.simplefilter("ignore", QuadratureRepresentationDeprecationWarning)
 
 
 class Cosserat1DFEformulation(FEformulation):

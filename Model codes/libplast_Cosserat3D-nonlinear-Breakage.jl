@@ -567,6 +567,13 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     # aux_deGP is the auxiliary strain increment at the Gauss point. It is not used in this model, and is retained for formal compatibilty with the existing Numerical Geolab code
     
     # First, use the increment of the generalised strain and the current value of the state variables, plus the time step, to predict the new state variables, and return a flag for whether the numerical return code is good
+    println("stressGP_t = $stressGP_t")
+    println("deGP = $deGP")
+    println("svarsGP_t = $svarsGP_t")
+    println("dsdeGP_t = $dsdeGP_t")
+    println("dt = $dt")
+    println("GP_id = $GP_id")
+    println("aux_deGP = $aux_deGP")
     kinetic_variables = svarsGP_t[1:90]
     current_state_variables = svarsGP_t[91:112]
     trial_state_variables = zeros(22)
@@ -577,6 +584,9 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
     # Because the deGP given by Numerical Geolab is tension positive, but the material model is compression postive, we multiply by -1 when we pass the argument into the one_step_predictor_corrector function
     new_state_variables, C_type_return_val = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, -1*deGP, dt, C_type_return_val)
+    println("new_state_variables = $new_state_variables")
+    println("C_type_return_val = $C_type_return_val")
+    readline()
     if C_type_return_val == 0
         # If the return code is good, read the variables back into svarsGP_t
         svarsGP_t[1:90] = kinetic_variables
@@ -608,6 +618,9 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     end
     # The generalised stresses can be straightforwardly taken from the state variables vector, multiplied by -1 to account for the sign convention
     stressGP_t[:] = -1*svarsGP_t[indices_stress_couple_stress]
+    println("svarsGP_t[22:30] = $(svarsGP_t[22:30])")
+    println("svarsGP_t[10:18] = $(svarsGP_t[10:18])")
+    readline()
     if C_type_return_val == 1
         println("C_type_return_val = $C_type_return_val")
         println("new_state_variables = $new_state_variables")
@@ -634,7 +647,7 @@ function usermaterial_(umat_id, stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id
         # We reshape dsdeGP_t to be a matrix because Numerical Geolab gives a vector
         C_type_return_val = materialsolver3D(stressGP_t, deGP, svarsGP_t, reshape(dsdeGP_t, (18, 18)), dt, GP_id, aux_deGP, C_type_return_val)
     elseif umat_id == 1
-        # This is the 1D shear plasticity model where quantities can vary in the x1 direction only, and only ω3 is non-zero
+        # This is the 1D shear plasticity model where quantities can vary in the x1 direction only, and only ω3 is non-zero for the micro-rotation
         dummy_stressGP_t = zeros(18)
         dummy_deGP = zeros(18)
         dummy_dsdeGP_t = zeros(18, 18)
@@ -662,6 +675,45 @@ function usermaterial_(umat_id, stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id
         dsdeGP_t[5:8] = dummy_dsdeGP_t[2, [1, 2, 4, 16]]
         dsdeGP_t[9:12] = dummy_dsdeGP_t[4, [1, 2, 4, 16]]
         dsdeGP_t[13:16] = dummy_dsdeGP_t[16, [1, 2, 4, 16]]
+    elseif umat_id == 2
+        # This is the 2D plasticity model where quantities can vary in the x1 and x2 directions, and only ω3 is non-zero for the micro-rotation
+        dummy_stressGP_t = zeros(18)
+        dummy_deGP = zeros(18)
+        dummy_dsdeGP_t = zeros(18, 18)
+        # Initialise the dummmies with the values into the appropriate entries (we don't need to worry about the stiffness matrix here)
+        dummy_stressGP_t[1] = stressGP_t[1]
+        dummy_stressGP_t[2] = stressGP_t[2]
+        dummy_stressGP_t[4] = stressGP_t[3]
+        dummy_stressGP_t[5] = stressGP_t[4]
+        dummy_stressGP_t[16] = stressGP_t[5]
+        dummy_stressGP_t[17] = stressGP_t[6]
+        dummy_deGP[1] = deGP[1]
+        dummy_deGP[2] = deGP[2]
+        dummy_deGP[4] = deGP[3]
+        dummy_deGP[5] = deGP[4]
+        dummy_deGP[16] = deGP[5]
+        dummy_deGP[17] = deGP[6]
+        # Pass the dummy values to the 3D solver
+        C_type_return_val = materialsolver3D(dummy_stressGP_t, dummy_deGP, svarsGP_t, dummy_dsdeGP_t, dt, GP_id, aux_deGP, C_type_return_val)
+        # Read the values back into the vectors exposed to the outside code
+        stressGP_t[1] = dummy_stressGP_t[1]
+        stressGP_t[2] = dummy_stressGP_t[2]
+        stressGP_t[3] = dummy_stressGP_t[4]
+        stressGP_t[4] = dummy_stressGP_t[5]
+        stressGP_t[5] = dummy_stressGP_t[16]
+        stressGP_t[6] = dummy_stressGP_t[17]
+        deGP[1] = dummy_deGP[1]
+        deGP[2] = dummy_deGP[2]
+        deGP[3] = dummy_deGP[4]
+        deGP[4] = dummy_deGP[5]
+        deGP[5] = dummy_deGP[16]
+        deGP[6] = dummy_deGP[17]
+        dsdeGP_t[1:6] = dummy_dsdeGP_t[1, [1, 2, 4, 5, 16, 17]]
+        dsdeGP_t[7:12] = dummy_dsdeGP_t[2, [1, 2, 4, 5, 16, 17]]
+        dsdeGP_t[13:18] = dummy_dsdeGP_t[4, [1, 2, 4, 5, 16, 17]]
+        dsdeGP_t[19:24] = dummy_dsdeGP_t[5, [1, 2, 4, 5, 16, 17]]
+        dsdeGP_t[25:30] = dummy_dsdeGP_t[16, [1, 2, 4, 5, 16, 17]]
+        dsdeGP_t[31:36] = dummy_dsdeGP_t[17, [1, 2, 4, 5, 16, 17]]
     else
         # If the material model is not recognised, return a bad return code and raise an exception
         C_type_return_val = 1
