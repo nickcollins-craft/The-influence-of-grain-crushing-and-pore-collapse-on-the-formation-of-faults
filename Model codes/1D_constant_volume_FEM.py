@@ -211,7 +211,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
         α = 2.6  # Power law term (between 2 and 3) for the ultimate grain size distribution
-        dmax = 0.5  # Maximum grain size
+        dmax = 0.105  # Maximum grain size
 
         # Set the quantities we require to calculate the minimum and maximum solid fractions
         α_upper = 0.2  # Leading term for the upper bound of the solid fraction
@@ -282,7 +282,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
-        saveto = save_data_path + "constant_volume_chi_0_5_zeta_0_5_p_200.xdmf"
+        saveto = save_data_path + "constant_volume_chi_0_5_zeta_0_5_p_200_d_max_0_105.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t

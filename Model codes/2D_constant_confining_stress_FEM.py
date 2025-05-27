@@ -51,20 +51,30 @@ class Cosserat2DFEformulation(FEformulation):
         """
         Set desired element
         """
-        element1 = VectorElement("Lagrange", cell, degree=2, dim=2, quad_scheme="default")
+        element1 = VectorElement("Lagrange", cell, degree=2, dim=2, quad_scheme="default", constrained_domain=PeriodicBoundary())
         element2 = FiniteElement("Lagrange", cell, degree=1, quad_scheme="default")
         element = MixedElement([element1, element2])
         return element
 
 
-class left(SubDomain):
-        def inside(self, x, on_boundary):
-            return x[0] < 0  and on_boundary
+#class left(SubDomain):
+#        def inside(self, x, on_boundary):
+#            return x[0] < 0  and on_boundary
 
 
-class right(SubDomain):
+#class right(SubDomain):
+#    def inside(self, x, on_boundary):
+#        return x[0] > 0 and on_boundary
+class PeriodicBoundary(SubDomain):
+    # Treat the left boundary as the target
     def inside(self, x, on_boundary):
-        return x[0] > 0 and on_boundary
+        return on_boundary and near(x[0], -50.0)
+
+    # Now we map the right boundary to the left boundary
+    def map(self, x, y):
+        y[0] = x[0] - 100.0
+        y[1] = x[1]
+        y[2] = x[2]
 
 
 class top(SubDomain):
@@ -154,10 +164,10 @@ class Cosserat2DFEproblem(UserFEproblem):
         bottom0.mark(boundaries, 1)
         top0 = top()
         top0.mark(boundaries, 2)
-        left0 = left()
-        left0.mark(boundaries, 3)
-        right0 = right()
-        right0.mark(boundaries, 4)
+        #left0 = left()
+        #left0.mark(boundaries, 3)
+        #right0 = right()
+        #right0.mark(boundaries, 4)
         return
   
     def set_initial_conditions(self):
@@ -208,10 +218,10 @@ class Cosserat2DFEproblem(UserFEproblem):
             [2, [0, [1], 0.]],
             #[3, [3, [0, 0], 0.]],
             #[3, [3, [0, 1], 0.0]],
-            [3, [0, [1], 0.]],
+            #[3, [0, [1], 0.]],
             #[4, [3, [0, 0], 0.]],
             #[4, [3, [0, 1], 0.0]],
-            [4, [0, [1], 0.]]
+            #[4, [0, [1], 0.]]
             ]
         return bcs
 
@@ -316,7 +326,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
-        saveto = save_data_path + "2D_constant_confining_stress_chi_0_5_zeta_0_5_p_200.xdmf"
+        saveto = save_data_path + "2D_constant_confining_stress_chi_0_5_zeta_0_5_p_200_periodic.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t
