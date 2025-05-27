@@ -39,10 +39,19 @@ end
 
 
 # Load the data from the JLD2 file
-data_file_name = "constant_volume_chi_0_p_200.jld2"
-data = load("/scratch/ncc/data/FEM/constant_volume_chi_0_p_200.jld2", "data")
+folder_name = "/scratch/ncc/data/CBM/FEM/constant_volume/calibrated_100_elements/"
+file_name = folder_name * "processed_file.jld2"
+data = load(file_name)
 
 # Try fitting on B
 B = data["B"]
-x = collect(1:size(B, 2))
-y = B[1, :]  # Take the first row for fitting
+x = collect(range(-50/2, 50/2, size(B, 1)))
+println("x = ", x)
+y = B[:, end]  # Take the last row for fitting
+println("y = ", y)
+p0 = [1.0, 2π/100.0, 0.0, 0.0]  # Initial guess for parameters [A, ω, φ, c]
+p_opt, minf = fit_cosine(x, y, p0)
+# Print the optimized parameters and the final cost
+println("Optimized parameters: ", p_opt)
+println("Final cost: ", minf)
+

@@ -1,3 +1,11 @@
+# Meeting ntoes 2025.05.27 Short discussion with Ioannis and Jean
+
+ - Introduce the perturbation to the centre and see what it gives
+ - Do FEM simulations with the old model (but calibrated appropriately for Bentheim)
+ - Can LSA to understand the variation with dmax when comparing with FEMs that vary it
+ - Prioritise these ahead of 2D system
+ - 2D they agree that having some more elements between the boundaries is probably the way to go
+ 
 # Meeting notes 2025.05.22 Short discussion with Jean
  - Also had a meeting on the 21st to discuss LSA results
  - Constant volume FEM simulation completed, two shear bands

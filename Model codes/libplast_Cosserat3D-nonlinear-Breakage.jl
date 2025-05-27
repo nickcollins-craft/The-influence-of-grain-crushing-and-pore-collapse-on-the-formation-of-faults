@@ -570,7 +570,7 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     #=println("stressGP_t = $stressGP_t")
     println("deGP = $deGP")
     println("svarsGP_t = $svarsGP_t")
-    println("dsdeGP_t = $dsdeGP_t")
+    #println("dsdeGP_t = $dsdeGP_t")
     println("dt = $dt")
     println("GP_id = $GP_id")
     println("aux_deGP = $aux_deGP")=#
@@ -584,9 +584,10 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
     # Because the deGP given by Numerical Geolab is tension positive, but the material model is compression postive, we multiply by -1 when we pass the argument into the one_step_predictor_corrector function
     new_state_variables, C_type_return_val = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, -1*deGP, dt, C_type_return_val)
-    #=println("new_state_variables = $new_state_variables")
+    println("new_state_variables = $new_state_variables")
+    println("kinetic_variables = $kinetic_variables")
     println("C_type_return_val = $C_type_return_val")
-    readline()=#
+    readline()
     if C_type_return_val == 0
         # If the return code is good, read the variables back into svarsGP_t
         svarsGP_t[1:90] = kinetic_variables

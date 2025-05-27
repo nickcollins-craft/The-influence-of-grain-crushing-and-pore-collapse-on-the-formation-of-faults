@@ -1,5 +1,5 @@
 '''
-Created on Feb 13, 2025
+Created on May 25, 2025
 
 @author: Nicholas Collins-Craft
 '''
@@ -51,20 +51,12 @@ class Cosserat2DFEformulation(FEformulation):
         """
         Set desired element
         """
-        element1 = VectorElement("Lagrange", cell, degree=2, dim=2, quad_scheme="default", constrained_domain=PeriodicBoundary())
+        element1 = VectorElement("Lagrange", cell, degree=2, dim=2, quad_scheme="default")
         element2 = FiniteElement("Lagrange", cell, degree=1, quad_scheme="default")
         element = MixedElement([element1, element2])
         return element
 
 
-#class left(SubDomain):
-#        def inside(self, x, on_boundary):
-#            return x[0] < 0  and on_boundary
-
-
-#class right(SubDomain):
-#    def inside(self, x, on_boundary):
-#        return x[0] > 0 and on_boundary
 class PeriodicBoundary(SubDomain):
     # Treat the left boundary as the target
     def inside(self, x, on_boundary):
@@ -164,10 +156,6 @@ class Cosserat2DFEproblem(UserFEproblem):
         bottom0.mark(boundaries, 1)
         top0 = top()
         top0.mark(boundaries, 2)
-        #left0 = left()
-        #left0.mark(boundaries, 3)
-        #right0 = right()
-        #right0.mark(boundaries, 4)
         return
   
     def set_initial_conditions(self):
@@ -212,16 +200,10 @@ class Cosserat2DFEproblem(UserFEproblem):
             [1, [0, [0, 0], 0.]],
             [1, [0, [0, 1], 0.]],
             [1, [0, [1], 0.]],
-            #[2, [3, [0, 0], -200.0]],
             [2, [0, [0, 0], u_t]],
-            [2, [0, [0, 1], 0.]],
+            [2, [3, [0, 0], -200.0]],
+            #[2, [0, [0, 1], 0.]],
             [2, [0, [1], 0.]],
-            #[3, [3, [0, 0], 0.]],
-            #[3, [3, [0, 1], 0.0]],
-            #[3, [0, [1], 0.]],
-            #[4, [3, [0, 0], 0.]],
-            #[4, [3, [0, 1], 0.0]],
-            #[4, [0, [1], 0.]]
             ]
         return bcs
 
@@ -287,9 +269,9 @@ class Cosserat2DFEproblem(UserFEproblem):
         h2 = 3/10.  # Second 3D Cosserat kinematic model parameter
         h3 = 6/5.  # Third 3D Cosserat kinematic model parameter
         h4 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
-        Ec = 3.32#3.54  # Grain crushing strength (MPa)
-        varφ = 0.583#0.576  # Critical state line slope in the p-q plane
-        c = 21.5#22.4  # Cohesion (MPa)
+        Ec = 3.32  # Grain crushing strength (MPa)
+        varφ = 0.583#  # Critical state line slope in the p-q plane
+        c = 21.5  # Cohesion (MPa)
 
         # Set the numerical tolerance of the Newton-Raphson method
         ABSTOL = 1.e-8  # Absolute tolerance
@@ -329,6 +311,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         saveto = save_data_path + "2D_constant_confining_stress_chi_0_5_zeta_0_5_p_200_periodic.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
+        self.pbcs = PeriodicBoundary()
         scale_t = self.scale_t
         self.slv.dtmax = 0.005*scale_t
         self.slv.dt = self.slv.dtmax

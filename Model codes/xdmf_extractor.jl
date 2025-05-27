@@ -53,7 +53,8 @@ end
 
 
 # Now, we get the data from the xdmf file
-xdmf = "/home/ncollins/Desktop/constant_volume_chi_0_p_200.xdmf"
+folder_name = "/scratch/ncc/data/CBM/FEM/constant_volume/calibrated_100_elements/"
+xdmf = folder_name * "constant_volume_chi_0_5_p_200.xdmf"
 data3d, time_vec = read_xdmf_time_series(xdmf)
 
 # Extract the data into terms with clear names
@@ -110,7 +111,7 @@ d_H = data3d[210, :, :]
 permeability = data3d[211, :, :]
 
 # Save the data, using a dictionary to preserve the ease of access
-save_path = "/scratch/ncc/data/CBM/FEM/constant_volume_chi_0_p_200.jld2"
+save_path = folder_name * "processed_file.jld2"
 save(save_path, Dict(
     "τ_e"=>τ_e, "μ"=>μ, "η"=>η, "p_t"=>p_t, "EB"=>EB, "τ"=>τ, "p_e"=>p_e, "s_e"=>s_e, "μ_p"=>μ_p, "m"=>m, "l_e"=>l_e, "q"=>q, "φmin"=>φmin, "φmax"=>φmax, "χ"=>χ, "F"=>F, "β_Lode"=>β_Lode, "M_0"=>M_0, "M"=>M, "y"=>y, "ω"=>ω, "e_p_bar"=>e_p_bar, "κ_p_bar"=>κ_p_bar, "φ_p_bar"=>φ_p_bar, "B_bar"=>B_bar, "γ_p_bar"=>γ_p_bar, "γ_e"=>γ_e, "κ_e"=>κ_e, "ρ"=>ρ, "φ_e"=>φ_e, "B"=>B, "λ"=>λ, "γ_t"=>γ_t, "κ_t"=>κ_t, "γ_p"=>γ_p, "κ_p"=>κ_p, "ε_v_e"=>ε_v_e, "e_e"=>e_e, "z_e"=>z_e, "γ_s"=>γ_s, "ε_v_t"=>ε_v_t, "e_t"=>"e_t", "z_t"=>z_t, "γ_s_t"=>γ_s_t, "ε_v_p"=>ε_v_p, "e_p"=>e_p, "z_p"=>z_p, "γ_s_p"=>γ_s_p, "tortuosity"=>tortuosity, "d_H"=>d_H, "permeability"=>permeability, "time_vec"=>time_vec
 ))
