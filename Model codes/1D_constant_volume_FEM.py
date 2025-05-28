@@ -72,7 +72,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         self.genprops = General_FEproblem_properties()
         # Number of state variables
-        self.genprops.p_nsvars = 212#211
+        self.genprops.p_nsvars = 211
     
     def create_mesh(self):
         """
@@ -101,12 +101,12 @@ class Cosserat1DFEproblem(UserFEproblem):
                 return True
         
 
-    def create_subdomains(self,mesh):
+    def create_subdomains(self, mesh):
         """
         Create subdomains by marking regions
         """
         subdomains = MeshFunction("size_t", mesh, mesh.topology().dim())
-        subdomains.set_all(0) # Assigns material/props number 0 everywhere
+        subdomains.set_all(0)  # Assigns material/props number 0 everywhere
         imperfection = self.Imperfection(self.imp)
         imperfection.mark(subdomains, 1)
         return subdomains
