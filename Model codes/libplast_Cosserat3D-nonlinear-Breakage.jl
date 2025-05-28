@@ -1,4 +1,5 @@
-#= This file holds the nonlinear model functions for the material model that will be implemented in Numerical Geolab =#
+include("libplast_Cosserat3D-nonlinear-Breakage_material-parameters.jl")
+#= This file holds the nonlinear model functions for the material model that will be implemented in Numerical Geolab, with the parameters loaded from the file above =#
 
 
 # Include the packages we will need to resolve the system
@@ -7,10 +8,6 @@ using ForwardDiff
 using NonlinearSolve
 using PreallocationTools
 using NaNMath
-
-
-# Include the material parameters. These are written into a separate file by external Python code in Numerical Geolab, and then read in by Julia
-include("libplast_Cosserat3D-nonlinear-Breakage_material-parameters.jl")
 
 
 # ----------------------------------------------------------------------------------------------- #
@@ -584,10 +581,10 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
     # Because the deGP given by Numerical Geolab is tension positive, but the material model is compression postive, we multiply by -1 when we pass the argument into the one_step_predictor_corrector function
     new_state_variables, C_type_return_val = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, -1*deGP, dt, C_type_return_val)
-    println("new_state_variables = $new_state_variables")
+    #=println("new_state_variables = $new_state_variables")
     println("kinetic_variables = $kinetic_variables")
     println("C_type_return_val = $C_type_return_val")
-    readline()
+    readline()=#
     if C_type_return_val == 0
         # If the return code is good, read the variables back into svarsGP_t
         svarsGP_t[1:90] = kinetic_variables
