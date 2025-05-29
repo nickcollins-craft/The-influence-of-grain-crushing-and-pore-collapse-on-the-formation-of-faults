@@ -376,8 +376,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.incmodulo = 1
         self.slv.dtmax = 1.0*self.scale_t
         self.slv.tmax = 1.*scale_t
-        self.slv.nincmax = 5000
-        self.slv.nitermax = 200
+        self.slv.nincmax = 50000
+        self.slv.nitermax = 50
         self.slv.convergence_tol = 0.002  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
         self.slv.removezerolines = False
             
@@ -386,7 +386,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t
-        self.slv.dtmax = 0.005*scale_t
+        self.slv.dtmax = 0.0005*scale_t
         self.slv.dt = self.slv.dtmax
         self.slv.tmax = 1
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key=itemgetter(1))
@@ -395,7 +395,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "./reference_data/"#"/libre/nicholas-anton.collins-craft/"
+save_data_path = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/calibrated_200_elements_with_imperfection/"#"/libre/nicholas-anton.collins-craft/"
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1  # Imperfection size in mm
@@ -405,11 +405,13 @@ converged = my_FEproblem.run_analysis_procedure(save_data_path)
 print("converged = ", converged)
 
 # Clean up the files
-umat_lib_1 = "libplast_Cosserat3D-nonlinear-Breakage_1.jl"
-umat_lib_2 = "libplast_Cosserat3D-nonlinear-Breakage_2.jl"
-os.remove('libplast_Cosserat3D-nonlinear-Breakage_1.jl')
-os.remove('libplast_Cosserat3D-nonlinear-Breakage_2.jl')
-os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl')
-os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl')
+if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_1.jl'):
+    os.remove('libplast_Cosserat3D-nonlinear-Breakage_1.jl')
+if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_2.jl'):
+    os.remove('libplast_Cosserat3D-nonlinear-Breakage_2.jl')
+if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl'):
+    os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl')
+if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl'):
+    os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl')
 end_time = time.time()
 print("Elapsed time: ", end_time - start_time, " seconds")

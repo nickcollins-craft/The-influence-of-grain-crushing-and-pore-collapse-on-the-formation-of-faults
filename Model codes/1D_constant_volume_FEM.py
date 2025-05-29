@@ -396,7 +396,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "/libre/nicholas-anton.collins-craft/"
+save_data_path = "/scratch/ncc/data/CBM/FEM/constant_volume/calibrated_200_elements_with_imperfection/"#"/libre/nicholas-anton.collins-craft/"
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1  # Imperfection size in mm
@@ -406,11 +406,13 @@ converged = my_FEproblem.run_analysis_procedure(save_data_path)
 print("converged = ", converged)
 
 # Clean up the files
-umat_lib_1 = "libplast_Cosserat3D-nonlinear-Breakage_1.jl"
-umat_lib_2 = "libplast_Cosserat3D-nonlinear-Breakage_2.jl"
-os.remove('libplast_Cosserat3D-nonlinear-Breakage_1.jl')
-os.remove('libplast_Cosserat3D-nonlinear-Breakage_2.jl')
-os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl')
-os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl')
+if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_1.jl'):
+    os.remove('libplast_Cosserat3D-nonlinear-Breakage_1.jl')
+if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_2.jl'):
+    os.remove('libplast_Cosserat3D-nonlinear-Breakage_2.jl')
+if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl'):
+    os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl')
+if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl'):
+    os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl')
 end_time = time.time()
 print("Elapsed time: ", end_time - start_time, " seconds")
