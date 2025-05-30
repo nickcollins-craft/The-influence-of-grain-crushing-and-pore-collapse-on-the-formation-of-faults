@@ -551,6 +551,9 @@ function consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variab
     # Calculate the Jacobian including the implicit return map
     full_derivative_set = ForwardDiff.jacobian(σ_update, trial_state_variables)
     dsdeGP_t[:, :] = full_derivative_set[:, 1:18]
+    """WE TRY ADDING A BIT OF ELASTICITY TO THE TANGENT OPERATOR"""
+    dsdeGP_t[1:9, 1:9] .+= 0.1*C_matrix
+    dsdeGP_t[10:18, 10:18] .+= 0.1*D_matrix
 end
 
 
