@@ -378,7 +378,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 50000
         self.slv.nitermax = 50
-        self.slv.convergence_tol = 0.002  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
+        self.slv.convergence_tol = 0.01  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
@@ -386,7 +386,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t
-        self.slv.dtmax = 0.0005*scale_t
+        self.slv.dtmax = 0.005*scale_t
         self.slv.dt = self.slv.dtmax
         self.slv.tmax = 1
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key=itemgetter(1))
@@ -395,7 +395,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/calibrated_200_elements_with_imperfection/"#"/libre/nicholas-anton.collins-craft/"
+save_data_path = "/libre/nicholas-anton.collins-craft/calibrated_200_elements_with_imperfection_0.01_tolerance/"
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1  # Imperfection size in mm
