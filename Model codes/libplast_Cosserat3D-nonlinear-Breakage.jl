@@ -543,7 +543,6 @@ function consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variab
             else
                 # If it failed, return the trial state stresses
                 return kinetic_local[indices_stress_couple_stress]
-                #return fill(convert(eltype(x), Inf), 18)
             end
         end
     end

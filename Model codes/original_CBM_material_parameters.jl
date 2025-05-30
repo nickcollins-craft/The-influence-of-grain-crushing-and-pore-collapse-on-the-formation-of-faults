@@ -3,38 +3,98 @@ Publsihed version: https://www.sciencedirect.com/science/article/pii/S0022509620
 Open access version: https://hal.science/hal-03120686v1 =#
 using Printf
 
+# ----------------- Set the material parameters that are calibrated ----------------- #
+
 # Set the the grain size distribution parameters
 const dmin::Float64 = 0.001  # Minimum grain size
 const α::Float64 = 2.6  # Power law term (between 2 and 3)
 const dmax::Float64 = 0.105  # Maximum grain size
 
+# Set the density parameter
+const ρ_s::Float64 = 1.25*10^(-3)  # Constant material density
+
 # Set the material values
 const K::Float64 = 13833.  # Bulk stiffness (MPa)
 const G::Float64 = 7588.  # Shear stiffness (MPa)
 const ζ::Float64 = 1.  # Elastic-to-plastic length scale ratio
-const h1::Float64 = 6/5.  # First 3D Cosserat kinematic model parameter
-const h2::Float64 = 3/10.  # Second 3D Cosserat kinematic model parameter
-const h3::Float64 = 6/(5*(ζ^2))  # Third 3D Cosserat kinematic model parameter
-const h4::Float64 = 3/(10*(ζ^2))  # Fourth 3D Cosserat kinematic model parameter
+const model_dimension::Int = 3  # The dimension of the model (2D or 3D). This is used to set the stress invariant factors.
+const model_type::String = "kinematic"  # The type of model (kinematic or static). This is used to set the stress invariant factors.
+const Ec::Float64 = 4.65  # Grain crushing strength (MPa)
+const M::Float64 = 1.7  # Critical state line slope in the p-q plane
+
+# ----------------- Set the material parameters that are varied ----------------- #
+
+const ω::Float64 = 45.0  # Plastic coupling angle (in degrees) that controls the ratio between the plastic volumetric shear and the grain breakage
+
+# ----------------- Set the material parameters that are derived ----------------- #
+
+const θ_γ::Float64 = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the strains
+const θ_κ::Float64 = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the curvatures
+const θ_I::Float64 = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the inertias
+if model_dimension == 2
+    if model_type == "static"
+        const h1::Float64 = 9/4.  # First 2D Cosserat static model parameter
+        const h2::Float64 = -3/4.  # Second 2D Cosserat static model parameter
+        const h3::Float64 = 3.  # Third 2D Cosserat static model parameter
+        const h4::Float64 = 0.
+        # Then the g factors follow as
+        const g1::Float64 = 1/2.
+        const g2::Float64 = 1/6.
+        const g3::Float64 = 1/3.
+        const g4::Float64 = 0.
+    elseif model_type == "kinematic"
+        const g1::Float64 = 1.  # First 2D Cosserat kinematic model parameter
+        const g2::Float64 = -1/3/2.  # Second 2D Cosserat kinematic model parameter
+        const g3::Float64 = 4/3.  # Third 2D Cosserat kinematic model parameter
+        const g4::Float64 = 0.  # Fourth 2D Cosserat kinematic model parameter
+        # Then the h factors follow as
+        const h1::Float64 = 9/8.
+        const h2::Float64 = 3/8.
+        const h3::Float64 = 3/4.
+        const h4::Float64 = 0.
+    else
+        error("Model type not recognised")
+    end
+elseif model_dimension == 3
+    if model_type == "static"
+        const h1::Float64 = 2.  # First 3D Cosserat static model parameter
+        const h2::Float64 = -1/2.  # Second 3D Cosserat static model parameter
+        const h3::Float64 = 2.  # Third 3D Cosserat static model parameter
+        const h4::Float64 = -1/2.  # Fourth 3D Cosserat static model parameter
+        # Then the g factors follow as
+        const g1::Float64 = 8/15.
+        const g2::Float64 = 2/15.
+        const g3::Float64 = 8/15.
+        const g4::Float64 = 2/15.
+    elseif model_type == "kinematic"
+        const g1::Float64 = 8/9.  # First 3D Cosserat kinematic model parameter
+        const g2::Float64 = -2/9.  # Second 3D Cosserat kinematic model parameter
+        const g3::Float64 = 8/9.  # Third 3D Cosserat kinematic model parameter
+        const g4::Float64 = -2/9.  # Fourth 3D Cosserat kinematic model parameter
+        # Then the h factors follow as
+        const h1::Float64 = 6/5.
+        const h2::Float64 = 3/10.
+        const h3::Float64 = 6/5.
+        const h4::Float64 = 3/10.
+    else
+        error("Model type not recognised")
+    end
+else
+    error("Model dimension not recognised")
+end
 const Gc::Float64 = 3*G/(2*(h1 - h2))  # First Cosserat shear stiffness (MPa)
 const L::Float64 = 0.000001  # Cosserat torsional stiffenss (zero, but given a small value for numerical reasons)
 const H::Float64 = 3*G/(2*(h3 + h4))  # Second Cosserat shear stiffness (MPa)
 const Hc::Float64 = 3*G/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
-const θ_γ::Float64 = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the strains
-const θ_κ::Float64 = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the curvatures
-const θ_I::Float64 = 1 - ((3 - α)/(8 - α))*((1 - (dmin/dmax)^(8 - α))/(1 - (dmin/dmax)^(3 - α)))  # Grain size parameter for the inertias
-const Ec::Float64 = 4.65  # Grain crushing strength (MPa)
-const M::Float64 = 1.7  # Critical state line slope in the p-q plane
-const ω::Float64 = 90.0  # Plastic coupling angle (in degrees) that controls the ratio between the plastic volumetric shear and the grain breakage
-const ρ_s::Float64 = 1.25*10^(-3)  # Solid grain density (g/mm^3), which will be treated as the material density in this model
+
 
 # Set the initial values that we care about
-p_frac::Float64 = 0.3  # Initial confining pressure
+p_target::Float64 = 200  # Initial confining pressure
 B_nought::Float64 = 0.0  # Initial breakage value
-uniformity::Int = 1#3  # Uniformity of the initial confining strains (1 means all strain is applied to γ_11, 2 it is allocated between γ_11 and γ_22, while 3 means it is allocated between γ_11, γ_22 and γ_33)
+#uniformity::Int = 1#3  # Uniformity of the initial confining strains (1 means all strain is applied to γ_11, 2 it is allocated between γ_11 and γ_22, while 3 means it is allocated between γ_11, γ_22 and γ_33)
 γ_t_dot_applied::Float64 = 0.0025  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_confining_stress_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
-ε_crush::Float64 = 0.02894  # The strain at which the grains crush
+load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+##ε_crush::Float64 = 0.02894  # The strain at which the grains crush
 
 # Set the time integration parameters
 tmax::Float64 = 80.0  # Maximum integration time

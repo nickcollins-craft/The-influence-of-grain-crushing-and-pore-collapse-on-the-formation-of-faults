@@ -499,7 +499,7 @@ function one_step_predictor_corrector_strain_control(new_state_variables, curren
 end
 
 
-# Write a function that returns the elastic residual when the system has entires under stress control
+# Write a function that returns the elastic residual when the system has entries under stress control
 function elastic_prediction_stress_control_residual!(ε_u, gradient, (trial_state_variables, residual_vec, dΨ_val, kinetic_variables, current_state_variables, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector))
     # Apply gradient-free method so set the grad vector to zero
     if length(gradient) > 0
@@ -623,7 +623,7 @@ function inplace_implicit_return_map_stress_control_residual!(residual, new_stat
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
     new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
-    # Calculate the residual of the fully implicit problem using the trial state and the current state, starting with strains and curvatures (easy)
+    # Calculate the residual of the fully implicit problem using the trial state and the current state, starting with strains and curvatures
     residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[82:90]
     residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[71:79]
     # The new density must account for possible changes to the volumetric strain so we don't use the trial state

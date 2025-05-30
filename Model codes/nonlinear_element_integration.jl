@@ -13,18 +13,11 @@ include("nonlinear_model_functions.jl")
 println("loadtype = ", load_type, " χ = ", χ_nought, " ζ = ", ζ, " p_target = ", p_target)
 
 
-# Initialise the model, setting ε_crush to be ε_ref
+# Initialise the model
 γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector = initialise_system(p_target, B_nought, φ_nought, load_type, γ_t_dot_applied)
 
 println("target strain = ", γ_t_dot_applied*tmax)
 println("γ_e = ", γ_e)
-println("κ_e = ", κ_e)
-println("ρ = ", ρ)
-println("φ = ", φ)
-println("B = ", B)
-println("tortuosity = ", tortuosity(vcat(γ_e, κ_e, ρ, φ, B)))
-println("d_H = ", d_H(vcat(γ_e, κ_e, ρ, φ, B)))
-println("permeability_ratio = ", permeability_ratio(vcat(γ_e, κ_e, ρ, φ, B)))
 readline()
 
 
@@ -253,7 +246,7 @@ time_vec = 1:n_timesteps + 1
 
 # Now save them
 save(integration_save_filename, Dict(
-    "γ_e_res"=>γeres, "κ_e_res"=>κeres, "ρres"=>ρres, "φres"=>φres, "Bres"=>Bres, "λres"=>λres, "τ_e_res"=>τ_e_res, "μres"=>μres, "ηres"=>η_res, "p_t_res"=>p_t_res, "EBres"=>EBres, "τres"=>τres, "p_e_res"=>p_e_res, "q_e_res"=>q_e_res, "χres"=>χres, "Fres"=>Fres, "βLoderes"=>βLoderes, "M0res"=>M0res, "Mres"=>Mres,"yres"=>yres, "ωres"=>ωres, "γ_e_dot_res"=>γedotres, "γ_p_dot_res"=>γpdotres, "γ_t_dot_res"=>γtdotres, "γ_p_accumulated_res"=>γpres, "γ_t_accumulated_res"=>γtotres, "κ_e_dot_res"=>κedotres, "κ_p_dot_res"=>κpdotres, "κ_t_dot_res"=>κtdotres, "κ_p_accumulated_res"=>κpres, "κ_t_accumulated_res"=>κtotres, "ε_v_p_dot_res"=>εvpdotres, "γ_s_p_dot_res"=>γspdotres, "ρ_dot_res"=>ρdotres, "φ_dot_res"=>φdotres, "B_dot_res"=>Bdotres, "pres"=>pres, "I_res"=>Ires, "ε_v_e_res"=>εveres, "ε_v_p_res"=>εvpres, "ε_v_t_res"=>εvtres, "permeability_ratio_res"=>permeability_ratio_res, "time_vec"=>time_vec)
+    "γ_e_res"=>γeres, "κ_e_res"=>κeres, "ρres"=>ρres, "φres"=>φres, "Bres"=>Bres, "λres"=>λres, "τ_e_res"=>τ_e_res, "μres"=>μres, "ηres"=>η_res, "p_t_res"=>p_t_res, "EBres"=>EBres, "τres"=>τres, "p_e_res"=>p_e_res, "q_e_res"=>q_e_res, "χres"=>χres, "Fres"=>Fres, "βLoderes"=>βLoderes, "M0res"=>M0res, "Mres"=>Mres, "yres"=>yres, "ωres"=>ωres, "γ_e_dot_res"=>γedotres, "γ_p_dot_res"=>γpdotres, "γ_t_dot_res"=>γtdotres, "γ_p_accumulated_res"=>γpres, "γ_t_accumulated_res"=>γtotres, "κ_e_dot_res"=>κedotres, "κ_p_dot_res"=>κpdotres, "κ_t_dot_res"=>κtdotres, "κ_p_accumulated_res"=>κpres, "κ_t_accumulated_res"=>κtotres, "ε_v_p_dot_res"=>εvpdotres, "γ_s_p_dot_res"=>γspdotres, "ρ_dot_res"=>ρdotres, "φ_dot_res"=>φdotres, "B_dot_res"=>Bdotres, "pres"=>pres, "I_res"=>Ires, "ε_v_e_res"=>εveres, "ε_v_p_res"=>εvpres, "ε_v_t_res"=>εvtres, "permeability_ratio_res"=>permeability_ratio_res, "time_vec"=>time_vec)
     )
 
 # Now plot them
