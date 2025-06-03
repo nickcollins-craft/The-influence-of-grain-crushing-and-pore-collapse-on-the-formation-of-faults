@@ -1,4 +1,10 @@
-# Meeting ntoes 2025.05.27 Short discussion with Ioannis and Jean
+# Meeting notes 2025.06.03 Short discussion with Ioannis
+ - Shear for (much) longer
+ - Do the original model simulations
+ - Cosine fitting
+ - There may be a memory leak that is causing the problem with the cluster
+
+# Meeting notes 2025.05.27 Short discussion with Ioannis and Jean
 
  - Introduce the perturbation to the centre and see what it gives
  - Do FEM simulations with the old model (but calibrated appropriately for Bentheim)

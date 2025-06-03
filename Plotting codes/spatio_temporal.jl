@@ -6,11 +6,11 @@ using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-#figure_folder = "../Images/sensitivity_analysis/"
-#figure_filename = figure_folder * "calibrated_constant_confining_stress_shear_p_initial_200.0.pdf"
+#figure_folder = "/home/ncollins/Desktop/"#"../Images/sensitivity_analysis/"
+#figure_filename = figure_folder * "spatio_temporal_constant_confining_stress.pdf"
 
 # Specify where the data is loaded from
-load_folder = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/calibrated_200_elements_with_elasticity/"
+load_folder = "/scratch/ncc/data/CBM/FEM/constant_volume/calibrated_200_elements_with_imperfection/"
 shared_posttag = "processed_file.jld2"
 
 # Load the results of the new model
@@ -106,41 +106,41 @@ ax2.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax2.transAxes, fontsize=10,
 ax2.set_title(L"$\gamma_{21}$", fontsize=10)
 fig.colorbar(p2, ax=ax2, label=L"$\gamma$")
 
-# Plot γ_p
+# Plot λ
 ax3 = plt.subplot(424)
-p3 = ax3.pcolormesh(xx, yy, γ_p[4, :, :], vmin=0.0, vmax=maximum(γ_p[4, :, :]), cmap=colour_map, shading="auto")
+p3 = ax3.pcolormesh(xx, yy, λ, vmin=0.0, vmax=maximum(λ), cmap=colour_map, shading="auto")
 ax3.set_xlim(-25, 25)
 ax3.set_xlabel(L"$x$ (mm)")
 ax3.set_ylim(0, maximum(time_vec))
 ax3.set_ylabel(L"$t$ (s)")
 ax3.minorticks_on()
-ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10, color="white")
-ax3.set_title(L"$\gamma^{p}_{21}$", fontsize=10)
-fig.colorbar(p3, ax=ax3, label=L"$\gamma^{p}_{21}$")
+ax3.text(text_x_pos, text_y_pos, L"$(f)$", transform=ax3.transAxes, fontsize=10, color="white")
+ax3.set_title(L"$\lambda$", fontsize=10)
+fig.colorbar(p3, ax=ax3, label=L"$\lambda$")
 
-# Plot γ_p_dot
+# Plot γ_p
 ax4 = plt.subplot(425)
-p4 = ax4.pcolormesh(xx, yy, γ_p_dot[4, :, :], vmin=0.0, vmax=maximum(γ_p_dot[4, :, :]), cmap=colour_map, shading="auto")
+p4 = ax4.pcolormesh(xx, yy, γ_p[4, :, :], vmin=0.0, vmax=maximum(γ_p[4, :, :]), cmap=colour_map, shading="auto")
 ax4.set_xlim(-25, 25)
 ax4.set_xlabel(L"$x$ (mm)")
 ax4.set_ylim(0, maximum(time_vec))
 ax4.set_ylabel(L"$t$ (s)")
 ax4.minorticks_on()
-ax4.text(text_x_pos, text_y_pos, L"$(e)$", transform=ax4.transAxes, fontsize=10, color="white")
-ax4.set_title(L"$\dot{\gamma}^{p}_{21}$", fontsize=10)
-fig.colorbar(p4, ax=ax4, label=L"$\dot{\gamma}^{p}_{21}$")
+ax4.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax4.transAxes, fontsize=10, color="white")
+ax4.set_title(L"$\gamma^{p}_{21}$", fontsize=10)
+fig.colorbar(p4, ax=ax4, label=L"$\gamma^{p}_{21}$")
 
-# Plot λ
+# Plot γ_p_dot
 ax5 = plt.subplot(426)
-p5 = ax5.pcolormesh(xx, yy, λ, vmin=0.0, vmax=maximum(λ), cmap=colour_map, shading="auto")
+p5 = ax5.pcolormesh(xx, yy, γ_p_dot[4, :, :], vmin=0.0, vmax=maximum(γ_p_dot[4, :, :]), cmap=colour_map, shading="auto")
 ax5.set_xlim(-25, 25)
 ax5.set_xlabel(L"$x$ (mm)")
 ax5.set_ylim(0, maximum(time_vec))
 ax5.set_ylabel(L"$t$ (s)")
 ax5.minorticks_on()
-ax5.text(text_x_pos, text_y_pos, L"$(f)$", transform=ax5.transAxes, fontsize=10, color="white")
-ax5.set_title(L"$\lambda$", fontsize=10)
-fig.colorbar(p5, ax=ax5, label=L"$\lambda$")
+ax5.text(text_x_pos, text_y_pos, L"$(e)$", transform=ax5.transAxes, fontsize=10, color="white")
+ax5.set_title(L"$\dot{\gamma}^{p}_{21}$", fontsize=10)
+fig.colorbar(p5, ax=ax5, label=L"$\dot{\gamma}^{p}_{21}$")
 
 # Plot φ
 ax6 = plt.subplot(427)
@@ -172,4 +172,4 @@ plt.tight_layout()
 plt.show()
 
 # Save it
-#plt.savefig(figure_filename)
+#plt.savefig(figure_filename, dpi=300, bbox_inches="tight", pad_inches=0.1)
