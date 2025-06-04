@@ -11,6 +11,7 @@ using LaTeXStrings
 
 # Specify where the data is loaded from
 load_folder = "/scratch/ncc/data/CBM/FEM/constant_volume/calibrated_200_elements_with_imperfection/"
+#load_folder = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/calibrated_200_elements_with_elasticity/"
 shared_posttag = "processed_file.jld2"
 
 # Load the results of the new model
@@ -84,7 +85,7 @@ fig.colorbar(p0, ax=ax0, label=L"$B$")
 
 # Plot B_dot
 ax1 = plt.subplot(422)
-p1 = ax1.pcolormesh(xx, yy, B_dot, vmin=0.0, vmax=maximum(B_dot), cmap=colour_map, shading="auto")
+p1 = ax1.pcolormesh(xx, yy, B_dot, vmin=0.0, vmax=0.5, cmap=colour_map, shading="auto")
 ax1.set_xlim(-25, 25)
 ax1.set_xlabel(L"$x$ (mm)")
 ax1.set_ylim(0, maximum(time_vec))
@@ -92,7 +93,7 @@ ax1.set_ylabel(L"$t$ (s)")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10, color="white")
 ax1.set_title(L"$\dot{B}$", fontsize=10)
-fig.colorbar(p1, ax=ax1, label=L"$\dot{B}$")
+fig.colorbar(p1, ax=ax1, label=L"$\dot{B}$ (s)$^{-1}$")
 
 # Plot γ_t
 ax2 = plt.subplot(423)
@@ -116,7 +117,7 @@ ax3.set_ylabel(L"$t$ (s)")
 ax3.minorticks_on()
 ax3.text(text_x_pos, text_y_pos, L"$(f)$", transform=ax3.transAxes, fontsize=10, color="white")
 ax3.set_title(L"$\lambda$", fontsize=10)
-fig.colorbar(p3, ax=ax3, label=L"$\lambda$")
+fig.colorbar(p3, ax=ax3, label=L"$\lambda$ (s)$^{-1}$")
 
 # Plot γ_p
 ax4 = plt.subplot(425)
@@ -140,7 +141,7 @@ ax5.set_ylabel(L"$t$ (s)")
 ax5.minorticks_on()
 ax5.text(text_x_pos, text_y_pos, L"$(e)$", transform=ax5.transAxes, fontsize=10, color="white")
 ax5.set_title(L"$\dot{\gamma}^{p}_{21}$", fontsize=10)
-fig.colorbar(p5, ax=ax5, label=L"$\dot{\gamma}^{p}_{21}$")
+fig.colorbar(p5, ax=ax5, label=L"$\dot{\gamma}^{p}_{21}$ (s)$^{-1}$")
 
 # Plot φ
 ax6 = plt.subplot(427)
@@ -164,7 +165,7 @@ ax7.set_ylabel(L"$t$ (s)")
 ax7.minorticks_on()
 ax7.text(text_x_pos, text_y_pos, L"$(h)$", transform=ax7.transAxes, fontsize=10, color="white")
 ax7.set_title(L"$\dot{\phi}^{p}$", fontsize=10)
-fig.colorbar(p7, ax=ax7, label=L"$\dot{\phi}^{p}$")
+fig.colorbar(p7, ax=ax7, label=L"$\dot{\phi}^{p}$ (s)$^{-1}$")
 
 
 # Tighten the layout

@@ -386,7 +386,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t
-        self.slv.dtmax = 0.005*scale_t
+        self.slv.dtmax = 0.001*scale_t
         self.slv.dt = self.slv.dtmax
         self.slv.tmax = 1
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key=itemgetter(1))
@@ -395,7 +395,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "/libre/nicholas-anton.collins-craft/calibrated_200_elements_with_elasticity/"#"/scratch/ncc/data/CBM/FEM/constant_confining_stress/calibrated_200_elements_with_elasticity/"#
+save_data_path = "/libre/nicholas-anton.collins-craft/constant_confining_stress_calibrated_200_elements_1m/"#"/scratch/ncc/data/CBM/FEM/constant_confining_stress/calibrated_200_elements_with_elasticity/"#
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1  # Imperfection size in mm
