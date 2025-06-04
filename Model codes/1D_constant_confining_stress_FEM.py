@@ -189,7 +189,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        u_t = 1*0.20*2*self.w*Cosserat1DFEformulation().scale
+        u_t = 1000.0#1*0.20*2*self.w*Cosserat1DFEformulation().scale
         bcs = [
             [1, [0, [0, 0], 0.]],
             [1, [0, [0, 1], 0.]],
@@ -395,7 +395,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "/libre/nicholas-anton.collins-craft/constant_confining_stress_calibrated_200_elements_1m/"#"/scratch/ncc/data/CBM/FEM/constant_confining_stress/calibrated_200_elements_with_elasticity/"#
+save_data_path = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/calibrated_200_elements_1m/"#"/libre/nicholas-anton.collins-craft/constant_confining_stress_calibrated_200_elements_1m/"#
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1  # Imperfection size in mm
