@@ -1,4 +1,4 @@
-#= This is a code to calibrate the model for given values of critical grain crushing pressure and p-q pairs that lie on the yield surface. It returns first Ec and then M =#
+#= This is a code to calibrate the model for given values of critical grain crushing pressure and p-q pairs that lie on the yield surface. It returns first Ec and then varφ and c =#
 using LinearAlgebra
 using ForwardDiff
 using NaNMath
@@ -106,13 +106,6 @@ D_matrix = reshape(Delastic_linear_part, (9, 9))
 # ----------------------------------------------------------------------------------------------- #
 
 
-# Volumetric strain function
-function ε_v_e(state_variables)
-    ε_v = state_variables[1] + state_variables[5] + state_variables[9]
-    return ε_v
-end
-
-
 # Potential energy function
 function Ψ(state_variables)
     Ψ_val = ((state_variables[19]/ρ_s_star)^n_ρ)*(0.5*(1 - θ_γ*state_variables[21])*transpose(state_variables[1:9])*C_matrix*state_variables[1:9] + 0.5*(1 - θ_κ*state_variables[21])*(dmax^2)*transpose(state_variables[10:18])*D_matrix*state_variables[10:18])
@@ -202,6 +195,7 @@ function l_e!(kinetic_variables, state_variables)
 end
 
 
+# Second deviatoric stress invariant function
 function q_e!(kinetic_variables)
     kinetic_variables[52] = NaNMath.sqrt(h1*dot(kinetic_variables[32:40], kinetic_variables[32:40]) + h2*dot(kinetic_variables[32:40], kinetic_variables[32:40][transpose_9x1]) + (1/kinetic_variables[51]^2)*(h3*dot(kinetic_variables[42:50], kinetic_variables[42:50]) + h4*dot(kinetic_variables[42:50], kinetic_variables[42:50][transpose_9x1])))
 end
@@ -478,7 +472,7 @@ function pq_val_strain_finder(p_val, q_val, ρ_nought, φ_nought, B_nought, dΨ_
 end
 
 
-# Now write the function that is optimised in order to find the Values of Ec, M and c
+# Now write the function that is optimised in order to find the values of varφ and c
 function varφ_c_optimisation_function(parameter_vec, gradient, (state_variables_vec, dΨ_val, kinetic_variables))
     # Apply gradient-free method so set the grad vector to zero
     if length(gradient) > 0
@@ -492,7 +486,6 @@ function varφ_c_optimisation_function(parameter_vec, gradient, (state_variables
         dΨ!(dΨ_val, state_variables_vec[i, :])
         τ_e!(kinetic_variables, dΨ_val)
         μ!(kinetic_variables, dΨ_val)
-        η!(kinetic_variables, dΨ_val)
         EB!(kinetic_variables, dΨ_val)
         p_e!(kinetic_variables)
         s_e!(kinetic_variables)
@@ -550,8 +543,8 @@ q_vec_Baud = [181; 203; 224; 225; 228; 216; 210; 193; 170; 129; 0]
 p_vec_Klein_Reuschlé = (σ_1_vec .+ 2*σ_3_vec)/3
 q_vec_Klein_Reuschlé = σ_1_vec .- σ_3_vec
 
-# Take the average of the crushing pressures given in Klein et al. (2001) and Baud et al. (2006)
-p_crushing = (p_data_Klein_et_al[end])# + p_vec_Baud[end])/2
+# Take the crushing pressure given in Klein et al. (2001)
+p_crushing = (p_data_Klein_et_al[end])
 
 # Now we trim the data to exclude these last points because they will interfere with the optimisation if left in
 p_data_Klein_et_al = p_data_Klein_et_al[1:end - 1]
@@ -559,7 +552,7 @@ q_data_Klein_et_al = q_data_Klein_et_al[1:end - 1]
 p_vec_Baud = p_vec_Baud[1:end - 1]
 q_vec_Baud = q_vec_Baud[1:end - 1]
 
-# Now get the strains associated with the crushing pressure that is hybridised from that reported in Klein et al. (2001) and Baud et al. (2006)
+# Now get the strains associated with the crushing pressure that is reported in Klein et al. (2001)
 dΨ_val = zeros(Float64, 21)
 kinetic_variables = zeros(Float64, 60)
 state_variables_crushing = p_val_strain_finder(p_crushing, ρ_nought, φ_nought_Baud, B_nought, dΨ_val, kinetic_variables)
@@ -582,7 +575,6 @@ state_variables_vec = zeros(Float64, length(p_vec), 21)
 state_variables = zeros(Float64, 21)
 for i in eachindex(p_vec)
     # First get the isotropic strains associated with the p value
-    #state_variables_p_only = p_val_strain_finder(p_vec[i], ρ_nought, φ_nought_Baud, B_nought, dΨ_val, kinetic_variables)
     state_variables_vec[i, :] = pq_val_strain_finder(p_vec[i], q_vec[i], ρ_nought, φ_nought_Baud, B_nought, dΨ_val, kinetic_variables)
     # Update the relevant kinetic variables
     dΨ!(dΨ_val, state_variables_vec[i, :])
