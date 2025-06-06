@@ -387,7 +387,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t
-        self.slv.dtmax = 0.005*scale_t
+        self.slv.dtmax = 0.5*scale_t
         self.slv.dt = self.slv.dtmax
         self.slv.tmax = 100
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key=itemgetter(1))
