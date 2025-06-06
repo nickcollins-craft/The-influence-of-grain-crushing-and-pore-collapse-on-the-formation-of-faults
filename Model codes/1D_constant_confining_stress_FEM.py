@@ -9,6 +9,7 @@ from _operator import itemgetter
 import warnings
 import time
 import os
+from mpi4py import MPI
 from ffc.quadrature.deprecation import QuadratureRepresentationDeprecationWarning
 from dolfin.cpp.io import HDF5File
 from ngeoFE.feproblem import UserFEproblem, General_FEproblem_properties
@@ -279,6 +280,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Set the maximum number of iterations for the Newton-Raphson method
         MAXITERS = 100
 
+        # Choose whether we add elasticity to the consistent tangent operator, and how much if so
+        elasticity = "true"  # This is a string, so it can be "true" or "false"
+        elasticity_factor = 0.1
+
         # Get the parameters that are calculated from the gsd parameters
         θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)**(5 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the strains
         θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)**(7 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the curvatures
@@ -292,7 +297,7 @@ class Cosserat1DFEproblem(UserFEproblem):
 
 
         # Now, we write the material parameters that the integration model needs (which is not all of them) to a file that the Julia material model can read
-        material_properties = """const dmax::Float64 = """ + str(dmax) + """\nconst α_upper::Float64 = """ + str(α_upper) + """\nconst α_lower::Float64 = """ + str(α_lower) + """\nconst u_index::Float64 = """ + str(u_index) + """\nconst l_index::Float64 = """ + str(l_index) + """\nconst K_bar::Float64 = """ + str(K_bar) + """\nconst G_bar::Float64 = """ + str(G_bar) + """\nconst Gc_bar::Float64 = """ + str(Gc_bar) + """\nconst L_bar::Float64 = """ + str(L_bar) + """\nconst H_bar::Float64 = """ + str(H_bar) + """\nconst Hc_bar::Float64 = """ + str(Hc_bar) + """\nconst θ_γ::Float64 = """ + str(θ_γ) + """\nconst θ_κ::Float64 = """ + str(θ_κ) + """\nconst g1::Float64 = """ + str(g1) + """\nconst g2::Float64 = """ + str(g2) + """\nconst g3::Float64 = """ + str(g3) + """\nconst g4::Float64 = """ + str(g4) + """\nconst h1::Float64 = """ + str(h1) + """\nconst h2::Float64 = """ + str(h2) + """\nconst h3::Float64 = """ + str(h3) + """\nconst h4::Float64 = """ + str(h4) + """\nconst ρ_s_star::Float64 = """ + str(ρ_s_star) + """\nconst n_ρ::Float64 = """ + str(n_ρ) + """\nconst Ec::Float64 = """ + str(Ec) + """\nconst varφ::Float64 = """ + str(varφ) + """\nconst c::Float64 = """ + str(c) + """\nconst ζ::Float64 = """ + str(ζ) + """\nconst d_Hu::Float64 = """ + str(d_Hu) + """\nconst φ_nought::Float64 = """ + str(φ_nought) + """\nconst T_nought::Float64 = """ + str(T_nought) + """\nconst ABSTOL = """ + str(ABSTOL) + """\nconst RELTOL = """ + str(RELTOL) + """\nconst MAXITERS = """ + str(MAXITERS)
+        material_properties = """const dmax::Float64 = """ + str(dmax) + """\nconst α_upper::Float64 = """ + str(α_upper) + """\nconst α_lower::Float64 = """ + str(α_lower) + """\nconst u_index::Float64 = """ + str(u_index) + """\nconst l_index::Float64 = """ + str(l_index) + """\nconst K_bar::Float64 = """ + str(K_bar) + """\nconst G_bar::Float64 = """ + str(G_bar) + """\nconst Gc_bar::Float64 = """ + str(Gc_bar) + """\nconst L_bar::Float64 = """ + str(L_bar) + """\nconst H_bar::Float64 = """ + str(H_bar) + """\nconst Hc_bar::Float64 = """ + str(Hc_bar) + """\nconst θ_γ::Float64 = """ + str(θ_γ) + """\nconst θ_κ::Float64 = """ + str(θ_κ) + """\nconst g1::Float64 = """ + str(g1) + """\nconst g2::Float64 = """ + str(g2) + """\nconst g3::Float64 = """ + str(g3) + """\nconst g4::Float64 = """ + str(g4) + """\nconst h1::Float64 = """ + str(h1) + """\nconst h2::Float64 = """ + str(h2) + """\nconst h3::Float64 = """ + str(h3) + """\nconst h4::Float64 = """ + str(h4) + """\nconst ρ_s_star::Float64 = """ + str(ρ_s_star) + """\nconst n_ρ::Float64 = """ + str(n_ρ) + """\nconst Ec::Float64 = """ + str(Ec) + """\nconst varφ::Float64 = """ + str(varφ) + """\nconst c::Float64 = """ + str(c) + """\nconst ζ::Float64 = """ + str(ζ) + """\nconst d_Hu::Float64 = """ + str(d_Hu) + """\nconst φ_nought::Float64 = """ + str(φ_nought) + """\nconst T_nought::Float64 = """ + str(T_nought) + """\nconst ABSTOL = """ + str(ABSTOL) + """\nconst RELTOL = """ + str(RELTOL) + """\nconst MAXITERS = """ + str(MAXITERS) + """\nconst elasticity::Bool = """ + elasticity + """\nconst elasticity_factor::Float64 = """ + str(elasticity_factor)
         with open('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl', 'w', encoding="utf-8") as f:
             f.write(material_properties)
         return
@@ -343,7 +348,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         h2 = 3/10.  # Second 3D Cosserat kinematic model parameter
         h3 = 6/5.  # Third 3D Cosserat kinematic model parameter
         h4 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
-        Ec = 3.32*0.95  # Grain crushing strength (MPa), with a 1% reduction to account for the imperfection
+        Ec = 3.32*0.95  # Grain crushing strength (MPa), with a 5% reduction to account for the imperfection
         varφ = 0.583  # Critical state line slope in the p-q plane
         c = 21.5  # Cohesion (MPa)
 
@@ -352,6 +357,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         RELTOL = 1.e-8  # Relative tolerance
         # Set the maximum number of iterations for the Newton-Raphson method
         MAXITERS = 100
+
+        # Choose whether we add elasticity to the consistent tangent operator, and how much if so
+        elasticity = "true"  # This is a string, so it can be "true" or "false"
+        elasticity_factor = 0.1
 
         # Get the parameters that are calculated from the gsd parameters
         θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)**(5 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the strains
@@ -366,7 +375,7 @@ class Cosserat1DFEproblem(UserFEproblem):
 
 
         # Now, we write the material parameters that the integration model needs (which is not all of them) to a file that the Julia material model can read
-        material_properties = """const dmax::Float64 = """ + str(dmax) + """\nconst α_upper::Float64 = """ + str(α_upper) + """\nconst α_lower::Float64 = """ + str(α_lower) + """\nconst u_index::Float64 = """ + str(u_index) + """\nconst l_index::Float64 = """ + str(l_index) + """\nconst K_bar::Float64 = """ + str(K_bar) + """\nconst G_bar::Float64 = """ + str(G_bar) + """\nconst Gc_bar::Float64 = """ + str(Gc_bar) + """\nconst L_bar::Float64 = """ + str(L_bar) + """\nconst H_bar::Float64 = """ + str(H_bar) + """\nconst Hc_bar::Float64 = """ + str(Hc_bar) + """\nconst θ_γ::Float64 = """ + str(θ_γ) + """\nconst θ_κ::Float64 = """ + str(θ_κ) + """\nconst g1::Float64 = """ + str(g1) + """\nconst g2::Float64 = """ + str(g2) + """\nconst g3::Float64 = """ + str(g3) + """\nconst g4::Float64 = """ + str(g4) + """\nconst h1::Float64 = """ + str(h1) + """\nconst h2::Float64 = """ + str(h2) + """\nconst h3::Float64 = """ + str(h3) + """\nconst h4::Float64 = """ + str(h4) + """\nconst ρ_s_star::Float64 = """ + str(ρ_s_star) + """\nconst n_ρ::Float64 = """ + str(n_ρ) + """\nconst Ec::Float64 = """ + str(Ec) + """\nconst varφ::Float64 = """ + str(varφ) + """\nconst c::Float64 = """ + str(c) + """\nconst ζ::Float64 = """ + str(ζ) + """\nconst d_Hu::Float64 = """ + str(d_Hu) + """\nconst φ_nought::Float64 = """ + str(φ_nought) + """\nconst T_nought::Float64 = """ + str(T_nought) + """\nconst ABSTOL = """ + str(ABSTOL) + """\nconst RELTOL = """ + str(RELTOL) + """\nconst MAXITERS = """ + str(MAXITERS)
+        material_properties = """const dmax::Float64 = """ + str(dmax) + """\nconst α_upper::Float64 = """ + str(α_upper) + """\nconst α_lower::Float64 = """ + str(α_lower) + """\nconst u_index::Float64 = """ + str(u_index) + """\nconst l_index::Float64 = """ + str(l_index) + """\nconst K_bar::Float64 = """ + str(K_bar) + """\nconst G_bar::Float64 = """ + str(G_bar) + """\nconst Gc_bar::Float64 = """ + str(Gc_bar) + """\nconst L_bar::Float64 = """ + str(L_bar) + """\nconst H_bar::Float64 = """ + str(H_bar) + """\nconst Hc_bar::Float64 = """ + str(Hc_bar) + """\nconst θ_γ::Float64 = """ + str(θ_γ) + """\nconst θ_κ::Float64 = """ + str(θ_κ) + """\nconst g1::Float64 = """ + str(g1) + """\nconst g2::Float64 = """ + str(g2) + """\nconst g3::Float64 = """ + str(g3) + """\nconst g4::Float64 = """ + str(g4) + """\nconst h1::Float64 = """ + str(h1) + """\nconst h2::Float64 = """ + str(h2) + """\nconst h3::Float64 = """ + str(h3) + """\nconst h4::Float64 = """ + str(h4) + """\nconst ρ_s_star::Float64 = """ + str(ρ_s_star) + """\nconst n_ρ::Float64 = """ + str(n_ρ) + """\nconst Ec::Float64 = """ + str(Ec) + """\nconst varφ::Float64 = """ + str(varφ) + """\nconst c::Float64 = """ + str(c) + """\nconst ζ::Float64 = """ + str(ζ) + """\nconst d_Hu::Float64 = """ + str(d_Hu) + """\nconst φ_nought::Float64 = """ + str(φ_nought) + """\nconst T_nought::Float64 = """ + str(T_nought) + """\nconst ABSTOL = """ + str(ABSTOL) + """\nconst RELTOL = """ + str(RELTOL) + """\nconst MAXITERS = """ + str(MAXITERS) + """\nconst elasticity::Bool = """ + elasticity + """\nconst elasticity_factor::Float64 = """ + str(elasticity_factor)
         with open('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl', 'w', encoding="utf-8") as f:
             f.write(material_properties)
         return
@@ -405,13 +414,18 @@ converged = my_FEproblem.run_analysis_procedure(save_data_path)
 print("converged = ", converged)
 
 # Clean up the files
-if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_1.jl'):
-    os.remove('libplast_Cosserat3D-nonlinear-Breakage_1.jl')
-if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_2.jl'):
-    os.remove('libplast_Cosserat3D-nonlinear-Breakage_2.jl')
-if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl'):
-    os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl')
-if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl'):
-    os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl')
+comm = MPI.COMM_WORLD
+rank = comm.Get_rank()
+if rank == 0:
+    if os.path.exists('libplast_Cosserat3D-original-Breakage_1.jl'):
+        os.remove('libplast_Cosserat3D-original-Breakage_1.jl')
+    if os.path.exists('libplast_Cosserat3D-original-Breakage_2.jl'):
+        os.remove('libplast_Cosserat3D-original-Breakage_2.jl')
+    if os.path.exists('libplast_Cosserat3D-original-Breakage_material-parameters_1.jl'):
+        os.remove('libplast_Cosserat3D-original-Breakage_material-parameters_1.jl')
+    if os.path.exists('libplast_Cosserat3D-original-Breakage_material-parameters_2.jl'):
+        os.remove('libplast_Cosserat3D-original-Breakage_material-parameters_2.jl')
+
+comm.Barrier()  # Ensure all processes have finished before exiting
 end_time = time.time()
 print("Elapsed time: ", end_time - start_time, " seconds")

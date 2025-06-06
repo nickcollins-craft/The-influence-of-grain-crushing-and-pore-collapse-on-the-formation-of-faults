@@ -9,6 +9,7 @@ from _operator import itemgetter
 import warnings
 import time
 import os
+from mpi4py import MPI
 from ffc.quadrature.deprecation import QuadratureRepresentationDeprecationWarning
 from dolfin.cpp.io import HDF5File
 from ngeoFE.feproblem import UserFEproblem, General_FEproblem_properties
@@ -61,7 +62,7 @@ class Cosserat1DFEproblem(UserFEproblem):
     Defines a user FE problem for given FE formulation
     """
     def __init__(self, FEformulation, imp):
-        self.description = "Example of 1D problem, Cosserat continuum with nonlinear Cosserat Breakage Mechanics material"
+        self.description = "Example of 1D problem, Cosserat continuum with original Cosserat Breakage Mechanics material"
         self.problem_step = 0
         self.imp = imp  # Imperfection size in mm
         super().__init__(FEformulation)
@@ -157,22 +158,18 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Initialize state variables vector
         """
+        p_nought = 200.0
+        γ_11_0 = (1/3)*p_nought/8.5E3
         # Modify the state variables (that correspond to the initial conditions)
         tmp = np.zeros(self.genprops.p_nsvars)
-        tmp[91 - 1] = 0.003309074144403068
-        tmp[95 - 1] = 0.003309074144403068
-        tmp[99 - 1] = 0.003309074144403068
-        tmp[109 - 1] = 0.002671122484465737
-        tmp[110 - 1] = 0.775
+        tmp[62 - 1] = γ_11_0
+        tmp[66 - 1] = γ_11_0
+        tmp[70 - 1] = γ_11_0
         # We can also write in the total strains, which are just the initial elastic strains
-        tmp[(131 - 1):(148 - 1)] = tmp[(91 - 1):(108 - 1)]
+        tmp[(82 - 1):(99 - 1)] = tmp[(62 - 1):(79 - 1)]
         # The volumetric strains of the elastic and total parts are also the same
-        tmp[149 - 1] = tmp[91 - 1] + tmp[95 - 1] + tmp[99 - 1]
-        tmp[169 - 1] = tmp[149 - 1]
-        # Also write in the initial tortuosity, harmonic mean grain size and permeability ratio
-        tmp[209 - 1] = 1734.1529915832623
-        tmp[210 - 1] = 0.5
-        tmp[211 - 1] = 1.0
+        tmp[118 - 1] = tmp[62 - 1] + tmp[66 - 1] + tmp[70 - 1]
+        tmp[138 - 1] = tmp[118 - 1]
 
         self.feobj.svars2.interpolate(Constant(tmp))
         
@@ -190,7 +187,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
         u_n = 0.0
-        u_t = 1*0.20*2*self.w*Cosserat1DFEformulation().scale
+        u_t = 10.0#1*0.20*2*self.w*Cosserat1DFEformulation().scale
         bcs = [
             [1, [0, [0, 0], 0.]],
             [1, [0, [0, 1], 0.]],
@@ -210,8 +207,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         env_lib = ngeo_parameters.env_lib
         umat_lib_path = ngeo_parameters.umat_lib_path
         # First the normal material
-        umat_lib = "libplast_Cosserat3D-nonlinear-Breakage"
-        umat_parameters = "libplast_Cosserat3D-nonlinear-Breakage_material-parameters"
+        umat_lib = "libplast_Cosserat3D-original-Breakage"
+        umat_parameters = "libplast_Cosserat3D-original-Breakage_material-parameters"
         umat_id = 1
         self.set_material_1_properties()
         mat1 = UserJuliaMaterial(env_lib, umat_lib, 1, umat_parameters, umat_id)
@@ -228,40 +225,18 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Sets material parameters. Because this is a Julia material model, this function has to be called *before* the set materials function because it needs to write the properties to a file that the Julia material model can read.
         """
-        # Set the parameters and initial values that we will vary
-        B_nought = 0.0
-        χ_nought = 0.5
-        φ_nought = 0.775
-        # Set the value of the zeta material parameter that we vary
-        ζ = 0.5
+
+        # Set the coupling angle, which we are free to vary
+        ω = 0.0  # Coupling angle (in radians)
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
         α = 2.6  # Power law term (between 2 and 3) for the ultimate grain size distribution
         dmax = 0.5  # Maximum grain size
 
-        # Set the quantities we require to calculate the minimum and maximum solid fractions
-        α_upper = 0.2  # Leading term for the upper bound of the solid fraction
-        α_lower = 0.25 # Leading term for the lower bound of the solid fraction
-        u_index = 0.12 # Index for the upper bound of the solid fraction
-        l_index = 0.16  # Index for the lower bound of the solid fraction
-
-        # Perform a check to ensure that the value of φ is coherent with the intended values of the solid fraction and throw an error if it isn't
-        φmin_nought = 1 - α_lower*((1 - B_nought)**l_index)*exp(-l_index*B_nought)
-        φmax_nought = 1 - α_upper*((1 - B_nought)**u_index)*exp(-u_index*B_nought)
-        φ_nought_calculated = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
-        if abs(φ_nought_calculated - φ_nought) > 1E-12:
-            raise ValueError("The initial solid fraction is not consistent with the initial Breakage value and the solid fraction bounds")
-        else:
-            T_nought = (1 - φ_nought)**(-5)  # Initial tortuosity
-
-        # Set the density parameter
-        ρ_s_star = 2.01*(10**(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël et al. (2021) bulk density divided by their reported solid fraction.
-
         # Set the mechanical material values
-        n_ρ = 3.0  # Index of nonlinearity in the solid fraction
-        K_bar = 8.5E3/(0.76**n_ρ)  # Nonlinear bulk stiffness (MPa)
-        G_bar = 6.9E3/(0.76**n_ρ)  # Nonlinear shear stiffness (MPa)
+        K = 8.5E3  # Bulk stiffness (MPa)
+        G = 6.9E3  # Shear stiffness (MPa)
         g1 = 8/9.  # First 3D Cosserat kinematic model parameter
         g2 = -2/9.  # Second 3D Cosserat kinematic model parameter
         g3 = 8/9.  # Third 3D Cosserat kinematic model parameter
@@ -270,9 +245,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         h2 = 3/10.  # Second 3D Cosserat kinematic model parameter
         h3 = 6/5.  # Third 3D Cosserat kinematic model parameter
         h4 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
-        Ec = 3.32  # Grain crushing strength (MPa)
-        varφ = 0.583  # Critical state line slope in the p-q plane
-        c = 21.5  # Cohesion (MPa)
+        Ec = 7.33  # Grain crushing strength (MPa)
+        M = 2.04  # Slope of the critical state line in the p-q space
 
         # Set the numerical tolerance of the Newton-Raphson method
         ABSTOL = 1.e-8  # Absolute tolerance
@@ -280,21 +254,24 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Set the maximum number of iterations for the Newton-Raphson method
         MAXITERS = 100
 
+        # Choose whether we add elasticity to the consistent tangent operator, and how much if so
+        elasticity = "false"  # This is a string, so it can be "true" or "false"
+        elasticity_factor = 0.0
+
         # Get the parameters that are calculated from the gsd parameters
         θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)**(5 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the strains
         θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)**(7 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the curvatures
-        d_Hu = (((3 - α)/(2 - α))*((dmax**(2 - α) - dmin**(2 - α))/(dmax**(3 - α) - dmin**(3 - α))))**(-1)  # Harmonic mean grain size of the ultimate distribution
 
-        # Get the mechanical parameters that are calculated from K_bar and G_bar
-        L_bar = 0.000001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
-        Gc_bar = 3*G_bar/(2*(h1 - h2))  # First Cosserat shear stiffness (MPa)
-        H_bar = 3*G_bar/(2*(h3 + h4))  # Second Cosserat shear stiffness (MPa)
-        Hc_bar = 3*G_bar/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
+        # Get the mechanical parameters that are calculated from K and G
+        L = 0.000001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
+        Gc = 3*G/(2*(h1 - h2))  # First Cosserat shear stiffness (MPa)
+        H = 3*G/(2*(h3 + h4))  # Second Cosserat shear stiffness (MPa)
+        Hc = 3*G/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
 
 
         # Now, we write the material parameters that the integration model needs (which is not all of them) to a file that the Julia material model can read
-        material_properties = """const dmax::Float64 = """ + str(dmax) + """\nconst α_upper::Float64 = """ + str(α_upper) + """\nconst α_lower::Float64 = """ + str(α_lower) + """\nconst u_index::Float64 = """ + str(u_index) + """\nconst l_index::Float64 = """ + str(l_index) + """\nconst K_bar::Float64 = """ + str(K_bar) + """\nconst G_bar::Float64 = """ + str(G_bar) + """\nconst Gc_bar::Float64 = """ + str(Gc_bar) + """\nconst L_bar::Float64 = """ + str(L_bar) + """\nconst H_bar::Float64 = """ + str(H_bar) + """\nconst Hc_bar::Float64 = """ + str(Hc_bar) + """\nconst θ_γ::Float64 = """ + str(θ_γ) + """\nconst θ_κ::Float64 = """ + str(θ_κ) + """\nconst g1::Float64 = """ + str(g1) + """\nconst g2::Float64 = """ + str(g2) + """\nconst g3::Float64 = """ + str(g3) + """\nconst g4::Float64 = """ + str(g4) + """\nconst h1::Float64 = """ + str(h1) + """\nconst h2::Float64 = """ + str(h2) + """\nconst h3::Float64 = """ + str(h3) + """\nconst h4::Float64 = """ + str(h4) + """\nconst ρ_s_star::Float64 = """ + str(ρ_s_star) + """\nconst n_ρ::Float64 = """ + str(n_ρ) + """\nconst Ec::Float64 = """ + str(Ec) + """\nconst varφ::Float64 = """ + str(varφ) + """\nconst c::Float64 = """ + str(c) + """\nconst ζ::Float64 = """ + str(ζ) + """\nconst d_Hu::Float64 = """ + str(d_Hu) + """\nconst φ_nought::Float64 = """ + str(φ_nought) + """\nconst T_nought::Float64 = """ + str(T_nought) + """\nconst ABSTOL = """ + str(ABSTOL) + """\nconst RELTOL = """ + str(RELTOL) + """\nconst MAXITERS = """ + str(MAXITERS)
-        with open('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl', 'w', encoding="utf-8") as f:
+        material_properties = """const dmax::Float64 = """ + str(dmax) + """\nconst K::Float64 = """ + str(K) + """\nconst G::Float64 = """ + str(G) + """\nconst Gc::Float64 = """ + str(Gc) + """\nconst L::Float64 = """ + str(L) + """\nconst H::Float64 = """ + str(H) + """\nconst Hc::Float64 = """ + str(Hc) + """\nconst θ_γ::Float64 = """ + str(θ_γ) + """\nconst θ_κ::Float64 = """ + str(θ_κ) + """\nconst g1::Float64 = """ + str(g1) + """\nconst g2::Float64 = """ + str(g2) + """\nconst g3::Float64 = """ + str(g3) + """\nconst g4::Float64 = """ + str(g4) + """\nconst h1::Float64 = """ + str(h1) + """\nconst h2::Float64 = """ + str(h2) + """\nconst h3::Float64 = """ + str(h3) + """\nconst h4::Float64 = """ + str(h4) + """\nconst Ec::Float64 = """ + str(Ec) + """\nconst M::Float64 = """ + str(M) + """\nconst ω::Float64 = """ + str(ω) + """\nconst ABSTOL = """ + str(ABSTOL) + """\nconst RELTOL = """ + str(RELTOL) + """\nconst MAXITERS = """ + str(MAXITERS) + """\nconst elasticity::Bool = """ + elasticity + """\nconst elasticity_factor::Float64 = """ + str(elasticity_factor)
+        with open('libplast_Cosserat3D-original-Breakage_material-parameters_1.jl', 'w', encoding="utf-8") as f:
             f.write(material_properties)
         return
     
@@ -302,40 +279,18 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Sets material parameters for the imperfection. Because this is a Julia material model, this function has to be called *before* the set materials function because it needs to write the properties to a file that the Julia material model can read.
         """
-        # Set the parameters and initial values that we will vary
-        B_nought = 0.0
-        χ_nought = 0.5
-        φ_nought = 0.775
-        # Set the value of the zeta material parameter that we vary
-        ζ = 0.5
+        
+        # Set the coupling angle, which we are free to vary
+        ω = 0.0  # Coupling angle (in radians)
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
         α = 2.6  # Power law term (between 2 and 3) for the ultimate grain size distribution
         dmax = 0.5  # Maximum grain size
 
-        # Set the quantities we require to calculate the minimum and maximum solid fractions
-        α_upper = 0.2  # Leading term for the upper bound of the solid fraction
-        α_lower = 0.25 # Leading term for the lower bound of the solid fraction
-        u_index = 0.12 # Index for the upper bound of the solid fraction
-        l_index = 0.16  # Index for the lower bound of the solid fraction
-
-        # Perform a check to ensure that the value of φ is coherent with the intended values of the solid fraction and throw an error if it isn't
-        φmin_nought = 1 - α_lower*((1 - B_nought)**l_index)*exp(-l_index*B_nought)
-        φmax_nought = 1 - α_upper*((1 - B_nought)**u_index)*exp(-u_index*B_nought)
-        φ_nought_calculated = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
-        if abs(φ_nought_calculated - φ_nought) > 1E-12:
-            raise ValueError("The initial solid fraction is not consistent with the initial Breakage value and the solid fraction bounds")
-        else:
-            T_nought = (1 - φ_nought)**(-5)  # Initial tortuosity
-
-        # Set the density parameter
-        ρ_s_star = 2.01*(10**(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël et al. (2021) bulk density divided by their reported solid fraction.
-
         # Set the mechanical material values
-        n_ρ = 3.0  # Index of nonlinearity in the solid fraction
-        K_bar = 8.5E3/(0.76**n_ρ)  # Nonlinear bulk stiffness (MPa)
-        G_bar = 6.9E3/(0.76**n_ρ)  # Nonlinear shear stiffness (MPa)
+        K = 8.5E3  # Bulk stiffness (MPa)
+        G = 6.9E3  # Shear stiffness (MPa)
         g1 = 8/9.  # First 3D Cosserat kinematic model parameter
         g2 = -2/9.  # Second 3D Cosserat kinematic model parameter
         g3 = 8/9.  # Third 3D Cosserat kinematic model parameter
@@ -344,9 +299,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         h2 = 3/10.  # Second 3D Cosserat kinematic model parameter
         h3 = 6/5.  # Third 3D Cosserat kinematic model parameter
         h4 = 3/10.  # Fourth 3D Cosserat kinematic model parameter
-        Ec = 3.32*0.95  # Grain crushing strength (MPa), with a 1% reduction to account for the imperfection
-        varφ = 0.583  # Critical state line slope in the p-q plane
-        c = 21.5  # Cohesion (MPa)
+        Ec = 7.33*0.95  # Grain crushing strength (MPa), with a 5% reduction to simulate the imperfection
+        M = 2.04  # Slope of the critical state line in the p-q space
 
         # Set the numerical tolerance of the Newton-Raphson method
         ABSTOL = 1.e-8  # Absolute tolerance
@@ -354,21 +308,24 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Set the maximum number of iterations for the Newton-Raphson method
         MAXITERS = 100
 
+        # Choose whether we add elasticity to the consistent tangent operator, and how much if so
+        elasticity = "false"  # This is a string, so it can be "true" or "false"
+        elasticity_factor = 0.0
+
         # Get the parameters that are calculated from the gsd parameters
         θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)**(5 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the strains
         θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)**(7 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the curvatures
-        d_Hu = (((3 - α)/(2 - α))*((dmax**(2 - α) - dmin**(2 - α))/(dmax**(3 - α) - dmin**(3 - α))))**(-1)  # Harmonic mean grain size of the ultimate distribution
 
-        # Get the mechanical parameters that are calculated from K_bar and G_bar
-        L_bar = 0.000001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
-        Gc_bar = 3*G_bar/(2*(h1 - h2))  # First Cosserat shear stiffness (MPa)
-        H_bar = 3*G_bar/(2*(h3 + h4))  # Second Cosserat shear stiffness (MPa)
-        Hc_bar = 3*G_bar/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
+        # Get the mechanical parameters that are calculated from K and G
+        L = 0.000001  # Cosserat torsional stiffness (zero, but given a small value for numerical reasons)
+        Gc = 3*G/(2*(h1 - h2))  # First Cosserat shear stiffness (MPa)
+        H = 3*G/(2*(h3 + h4))  # Second Cosserat shear stiffness (MPa)
+        Hc = 3*G/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
 
 
         # Now, we write the material parameters that the integration model needs (which is not all of them) to a file that the Julia material model can read
-        material_properties = """const dmax::Float64 = """ + str(dmax) + """\nconst α_upper::Float64 = """ + str(α_upper) + """\nconst α_lower::Float64 = """ + str(α_lower) + """\nconst u_index::Float64 = """ + str(u_index) + """\nconst l_index::Float64 = """ + str(l_index) + """\nconst K_bar::Float64 = """ + str(K_bar) + """\nconst G_bar::Float64 = """ + str(G_bar) + """\nconst Gc_bar::Float64 = """ + str(Gc_bar) + """\nconst L_bar::Float64 = """ + str(L_bar) + """\nconst H_bar::Float64 = """ + str(H_bar) + """\nconst Hc_bar::Float64 = """ + str(Hc_bar) + """\nconst θ_γ::Float64 = """ + str(θ_γ) + """\nconst θ_κ::Float64 = """ + str(θ_κ) + """\nconst g1::Float64 = """ + str(g1) + """\nconst g2::Float64 = """ + str(g2) + """\nconst g3::Float64 = """ + str(g3) + """\nconst g4::Float64 = """ + str(g4) + """\nconst h1::Float64 = """ + str(h1) + """\nconst h2::Float64 = """ + str(h2) + """\nconst h3::Float64 = """ + str(h3) + """\nconst h4::Float64 = """ + str(h4) + """\nconst ρ_s_star::Float64 = """ + str(ρ_s_star) + """\nconst n_ρ::Float64 = """ + str(n_ρ) + """\nconst Ec::Float64 = """ + str(Ec) + """\nconst varφ::Float64 = """ + str(varφ) + """\nconst c::Float64 = """ + str(c) + """\nconst ζ::Float64 = """ + str(ζ) + """\nconst d_Hu::Float64 = """ + str(d_Hu) + """\nconst φ_nought::Float64 = """ + str(φ_nought) + """\nconst T_nought::Float64 = """ + str(T_nought) + """\nconst ABSTOL = """ + str(ABSTOL) + """\nconst RELTOL = """ + str(RELTOL) + """\nconst MAXITERS = """ + str(MAXITERS)
-        with open('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl', 'w', encoding="utf-8") as f:
+        material_properties = """const dmax::Float64 = """ + str(dmax) + """\nconst K::Float64 = """ + str(K) + """\nconst G::Float64 = """ + str(G) + """\nconst Gc::Float64 = """ + str(Gc) + """\nconst L::Float64 = """ + str(L) + """\nconst H::Float64 = """ + str(H) + """\nconst Hc::Float64 = """ + str(Hc) + """\nconst θ_γ::Float64 = """ + str(θ_γ) + """\nconst θ_κ::Float64 = """ + str(θ_κ) + """\nconst g1::Float64 = """ + str(g1) + """\nconst g2::Float64 = """ + str(g2) + """\nconst g3::Float64 = """ + str(g3) + """\nconst g4::Float64 = """ + str(g4) + """\nconst h1::Float64 = """ + str(h1) + """\nconst h2::Float64 = """ + str(h2) + """\nconst h3::Float64 = """ + str(h3) + """\nconst h4::Float64 = """ + str(h4) + """\nconst Ec::Float64 = """ + str(Ec) + """\nconst M::Float64 = """ + str(M) + """\nconst ω::Float64 = """ + str(ω) + """\nconst ABSTOL = """ + str(ABSTOL) + """\nconst RELTOL = """ + str(RELTOL) + """\nconst MAXITERS = """ + str(MAXITERS) + """\nconst elasticity::Bool = """ + elasticity + """\nconst elasticity_factor::Float64 = """ + str(elasticity_factor)
+        with open('libplast_Cosserat3D-original-Breakage_material-parameters_2.jl', 'w', encoding="utf-8") as f:
             f.write(material_properties)
         return
 
@@ -377,17 +334,17 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.incmodulo = 1
         self.slv.dtmax = 1.0*self.scale_t
         self.slv.tmax = 1.*scale_t
-        self.slv.nincmax = 5000
+        self.slv.nincmax = 50000
         self.slv.nitermax = 200
-        self.slv.convergence_tol = 0.002  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
+        self.slv.convergence_tol = 0.001  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
-        saveto = save_data_path + "constant_volume_chi_0_5_zeta_0_5_p_200.xdmf"
+        saveto = save_data_path + "constant_volume_omega_0_p_200.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t
-        self.slv.dtmax = 0.005*scale_t
+        self.slv.dtmax = 0.05*scale_t
         self.slv.dt = self.slv.dtmax
         self.slv.tmax = 1
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key=itemgetter(1))
@@ -396,7 +353,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "/scratch/ncc/data/CBM/FEM/constant_volume/calibrated_200_elements_with_imperfection/"#"/libre/nicholas-anton.collins-craft/"
+save_data_path = "./reference_data/original_"#"/libre/nicholas-anton.collins-craft/constant_volume_calibrated_200_elements_1m/"#"/scratch/ncc/data/CBM/FEM/constant_volume/calibrated_200_elements_with_imperfection/"#
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1  # Imperfection size in mm
@@ -406,13 +363,18 @@ converged = my_FEproblem.run_analysis_procedure(save_data_path)
 print("converged = ", converged)
 
 # Clean up the files
-if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_1.jl'):
-    os.remove('libplast_Cosserat3D-nonlinear-Breakage_1.jl')
-if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_2.jl'):
-    os.remove('libplast_Cosserat3D-nonlinear-Breakage_2.jl')
-if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl'):
-    os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl')
-if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl'):
-    os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl')
+comm = MPI.COMM_WORLD
+rank = comm.Get_rank()
+if rank == 0:
+    if os.path.exists('libplast_Cosserat3D-original-Breakage_1.jl'):
+        os.remove('libplast_Cosserat3D-original-Breakage_1.jl')
+    if os.path.exists('libplast_Cosserat3D-original-Breakage_2.jl'):
+        os.remove('libplast_Cosserat3D-original-Breakage_2.jl')
+    if os.path.exists('libplast_Cosserat3D-original-Breakage_material-parameters_1.jl'):
+        os.remove('libplast_Cosserat3D-original-Breakage_material-parameters_1.jl')
+    if os.path.exists('libplast_Cosserat3D-original-Breakage_material-parameters_2.jl'):
+        os.remove('libplast_Cosserat3D-original-Breakage_material-parameters_2.jl')
+
+comm.Barrier()  # Ensure all processes have finished before exiting
 end_time = time.time()
 print("Elapsed time: ", end_time - start_time, " seconds")

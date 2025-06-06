@@ -147,7 +147,7 @@ end
 
 # Plastic strain rate flow rule
 function dyΦdτ!(kinetic_variables, state_variables)
-    kinetic_variables[43:51] = (2*kinetic_variables[19]*((1 - state_variables[19])^2)*(sind(ω)^2))/(3*kinetic_variables[20]*Ec)*vectorised_I() + (2/((M*kinetic_variables[20])^2))*(h1*kinetic_variables[21:29] + h2*kinetic_variables[21:29][transpose_9x1])
+    kinetic_variables[43:51] = (2*kinetic_variables[19]*((1 - state_variables[19])^2)*(sin(ω)^2))/(3*kinetic_variables[20]*Ec)*vectorised_I() + (2/((M*kinetic_variables[20])^2))*(h1*kinetic_variables[21:29] + h2*kinetic_variables[21:29][transpose_9x1])
 end
 
 
@@ -159,7 +159,7 @@ end
 
 # Breakage rate flow rule
 function dyΦdEB!(kinetic_variables, state_variables)
-    kinetic_variables[61] = 2*(((1 - state_variables[19])*cosd(ω))^2)/Ec
+    kinetic_variables[61] = 2*(((1 - state_variables[19])*cos(ω))^2)/Ec
 end
 
 
@@ -228,9 +228,9 @@ end
 
 
 # Write a function that makes the elastic prediction when all elements are under strain control
-function elastic_prediction!(trial_state_variables, kinetic_variables, current_state_variables, Δε_t)
+function elastic_prediction!(trial_state_variables, current_state_variables, Δε_t)
     # Set the initial state to the current state and set λ = 0
-    rial_state_variables[1:19] = current_state_variables[1:19]
+    trial_state_variables[1:19] = current_state_variables[1:19]
     trial_state_variables[20] = 0.0
     # Increment the strains and curvatures by the generalised strain rates
     trial_state_variables[1:18] = current_state_variables[1:18] + Δε_t
@@ -273,7 +273,7 @@ end
 # Write the one-step predictor-corrector algorithm when all elements are under strain control
 function one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, Δε_t, Δt, C_type_return_val)
     # First, predict the elastic evolution
-    elastic_prediction!(trial_state_variables, kinetic_variables, current_state_variables, Δε_t)
+    elastic_prediction!(trial_state_variables, current_state_variables, Δε_t)
     # Update the gradient of Ψ with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
@@ -298,7 +298,7 @@ end
 
 
 # Write the consistent elastoplastic tangent operator function, obtained by differentiating the stress update with respect to the trial strains and curvatures
-function consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variables::Vector{Float64}, dΨ_val::Vector{Float64}, kinetic_variables::Vector{Float64}, new_state_variables::Vector{Float64}, Δt::Float64)
+function consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variables::Vector{Float64}, dΨ_val::Vector{Float64}, kinetic_variables::Vector{Float64}, new_state_variables::Vector{Float64}, Δt::Float64, elasticity::Bool = false, elasticity_factor::Float64 = 0.1)
     # Define the stress update function that includes the implicit return map
     function σ_update(x)
         # Create local copies that can work with dual numbers
@@ -338,9 +338,11 @@ function consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variab
     # Calculate the Jacobian including the implicit return map
     full_derivative_set = ForwardDiff.jacobian(σ_update, trial_state_variables)
     dsdeGP_t[:, :] = full_derivative_set[:, 1:18]
-    """WE TRY ADDING A BIT OF ELASTICITY TO THE TANGENT OPERATOR"""
-    dsdeGP_t[1:9, 1:9] .+= 0.1*C_matrix
-    dsdeGP_t[10:18, 10:18] .+= 0.1*D_matrix
+    # Sometimes it can be advantageous to add some elasticity to the tangent stiffness to help it converge
+    if elasticity
+        dsdeGP_t[1:9, 1:9] .+= elasticity_factor*C_matrix
+        dsdeGP_t[10:18, 10:18] .+= elasticity_factor*D_matrix
+    end
 end
 
 
@@ -352,36 +354,25 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     # dt is the time step size. This model is quasi-static and rate independent, so all times are pseudo-times, but we maintain the form for compatibilty with problems that have true times such as diffusion problems, and to clearly distinguish the plastic multilplier λ in the code
     # GP_id is the Gauss point number. It is not used in this model, and is retained for formal compatibilty with the existing Numerical Geolab code
     # aux_deGP is the auxiliary strain increment at the Gauss point. It is not used in this model, and is retained for formal compatibilty with the existing Numerical Geolab code
-    
+    # C_type_return_val is the return code that is passed back to the Numerical Geolab code. It is 0 if the return code is good, and 1 if it is bad. This is used to indicate whether the material model has converged or not.    
     # First, use the increment of the generalised strain and the current value of the state variables, plus the time step, to predict the new state variables, and return a flag for whether the numerical return code is good
-    #=println("stressGP_t = $stressGP_t")
-    println("deGP = $deGP")
-    println("svarsGP_t = $svarsGP_t")
-    #println("dsdeGP_t = $dsdeGP_t")
-    println("dt = $dt")
-    println("GP_id = $GP_id")
-    println("aux_deGP = $aux_deGP")=#
-    kinetic_variables = svarsGP_t[1:90]
-    current_state_variables = svarsGP_t[91:112]
-    trial_state_variables = zeros(22)
-    new_state_variables = zeros(22)
-    dΨ_val = zeros(22)
+    kinetic_variables = svarsGP_t[1:61]
+    current_state_variables = svarsGP_t[62:81]
+    trial_state_variables = zeros(20)
+    new_state_variables = zeros(20)
+    dΨ_val = zeros(20)
     # Update the various quantities of interest with respect to the current variables to ensure that they start at the right values
     dΨ!(dΨ_val, current_state_variables)
     new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
     # Because the deGP given by Numerical Geolab is tension positive, but the material model is compression postive, we multiply by -1 when we pass the argument into the one_step_predictor_corrector function
     new_state_variables, C_type_return_val = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, -1*deGP, dt, C_type_return_val)
-    #=println("new_state_variables = $new_state_variables")
-    println("kinetic_variables = $kinetic_variables")
-    println("C_type_return_val = $C_type_return_val")
-    readline()=#
     if C_type_return_val == 0
         # If the return code is good, read the variables back into svarsGP_t
         svarsGP_t[1:61] = kinetic_variables
         # The gradients and kinetic variables are likewise passed
         svarsGP_t[62:81] = new_state_variables
         # The consistent elastoplastic tangent stiffness is calculated using the trial state variables
-        consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variables, dΨ_val, kinetic_variables, new_state_variables, dt)
+        consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variables, dΨ_val, kinetic_variables, new_state_variables, dt, elasticity, elasticity_factor)
         # We can also read in the accumulated plastic and total strains, although these variables are not used in the model. We start by adding the total (generalised) strain increment to the total strain
         svarsGP_t[82:99] = svarsGP_t[82:99] + -1*deGP[:]  # The -1 is because the strain increment is tension positive, but the model is compression positive
         # Then, we calculate the accumulated plastic (generalised) strains by subtracting the elastic (generalised) strains from the total accumulated (generalised) strains
@@ -402,18 +393,6 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     end
     # The generalised stresses can be straightforwardly taken from the state variables vector, multiplied by -1 to account for the sign convention
     stressGP_t[:] = -1*svarsGP_t[1:18]
-    #=println("svarsGP_t[22:30] = $(svarsGP_t[22:30])")
-    println("svarsGP_t[10:18] = $(svarsGP_t[10:18])")
-    readline()=#
-    if C_type_return_val == 1
-        println("C_type_return_val = $C_type_return_val")
-        println("new_state_variables = $new_state_variables")
-        println("current_state_variables = $current_state_variables")
-        println("trial_state_variables = $trial_state_variables")
-        println("dΨ_val = $dΨ_val")
-        println("kinetic_variables = $kinetic_variables")
-        println("deGP = $deGP")
-    end
     # The svars, stress and dsde are modified in-place, so we don't need to return them. The return code is the only thing we need to return
     return C_type_return_val
 end
@@ -431,7 +410,7 @@ function usermaterial_(umat_id, stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id
         # We reshape dsdeGP_t to be a matrix because Numerical Geolab gives a vector
         C_type_return_val = materialsolver3D(stressGP_t, deGP, svarsGP_t, reshape(dsdeGP_t, (18, 18)), dt, GP_id, aux_deGP, C_type_return_val)
     elseif umat_id == 1
-        # This is the 1D shear plasticity model where quantities can vary in the x1 direction only, and only ω3 is non-zero for the micro-rotation
+        # This is the 1D shear plasticity model *without elasticty* where quantities can vary in the x1 direction only, and only ω3 is non-zero for the micro-rotation
         dummy_stressGP_t = zeros(18)
         dummy_deGP = zeros(18)
         dummy_dsdeGP_t = zeros(18, 18)
@@ -460,7 +439,7 @@ function usermaterial_(umat_id, stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id
         dsdeGP_t[9:12] = dummy_dsdeGP_t[4, [1, 2, 4, 16]]
         dsdeGP_t[13:16] = dummy_dsdeGP_t[16, [1, 2, 4, 16]]
     elseif umat_id == 2
-        # This is the 2D plasticity model where quantities can vary in the x1 and x2 directions, and only ω3 is non-zero for the micro-rotation
+        # This is the 2D plasticity model *without elasticity* where quantities can vary in the x1 and x2 directions, and only ω3 is non-zero for the micro-rotation
         dummy_stressGP_t = zeros(18)
         dummy_deGP = zeros(18)
         dummy_dsdeGP_t = zeros(18, 18)

@@ -160,58 +160,21 @@ function y!(kinetic_variables, state_variables, M)
 end
 
 
-# Write the function that is optimised in order to find the strains associated with a given p-q pair
-function pq_val_optimisation_function(γ_e, gradient, (p_target, q_target, B_nought, state_variables, dΨ_val, kinetic_variables))
-    # Apply gradient-free method so set the grad vector to zero
-    if length(gradient) > 0
-        gradient[:] .= 0.0
-    end
-    # We pass in γ_11 and γ_22 because we are in triaxial compression
-    state_variables[1] = γ_e[1]
-    state_variables[5] = γ_e[2]
-    state_variables[9] = γ_e[2]
-    # Read in the breakage value
-    state_variables[19] = B_nought
-    # Force updates of the stress state
-    dΨ!(dΨ_val, state_variables)
-    τ!(kinetic_variables, dΨ_val)
-    μ!(kinetic_variables, dΨ_val)
-    p!(kinetic_variables)
-    s!(kinetic_variables)
-    m!(kinetic_variables)
-    l_e!(kinetic_variables, state_variables)
-    q!(kinetic_variables)
-    # Get the value of the stress differences, making sure each entry is counted individually and adding a term that will force τ_22 and τ_33 to be equal
-    opt_val = sqrt((kinetic_variables[20] - p_target)^2 + (kinetic_variables[41] - q_target)^2 + (kinetic_variables[5] - kinetic_variables[9])^2)
-    return opt_val
-end
-
-
-function pq_val_strain_finder(p_val, q_val, B_nought, dΨ_val, kinetic_variables)
+# Write the function that calculates the volumetric and triaxial shear strains associated with a p and q value and uses them to return the state variables
+function pq_val_strain_finder(p_val, q_val, B_nought)
     # Initialise the state variables
     state_variables = zeros(Float64, 19)
-    state_variables[1] = 0.001
-    state_variables[5] = 0.001
-    state_variables[9] = 0.001
+    # Get the volumetric strain associated with the p value
+    ε_v = p_val/((1 - θ_γ*B_nought)*K)
+    # Get the triaxial shear strain associated with the q value
+    ε_s = q_val/((1 - θ_γ*B_nought)*3*G)
+    # Now we can calculate the strains associated with the p and q values
+    state_variables = zeros(Float64, 19)
+    state_variables[1] = (1/3)*ε_v + ε_s
+    state_variables[5] = (1/3)*ε_v - (1/2)*ε_s
+    state_variables[9] = (1/3)*ε_v - (1/2)*ε_s
+    # Set the breakage value
     state_variables[19] = B_nought
-    # Set up the optimisation problem
-    opt = Opt(:LN_NELDERMEAD, 2)
-    # Set the tolerance
-    opt.ftol_abs = 1e-11
-    opt.xtol_abs = 1e-11
-    # Set the bounds, making sure we don't go negative nor unreasonably large
-    opt.lower_bounds = [0.0, -0.05]
-    opt.upper_bounds = [0.2, 0.2]
-    # Make an initial guess
-    γ_e = [0.01, 0.00]
-    # Set the function to optimise
-    opt.min_objective = (γ_e, grad) -> pq_val_optimisation_function(γ_e, grad, (p_val, q_val, B_nought, state_variables, dΨ_val, kinetic_variables))
-    # Optimise
-    (minf, minx, ret) = optimize(opt, γ_e)
-    # Read the results into the state variables
-    state_variables[1] = minx[1]
-    state_variables[5] = minx[2]
-    state_variables[9] = minx[2]
     return state_variables
 end
 
@@ -222,6 +185,7 @@ function M_optimisation_function(parameter_vec, gradient, (state_variables_vec, 
     if length(gradient) > 0
         gradient[:] .= 0.0
     end
+    println("Optimising with M = ", parameter_vec[1])
     # Zero the norm value
     norm_val = 0.0
     # Loop through each of the p-q pairs
@@ -241,6 +205,8 @@ function M_optimisation_function(parameter_vec, gradient, (state_variables_vec, 
         # Get the norm of the yield surface at this point and add it to the total
         norm_val += kinetic_variables[42]^2
     end
+    println("Norm value = ", norm_val)
+    readline()
     return norm_val
 end
 
@@ -256,7 +222,7 @@ function M_finder(state_variables_vec, dΨ_val, kinetic_variables)
     opt.lower_bounds = [0.001]
     opt.upper_bounds = [5]
     # Make an initial guess
-    parameter_vec = [1.5]
+    parameter_vec = [0.5]
     # Set the function to optimise
     opt.min_objective = (parameter_vec, grad) -> M_optimisation_function(parameter_vec, grad, (state_variables_vec, dΨ_val, kinetic_variables))
     # Optimise
@@ -315,9 +281,9 @@ state_variables_vec = zeros(Float64, length(p_vec), 19)
 state_variables = zeros(Float64, 19)
 for i in eachindex(p_vec)
     # First get the isotropic strains associated with the p value
-    state_variables_vec[i, :] = pq_val_strain_finder(p_vec[i], q_vec[i], B_nought, dΨ_val, kinetic_variables)
+    state_variables_vec[i, :] = pq_val_strain_finder(p_vec[i], q_vec[i], B_nought)
     # Update the relevant kinetic variables
-    dΨ!(dΨ_val, state_variables_vec[i, :])
+    #=dΨ!(dΨ_val, state_variables_vec[i, :])
     τ!(kinetic_variables, dΨ_val)
     μ!(kinetic_variables, dΨ_val)
     p!(kinetic_variables)
@@ -326,6 +292,9 @@ for i in eachindex(p_vec)
     m!(kinetic_variables)
     l_e!(kinetic_variables, state_variables)
     q!(kinetic_variables)
+    println("p_exp = ", p_vec[i], ", q_exp = ", q_vec[i])
+    println("p = ", kinetic_variables[20], ", q = ", kinetic_variables[41])
+    readline()=#
 end
 
 
