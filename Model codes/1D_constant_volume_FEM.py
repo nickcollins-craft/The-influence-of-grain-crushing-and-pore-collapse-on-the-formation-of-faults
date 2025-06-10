@@ -164,7 +164,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         tmp[95 - 1] = 0.003309074144403068
         tmp[99 - 1] = 0.003309074144403068
         tmp[109 - 1] = 0.002671122484465737
-        tmp[110 - 1] = 0.775
+        tmp[110 - 1] = 0.8#0.775
         # We can also write in the total strains, which are just the initial elastic strains
         tmp[(131 - 1):(148 - 1)] = tmp[(91 - 1):(108 - 1)]
         # The volumetric strains of the elastic and total parts are also the same
@@ -191,7 +191,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
         u_n = 0.0
-        u_t = 1000.0#1*0.20*2*self.w*Cosserat1DFEformulation().scale
+        u_t = 100.0#1*0.20*2*self.w*Cosserat1DFEformulation().scale
         bcs = [
             [1, [0, [0, 0], 0.]],
             [1, [0, [0, 1], 0.]],
@@ -231,10 +231,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 0.5
-        φ_nought = 0.775
+        χ_nought = 1.0#0.5
+        φ_nought = 0.8#0.775
         # Set the value of the zeta material parameter that we vary
-        ζ = 0.5
+        ζ = 0.0
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
@@ -309,10 +309,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 0.5
-        φ_nought = 0.775
+        χ_nought = 1.0#0.5
+        φ_nought = 0.8#0.775
         # Set the value of the zeta material parameter that we vary
-        ζ = 0.5
+        ζ = 0.0
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
@@ -396,16 +396,19 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t
-        self.slv.dtmax = 0.5*scale_t
+        """MAKE THIS SMALL BECAUSE IT MAY ACTUALLY RUN FASTER"""
+        self.slv.dtmax = 0.001*scale_t
         self.slv.dt = self.slv.dtmax
-        self.slv.tmax = 100
+        self.slv.tmax = 1
+        #"""ADD THIS LINE TO TRY AND RESTART THE SIMULATION"""
+        #self.slv.t = 0.05078124999999996
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key=itemgetter(1))
         self.feobj.initBCs()
         converged = self.solve(saveto, summary=True)
         return converged
 
 
-save_data_path = "/libre/nicholas-anton.collins-craft/constant_volume_calibrated_200_elements_1m/"#"/scratch/ncc/data/CBM/FEM/constant_volume/calibrated_200_elements_with_imperfection/"#
+save_data_path = "/scratch/ncc/data/CBM/FEM/constant_volume/zeta_0_chi_1_0.1m/"#"/libre/nicholas-anton.collins-craft/constant_volume_calibrated_200_elements_1m/"#
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1  # Imperfection size in mm
