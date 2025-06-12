@@ -79,7 +79,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set mesh and subdomains
         """
-        self.w = 50.0
+        self.w = 100.0#50.0
         self.nw = int(200)
         mesh = IntervalMesh(self.nw, -self.w/2., self.w/2.)
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
@@ -231,10 +231,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 1.0#0.5
-        φ_nought = 0.8#0.775
+        χ_nought = 0.5
+        φ_nought = 0.775
         # Set the value of the zeta material parameter that we vary
-        ζ = 0.0
+        ζ = 0.5
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
@@ -309,10 +309,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 1.0#0.5
-        φ_nought = 0.8#0.775
+        χ_nought = 0.5
+        φ_nought = 0.775
         # Set the value of the zeta material parameter that we vary
-        ζ = 0.0
+        ζ = 0.5
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
@@ -388,7 +388,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 50000
         self.slv.nitermax = 200
-        self.slv.convergence_tol = 0.001  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
+        self.slv.convergence_tol = 0.01  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
@@ -396,19 +396,16 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t
-        """MAKE THIS SMALL BECAUSE IT MAY ACTUALLY RUN FASTER"""
-        self.slv.dtmax = 0.001*scale_t
+        self.slv.dtmax = 0.005*scale_t
         self.slv.dt = self.slv.dtmax
         self.slv.tmax = 1
-        #"""ADD THIS LINE TO TRY AND RESTART THE SIMULATION"""
-        #self.slv.t = 0.05078124999999996
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key=itemgetter(1))
         self.feobj.initBCs()
         converged = self.solve(saveto, summary=True)
         return converged
 
 
-save_data_path = "/scratch/ncc/data/CBM/FEM/constant_volume/zeta_0_chi_1_0.1m/"#"/libre/nicholas-anton.collins-craft/constant_volume_calibrated_200_elements_1m/"#
+save_data_path = "/scratch/ncc/data/CBM/FEM/constant_volume/calibrated_0.1m_double_thickness/"#"/libre/nicholas-anton.collins-craft/constant_volume_calibrated_200_elements_1m/"#
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1  # Imperfection size in mm

@@ -31,6 +31,8 @@ class Cosserat2DFEformulation(FEformulation):
         self.ns = 3
         # Set the scaling factor for the deformation vector
         self.scale = 1
+        # Set the half-width here so that we can have consistency between the mesh and the periodic boundary condition
+        self.w = 3.0
     
     def generalized_epsilon(self, v):
         """
@@ -60,11 +62,11 @@ class Cosserat2DFEformulation(FEformulation):
 class PeriodicBoundary(SubDomain):
     # Treat the left boundary as the target
     def inside(self, x, on_boundary):
-        return on_boundary and near(x[0], -50.0)
+        return on_boundary and near(x[0], -self.w)
 
     # Now we map the right boundary to the left boundary
     def map(self, x, y):
-        y[0] = x[0] - 100.0
+        y[0] = x[0] - 2*self.w
         y[1] = x[1]
         y[2] = x[2]
 
@@ -100,8 +102,8 @@ class Cosserat2DFEproblem(UserFEproblem):
         """
         Set mesh and subdomains
         """
-        self.w = 50.0
-        self.nw = int(5)
+        self.w = Cosserat2DFEformulation().w
+        self.nw = int(3)
         mesh = RectangleMesh(Point(-self.w, -self.w), Point(self.w, self.w), self.nw, self.nw, "left")
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
         fd = MeshFunction("size_t", mesh, mesh.topology().dim() - 1)
@@ -195,14 +197,13 @@ class Cosserat2DFEproblem(UserFEproblem):
         """
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        u_t = 1*0.20*2*self.w*Cosserat2DFEformulation().scale
+        u_t = 0.01#1*0.20*2*self.w*Cosserat2DFEformulation().scale
         bcs = [
             [1, [0, [0, 0], 0.]],
             [1, [0, [0, 1], 0.]],
             [1, [0, [1], 0.]],
             [2, [0, [0, 0], u_t]],
-            [2, [3, [0, 0], -200.0]],
-            #[2, [0, [0, 1], 0.]],
+            [2, [3, [0, 1], -200.0]],
             [2, [0, [1], 0.]],
             ]
         return bcs
@@ -215,10 +216,11 @@ class Cosserat2DFEproblem(UserFEproblem):
         # load material #1
         env_lib = ngeo_parameters.env_lib
         umat_lib_path = ngeo_parameters.umat_lib_path
-        umat_lib = "libplast_Cosserat3D-nonlinear-Breakage.jl"
+        umat_lib = "libplast_Cosserat3D-nonlinear-Breakage"
+        umat_parameters = "libplast_Cosserat3D-nonlinear-Breakage_material-parameters"
         umat_id = 2
         self.set_material_1_properties()
-        mat = UserJuliaMaterial(env_lib, umat_lib, umat_id)
+        mat = UserJuliaMaterial(env_lib, umat_lib, 1, umat_parameters, umat_id)
         mat.props = []
         mats.append(mat)
         return mats
@@ -297,7 +299,7 @@ class Cosserat2DFEproblem(UserFEproblem):
 
         # Now, we write the material parameters that the integration model needs (which is not all of them) to a file that the Julia material model can read
         material_properties = """const dmax::Float64 = """ + str(dmax) + """\nconst α_upper::Float64 = """ + str(α_upper) + """\nconst α_lower::Float64 = """ + str(α_lower) + """\nconst u_index::Float64 = """ + str(u_index) + """\nconst l_index::Float64 = """ + str(l_index) + """\nconst K_bar::Float64 = """ + str(K_bar) + """\nconst G_bar::Float64 = """ + str(G_bar) + """\nconst Gc_bar::Float64 = """ + str(Gc_bar) + """\nconst L_bar::Float64 = """ + str(L_bar) + """\nconst H_bar::Float64 = """ + str(H_bar) + """\nconst Hc_bar::Float64 = """ + str(Hc_bar) + """\nconst θ_γ::Float64 = """ + str(θ_γ) + """\nconst θ_κ::Float64 = """ + str(θ_κ) + """\nconst g1::Float64 = """ + str(g1) + """\nconst g2::Float64 = """ + str(g2) + """\nconst g3::Float64 = """ + str(g3) + """\nconst g4::Float64 = """ + str(g4) + """\nconst h1::Float64 = """ + str(h1) + """\nconst h2::Float64 = """ + str(h2) + """\nconst h3::Float64 = """ + str(h3) + """\nconst h4::Float64 = """ + str(h4) + """\nconst ρ_s_star::Float64 = """ + str(ρ_s_star) + """\nconst n_ρ::Float64 = """ + str(n_ρ) + """\nconst Ec::Float64 = """ + str(Ec) + """\nconst varφ::Float64 = """ + str(varφ) + """\nconst c::Float64 = """ + str(c) + """\nconst ζ::Float64 = """ + str(ζ) + """\nconst d_Hu::Float64 = """ + str(d_Hu) + """\nconst φ_nought::Float64 = """ + str(φ_nought) + """\nconst T_nought::Float64 = """ + str(T_nought) + """\nconst ABSTOL = """ + str(ABSTOL) + """\nconst RELTOL = """ + str(RELTOL) + """\nconst MAXITERS = """ + str(MAXITERS) + """\nconst elasticity::Bool = """ + elasticity + """\nconst elasticity_factor::Float64 = """ + str(elasticity_factor)
-        with open('libplast_Cosserat3D-nonlinear-Breakage_material-parameters.jl', 'w', encoding="utf-8") as f:
+        with open('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl', 'w', encoding="utf-8") as f:
             f.write(material_properties)
         return
 
@@ -308,16 +310,16 @@ class Cosserat2DFEproblem(UserFEproblem):
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 5000
         self.slv.nitermax = 200
-        self.slv.convergence_tol = 0.002  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
+        self.slv.convergence_tol = 0.01  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
-        saveto = save_data_path + "2D_constant_confining_stress_chi_0_5_zeta_0_5_p_200_periodic.xdmf"
+        saveto = save_data_path + "periodic.xdmf"#"2D_constant_confining_stress_chi_0_5_zeta_0_5_p_200_periodic.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
         self.pbcs = PeriodicBoundary()
         scale_t = self.scale_t
-        self.slv.dtmax = 0.005*scale_t
+        self.slv.dtmax = 0.05*scale_t
         self.slv.dt = self.slv.dtmax
         self.slv.tmax = 1
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key=itemgetter(1))
