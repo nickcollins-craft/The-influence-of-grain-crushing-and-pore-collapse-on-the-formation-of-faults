@@ -40,9 +40,9 @@ H_bar = 3*G_bar/(2*(h3 + h4))
 Hc_bar = 3*G_bar/(2*(h3 - h4))
 θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
-Ec = 3.32#3.54
-varφ = 0.583#0.576
-c = 21.5#22.4
+Ec = 3.32
+varφ = 0.583
+c = 21.5
 
 # Create the transposition vector
 transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]

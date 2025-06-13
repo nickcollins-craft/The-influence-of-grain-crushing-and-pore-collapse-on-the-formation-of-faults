@@ -23,9 +23,9 @@ const K_bar::Float64 = 8.5E3/(0.76^n_ρ)  # Nonlinear bulk stiffness (MPa). Take
 const G_bar::Float64 = 6.9E3/(0.76^n_ρ)  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2021) based on the s-wave velocity measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the shear tangent stiffness.
 const model_dimension::Int = 3  # The dimension of the model (2D or 3D). This is used to set the stress invariant factors.
 const model_type::String = "kinematic"  # The type of model (kinematic or static). This is used to set the stress invariant factors.
-const Ec::Float64 = 3.32#3.54  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006)
-const varφ::Float64 = 0.583#0.576  # Angle of internal friction (radians). This is back-calibrated from the data in Klein et al. (2001), Klein & Reuschlé (2003) and Baud et al. (2006), 
-const c::Float64 = 21.5#22.4  # Cohesion (MPa). This is back-calibrated from the data in Klein et al. (2001), Klein & Reuschlé (2003) and  Baud et al. (2006)
+const Ec::Float64 = 3.32  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006)
+const varφ::Float64 = 0.583  # Angle of internal friction (radians). This is back-calibrated from the data in Klein et al. (2001), Klein & Reuschlé (2003) and Baud et al. (2006), 
+const c::Float64 = 21.5  # Cohesion (MPa). This is back-calibrated from the data in Klein et al. (2001), Klein & Reuschlé (2003) and  Baud et al. (2006)
 
 # ----------------- Set the material parameters that are varied ----------------- #
 
@@ -102,11 +102,11 @@ const φmin_nought::Float64 = 1 - α_lower*((1 - B_nought)^l_index)*exp(-l_index
 const φmax_nought::Float64 = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index*B_nought)  # Maximum solid fraction value
 const φ_nought::Float64 = χ_nought*(φmax_nought - φmin_nought) + φmin_nought  # Initial solid fraction value
 const T_nought::Float64 = (1 - φ_nought)^(-5)  # Initial value of the tortuosity (technically this can have a constant in front of it, but as we only care about the ratio, we can set this to 1)
-γ_t_dot_applied::Float64 = 0.0025  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_confining_stress_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+γ_t_dot_applied::Float64 = 0.002  # The applied straining rate along which ever directions are being strained
+load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 
 # Set the time integration parameters
-tmax::Float64 = 200.0  # Maximum integration time
+tmax::Float64 = 100.0  # Maximum integration time
 h_step::Float64 = 0.5  # Time step size
 n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
 

@@ -13,7 +13,7 @@ using Printf
 
 # Import the material parameters and the bifurcation matrix
 include("nonlinear_material_parameters.jl")
-include("nonlinear_lsa_functions.jl")
+include("nonlinear_LSA_functions.jl")
 include("bifurcation_matrix.jl")
 
 # Set where the data will be saved

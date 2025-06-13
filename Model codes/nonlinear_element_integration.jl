@@ -6,6 +6,9 @@ using FileIO
 using LinearAlgebra
 using ProgressBars
 using JLD2
+
+
+# Import the necessary functions and parameters
 include("nonlinear_material_parameters_2.jl")
 include("nonlinear_model_functions.jl")
 
@@ -198,6 +201,7 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
 end
 
 
+# Get the results of the simulation
 results = loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector)
 # Unpack the results and reshape them to the tensor form. N.B. the reshape does things in column major order, but so long as everything is consistent this is fine
 γeres = reshape(results[1], (3, 3, n_timesteps + 1))

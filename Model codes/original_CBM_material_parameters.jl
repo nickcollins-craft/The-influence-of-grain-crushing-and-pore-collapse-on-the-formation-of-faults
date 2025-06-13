@@ -14,13 +14,13 @@ const dmax::Float64 = 0.105  # Maximum grain size
 const ρ_s::Float64 = 1.25*10^(-3)  # Constant material density
 
 # Set the material values
-const K::Float64 = 13833.  # Bulk stiffness (MPa)
-const G::Float64 = 7588.  # Shear stiffness (MPa)
+const K::Float64 = 8500.  # Bulk stiffness (MPa)
+const G::Float64 = 6900.  # Shear stiffness (MPa)
 const ζ::Float64 = 1.  # Elastic-to-plastic length scale ratio
 const model_dimension::Int = 3  # The dimension of the model (2D or 3D). This is used to set the stress invariant factors.
 const model_type::String = "kinematic"  # The type of model (kinematic or static). This is used to set the stress invariant factors.
-const Ec::Float64 = 4.65  # Grain crushing strength (MPa)
-const M::Float64 = 1.7  # Critical state line slope in the p-q plane
+const Ec::Float64 = 7.33  # Grain crushing strength (MPa)
+const M::Float64 = 2.04  # Critical state line slope in the p-q plane
 
 # ----------------- Set the material parameters that are varied ----------------- #
 
@@ -92,12 +92,12 @@ const Hc::Float64 = 3*G/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
 p_target::Float64 = 200  # Initial confining pressure
 B_nought::Float64 = 0.0  # Initial breakage value
 #uniformity::Int = 1#3  # Uniformity of the initial confining strains (1 means all strain is applied to γ_11, 2 it is allocated between γ_11 and γ_22, while 3 means it is allocated between γ_11, γ_22 and γ_33)
-γ_t_dot_applied::Float64 = 0.0025  # The applied straining rate along which ever directions are being strained
+γ_t_dot_applied::Float64 = 0.002  # The applied straining rate along which ever directions are being strained
 load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 ##ε_crush::Float64 = 0.02894  # The strain at which the grains crush
 
 # Set the time integration parameters
-tmax::Float64 = 80.0  # Maximum integration time
+tmax::Float64 = 100.0  # Maximum integration time
 h_step::Float64 = 0.5  # Time step size
 n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
 
@@ -109,11 +109,8 @@ const Λmax_limit::Float64 = 200.0  # Largest wavelength to consider for localis
 const optimisation_iterations::Int = 20  # Number of iterations for the optimisation solver
 const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation solver in the x direction (Λ)
 
-# Set the save file for the data in julia's version of pickling
-#if ω == 45.
-#    subfolder = "calibrated" * "_p_frac_" * @sprintf("%.1f", p_frac)
-#else
-subfolder = "omega_" * @sprintf("%.1f", ω) * "_p_frac_" * @sprintf("%.1f", p_frac)
+# Set the save file for the data in Julia's version of pickling
+subfolder = "omega_" * @sprintf("%.1f", ω) * "_p_initial_" * @sprintf("%.1f", p_target)
 #end
 save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/" * load_type * "/original/" * subfolder * "/"
 # Make the folder if it doesn't exist

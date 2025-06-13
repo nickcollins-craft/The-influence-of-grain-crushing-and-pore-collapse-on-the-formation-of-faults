@@ -56,7 +56,7 @@ class Cosserat1DFEformulation(FEformulation):
         element = MixedElement([element1, element2])
         return element
 
-           
+
 class Cosserat1DFEproblem(UserFEproblem):
     """
     Defines a user FE problem for given FE formulation
@@ -100,7 +100,7 @@ class Cosserat1DFEproblem(UserFEproblem):
                 return False
             else:
                 return True
-        
+
 
     def create_subdomains(self, mesh):
         """
@@ -407,7 +407,7 @@ class Cosserat1DFEproblem(UserFEproblem):
 save_data_path = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/zeta_0_chi_1_0.1m/"#"/libre/nicholas-anton.collins-craft/constant_confining_stress_calibrated_200_elements_1m/"#"/scratch/ncc/data/CBM/FEM/constant_confining_stress/calibrated_200_elements_1m/"#
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
-imperfection_size = 1  # Imperfection size in mm
+imperfection_size = 1.0  # Imperfection size in mm
 my_FEproblem = Cosserat1DFEproblem(my_FEformulation, imperfection_size)
 my_FEproblem.give_me_solver_params(scale_t=1.)
 converged = my_FEproblem.run_analysis_procedure(save_data_path)

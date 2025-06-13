@@ -8,7 +8,7 @@ using ProgressBars
 using JLD2
 include("nonlinear_material_parameters_2.jl")
 include("nonlinear_model_functions.jl")
-include("nonlinear_lsa_functions.jl")
+include("nonlinear_LSA_functions.jl")
 
 
 # Load the integration results that we need to calculate the incremental elastoplastic stiffnesses
@@ -38,9 +38,6 @@ Mep_vals[:, :, 1] =  Mepfunc(state_variables)
 for time_step in ProgressBar(1:n_timesteps)
     # Increment the state variables
     local state_variables = vcat(γ_e[:, time_step + 1], κ_e[:, time_step + 1], ρ[time_step + 1], φ[time_step + 1], B[time_step + 1], λ[time_step + 1])
-    #λ_analytical = λfunc(state_variables, γ_t_dot[:, time_step + 1], κ_t_dot[:, time_step + 1])
-    #println("λ_analytical = ", λ_analytical)
-    #println("λ = ", λ[time_step + 1])
     # Calculate the incremental elastoplastic stiffnesses
     Eep_vals[:, :, time_step + 1] =  Eepfunc(state_variables)
     Fep_vals[:, :, time_step + 1] =  Fepfunc(state_variables)

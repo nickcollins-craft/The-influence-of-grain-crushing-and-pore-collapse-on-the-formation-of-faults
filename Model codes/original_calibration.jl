@@ -205,8 +205,6 @@ function M_optimisation_function(parameter_vec, gradient, (state_variables_vec, 
         # Get the norm of the yield surface at this point and add it to the total
         norm_val += kinetic_variables[42]^2
     end
-    println("Norm value = ", norm_val)
-    readline()
     return norm_val
 end
 
@@ -282,19 +280,6 @@ state_variables = zeros(Float64, 19)
 for i in eachindex(p_vec)
     # First get the isotropic strains associated with the p value
     state_variables_vec[i, :] = pq_val_strain_finder(p_vec[i], q_vec[i], B_nought)
-    # Update the relevant kinetic variables
-    #=dΨ!(dΨ_val, state_variables_vec[i, :])
-    τ!(kinetic_variables, dΨ_val)
-    μ!(kinetic_variables, dΨ_val)
-    p!(kinetic_variables)
-    s!(kinetic_variables)
-    μ_p!(kinetic_variables)
-    m!(kinetic_variables)
-    l_e!(kinetic_variables, state_variables)
-    q!(kinetic_variables)
-    println("p_exp = ", p_vec[i], ", q_exp = ", q_vec[i])
-    println("p = ", kinetic_variables[20], ", q = ", kinetic_variables[41])
-    readline()=#
 end
 
 

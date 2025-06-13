@@ -1,25 +1,23 @@
-#= This is a code to integrate the Cosserat Breakage Mechanics model under arbitrary boundary conditions i.e. with stress, strain or mixed controls. 
- The file contains two models, a classical hyperplastic model and an h²plasticity model, both described in the paper "A Cosserat Breakage Mechanics model for brittle granular media",
- by N.A. Collins-Craft, I. Stefanou, J. Sulem & I. Einav, in the Journal of the Mechanics and Phyics of Solids (2020). 
- Publsihed version: https://www.sciencedirect.com/science/article/pii/S0022509620302106
- Open access version: https://hal.science/hal-03120686v1 =#
+#= This is a code to integrate the Cosserat Breakage Mechanics model under arbitrary boundary conditions i.e. with stress, strain or mixed controls. The model is described in the paper "A Cosserat Breakage Mechanics model for brittle granular media", by N.A. Collins-Craft, I. Stefanou, J. Sulem & I. Einav, in the Journal of the Mechanics and Phyics of Solids (2020). Publsihed version: https://www.sciencedirect.com/science/article/pii/S0022509620302106 Open access version: https://hal.science/hal-03120686v1 =#
 
- # Import the necessary packages
- using Revise
- using Plots
- using LaTeXStrings
- using FileIO
- using LinearAlgebra
- using ProgressBars
- using JLD2
+# Import the necessary packages
+using Revise
+using Plots
+using LaTeXStrings
+using FileIO
+using LinearAlgebra
+using ProgressBars
+using JLD2
 
 
 # Import the necessary functions and parameters
 include("original_CBM_material_parameters.jl")
 include("original_CBM_model_functions.jl")
-#include("original_CBM_model_LSA_functions.jl")
 
-# Initialise the system
+# Print what we're doing
+println("loadtype = ", load_type, " ω = ", ω, " p_target = ", p_target)
+
+# Initialise the model
 γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector = initialise_system(p_target, B_nought, load_type, γ_t_dot_applied)
 
 println("target strain = ", γ_t_dot_applied*tmax)
@@ -33,6 +31,7 @@ function loading_protocol(γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot,
     κ_e_vals = zeros(Float64, (9, n_timesteps + 1))
     B_vals = zeros(Float64, (n_timesteps + 1))
     λ_vals = zeros(Float64, (n_timesteps + 1))
+
     # Declare storage vectors for the various quantities we produce in the kinetic variables vector and want to save
     τ_vals = zeros(Float64, (9, n_timesteps + 1))
     μ_vals = zeros(Float64, (9, n_timesteps + 1))
@@ -60,12 +59,6 @@ function loading_protocol(γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot,
     ε_v_e_vals = zeros(Float64, (n_timesteps + 1))
     ε_v_p_vals = zeros(Float64, (n_timesteps + 1))
     ε_v_t_vals = zeros(Float64, (n_timesteps + 1))
-    
-    # Declare storage matrices for the incremental stiffnesses
-    #Eep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
-    #Fep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
-    #Kep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
-    #Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 
     # Initialise the current state, the new state and the trial state
     current_state_variables = vcat(γ_e, κ_e, [B], [λ])
@@ -102,10 +95,7 @@ function loading_protocol(γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot,
     ε_v_t_vals[1] = ε_v(current_state_variables)
     γ_t_acc_vals[:, 1] = current_state_variables[1:9]
      
-    #Eep_vals[:, :, 1] = Eepfunc(current_state_variables)
-    #Fep_vals[:, :, 1] = Fepfunc(current_state_variables)
-    #Kep_vals[:, :, 1] = Kepfunc(current_state_variables)
-    #Mep_vals[:, :, 1] = Mepfunc(current_state_variables)
+    # Now iterate through the time steps
     for time_step in ProgressBar(1:n_timesteps)
         # Get the (generalised) stresses at the previous time step
         σ_at_previous_time_step = σ_analytical((time_step - 1)*h_step, load_type, σ_dot, σ_original)
@@ -165,18 +155,14 @@ function loading_protocol(γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot,
         ε_v_e_vals[time_step + 1] = ε_v(current_state_variables)
         ε_v_p_vals[time_step + 1] = ε_v(γ_p_acc_vals)
         ε_v_t_vals[time_step + 1] = ε_v(γ_t_acc_vals)
-        # Save all the incremental tensors as well
-        #Eep_vals[:, :, time_step + 1] = Eepfunc(current_state_variables)
-        #Fep_vals[:, :, time_step + 1] = Fepfunc(current_state_variables)
-        #Kep_vals[:, :, time_step + 1] = Kepfunc(current_state_variables)
-        #Mep_vals[:, :, time_step + 1] = Mepfunc(current_state_variables)
     end
-    return γ_e_vals, κ_e_vals, B_vals, λ_vals, τ_vals, μ_vals, EB_vals, p_vals, q_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, ε_v_p_dot_vals, γ_s_p_dot_vals, B_dot_vals, ρ_vals, I_vals, ε_v_e_vals, ε_v_p_vals, ε_v_t_vals#, Eep_vals, Fep_vals, Kep_vals, Mep_vals
+    return γ_e_vals, κ_e_vals, B_vals, λ_vals, τ_vals, μ_vals, EB_vals, p_vals, q_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, ε_v_p_dot_vals, γ_s_p_dot_vals, B_dot_vals, ρ_vals, I_vals, ε_v_e_vals, ε_v_p_vals, ε_v_t_vals
 end
 
 
 # Get the results of the simulation
 results = loading_protocol(γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector)
+# Unpack the results and reshape them to the tensor form. N.B. the reshape does things in column major order, but so long as everything is consistent this is fine
 γeres = reshape(results[1], (3, 3, n_timesteps + 1))
 κeres = reshape(results[2], (3, 3, n_timesteps + 1))
 Bres = results[3]
@@ -208,9 +194,9 @@ Ires = results[25]
 time_vec = 1:n_timesteps + 1
 
 # Now save them
-#save(integration_save_filename, Dict(
-#    "γ_e_res"=>γeres, "κ_e_res"=>κeres, "Bres"=>Bres, "λres"=>λres, "τres"=>τres, "μres"=>μres, "EBres"=>EBres, "pres"=>pres, "qres"=>qres, "yres"=>yres, "ωres"=>ωres, "γ_e_dot_res"=>γedotres, "γ_p_dot_res"=>γpdotres, "γ_t_dot_res"=>γtdotres, "γ_p_accumulated_res"=>γpres, "γ_t_accumulated_res"=>γtotres, "κ_e_dot_res"=>κedotres, "κ_p_dot_res"=>κpdotres, "κ_t_dot_res"=>κtdotres, "κ_p_accumulated_res"=>κpres, "κ_t_accumulated_res"=>κtotres, "ε_v_p_dot_res"=>εvpdotres, "γ_s_p_dot_res"=>γspdotres, "B_dot_res"=>Bdotres, "ρres"=>ρres, "I_res"=>Ires, "ε_v_e_res"=>εveres, "ε_v_p_res"=>εvpres, "ε_v_t_res"=>εvtres, "time_vec"=>time_vec)
-#    )
+save(integration_save_filename, Dict(
+    "γ_e_res"=>γeres, "κ_e_res"=>κeres, "Bres"=>Bres, "λres"=>λres, "τres"=>τres, "μres"=>μres, "EBres"=>EBres, "pres"=>pres, "qres"=>qres, "yres"=>yres, "γ_e_dot_res"=>γedotres, "γ_p_dot_res"=>γpdotres, "γ_t_dot_res"=>γtdotres, "γ_p_accumulated_res"=>γpres, "γ_t_accumulated_res"=>γtotres, "κ_e_dot_res"=>κedotres, "κ_p_dot_res"=>κpdotres, "κ_t_dot_res"=>κtdotres, "κ_p_accumulated_res"=>κpres, "κ_t_accumulated_res"=>κtotres, "ε_v_p_dot_res"=>εvpdotres, "γ_s_p_dot_res"=>γspdotres, "B_dot_res"=>Bdotres, "ρres"=>ρres, "I_res"=>Ires, "ε_v_e_res"=>εveres, "ε_v_p_res"=>εvpres, "ε_v_t_res"=>εvtres, "time_vec"=>time_vec)
+    )
 
 # Now plot them
 gr()

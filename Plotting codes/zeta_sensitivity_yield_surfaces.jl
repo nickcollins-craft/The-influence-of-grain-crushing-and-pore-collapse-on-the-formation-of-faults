@@ -12,15 +12,15 @@ figure_filename = figure_folder * "zeta_sensitivity_yield_surface_varying_B_and_
 # Specify where the data is loaded from
 load_folder = "../Data/yield_surface/zeta_sensitivity/"
 B_posttag = "B_varying_yield_surface_points.jld2"
-chi_posttag = "chi_varying_yield_surface_points.jld2"
+χ_posttag = "chi_varying_yield_surface_points.jld2"
 
 # Load the points
 yield_surface_B = load(load_folder * B_posttag)
-yield_surface_chi = load(load_folder * chi_posttag)
+yield_surface_χ = load(load_folder * χ_posttag)
 
 # Extract the points
 yield_surface_B_points = yield_surface_B["yield_surface_points"]
-yield_surface_chi_points = yield_surface_chi["yield_surface_points"]
+yield_surface_χ_points = yield_surface_χ["yield_surface_points"]
 
 
 # Plot the results
@@ -35,7 +35,7 @@ plt.rc("font", family="serif")
 
 # Set the text position
 text_x_pos = 0.0075
-text_y_pos = 0.925
+text_y_pos = 0.92
 
 # New model, ζ = 0, χ = 0.5, vary B
 ax0 = plt.subplot(221)
@@ -58,14 +58,14 @@ ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
 
 # New model, ζ = 0, B = 0, vary χ
 ax1 = plt.subplot(222)
-ax1.plot(yield_surface_chi_points[1, 1, 1, :, 1], yield_surface_chi_points[1, 1, 1, :, 2], color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$\chi=0.0$")
-ax1.plot(yield_surface_chi_points[1, 2, 1, :, 1], yield_surface_chi_points[1, 2, 1, :, 2], color=colour_map(colour_vec[3]), linestyle=line_split[1], label=L"$\chi=0.25$")
-ax1.plot(yield_surface_chi_points[1, 3, 1, :, 1], yield_surface_chi_points[1, 3, 1, :, 2], color=colour_map(colour_vec[5]), linestyle=line_split[1], label=L"$\chi=0.5$")
-ax1.plot(yield_surface_chi_points[1, 4, 1, :, 1], yield_surface_chi_points[1, 4, 1, :, 2], color=colour_map(colour_vec[7]), linestyle=line_split[1], label=L"$\chi=0.75$")
-ax1.plot(yield_surface_chi_points[1, 5, 1, :, 1], yield_surface_chi_points[1, 5, 1, :, 2], color=colour_map(colour_vec[9]), linestyle=line_split[1], label=L"$\chi=1.0$")
-ax1.set_xlim(0.0, 375.0)
+ax1.plot(yield_surface_χ_points[1, 1, 1, :, 1], yield_surface_χ_points[1, 1, 1, :, 2], color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$\chi=0.0$")
+ax1.plot(yield_surface_χ_points[1, 2, 1, :, 1], yield_surface_χ_points[1, 2, 1, :, 2], color=colour_map(colour_vec[3]), linestyle=line_split[1], label=L"$\chi=0.25$")
+ax1.plot(yield_surface_χ_points[1, 3, 1, :, 1], yield_surface_χ_points[1, 3, 1, :, 2], color=colour_map(colour_vec[5]), linestyle=line_split[1], label=L"$\chi=0.5$")
+ax1.plot(yield_surface_χ_points[1, 4, 1, :, 1], yield_surface_χ_points[1, 4, 1, :, 2], color=colour_map(colour_vec[7]), linestyle=line_split[1], label=L"$\chi=0.75$")
+ax1.plot(yield_surface_χ_points[1, 5, 1, :, 1], yield_surface_χ_points[1, 5, 1, :, 2], color=colour_map(colour_vec[9]), linestyle=line_split[1], label=L"$\chi=1.0$")
+ax1.set_xlim(0.0, 280.0)
 ax1.set_xlabel(L"$p$ (MPa)")
-ax1.set_ylim(0.0, 210.0)
+ax1.set_ylim(0.0, 180.0)
 ax1.set_ylabel(L"$q$ (MPa)")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)
@@ -82,26 +82,26 @@ ax0.plot(yield_surface_B_points[2, 1, 7, :, 1], yield_surface_B_points[2, 1, 7, 
 ax0.plot(yield_surface_B_points[2, 1, 8, :, 1], yield_surface_B_points[2, 1, 8, :, 2], color=colour_map(colour_vec[8]), linestyle=line_split[1], label=L"$B=0.7$")
 ax0.plot(yield_surface_B_points[2, 1, 9, :, 1], yield_surface_B_points[2, 1, 9, :, 2], color=colour_map(colour_vec[9]), linestyle=line_split[1], label=L"$B=0.8$")
 ax0.plot(yield_surface_B_points[2, 1, 10, :, 1], yield_surface_B_points[2, 1, 10, :, 2], color=colour_map(colour_vec[10]), linestyle=line_split[1], label=L"$B=0.9$")
-ax0.set_xlim(0.0, 1500.0)
+ax0.set_xlim(0.0, 2400.0)
 ax0.set_xlabel(L"$p$ (MPa)")
-ax0.set_ylim(0.0, 850.0)
+ax0.set_ylim(0.0, 1600.0)
 ax0.set_ylabel(L"$q$ (MPa)")
 ax0.minorticks_on()
-ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
+ax0.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax0.transAxes, fontsize=10)
 
 # New model, ζ = 1, B = 0, vary χ
 ax1 = plt.subplot(224)
-ax1.plot(yield_surface_chi_points[2, 1, 1, :, 1], yield_surface_chi_points[2, 1, 1, :, 2], color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$\chi=0.0$")
-ax1.plot(yield_surface_chi_points[2, 2, 1, :, 1], yield_surface_chi_points[2, 2, 1, :, 2], color=colour_map(colour_vec[3]), linestyle=line_split[1], label=L"$\chi=0.25$")
-ax1.plot(yield_surface_chi_points[2, 3, 1, :, 1], yield_surface_chi_points[2, 3, 1, :, 2], color=colour_map(colour_vec[5]), linestyle=line_split[1], label=L"$\chi=0.5$")
-ax1.plot(yield_surface_chi_points[2, 4, 1, :, 1], yield_surface_chi_points[2, 4, 1, :, 2], color=colour_map(colour_vec[7]), linestyle=line_split[1], label=L"$\chi=0.75$")
-ax1.plot(yield_surface_chi_points[2, 5, 1, :, 1], yield_surface_chi_points[2, 5, 1, :, 2], color=colour_map(colour_vec[9]), linestyle=line_split[1], label=L"$\chi=1.0$")
-ax1.set_xlim(0.0, 750.0)
+ax1.plot(yield_surface_χ_points[2, 1, 1, :, 1], yield_surface_χ_points[2, 1, 1, :, 2], color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$\chi=0.0$")
+ax1.plot(yield_surface_χ_points[2, 2, 1, :, 1], yield_surface_χ_points[2, 2, 1, :, 2], color=colour_map(colour_vec[3]), linestyle=line_split[1], label=L"$\chi=0.25$")
+ax1.plot(yield_surface_χ_points[2, 3, 1, :, 1], yield_surface_χ_points[2, 3, 1, :, 2], color=colour_map(colour_vec[5]), linestyle=line_split[1], label=L"$\chi=0.5$")
+ax1.plot(yield_surface_χ_points[2, 4, 1, :, 1], yield_surface_χ_points[2, 4, 1, :, 2], color=colour_map(colour_vec[7]), linestyle=line_split[1], label=L"$\chi=0.75$")
+ax1.plot(yield_surface_χ_points[2, 5, 1, :, 1], yield_surface_χ_points[2, 5, 1, :, 2], color=colour_map(colour_vec[9]), linestyle=line_split[1], label=L"$\chi=1.0$")
+ax1.set_xlim(0.0, 600.0)
 ax1.set_xlabel(L"$p$ (MPa)")
-ax1.set_ylim(0.0, 500.0)
+ax1.set_ylim(0.0, 440.0)
 ax1.set_ylabel(L"$q$ (MPa)")
 ax1.minorticks_on()
-ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)
+ax1.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax1.transAxes, fontsize=10)
 
 # Tighten the layout
 plt.tight_layout()
