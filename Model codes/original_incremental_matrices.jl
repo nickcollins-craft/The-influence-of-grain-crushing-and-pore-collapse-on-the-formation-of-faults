@@ -27,20 +27,20 @@ Eep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 Fep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 Kep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
-Eep_vals[:, :, 1] =  Eepfunc(state_variables)
-Fep_vals[:, :, 1] =  Fepfunc(state_variables)
-Kep_vals[:, :, 1] =  Kepfunc(state_variables)
-Mep_vals[:, :, 1] =  Mepfunc(state_variables)
+Eep_vals[:, :, 1] = Eepfunc(state_variables)
+Fep_vals[:, :, 1] = Fepfunc(state_variables)
+Kep_vals[:, :, 1] = Kepfunc(state_variables)
+Mep_vals[:, :, 1] = Mepfunc(state_variables)
 
 # Run through the time steps and calculate the incremental elastoplastic stiffnesses
 for time_step in ProgressBar(1:n_timesteps)
     # Increment the state variables
     local state_variables = vcat(γ_e[:, time_step + 1], κ_e[:, time_step + 1], B[time_step + 1], λ[time_step + 1])
     # Calculate the incremental elastoplastic stiffnesses
-    Eep_vals[:, :, time_step + 1] =  Eepfunc(state_variables)
-    Fep_vals[:, :, time_step + 1] =  Fepfunc(state_variables)
-    Kep_vals[:, :, time_step + 1] =  Kepfunc(state_variables)
-    Mep_vals[:, :, time_step + 1] =  Mepfunc(state_variables)
+    Eep_vals[:, :, time_step + 1] = Eepfunc(state_variables)
+    Fep_vals[:, :, time_step + 1] = Fepfunc(state_variables)
+    Kep_vals[:, :, time_step + 1] = Kepfunc(state_variables)
+    Mep_vals[:, :, time_step + 1] = Mepfunc(state_variables)
 end
 
 # Reshape the matrices to be tensors

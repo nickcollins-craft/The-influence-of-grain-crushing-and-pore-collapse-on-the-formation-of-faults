@@ -107,4 +107,4 @@ ax1.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax1.transAxes, fontsize=10)
 plt.tight_layout()
 
 # Save it
-plt.savefig(figure_filename)
+#plt.savefig(figure_filename)

@@ -79,7 +79,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set mesh and subdomains
         """
-        self.w = 100.0#50.0
+        self.w = 50.0
         self.nw = int(200)
         mesh = IntervalMesh(self.nw, -self.w/2., self.w/2.)
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
@@ -160,10 +160,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Modify the state variables (that correspond to the initial conditions)
         tmp = np.zeros(self.genprops.p_nsvars)
-        tmp[91 - 1] = 0.003309074144403068
-        tmp[95 - 1] = 0.003309074144403068
-        tmp[99 - 1] = 0.003309074144403068
-        tmp[109 - 1] = 0.002671122484465737
+        tmp[91 - 1] = 0.0020164205374663883#0.003309074144403068
+        tmp[95 - 1] = 0.0020164205374663883#0.003309074144403068
+        tmp[99 - 1] = 0.0020164205374663883#0.003309074144403068
+        tmp[109 - 1] = 0.002660784035082282#0.002671122484465737
         tmp[110 - 1] = 0.8#0.775
         # We can also write in the total strains, which are just the initial elastic strains
         tmp[(131 - 1):(148 - 1)] = tmp[(91 - 1):(108 - 1)]
@@ -179,7 +179,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         
         # Modify the stresses (for Paraview plotting purposes), noting that tension is positive
         tmp = np.zeros(4)
-        tmp[1 - 1] = -200.0
+        tmp[1 - 1] = -120.0#-200.0
         self.feobj.sigma2.interpolate(Constant(tmp))
         # Modify the generalised displacements (for Paraview)
         tmp = np.zeros(3)
@@ -191,7 +191,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
         u_n = 0.0
-        u_t = 100.0#1*0.20*2*self.w*Cosserat1DFEformulation().scale
+        u_t = 1*0.20*2*self.w*Cosserat1DFEformulation().scale
         bcs = [
             [1, [0, [0, 0], 0.]],
             [1, [0, [0, 1], 0.]],
@@ -231,10 +231,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 0.5
-        φ_nought = 0.775
+        χ_nought = 1.0#0.5
+        φ_nought = 0.8#0.775
         # Set the value of the zeta material parameter that we vary
-        ζ = 0.5
+        ζ = 0.0#0.5
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
@@ -309,10 +309,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 0.5
-        φ_nought = 0.775
+        χ_nought = 1.0#0.5
+        φ_nought = 0.8#0.775
         # Set the value of the zeta material parameter that we vary
-        ζ = 0.5
+        ζ = 0.0#0.5
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
@@ -405,7 +405,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "/scratch/ncc/data/CBM/FEM/constant_volume/calibrated_0.1m_double_thickness/"#"/libre/nicholas-anton.collins-craft/constant_volume_calibrated_200_elements_1m/"#
+save_data_path = "/scratch/ncc/data/CBM/FEM/constant_volume/low_pressure/"#"/libre/nicholas-anton.collins-craft/constant_volume_calibrated_200_elements_1m/"#
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1  # Imperfection size in mm

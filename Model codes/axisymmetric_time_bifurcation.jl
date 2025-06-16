@@ -15,13 +15,14 @@ include("nonlinear_material_parameters.jl")
 include("bifurcation_matrix.jl")
 
 # Import the results of the original integration
-load_results = load(save_folder * "integration_results.jld2")
-Eep_res = load_results["Eepres"]
-Fep_res = load_results["Fepres"]
-Kep_res = load_results["Kepres"]
-Mep_res = load_results["Mepres"]
-ρ_res = load_results["ρres"]
-I_res = load_results["Ires"]
+stiffness_tensors = load(save_folder * "incremental_stiffness_tensors.jld2")
+Eep_res = stiffness_tensors["Eepres"]
+Fep_res = stiffness_tensors["Fepres"]
+Kep_res = stiffness_tensors["Kepres"]
+Mep_res = stiffness_tensors["Mepres"]
+integration_results = load(save_folder * "integration_results.jld2")
+ρ_res = integration_results["ρres"]
+I_res = integration_results["I_res"]
 
 # We start by simplifying and numericising the bifurcation matrix, and applying the rules constraining the normal vector
 b_m_s = [symbols("b_ms_s$i$j$t") for i in 1:6, j in 1:6, t in 1:n_timesteps + 1]
@@ -263,8 +264,8 @@ end
 
 # Run a loop that calculates the eigenvectors and eigenvalues of the acoustic tensor
 println("Calculating the eigenvectors and eigenvalues of the acoustic tensor:")
-eigenvalues = zeros(3, n_timesteps + 1)
-eigenvectors = zeros(3, 3, n_timesteps + 1)
+eigenvalues = zeros(ComplexF64, 3, n_timesteps + 1)
+eigenvectors = zeros(ComplexF64, 3, 3, n_timesteps + 1)
 for t in ProgressBar(1:n_timesteps + 1)
     # Calculate the eigenvectors and eigenvalues
     eigenvalues[:, t], eigenvectors[:, :, t] = eigen(acoustic_tensor[:, :, t])
@@ -272,10 +273,10 @@ end
 
 # Get the eigenvector associated with the zero (or closest to zero) eigenvalue
 println("Calculating the eigenvector associated with the zero eigenvalue:")
-zero_eigenvalue_eigenvector = zeros(3, n_timesteps + 1)
+zero_eigenvalue_eigenvector = zeros(ComplexF64, 3, n_timesteps + 1)
 for t in ProgressBar(1:n_timesteps + 1)
     # Find the eigenvector associated with the zero eigenvalue
-    zero_eigenvalue_eigenvector[:, t] = eigenvectors[:, findmin(abs.(eigenvalues[:, t]))[2], t]
+    zero_eigenvalue_eigenvector[:, t] = eigenvectors[:, findmin(abs.(real.(eigenvalues[:, t])))[2], t]
 end
 
 # Get the product of the eigenvector with the band orientation

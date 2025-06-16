@@ -8,10 +8,10 @@ using Printf
 # Set the the grain size distribution parameters
 const dmin::Float64 = 0.001  # Minimum grain size
 const α::Float64 = 2.6  # Power law term (between 2 and 3)
-const dmax::Float64 = 0.105  # Maximum grain size
+const dmax::Float64 = 0.5  # Maximum grain size
 
 # Set the density parameter
-const ρ_s::Float64 = 1.25*10^(-3)  # Constant material density
+const ρ_s::Float64 = 2.01*(10^(-3))  # Constant material density
 
 # Set the material values
 const K::Float64 = 8500.  # Bulk stiffness (MPa)
@@ -91,10 +91,8 @@ const Hc::Float64 = 3*G/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
 # Set the initial values that we care about
 p_target::Float64 = 200  # Initial confining pressure
 B_nought::Float64 = 0.0  # Initial breakage value
-#uniformity::Int = 1#3  # Uniformity of the initial confining strains (1 means all strain is applied to γ_11, 2 it is allocated between γ_11 and γ_22, while 3 means it is allocated between γ_11, γ_22 and γ_33)
 γ_t_dot_applied::Float64 = 0.002  # The applied straining rate along which ever directions are being strained
 load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
-##ε_crush::Float64 = 0.02894  # The strain at which the grains crush
 
 # Set the time integration parameters
 tmax::Float64 = 100.0  # Maximum integration time

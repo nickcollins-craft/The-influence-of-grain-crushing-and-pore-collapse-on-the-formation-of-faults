@@ -11,8 +11,8 @@ using ProgressBars
 
 
 # Import the material parameters and the bifurcation matrix
-#include("nonlinear_material_parameters_2.jl")
-include("original_CBM_material_parameters.jl")
+include("nonlinear_material_parameters_2.jl")
+#include("original_CBM_material_parameters.jl")
 include("bifurcation_matrix.jl")
 
 # Import the results of the original integration
@@ -156,7 +156,7 @@ end
 # Now find the value of Λ that maximises s_bar (we need to phrase as a minimisation problem because that's how NLopt works)
 function smaxfunc(t, Λmax, Λguess)
     # Declare the *global* optimisation object, the algorithm and tolerance
-    opt = Opt(:GN_CRS2_LM, 1)
+    #=opt = Opt(:GN_CRS2_LM, 1)
     # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLopt syntax)
     opt.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
     opt.ftol_abs = 1e-11
@@ -165,7 +165,7 @@ function smaxfunc(t, Λmax, Λguess)
     opt.lower_bounds = [dmin]
     opt.upper_bounds = [Λmax]
     # Optimise and get the result (returning just the first entry in the minimiser, which is returned as a vector)
-    (minf, global_algorithm_minimiser, ret) = optimize(opt, [Λguess])
+    (minf, global_algorithm_minimiser, ret) = optimize(opt, [Λguess])=#
     # Now take the global algorithm minimiser and use it as the initial guess for the local algorithm
     local_opt = Opt(:LN_NELDERMEAD, 1)
     local_opt.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
@@ -174,9 +174,9 @@ function smaxfunc(t, Λmax, Λguess)
     local_opt.maxeval = optimisation_iterations
     local_opt.lower_bounds = [dmin]
     local_opt.upper_bounds = [Λmax]
-    (minf_local, local_algorithm_minimiser, ret) = optimize(local_opt, global_algorithm_minimiser)
+    (minf_local, local_algorithm_minimiser, ret) = optimize(local_opt, [Λguess])#global_algorithm_minimiser)
     # We also check a local minimisation run from the initial guess
-    local_opt2 = Opt(:LN_NELDERMEAD, 1)
+    #=local_opt2 = Opt(:LN_NELDERMEAD, 1)
     local_opt2.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
     local_opt2.ftol_abs = 1e-11
     local_opt2.xtol_abs = optimisation_x_tol
@@ -188,7 +188,7 @@ function smaxfunc(t, Λmax, Λguess)
     if minf_local2 < minf_local
         local_algorithm_minimiser = local_algorithm_minimiser2
     end
-    # Return the minimiser
+    # Return the minimiser=#
     return local_algorithm_minimiser[1]
 end
 
@@ -200,7 +200,7 @@ function maximisation_run(Λmax)
     for t in ProgressBar(1:n_timesteps + 1)
         # If it's the first time step take the largest wavelength as the initial guess
         if t == 1
-            Λ_n_max_vec[1, t] = smaxfunc(t, Λmax, Λmax)
+            Λ_n_max_vec[1, t] = smaxfunc(t, Λmax, Λmax/2)
         else
             # Otherwise, take the previous value as the initial guess
             Λ_n_max_vec[1, t] = smaxfunc(t, Λmax, Λ_n_max_vec[1, t - 1])
@@ -274,8 +274,8 @@ end
 
 # Run a loop that calculates the eigenvectors and eigenvalues of the acoustic tensor
 println("Calculating the eigenvectors and eigenvalues of the acoustic tensor:")
-eigenvalues = zeros(3, n_timesteps + 1)
-eigenvectors = zeros(3, 3, n_timesteps + 1)
+eigenvalues = zeros(ComplexF64, 3, n_timesteps + 1)
+eigenvectors = zeros(ComplexF64, 3, 3, n_timesteps + 1)
 for t in ProgressBar(1:n_timesteps + 1)
     # Calculate the eigenvectors and eigenvalues
     eigenvalues[:, t], eigenvectors[:, :, t] = eigen(acoustic_tensor[:, :, t])
@@ -283,10 +283,10 @@ end
 
 # Get the eigenvector associated with the zero (or closest to zero) eigenvalue
 println("Calculating the eigenvector associated with the zero eigenvalue:")
-zero_eigenvalue_eigenvector = zeros(3, n_timesteps + 1)
+zero_eigenvalue_eigenvector = zeros(ComplexF64, 3, n_timesteps + 1)
 for t in ProgressBar(1:n_timesteps + 1)
     # Find the eigenvector associated with the zero eigenvalue
-    zero_eigenvalue_eigenvector[:, t] = eigenvectors[:, findmin(abs.(eigenvalues[:, t]))[2], t]
+    zero_eigenvalue_eigenvector[:, t] = eigenvectors[:, findmin(abs.(real.(eigenvalues[:, t])))[2], t]
 end
 
 # Get the product of the eigenvector with the band orientation

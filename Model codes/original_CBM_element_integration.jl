@@ -22,6 +22,10 @@ println("loadtype = ", load_type, " ω = ", ω, " p_target = ", p_target)
 
 println("target strain = ", γ_t_dot_applied*tmax)
 println("γ_e = ", γ_e)
+#γ_e[1] = γ_e[1] + γ_e[5] + γ_e[9]
+#γ_e[5] = 0.0
+#γ_e[9] = 0.0
+#println("initial γ_e = ", γ_e)
 readline()
 
 

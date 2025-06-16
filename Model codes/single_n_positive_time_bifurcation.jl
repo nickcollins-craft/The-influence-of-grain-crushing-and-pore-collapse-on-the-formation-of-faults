@@ -305,8 +305,8 @@ end
 
 # Run a loop that calculates the eigenvectors and eigenvalues of the acoustic tensor
 println("Calculating the eigenvectors and eigenvalues of the acoustic tensor:")
-eigenvalues = zeros(3, n_timesteps + 1)
-eigenvectors = zeros(3, 3, n_timesteps + 1)
+eigenvalues = zeros(ComplexF64, 3, n_timesteps + 1)
+eigenvectors = zeros(ComplexF64, 3, 3, n_timesteps + 1)
 for t in ProgressBar(1:n_timesteps + 1)
     # Calculate the eigenvectors and eigenvalues
     eigenvalues[:, t], eigenvectors[:, :, t] = eigen(acoustic_tensor[:, :, t])
@@ -314,10 +314,10 @@ end
 
 # Get the eigenvector associated with the zero (or closest to zero) eigenvalue
 println("Calculating the eigenvector associated with the zero eigenvalue:")
-zero_eigenvalue_eigenvector = zeros(3, n_timesteps + 1)
+zero_eigenvalue_eigenvector = zeros(ComplexF64, 3, n_timesteps + 1)
 for t in ProgressBar(1:n_timesteps + 1)
     # Find the eigenvector associated with the zero eigenvalue
-    zero_eigenvalue_eigenvector[:, t] = eigenvectors[:, findmin(abs.(eigenvalues[:, t]))[2], t]
+    zero_eigenvalue_eigenvector[:, t] = eigenvectors[:, findmin(abs.(real.(eigenvalues[:, t])))[2], t]
 end
 
 # Get the product of the eigenvector with the band orientation
