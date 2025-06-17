@@ -497,7 +497,7 @@ function pq_val_strain_finder(ε_v_e, ρ_nought, φ_nought, B_nought, ζ, dΨ_va
     opt.lower_bounds = [ε_v_e/3]
     opt.upper_bounds = [0.4]
     # Make an initial guess
-    γ_e = [ε_v_e/3 + 0.001]
+    γ_e = [ε_v_e/3 + 0.002]
     # Set the function to optimise
     opt.min_objective = (γ_e, grad) -> pq_val_optimisation_function(γ_e, grad, (ε_v_e, ρ_nought, φ_nought, B_nought, ζ, state_variables, dΨ_val, kinetic_variables))
     # Optimise

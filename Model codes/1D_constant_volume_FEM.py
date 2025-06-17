@@ -160,9 +160,9 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Modify the state variables (that correspond to the initial conditions)
         tmp = np.zeros(self.genprops.p_nsvars)
-        tmp[91 - 1] = 0.0020164205374663883#0.003309074144403068
-        tmp[95 - 1] = 0.0020164205374663883#0.003309074144403068
-        tmp[99 - 1] = 0.0020164205374663883#0.003309074144403068
+        tmp[91 - 1] = 3*0.0020164205374663883#0.003309074144403068
+        #tmp[95 - 1] = 0.0020164205374663883#0.003309074144403068
+        #tmp[99 - 1] = 0.0020164205374663883#0.003309074144403068
         tmp[109 - 1] = 0.002660784035082282#0.002671122484465737
         tmp[110 - 1] = 0.8#0.775
         # We can also write in the total strains, which are just the initial elastic strains
@@ -179,7 +179,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         
         # Modify the stresses (for Paraview plotting purposes), noting that tension is positive
         tmp = np.zeros(4)
-        tmp[1 - 1] = -120.0#-200.0
+        tmp[1 - 1] = -3*120.0#-200.0
         self.feobj.sigma2.interpolate(Constant(tmp))
         # Modify the generalised displacements (for Paraview)
         tmp = np.zeros(3)

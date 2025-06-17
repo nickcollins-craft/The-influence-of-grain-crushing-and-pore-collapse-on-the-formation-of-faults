@@ -1,3 +1,8 @@
+# Very short conversation with Jean
+
+ - Good to plot the quantities' evolutions at the centre of the shear band
+ - In the introduction, need to structure it to make clear what we bring with the new model
+
 # Meeting notes 2025.06.03 Short discussion with Ioannis
  - Shear for (much) longer
  - Do the original model simulations
