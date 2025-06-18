@@ -84,7 +84,7 @@ ax0.plot(yield_surface_B_points[2, 1, 9, :, 1], yield_surface_B_points[2, 1, 9, 
 ax0.plot(yield_surface_B_points[2, 1, 10, :, 1], yield_surface_B_points[2, 1, 10, :, 2], color=colour_map(colour_vec[10]), linestyle=line_split[1], label=L"$B=0.9$")
 ax0.set_xlim(0.0, 2400.0)
 ax0.set_xlabel(L"$p$ (MPa)")
-#ax0.set_ylim(0.0, 1600.0)
+ax0.set_ylim(0.0, 1600.0)
 ax0.set_ylabel(L"$q$ (MPa)")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax0.transAxes, fontsize=10)
@@ -107,4 +107,4 @@ ax1.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax1.transAxes, fontsize=10)
 plt.tight_layout()
 
 # Save it
-#plt.savefig(figure_filename)
+plt.savefig(figure_filename)

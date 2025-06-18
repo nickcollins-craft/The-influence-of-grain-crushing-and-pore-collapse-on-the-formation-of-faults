@@ -416,9 +416,6 @@ function p_crushing_strain_finder(ρ_nought, φ_nought, B_nought, ζ, dΨ_val, k
     opt.min_objective = (γ_e, grad) -> p_val_optimisation_function(γ_e, grad, (ρ_nought, φ_nought, B_nought, ζ, state_variables, dΨ_val, kinetic_variables))
     # Optimise
     (minf, minx, ret) = optimize(opt, γ_e)
-    println("B_nought = ", B_nought)
-    println("γ_e_crushing = ", minx[1])
-    readline()
     # Read the results into the state variables
     state_variables[1] = minx[1]
     state_variables[5] = minx[1]
@@ -489,7 +486,13 @@ function pq_val_strain_finder(ε_v_e, ρ_nought, φ_nought, B_nought, ζ, dΨ_va
     state_variables[20] = φ_nought
     state_variables[21] = B_nought
     # Set up the optimisation problem
-    opt = Opt(:LN_NELDERMEAD, 1)
+    if ζ == 1 && φ_nought == 0.8
+        # For this case only, we use the COBYLA algorithm
+        opt = Opt(:LN_COBYLA, 1)
+    else
+        # For all other cases, we use the Nelder-Mead algorithm
+        opt = Opt(:LN_NELDERMEAD, 1)
+    end
     # Set the tolerance
     opt.ftol_abs = 1e-11
     opt.xtol_abs = 1e-11

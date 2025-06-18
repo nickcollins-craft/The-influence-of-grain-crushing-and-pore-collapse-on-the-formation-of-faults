@@ -34,7 +34,7 @@ class Cosserat2DFEformulation(FEformulation):
         # Set the scaling factor for the deformation vector
         self.scale = 1
         # Set the half-width here so that we can have consistency between the mesh and the periodic boundary condition
-        self.w = 5.0
+        self.w = 10.0
     
     def generalized_epsilon(self, v):
         """
@@ -64,23 +64,23 @@ class Cosserat2DFEformulation(FEformulation):
 class PeriodicBoundary(SubDomain):
     # Treat the left boundary as the target
     def inside(self, x, on_boundary):
-        return on_boundary and near(x[0], -self.w)
+        return near(x[1], -self.w) and on_boundary
 
     # Now we map the right boundary to the left boundary
     def map(self, x, y):
-        y[0] = x[0] - 2*self.w
-        y[1] = x[1]
+        y[0] = x[0]
+        y[1] = x[1] - 2*self.w
         y[2] = x[2]
 
 
 class top(SubDomain):
     def inside(self, x, on_boundary):
-        return x[1] > 0  and on_boundary
+        return x[0] > 0  and on_boundary
 
 
 class bottom(SubDomain):
     def inside(self, x, on_boundary):
-        return x[1] < 0 and on_boundary
+        return x[0] < 0 and on_boundary
 
            
 class Cosserat2DFEproblem(UserFEproblem):
@@ -106,7 +106,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         Set mesh and subdomains
         """
         self.w = Cosserat2DFEformulation().w
-        self.nw = int(5)
+        self.nw = int(1)
         mesh = RectangleMesh(Point(-self.w, -self.w), Point(self.w, self.w), self.nw, self.nw, "left")
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
         fd = MeshFunction("size_t", mesh, mesh.topology().dim() - 1)
@@ -122,12 +122,10 @@ class Cosserat2DFEproblem(UserFEproblem):
             SubDomain.__init__(self)
             
         def inside(self, x, on_boundary):
-            if x[0] < -self.imp or x[0] > self.imp:
-                return False
-            elif x[1] < -self.imp or x[1] > self.imp:
-                return False
-            else:
+            if x[0] > -self.imp and x[0] < self.imp and x[1] > -self.imp and x[1] < self.imp:
                 return True
+            else:
+                return False
 
 
     def create_subdomains(self, mesh):
@@ -136,8 +134,8 @@ class Cosserat2DFEproblem(UserFEproblem):
         """
         subdomains = MeshFunction("size_t", mesh, mesh.topology().dim())
         subdomains.set_all(0)  # Assigns material/props number 0 everywhere
-        imperfection = self.Imperfection(self.imp)
-        imperfection.mark(subdomains, 1)
+        #imperfection = self.Imperfection(self.imp)
+        #imperfection.mark(subdomains, 1)
         return subdomains
 
 
@@ -220,13 +218,13 @@ class Cosserat2DFEproblem(UserFEproblem):
         """
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        u_t = 0.01#1*0.20*2*self.w*Cosserat2DFEformulation().scale
+        u_t = 0.0#0.00001#1*0.20*2*self.w*Cosserat2DFEformulation().scale
         bcs = [
             [1, [0, [0, 0], 0.]],
             [1, [0, [0, 1], 0.]],
             [1, [0, [1], 0.]],
-            [2, [0, [0, 0], u_t]],
-            [2, [3, [0, 1], -200.0]],
+            [2, [3, [0, 0], -200.0]],
+            [2, [0, [0, 1], u_t]],
             [2, [0, [1], 0.]],
             ]
         return bcs
@@ -310,7 +308,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         MAXITERS = 100
 
         # Choose whether we add elasticity to the consistent tangent operator, and how much if so
-        elasticity = "true"  # This is a string, so it can be "true" or "false"
+        elasticity = "false"#"true"  # This is a string, so it can be "true" or "false"
         elasticity_factor = 0.1
 
         # Get the parameters that are calculated from the gsd parameters
@@ -388,7 +386,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         MAXITERS = 100
 
         # Choose whether we add elasticity to the consistent tangent operator, and how much if so
-        elasticity = "true"  # This is a string, so it can be "true" or "false"
+        elasticity = "false"#"true"  # This is a string, so it can be "true" or "false"
         elasticity_factor = 0.1
 
         # Get the parameters that are calculated from the gsd parameters
@@ -423,7 +421,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         saveto = save_data_path + "periodic.xdmf"#"2D_constant_confining_stress_chi_0_5_zeta_0_5_p_200_periodic.xdmf"
         self.problem_step = 0
         self.bcs = self.set_bcs()
-        self.pbcs = PeriodicBoundary()
+        self.pbc = PeriodicBoundary()
         scale_t = self.scale_t
         self.slv.dtmax = 0.05*scale_t
         self.slv.dt = self.slv.dtmax
@@ -447,14 +445,14 @@ print("converged = ", converged)
 comm = MPI.COMM_WORLD
 rank = comm.Get_rank()
 if rank == 0:
-    if os.path.exists('libplast_Cosserat3D-original-Breakage_1.jl'):
-        os.remove('libplast_Cosserat3D-original-Breakage_1.jl')
-    if os.path.exists('libplast_Cosserat3D-original-Breakage_2.jl'):
-        os.remove('libplast_Cosserat3D-original-Breakage_2.jl')
-    if os.path.exists('libplast_Cosserat3D-original-Breakage_material-parameters_1.jl'):
-        os.remove('libplast_Cosserat3D-original-Breakage_material-parameters_1.jl')
-    if os.path.exists('libplast_Cosserat3D-original-Breakage_material-parameters_2.jl'):
-        os.remove('libplast_Cosserat3D-original-Breakage_material-parameters_2.jl')
+    if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_1.jl'):
+        os.remove('libplast_Cosserat3D-nonlinear-Breakage_1.jl')
+    if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_2.jl'):
+        os.remove('libplast_Cosserat3D-nonlinear-Breakage_2.jl')
+    if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl'):
+        os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl')
+    if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl'):
+        os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl')
 
 comm.Barrier()  # Ensure all processes have finished before exiting
 end_time = time.time()
