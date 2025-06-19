@@ -837,6 +837,7 @@ function initialise_system(p_target, B_nought, φ_nought, load_type, γ_t_dot_ap
 end
 
 
+# Write a function that calculates the analytical stress for a given loading type
 function σ_analytical(t, load_type, σ_dot, σ_initial)
     σ = zeros(Float64, (18))
     if load_type == "constant_volume_shear" || load_type == "undrained_triaxial" || load_type == "volumetric" || load_type == "oedometric"
@@ -855,4 +856,40 @@ function σ_analytical(t, load_type, σ_dot, σ_initial)
         ErrorException("Invalid loading type, please choose from: constant_volume_shear, constant_confining_stress_shear, biaxial, drained_triaxial, undrained_triaxial, oedometric, volumetric")
     end
     return σ
+end
+
+
+# Write a function that outputs the initial values of all of the variables saved in the equivalenet libplast. The kinetic variables are assumed to already be properly initialised
+function libplast_initial_values(kinetic_variables, state_variables)
+    # Initialise the libplast equivalent of the kinetic variables, which are larger because they store additional information about the strains
+    svarsGP_t = zeros(Float64, 211)
+    # Read in the kinetic variables to svarsGP_t
+    svarsGP_t[1:90] = kinetic_variables
+    # Now write in the various additional variables that are not in the kinetic variables but that the libplast tracks, starting with the state variables
+    svarsGP_t[91:112] = state_variables[1:22]
+    # Now the total strains and curvatures, which will just be the elastic strains at initialisation
+    svarsGP_t[113:130] = state_variables[1:18]
+    # Plastic strains and curvatures are zero at initialisation so we don't need to touch them. We then systematically get the volumetric strain, deviatoric parts of the strains and curvatures, and the shear strain invariant for each of the elastic, total and plastic parts (noting the plastic parts are zero at initialisation)
+    svarsGP_t[149] = ε_v(state_variables)
+    svarsGP_t[150:158] = e(state_variables)
+    svarsGP_t[159:167] = z(state_variables)
+    svarsGP_t[168] = γ_s(kinetic_variables, state_variables)
+    svarsGP_t[169] = svarsGP_t[149]
+    svarsGP_t[170:178] = e(state_variables)
+    svarsGP_t[179:187] = z(state_variables)
+    svarsGP_t[188] = γ_s(kinetic_variables, state_variables)
+    # We don't need to touch the plastic parts as they are already zero. We then get the tortuosity, the harmonic mean grain size, and the permeability ratio
+    svarsGP_t[209] = tortuosity(state_variables)
+    svarsGP_t[210] = d_H(state_variables)
+    svarsGP_t[211] = permeability_ratio(state_variables)
+    # Now write to a .csv file
+    filename = "libplast_initial_values_zeta_" * @sprintf("%.1f", ζ) *"_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * ".csv"
+    open(filename, "w") do file
+        # Write the header
+        write(file, "svarsGP_t\n")
+        # Write the values
+        for value in svarsGP_t
+            write(file, "$value\n")
+        end
+    end
 end

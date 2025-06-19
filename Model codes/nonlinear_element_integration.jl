@@ -85,6 +85,10 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
     kinetic_variables = zeros(Float64, (90))
     dΨ!(dΨ_val, current_state_variables)
     new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
+    if write_initial_svarsGP_t
+        # Write the svarsGP_t to a file for the finite element code
+        libplast_initial_values(kinetic_variables, current_state_variables)
+    end
     # Construct the extended stress control vector
     extended_stress_control_vector = vcat(stress_control_vector, [false, false, false, false])
     # Get the initial values of the total stresses
