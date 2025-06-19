@@ -65,7 +65,7 @@ class Cosserat1DFEformulation(FEformulation):
         element = MixedElement([element1, element2])
         return element
 
-           
+
 class Cosserat1DFEproblem(UserFEproblem):
     """
     Defines a user FE problem for given FE formulation
@@ -109,7 +109,7 @@ class Cosserat1DFEproblem(UserFEproblem):
                 return False
             else:
                 return True
-        
+
 
     def create_subdomains(self, mesh):
         """
@@ -236,7 +236,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
         χ_nought = Cosserat1DFEformulation().χ_nought
-        # Set the value of the zeta material parameter that we vary
+        # Set the value of the ζ material parameter that we vary
         ζ = Cosserat1DFEformulation().ζ
 
         # Set the the grain size distribution parameters
@@ -307,9 +307,10 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Sets material parameters for the imperfection. Because this is a Julia material model, this function has to be called *before* the set materials function because it needs to write the properties to a file that the Julia material model can read.
         """
+        # Set the parameters and initial values that we will vary
         B_nought = 0.0
         χ_nought = Cosserat1DFEformulation().χ_nought
-        # Set the value of the zeta material parameter that we vary
+        # Set the value of the ζ material parameter that we vary
         ζ = Cosserat1DFEformulation().ζ
 
         # Set the the grain size distribution parameters

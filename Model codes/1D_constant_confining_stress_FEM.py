@@ -9,6 +9,7 @@ from _operator import itemgetter
 import warnings
 import time
 import os
+import csv
 from mpi4py import MPI
 from ffc.quadrature.deprecation import QuadratureRepresentationDeprecationWarning
 from dolfin.cpp.io import HDF5File
@@ -33,6 +34,14 @@ class Cosserat1DFEformulation(FEformulation):
         self.ns = 2
         # Set the scaling factor for the deformation vector
         self.scale = 1
+        # Set the target initial confining pressure
+        self.p_target = 200.0  # MPa
+        # Set the target average strain value
+        self.shear_strain_target = 0.20  # 20% shear strain
+        # Set the value of ζ that we are using
+        self.ζ = 0.5
+        # Set the initial value of χ that we are using
+        self.χ_nought = 0.5
     
     def generalized_epsilon(self, v):
         """
@@ -158,28 +167,23 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Initialize state variables vector
         """
-        # Modify the state variables (that correspond to the initial conditions)
+        # Read in the initial values of the svarsGP_t vector from a file. These will be ever so slightly wrong for the imperfection (the value of F and y will be slightly off), but otherwise they will be correct.
         tmp = np.zeros(self.genprops.p_nsvars)
-        tmp[91 - 1] = 0.003309074144403068
-        tmp[95 - 1] = 0.003309074144403068
-        tmp[99 - 1] = 0.003309074144403068
-        tmp[109 - 1] = 0.002671122484465737
-        tmp[110 - 1] = 0.8#0.775
-        # We can also write in the total strains, which are just the initial elastic strains
-        tmp[(131 - 1):(148 - 1)] = tmp[(91 - 1):(108 - 1)]
-        # The volumetric strains of the elastic and total parts are also the same
-        tmp[149 - 1] = tmp[91 - 1] + tmp[95 - 1] + tmp[99 - 1]
-        tmp[169 - 1] = tmp[149 - 1]
-        # Also write in the initial tortuosity, harmonic mean grain size and permeability ratio
-        tmp[209 - 1] = 1734.1529915832623
-        tmp[210 - 1] = 0.5
-        tmp[211 - 1] = 1.0
-
+        filename = "libplast_initial_values_zeta_" + str(Cosserat1DFEformulation().ζ) + "_chi_" + str(Cosserat1DFEformulation().χ_nought) + "_p_initial_" + str(Cosserat1DFEformulation().p_target) + ".csv"
+        with open(filename, 'r') as csvfile:
+            # Read in the file, skipping the first row
+            reader = csv.reader(csvfile, delimiter=',')
+            # Skip the header row
+            next(reader)
+            # Read the values into the tmp array
+            for i, row in enumerate(reader):
+                if i < self.genprops.p_nsvars:
+                    tmp[i] = float(row[0])
         self.feobj.svars2.interpolate(Constant(tmp))
         
         # Modify the stresses (for Paraview plotting purposes), noting that tension is positive
         tmp = np.zeros(4)
-        tmp[1 - 1] = -200.0
+        tmp[1 - 1] = -1*Cosserat1DFEformulation().p_target  # Set the initial confining pressure
         self.feobj.sigma2.interpolate(Constant(tmp))
         # Modify the generalised displacements (for Paraview)
         tmp = np.zeros(3)
@@ -190,12 +194,12 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        u_t = 100.0#1000.0#1*0.20*2*self.w*Cosserat1DFEformulation().scale
+        u_t = Cosserat1DFEformulation().shear_strain_target*2*self.w*Cosserat1DFEformulation().scale
         bcs = [
             [1, [0, [0, 0], 0.]],
             [1, [0, [0, 1], 0.]],
             [1, [0, [1], 0.]],
-            [2, [3, [0, 0], -200.0]],
+            [2, [3, [0, 0], -1*Cosserat1DFEformulation().p_target]],
             [2, [0, [0, 1], u_t]],
             [2, [0, [1], 0.]],
             ]
@@ -230,10 +234,9 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 1.0#0.5
-        φ_nought = 0.8#0.775
-        # Set the value of the zeta material parameter that we vary
-        ζ = 0.0#0.5
+        χ_nought = Cosserat1DFEformulation().χ_nought
+        # Set the value of the ζ material parameter that we vary
+        ζ = Cosserat1DFEformulation().ζ
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
@@ -246,14 +249,11 @@ class Cosserat1DFEproblem(UserFEproblem):
         u_index = 0.12 # Index for the upper bound of the solid fraction
         l_index = 0.16  # Index for the lower bound of the solid fraction
 
-        # Perform a check to ensure that the value of φ is coherent with the intended values of the solid fraction and throw an error if it isn't
+        # Calculate φ_nought with the intended values of the solid fraction
         φmin_nought = 1 - α_lower*((1 - B_nought)**l_index)*exp(-l_index*B_nought)
         φmax_nought = 1 - α_upper*((1 - B_nought)**u_index)*exp(-u_index*B_nought)
-        φ_nought_calculated = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
-        if abs(φ_nought_calculated - φ_nought) > 1E-12:
-            raise ValueError("The initial solid fraction is not consistent with the initial Breakage value and the solid fraction bounds")
-        else:
-            T_nought = (1 - φ_nought)**(-5)  # Initial tortuosity
+        φ_nought = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
+        T_nought = (1 - φ_nought)**(-5)  # Initial tortuosity
 
         # Set the density parameter
         ρ_s_star = 2.01*(10**(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël et al. (2021) bulk density divided by their reported solid fraction.
@@ -308,10 +308,9 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 1.0#0.5
-        φ_nought = 0.8#0.775
-        # Set the value of the zeta material parameter that we vary
-        ζ = 0.0#0.5
+        χ_nought = Cosserat1DFEformulation().χ_nought
+        # Set the value of the ζ material parameter that we vary
+        ζ = Cosserat1DFEformulation().ζ
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
@@ -324,14 +323,11 @@ class Cosserat1DFEproblem(UserFEproblem):
         u_index = 0.12 # Index for the upper bound of the solid fraction
         l_index = 0.16  # Index for the lower bound of the solid fraction
 
-        # Perform a check to ensure that the value of φ is coherent with the intended values of the solid fraction and throw an error if it isn't
+        # Calculate φ_nought with the intended values of the solid fraction
         φmin_nought = 1 - α_lower*((1 - B_nought)**l_index)*exp(-l_index*B_nought)
         φmax_nought = 1 - α_upper*((1 - B_nought)**u_index)*exp(-u_index*B_nought)
-        φ_nought_calculated = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
-        if abs(φ_nought_calculated - φ_nought) > 1E-12:
-            raise ValueError("The initial solid fraction is not consistent with the initial Breakage value and the solid fraction bounds")
-        else:
-            T_nought = (1 - φ_nought)**(-5)  # Initial tortuosity
+        φ_nought = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
+        T_nought = (1 - φ_nought)**(-5)  # Initial tortuosity
 
         # Set the density parameter
         ρ_s_star = 2.01*(10**(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël et al. (2021) bulk density divided by their reported solid fraction.
@@ -387,7 +383,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 50000
         self.slv.nitermax = 200
-        self.slv.convergence_tol = 0.01  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
+        self.slv.convergence_tol = 0.001  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
@@ -404,7 +400,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/zeta_0_chi_1_0.1m/"#"/libre/nicholas-anton.collins-craft/constant_confining_stress_calibrated_200_elements_1m/"#"/scratch/ncc/data/CBM/FEM/constant_confining_stress/calibrated_200_elements_1m/"#
+save_data_path = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_0_5_chi_0_5_p_200/"
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1.0  # Imperfection size in mm
