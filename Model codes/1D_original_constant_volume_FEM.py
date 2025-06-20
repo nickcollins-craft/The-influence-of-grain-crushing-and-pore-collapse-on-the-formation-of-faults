@@ -29,7 +29,7 @@ class Cosserat1DFEformulation(FEformulation):
     def __init__(self):
         # Number of stress/deformation components
         self.p_nstr = 4
-        # Number of Gauss points
+        # Integration order (which controls the number of Gauss points)
         self.ns = 2
         # Set the scaling factor for the deformation vector
         self.scale = 1

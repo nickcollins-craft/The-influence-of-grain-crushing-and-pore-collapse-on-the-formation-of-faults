@@ -30,7 +30,7 @@ class Cosserat1DFEformulation(FEformulation):
     def __init__(self):
         # Number of stress/deformation components
         self.p_nstr = 4
-        # Number of Gauss points
+        # Integration order (which controls the number of Gauss points)
         self.ns = 2
         # Set the scaling factor for the deformation vector
         self.scale = 1
@@ -415,13 +415,13 @@ print("converged = ", converged)
 comm = MPI.COMM_WORLD
 rank = comm.Get_rank()
 if rank == 0:
-    if os.path.exists('libplast_Cosserat3D-original-Breakage_1.jl'):
+    if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_1.jl'):
         os.remove('libplast_Cosserat3D-original-Breakage_1.jl')
-    if os.path.exists('libplast_Cosserat3D-original-Breakage_2.jl'):
+    if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_2.jl'):
         os.remove('libplast_Cosserat3D-original-Breakage_2.jl')
-    if os.path.exists('libplast_Cosserat3D-original-Breakage_material-parameters_1.jl'):
+    if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl'):
         os.remove('libplast_Cosserat3D-original-Breakage_material-parameters_1.jl')
-    if os.path.exists('libplast_Cosserat3D-original-Breakage_material-parameters_2.jl'):
+    if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl'):
         os.remove('libplast_Cosserat3D-original-Breakage_material-parameters_2.jl')
 
 comm.Barrier()  # Ensure all processes have finished before exiting

@@ -9,6 +9,7 @@ from _operator import itemgetter
 import warnings
 import time
 import os
+import csv
 from mpi4py import MPI
 from ffc.quadrature.deprecation import QuadratureRepresentationDeprecationWarning
 from dolfin.cpp.io import HDF5File
@@ -29,12 +30,20 @@ class Cosserat2DFEformulation(FEformulation):
     def __init__(self):
         # Number of stress/deformation components
         self.p_nstr = 6
-        # Number of Gauss points
-        self.ns = 3
+        # Quadrature order
+        self.ns = 2
         # Set the scaling factor for the deformation vector
         self.scale = 1
         # Set the half-width here so that we can have consistency between the mesh and the periodic boundary condition
-        self.w = 10.0
+        self.w = 50.0
+        # Set the target initial confining pressure
+        self.p_target = 200.0  # MPa
+        # Set the target average strain value
+        self.shear_strain_target = 0.20  # 20% shear strain
+        # Set the value of ζ that we are using
+        self.ζ = 0.0
+        # Set the initial value of χ that we are using
+        self.χ_nought = 0.5
     
     def generalized_epsilon(self, v):
         """
@@ -72,8 +81,7 @@ class PeriodicBoundary(SubDomain):
 
     # Treat the left boundary as the target
     def inside(self, x, on_boundary):
-        #return near(x[1], -self.w) and on_boundary
-        return x[1] < 0 and on_boundary
+        return near(x[1], -1*Cosserat2DFEformulation().w) and on_boundary
 
     # Now we map the right boundary to the left boundary
     def map(self, x, y):
@@ -83,12 +91,12 @@ class PeriodicBoundary(SubDomain):
 
 class top(SubDomain):
     def inside(self, x, on_boundary):
-        return x[0] > 0  and on_boundary
+        return near(x[0], Cosserat2DFEformulation().w)  and on_boundary
 
 
 class bottom(SubDomain):
     def inside(self, x, on_boundary):
-        return x[0] < 0 and on_boundary
+        return near(x[0], -1*Cosserat2DFEformulation().w) and on_boundary
 
            
 class Cosserat2DFEproblem(UserFEproblem):
@@ -99,7 +107,6 @@ class Cosserat2DFEproblem(UserFEproblem):
         self.description = "Example of 2D problem, Cosserat continuum with nonlinear Cosserat Breakage Mechanics material"
         self.problem_step = 0
         self.imp = imp  # Imperfection size in mm
-        """TRY ADDING PERIODIC BCS HERE"""
         self.pbc = PeriodicBoundary()
         super().__init__(FEformulation, pbc=self.pbc)
     
@@ -116,7 +123,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         Set mesh and subdomains
         """
         self.w = Cosserat2DFEformulation().w
-        self.nw = int(3)
+        self.nw = int(25)
         mesh = RectangleMesh(Point(-self.w, -self.w), Point(self.w, self.w), self.nw, self.nw, "left")
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
         fd = MeshFunction("size_t", mesh, mesh.topology().dim() - 1)
@@ -144,8 +151,8 @@ class Cosserat2DFEproblem(UserFEproblem):
         """
         subdomains = MeshFunction("size_t", mesh, mesh.topology().dim())
         subdomains.set_all(0)  # Assigns material/props number 0 everywhere
-        #imperfection = self.Imperfection(self.imp)
-        #imperfection.mark(subdomains, 1)
+        imperfection = self.Imperfection(self.imp)
+        imperfection.mark(subdomains, 1)
         return subdomains
 
 
@@ -195,29 +202,25 @@ class Cosserat2DFEproblem(UserFEproblem):
         """
         Initialize state variables vector
         """
-        # Modify the state variables (that correspond to the initial conditions)
+        # Read in the initial values of the svarsGP_t vector from a file. These will be ever so slightly wrong for the imperfection (the value of F and y will be slightly off), but otherwise they will be correct.
         tmp = np.zeros(self.genprops.p_nsvars)
-        tmp[91 - 1] = 0.003309074144403068
-        tmp[95 - 1] = 0.003309074144403068
-        tmp[99 - 1] = 0.003309074144403068
-        tmp[109 - 1] = 0.002671122484465737
-        tmp[110 - 1] = 0.775
-        # We can also write in the total strains, which are just the initial elastic strains
-        tmp[(131 - 1):(148 - 1)] = tmp[(91 - 1):(108 - 1)]
-        # The volumetric strains of the elastic and total parts are also the same
-        tmp[149 - 1] = tmp[91 - 1] + tmp[95 - 1] + tmp[99 - 1]
-        tmp[169 - 1] = tmp[149 - 1]
-        # Also write in the initial tortuosity, harmonic mean grain size and permeability ratio
-        tmp[209 - 1] = 1734.1529915832623
-        tmp[210 - 1] = 0.5
-        tmp[211 - 1] = 1.0
-
+        filename = "libplast_initial_values_zeta_" + str(Cosserat2DFEformulation().ζ) + "_chi_" + str(Cosserat2DFEformulation().χ_nought) + "_p_initial_" + str(Cosserat2DFEformulation().p_target) + ".csv"
+        with open(filename, 'r') as csvfile:
+            # Read in the file, skipping the first row
+            reader = csv.reader(csvfile, delimiter=',')
+            # Skip the header row
+            next(reader)
+            # Read the values into the tmp array
+            for i, row in enumerate(reader):
+                if i < self.genprops.p_nsvars:
+                    tmp[i] = float(row[0])
         self.feobj.svars2.interpolate(Constant(tmp))
         
         # Modify the stresses (for Paraview plotting purposes), noting that tension is positive
         tmp = np.zeros(6)
-        tmp[1 - 1] = -200.0
-        tmp[4 - 1] = -200.0
+        # Set the initial confining pressure
+        tmp[1 - 1] = -1*Cosserat2DFEformulation().p_target
+        tmp[4 - 1] = -1*Cosserat2DFEformulation().p_target
         self.feobj.sigma2.interpolate(Constant(tmp))
         # Modify the generalised displacements (for Paraview)
         tmp = np.zeros(3)
@@ -228,12 +231,12 @@ class Cosserat2DFEproblem(UserFEproblem):
         """
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        u_t = 0.001#0.00001#1*0.20*2*self.w*Cosserat2DFEformulation().scale
+        u_t = 0.5*Cosserat2DFEformulation().shear_strain_target*self.w*Cosserat2DFEformulation().scale
         bcs = [
             [1, [0, [0, 0], 0.]],
-            [1, [0, [0, 1], 0.]],
+            [1, [0, [0, 1], -1*u_t]],
             [1, [0, [1], 0.]],
-            [2, [3, [0, 0], -200.0]],
+            [2, [3, [0, 0], -1*Cosserat2DFEformulation().p_target]],
             [2, [0, [0, 1], u_t]],
             [2, [0, [1], 0.]],
             ]
@@ -267,10 +270,9 @@ class Cosserat2DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 0.5
-        φ_nought = 0.775
-        # Set the value of the zeta material parameter that we vary
-        ζ = 0.5
+        χ_nought = Cosserat2DFEformulation().χ_nought
+        # Set the value of the ζ material parameter that we vary
+        ζ = Cosserat2DFEformulation().ζ
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
@@ -283,14 +285,11 @@ class Cosserat2DFEproblem(UserFEproblem):
         u_index = 0.12 # Index for the upper bound of the solid fraction
         l_index = 0.16  # Index for the lower bound of the solid fraction
 
-        # Perform a check to ensure that the value of φ is coherent with the intended values of the solid fraction and throw an error if it isn't
+        # Calculate φ_nought with the intended values of the solid fraction
         φmin_nought = 1 - α_lower*((1 - B_nought)**l_index)*exp(-l_index*B_nought)
         φmax_nought = 1 - α_upper*((1 - B_nought)**u_index)*exp(-u_index*B_nought)
-        φ_nought_calculated = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
-        if abs(φ_nought_calculated - φ_nought) > 1E-12:
-            raise ValueError("The initial solid fraction is not consistent with the initial Breakage value and the solid fraction bounds")
-        else:
-            T_nought = (1 - φ_nought)**(-5)  # Initial tortuosity
+        φ_nought = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
+        T_nought = (1 - φ_nought)**(-5)  # Initial tortuosity
 
         # Set the density parameter
         ρ_s_star = 2.01*(10**(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël et al. (2021) bulk density divided by their reported solid fraction.
@@ -318,7 +317,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         MAXITERS = 100
 
         # Choose whether we add elasticity to the consistent tangent operator, and how much if so
-        elasticity = "false"#"true"  # This is a string, so it can be "true" or "false"
+        elasticity = "true"  # This is a string, so it can be "true" or "false"
         elasticity_factor = 0.1
 
         # Get the parameters that are calculated from the gsd parameters
@@ -345,10 +344,9 @@ class Cosserat2DFEproblem(UserFEproblem):
         """
         # Set the parameters and initial values that we will vary
         B_nought = 0.0
-        χ_nought = 0.5
-        φ_nought = 0.775
-        # Set the value of the zeta material parameter that we vary
-        ζ = 0.5
+        χ_nought = Cosserat2DFEformulation().χ_nought
+        # Set the value of the ζ material parameter that we vary
+        ζ = Cosserat2DFEformulation().ζ
 
         # Set the the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
@@ -361,14 +359,11 @@ class Cosserat2DFEproblem(UserFEproblem):
         u_index = 0.12 # Index for the upper bound of the solid fraction
         l_index = 0.16  # Index for the lower bound of the solid fraction
 
-        # Perform a check to ensure that the value of φ is coherent with the intended values of the solid fraction and throw an error if it isn't
+        # Calculate φ_nought with the intended values of the solid fraction
         φmin_nought = 1 - α_lower*((1 - B_nought)**l_index)*exp(-l_index*B_nought)
         φmax_nought = 1 - α_upper*((1 - B_nought)**u_index)*exp(-u_index*B_nought)
-        φ_nought_calculated = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
-        if abs(φ_nought_calculated - φ_nought) > 1E-12:
-            raise ValueError("The initial solid fraction is not consistent with the initial Breakage value and the solid fraction bounds")
-        else:
-            T_nought = (1 - φ_nought)**(-5)  # Initial tortuosity
+        φ_nought = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
+        T_nought = (1 - φ_nought)**(-5)  # Initial tortuosity
 
         # Set the density parameter
         ρ_s_star = 2.01*(10**(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël et al. (2021) bulk density divided by their reported solid fraction.
@@ -396,7 +391,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         MAXITERS = 100
 
         # Choose whether we add elasticity to the consistent tangent operator, and how much if so
-        elasticity = "false"#"true"  # This is a string, so it can be "true" or "false"
+        elasticity = "true"  # This is a string, so it can be "true" or "false"
         elasticity_factor = 0.1
 
         # Get the parameters that are calculated from the gsd parameters
@@ -424,7 +419,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 5000
         self.slv.nitermax = 200
-        self.slv.convergence_tol = 0.1  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
+        self.slv.convergence_tol = 0.01  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
@@ -433,7 +428,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         self.bcs = self.set_bcs()
         self.pbc = PeriodicBoundary()
         scale_t = self.scale_t
-        self.slv.dtmax = 0.05*scale_t
+        self.slv.dtmax = 0.005*scale_t
         self.slv.dt = self.slv.dtmax
         self.slv.tmax = 1
         self.feobj.symbolic_bcs = sorted(self.set_bcs(), key=itemgetter(1))

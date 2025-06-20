@@ -25,7 +25,7 @@ class Cosserat1DFEformulation(FEformulation):
     def __init__(self):
         # Number of stress/deformation components
         self.p_nstr = 4
-        # Number of Gauss points
+        # Integration order (which controls the number of Gauss points)
         self.ns = 1
     
     def generalized_epsilon(self, v):
