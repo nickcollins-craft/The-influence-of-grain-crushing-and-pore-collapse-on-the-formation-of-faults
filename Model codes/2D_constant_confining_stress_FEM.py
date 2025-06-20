@@ -62,15 +62,23 @@ class Cosserat2DFEformulation(FEformulation):
 
 
 class PeriodicBoundary(SubDomain):
+    def __init__(self):
+        """
+        Defines a periodic boundary condition for the Cosserat 2D problem.
+        The information from the right bo
+        """
+        SubDomain.__init__(self)
+        self.w = Cosserat2DFEformulation().w
+
     # Treat the left boundary as the target
     def inside(self, x, on_boundary):
-        return near(x[1], -self.w) and on_boundary
+        #return near(x[1], -self.w) and on_boundary
+        return x[1] < 0 and on_boundary
 
     # Now we map the right boundary to the left boundary
     def map(self, x, y):
         y[0] = x[0]
         y[1] = x[1] - 2*self.w
-        y[2] = x[2]
 
 
 class top(SubDomain):
@@ -91,7 +99,9 @@ class Cosserat2DFEproblem(UserFEproblem):
         self.description = "Example of 2D problem, Cosserat continuum with nonlinear Cosserat Breakage Mechanics material"
         self.problem_step = 0
         self.imp = imp  # Imperfection size in mm
-        super().__init__(FEformulation)
+        """TRY ADDING PERIODIC BCS HERE"""
+        self.pbc = PeriodicBoundary()
+        super().__init__(FEformulation, pbc=self.pbc)
     
     def set_general_properties(self):
         """
@@ -106,7 +116,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         Set mesh and subdomains
         """
         self.w = Cosserat2DFEformulation().w
-        self.nw = int(1)
+        self.nw = int(3)
         mesh = RectangleMesh(Point(-self.w, -self.w), Point(self.w, self.w), self.nw, self.nw, "left")
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
         fd = MeshFunction("size_t", mesh, mesh.topology().dim() - 1)
@@ -218,7 +228,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         """
         Set boundary conditions for the user problem / could be replaced by external mesher, e.g. Abaqus, Gmsh...
         """
-        u_t = 0.0#0.00001#1*0.20*2*self.w*Cosserat2DFEformulation().scale
+        u_t = 0.001#0.00001#1*0.20*2*self.w*Cosserat2DFEformulation().scale
         bcs = [
             [1, [0, [0, 0], 0.]],
             [1, [0, [0, 1], 0.]],
