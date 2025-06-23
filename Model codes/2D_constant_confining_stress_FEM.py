@@ -91,12 +91,12 @@ class PeriodicBoundary(SubDomain):
 
 class top(SubDomain):
     def inside(self, x, on_boundary):
-        return near(x[0], Cosserat2DFEformulation().w)  and on_boundary
+        return near(x[0], Cosserat2DFEformulation().w, DOLFIN_EPS)  and on_boundary
 
 
 class bottom(SubDomain):
     def inside(self, x, on_boundary):
-        return near(x[0], -1*Cosserat2DFEformulation().w) and on_boundary
+        return near(x[0], -1*Cosserat2DFEformulation().w, DOLFIN_EPS) and on_boundary
 
            
 class Cosserat2DFEproblem(UserFEproblem):
@@ -139,10 +139,10 @@ class Cosserat2DFEproblem(UserFEproblem):
             SubDomain.__init__(self)
             
         def inside(self, x, on_boundary):
-            if x[0] > -self.imp and x[0] < self.imp and x[1] > -self.imp and x[1] < self.imp:
-                return True
-            else:
+            if x[0] < -self.imp or x[0] > self.imp or x[1] < -self.imp or x[1] > self.imp:
                 return False
+            else:
+                return True
 
 
     def create_subdomains(self, mesh):
@@ -235,10 +235,10 @@ class Cosserat2DFEproblem(UserFEproblem):
         bcs = [
             [1, [0, [0, 0], 0.]],
             [1, [0, [0, 1], -1*u_t]],
-            [1, [0, [1], 0.]],
+            [1, [3, [1], 0.]],
             [2, [3, [0, 0], -1*Cosserat2DFEformulation().p_target]],
             [2, [0, [0, 1], u_t]],
-            [2, [0, [1], 0.]],
+            [2, [3, [1], 0.]],
             ]
         return bcs
 
