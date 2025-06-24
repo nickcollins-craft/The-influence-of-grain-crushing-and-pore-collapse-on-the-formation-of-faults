@@ -29,7 +29,7 @@ const c::Float64 = 21.5  # Cohesion (MPa). This is back-calibrated from the data
 
 # ----------------- Set the material parameters that are varied ----------------- #
 
-const ζ::Float64 = 1.0  # Dilaton parameter. This is free to fit or vary for us.
+const ζ::Float64 = 0.5  # Dilaton parameter. This is free to fit or vary for us.
 # Set the initial values that we care about
 p_target::Float64 = 200.0  # Initial confining pressure (left us a generic Float64 rather than const because we change it often)
 const B_nought::Float64 = 0.0  # Initial breakage value

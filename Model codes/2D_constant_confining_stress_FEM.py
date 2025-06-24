@@ -440,7 +440,7 @@ class Cosserat2DFEproblem(UserFEproblem):
 save_data_path = "./reference_data/"#"/libre/nicholas-anton.collins-craft/"
 notfirsttime = True
 my_FEformulation = Cosserat2DFEformulation()
-imperfection_size = 1.0  # Imperfection size in mm
+imperfection_size = 2.0  # Imperfection size in mm
 my_FEproblem = Cosserat2DFEproblem(my_FEformulation, imperfection_size)
 my_FEproblem.give_me_solver_params(scale_t=1.)
 converged = my_FEproblem.run_analysis_procedure(save_data_path)
