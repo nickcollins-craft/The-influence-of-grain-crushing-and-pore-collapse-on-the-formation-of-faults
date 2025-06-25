@@ -64,7 +64,7 @@ ax2.set_xlabel(L"$\Delta\gamma_{12}$")
 ax2.set_ylim(0, 0.675)
 ax2.set_ylabel(L"$n_{i}g_{i}$")
 ax2.minorticks_on()
-ax2.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax2.transAxes, fontsize=10)
+ax2.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax2.transAxes, fontsize=10)
 
 # Tighten the layout
 plt.tight_layout()
