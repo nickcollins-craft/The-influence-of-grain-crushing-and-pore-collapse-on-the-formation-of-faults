@@ -53,8 +53,8 @@ end
 
 
 # Now, we get the data from the xdmf file
-folder_name ="./reference_data/original_constant_volume_test"#"/scratch/ncc/data/CBM/FEM/constant_volume/calibrated_200_elements_with_imperfection/"
-xdmf = folder_name * "constant_volume_chi_0_5_zeta_0_5_p_200.xdmf"
+folder_name = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_1_0_p_200/"
+xdmf = folder_name * "constant_volume_zeta_0_5_chi_1_0_p_200.xdmf"
 data3d, time_vec = read_xdmf_time_series(xdmf)
 
 # Extract the data into terms with clear names
