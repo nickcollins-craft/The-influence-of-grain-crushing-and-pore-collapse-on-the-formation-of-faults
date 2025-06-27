@@ -416,13 +416,13 @@ comm = MPI.COMM_WORLD
 rank = comm.Get_rank()
 if rank == 0:
     if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_1.jl'):
-        os.remove('libplast_Cosserat3D-original-Breakage_1.jl')
+        os.remove('libplast_Cosserat3D-nonlinear-Breakage_1.jl')
     if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_2.jl'):
-        os.remove('libplast_Cosserat3D-original-Breakage_2.jl')
+        os.remove('libplast_Cosserat3D-nonlinear-Breakage_2.jl')
     if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl'):
-        os.remove('libplast_Cosserat3D-original-Breakage_material-parameters_1.jl')
+        os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl')
     if os.path.exists('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl'):
-        os.remove('libplast_Cosserat3D-original-Breakage_material-parameters_2.jl')
+        os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl')
 
 comm.Barrier()  # Ensure all processes have finished before exiting
 end_time = time.time()

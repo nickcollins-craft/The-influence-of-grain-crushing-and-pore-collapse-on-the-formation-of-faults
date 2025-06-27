@@ -48,8 +48,8 @@ function fitting_function(γ_t_21, B, time_vec)
     fitted_params_B = zeros(3, size(B, 2))
     fitted_params_γ = zeros(3, size(γ_t_21, 2))
     # Initialise the parameter guesses for the fitting
-    params_B = [4π/100.0, x[argmax(B[:, 100])], minimum(B[:, 100])]
-    params_γ = [4π/100.0, x[argmax(γ_t_21[:, 100])], minimum(γ_t_21[:, 100])]
+    params_B = [π/25.0, x[argmax(B[:, 100])], minimum(B[:, 100])]
+    params_γ = [π/25.0, x[argmax(γ_t_21[:, 100])], minimum(γ_t_21[:, 100])]
 
     for t in ProgressBar(axes(γ_t_21, 2)[2:end])
         # Get the time derivative of γ_t_21
@@ -72,7 +72,7 @@ end
 
 
 # Load the data from the JLD2 file
-folder_name = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_1_0_p_200/"
+folder_name = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_0_0_p_200/"
 file_name = folder_name * "processed_file.jld2"
 data = load(file_name)
 
@@ -94,41 +94,4 @@ x = collect(range(-50/2, 50/2, size(γ_t_21, 1)))
 # Save the values to a JLD2 file, using a dictionary to store the results
 save_file_name = folder_name * "fitting_results.jld2"
 save(save_file_name, Dict("x"=>x, "B_fitted"=>B_fitted, "γ_t_dot"=>γ_t_dot, "γ_t_dot_fitted"=>γ_t_dot_fitted, "fitted_params_B"=>fitted_params_B, "fitted_params_γ"=>fitted_params_γ))
-
-
-# Plot the results
-width_in_inches = (8.27 - 2*1.5/2.54)
-fig, axes_plotting = plt.subplots(nrows=1, ncols=2, figsize=(width_in_inches, 0.5*0.625*width_in_inches))
-colour_map = get_cmap("viridis")
-colour_vec = LinRange(0, 1, 5)
-line_split = ["-", "--", "-.", ":", "-", "--"]
-# TeX the written elements so that it looks good
-plt.rc("text", usetex=true)
-plt.rc("font", family="serif")
-
-# Set the text position
-text_x_pos = 0.0075
-text_y_pos = 0.915
-
-# Plot B
-ax0 = plt.subplot(121)
-ax0.plot(x, B[:, end], color=colour_map(colour_vec[1]), linestyle=line_split[1])
-ax0.plot(x, B_fitted[:, end], color=colour_map(colour_vec[2]), linestyle=line_split[2])
-ax0.set_xlim(-25, 25)
-ax0.set_xlabel(L"$x$ (mm)")
-ax0.set_ylabel(L"$B$")
-#ax0.set_ylim(0, 3.5)
-ax0.minorticks_on()
-
-# Plot γ_t_dot_21
-ax1 = plt.subplot(122)
-ax1.plot(x, γ_t_dot[:, end], color=colour_map(colour_vec[1]), linestyle=line_split[1])
-ax1.plot(x, γ_t_dot_fitted[:, end], color=colour_map(colour_vec[2]), linestyle=line_split[2])
-ax1.set_xlim(-25, 25)
-ax1.set_xlabel(L"$x$ (mm)")
-ax1.set_ylabel(L"$\dot{\gamma}_{21}$ (s)$^{-1}$")
-ax1.minorticks_on()
-
-plt.tight_layout()
-plt.show()
 
