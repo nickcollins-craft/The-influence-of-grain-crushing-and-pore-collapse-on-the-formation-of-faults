@@ -40,7 +40,7 @@ end
 
 
 # Write a function that returns the time derivative of γ_t_21, and returns it plus the fitted cosine for B and γ_t_dot_21
-function fitting_function(γ_t_21, B, Δt)
+function fitting_function(γ_t_21, B, time_vec)
     # Initialise the variables for the time derivatives and the fitting
     γ_t_dot = zeros(size(γ_t_21))
     γ_t_dot_fitted = zeros(size(γ_t_21))
@@ -53,7 +53,7 @@ function fitting_function(γ_t_21, B, Δt)
 
     for t in ProgressBar(axes(γ_t_21, 2)[2:end])
         # Get the time derivative of γ_t_21
-        γ_t_dot[:, t] = (γ_t_21[:, t] - γ_t_21[:, t - 1])/Δt
+        γ_t_dot[:, t] = (γ_t_21[:, t] - γ_t_21[:, t - 1])/(time_vec[t] - time_vec[t - 1])
 
         # Get the maximum values for the fitting
         A_B = maximum(B[:, t])
@@ -80,6 +80,7 @@ data = load(file_name)
 B = data["B"]
 γ_t = data["γ_t"]
 λ = data["λ"]
+time_vec = data["time_vec"]
 
 # Extract the 21 entry
 γ_t_21 = abs.(γ_t[4, :, :])
@@ -87,11 +88,8 @@ B = data["B"]
 # The x coordinates don't change
 x = collect(range(-50/2, 50/2, size(γ_t_21, 1)))
 
-# Calculate the size of Δt
-Δt = 1.0/(size(γ_t_21, 2) - 1)  # Assuming the second dimension is time, and we have to take off 1 because we have a t=0 entry
-
 # Call the fitting function
-γ_t_dot, B_fitted, γ_t_dot_fitted, fitted_params_B, fitted_params_γ = fitting_function(γ_t_21, B, Δt)
+γ_t_dot, B_fitted, γ_t_dot_fitted, fitted_params_B, fitted_params_γ = fitting_function(γ_t_21, B, time_vec)
 
 # Save the values to a JLD2 file, using a dictionary to store the results
 save_file_name = folder_name * "fitting_results.jld2"
@@ -114,7 +112,7 @@ text_y_pos = 0.915
 
 # Plot B
 ax0 = plt.subplot(121)
-ax0.plot(x, B[:, 100], color=colour_map(colour_vec[1]), linestyle=line_split[1])
+ax0.plot(x, B[:, end], color=colour_map(colour_vec[1]), linestyle=line_split[1])
 ax0.plot(x, B_fitted[:, end], color=colour_map(colour_vec[2]), linestyle=line_split[2])
 ax0.set_xlim(-25, 25)
 ax0.set_xlabel(L"$x$ (mm)")
