@@ -331,7 +331,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "./reference_data/"#"/libre/nicholas-anton.collins-craft/"
+save_data_path = "./reference_data/"#"/scratch/ncc/data/CBM/FEM/constant_confining_stress/"
 notfirsttime = True
 my_FEformulation = Cosserat2DFEformulation()
 my_FEproblem = Cosserat2DFEproblem(my_FEformulation)

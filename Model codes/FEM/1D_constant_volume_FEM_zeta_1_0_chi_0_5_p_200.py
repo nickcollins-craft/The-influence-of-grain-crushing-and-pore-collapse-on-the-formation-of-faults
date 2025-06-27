@@ -400,7 +400,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_1_0_chi_0_5_p_200/"#"/libre/nicholas-anton.collins-craft/constant_volume_zeta_1_0_chi_0_5_p_200/"
+save_data_path = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_1_0_chi_0_5_p_200/"
 if not os.path.exists(save_data_path):
     os.makedirs(save_data_path)
 notfirsttime = True
