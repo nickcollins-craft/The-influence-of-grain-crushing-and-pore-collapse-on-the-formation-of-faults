@@ -47,9 +47,6 @@ function fitting_function(γ_t_21, B, time_vec)
     B_fitted = zeros(size(B))
     fitted_params_B = zeros(3, size(B, 2))
     fitted_params_γ = zeros(3, size(γ_t_21, 2))
-    # Initialise the parameter guesses for the fitting
-    params_B = [π/25.0, x[argmax(B[:, 100])], minimum(B[:, 100])]
-    params_γ = [π/25.0, x[argmax(γ_t_21[:, 100])], minimum(γ_t_21[:, 100])]
 
     for t in ProgressBar(axes(γ_t_21, 2)[2:end])
         # Get the time derivative of γ_t_21
@@ -60,6 +57,15 @@ function fitting_function(γ_t_21, B, time_vec)
         A_γ = maximum(γ_t_dot[:, t])
 
         # Fit the cosine to B
+        if t == 2
+            # Initialise the parameter guesses for the fitting
+            params_B = [π/25.0, x[argmax(B[:, 100])], minimum(B[:, 100])]
+            params_γ = [π/25.0, x[argmax(γ_t_21[:, 100])], minimum(γ_t_21[:, 100])]
+        else
+            # If this is not the first time step, we use the results of the previous time step
+            params_B = fitted_params_B[:, t - 1]
+            params_γ = fitted_params_γ[:, t - 1]
+        end
         fitted_params_B[:, t], minf_B = fit_cosine(x, B[:, t], params_B)
         B_fitted[:, t] = cosine_func(fitted_params_B[:, t], x, A_B)
 
@@ -72,15 +78,28 @@ end
 
 
 # Load the data from the JLD2 file
-folder_name = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_0_0_p_200/"
+bc_type = "constant_confining_stress"
+folder_pretag = "/scratch/ncc/data/CBM/FEM/" * bc_type * "/" * bc_type * "_"
+folder_postag = "_p_200/"
+folder_centre = "zeta_0_5_chi_0_5"
+folder_name = folder_pretag * folder_centre * folder_postag
 file_name = folder_name * "processed_file.jld2"
 data = load(file_name)
 
 # Various data from the JLD2 file
-B = data["B"]
-γ_t = data["γ_t"]
-λ = data["λ"]
-time_vec = data["time_vec"]
+if bc_type == "constant_volume"
+    if folder_centre == "zeta_0_0_chi_0_5" || folder_centre == "zeta_1_0_chi_0_5"
+        # The last time step is miniscule and needs to be stripped in order to stop the fitting from failing
+        B = data["B"][:, 1:end - 1]
+        γ_t = data["γ_t"][:, :, 1:end - 1]
+        time_vec = data["time_vec"][1:end - 1]
+    end
+else
+    # The last time step is not miniscule, so we can keep it
+    B = data["B"]
+    γ_t = data["γ_t"]
+    time_vec = data["time_vec"]
+end
 
 # Extract the 21 entry
 γ_t_21 = abs.(γ_t[4, :, :])

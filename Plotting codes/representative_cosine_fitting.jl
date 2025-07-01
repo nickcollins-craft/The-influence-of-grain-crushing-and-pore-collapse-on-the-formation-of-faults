@@ -5,7 +5,7 @@ using PyPlot
 using LaTeXStrings
 
 # Load the data from the JLD2 file
-folder_name = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_0_0_p_200/"
+folder_name = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_0_5_p_200/"
 fitting_data = load(folder_name * "fitting_results.jld2")
 fem_result = load(folder_name * "processed_file.jld2")
 
@@ -42,7 +42,7 @@ ax0.plot(x, B_fitted[:, 20], color=colour_map(colour_vec[2]), linestyle=line_spl
 ax0.set_xlim(-25, 25)
 ax0.set_xlabel(L"$x$ (mm)")
 ax0.set_ylabel(L"$B$")
-ax0.set_ylim(-0.001, 0.072)
+ax0.set_ylim(-0.01, 0.45)
 ax0.legend(loc="upper right", fontsize=10)
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10, color="black")
 ax0.minorticks_on()
@@ -54,7 +54,7 @@ ax1.plot(x, γ_t_dot_fitted[:, 20], color=colour_map(colour_vec[2]), linestyle=l
 ax1.set_xlim(-25, 25)
 ax1.set_xlabel(L"$x$ (mm)")
 ax1.set_ylabel(L"$\dot{\gamma}_{21}$ (s)$^{-1}$")
-ax1.set_ylim(-0.02, 1.275)
+ax1.set_ylim(-0.05, 2.4)
 ax1.legend(loc="upper right", fontsize=10)
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10, color="black")
 ax1.minorticks_on()

@@ -1,3 +1,14 @@
+# Meeting notes 2025.07.01 Unscheduled moderate length meeting with Jean
+
+  - Better to verify just that fitting on B and on gamma_p_21 give essentially the same result
+  - Truncate LSA plots at about 0.05, really getting far away from being valid after that
+  - Better to show initial predictions of shear band thickness from LSA and by FEM on a scatter plot (can probably also move these to discussion)
+  - Good to discuss how the model is more physical than the last one and we have a more physical critical state that we sort of converge to regardless (even as it varies with B and phi)
+  - However, should verify the values of F over the simulation to make sure that is indeed the case
+  - Can also show an image in the discussion of "here's a typical simulation, here's what the B distribution looks like, here's gamma_t (or p) and here gamma_t_dot (or p_dot)" rather than trying to fit on gamma_t_dot
+  - Jean broadly doesn't expect the solid fraction to play much role in the initial localisation thickness, but has suggested I have a look in the experimental literature to see if there's any evidence. Look at Alexandre's paper, plus I have found two by Wang & Lade, one by Cino, one by Ronnie Borja, one by Alshibli & Sture that I can look into and see if there's any discussion of the issue
+  - Also interesting to note that even if the microstructure within the bands is different, we have very similar band widths generally
+
 # Very short conversation with Jean
 
  - Good to plot the quantities' evolutions at the centre of the shear band

@@ -29,11 +29,11 @@ const c::Float64 = 21.5  # Cohesion (MPa). This is back-calibrated from the data
 
 # ----------------- Set the material parameters that are varied ----------------- #
 
-const ζ::Float64 = 1.0  # Dilaton parameter. This is free to fit or vary for us.
+const ζ::Float64 = 0.5  # Dilaton parameter. This is free to fit or vary for us.
 # Set the initial values that we care about
 p_target::Float64 = 200.0  # Initial confining pressure (left us a generic Float64 rather than const because we change it often)
 const B_nought::Float64 = 0.0  # Initial breakage value
-const χ_nought::Float64 = 0.5  # Initial relative solid fraction value
+const χ_nought::Float64 = 1.0  # Initial relative solid fraction value
 
 # ----------------- Set the material parameters that are derived ----------------- #
 
@@ -103,7 +103,7 @@ const φmax_nought::Float64 = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index
 const φ_nought::Float64 = χ_nought*(φmax_nought - φmin_nought) + φmin_nought  # Initial solid fraction value
 const T_nought::Float64 = (1 - φ_nought)^(-5)  # Initial value of the tortuosity (technically this can have a constant in front of it, but as we only care about the ratio, we can set this to 1)
 γ_t_dot_applied::Float64 = 0.002  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_confining_stress_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 
 # Set the time integration parameters
 tmax::Float64 = 100.0  # Maximum integration time

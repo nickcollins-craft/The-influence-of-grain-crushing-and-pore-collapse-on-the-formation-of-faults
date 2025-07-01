@@ -1,4 +1,4 @@
-#= This is a code to plot the comparison of the shear band width predicted by LSA and produced by the FEM for the χ=0 system =#
+#= This is a code to plot the comparison of the shear band width predicted by LSA and produced by the FEM for the χ=0 system under constant volume =#
 using FileIO
 using JLD2
 using PyPlot
