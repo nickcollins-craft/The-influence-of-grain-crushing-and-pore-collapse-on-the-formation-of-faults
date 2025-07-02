@@ -16,9 +16,9 @@ figure_filename = figure_folder * "representative_cosine_fitting.pdf"
 # Make it easier to work with the data
 x = fitting_data["x"]
 B_fitted = fitting_data["B_fitted"]
-γ_t_dot_fitted = fitting_data["γ_t_dot_fitted"]
+γ_p_fitted = fitting_data["γ_p_fitted"]
 B = fem_result["B"]
-γ_t_dot = fitting_data["γ_t_dot"]
+γ_p = abs.(fem_result["γ_p"][4, :, :])  # Extract the 21 entry
 
 
 # Plot the results
@@ -42,19 +42,19 @@ ax0.plot(x, B_fitted[:, 20], color=colour_map(colour_vec[2]), linestyle=line_spl
 ax0.set_xlim(-25, 25)
 ax0.set_xlabel(L"$x$ (mm)")
 ax0.set_ylabel(L"$B$")
-ax0.set_ylim(-0.01, 0.45)
+ax0.set_ylim(-0.01, 0.435)
 ax0.legend(loc="upper right", fontsize=10)
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10, color="black")
 ax0.minorticks_on()
 
-# Plot γ_t_dot_21
+# Plot γ_p_21
 ax1 = plt.subplot(122)
-ax1.plot(x, γ_t_dot[:, 20], color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$\dot{\gamma}_{21}$")
-ax1.plot(x, γ_t_dot_fitted[:, 20], color=colour_map(colour_vec[2]), linestyle=line_split[2], label=L"$\dot{\gamma}_{21, \textrm{fitted}}$")
+ax1.plot(x, γ_p[:, 20], color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$\gamma_{21}^{p}$")
+ax1.plot(x, γ_p_fitted[:, 20], color=colour_map(colour_vec[2]), linestyle=line_split[2], label=L"$\gamma_{21, \textrm{fitted}}^{p}$")
 ax1.set_xlim(-25, 25)
 ax1.set_xlabel(L"$x$ (mm)")
 ax1.set_ylabel(L"$\dot{\gamma}_{21}$ (s)$^{-1}$")
-ax1.set_ylim(-0.05, 2.4)
+ax1.set_ylim(-0.005, 0.19)
 ax1.legend(loc="upper right", fontsize=10)
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10, color="black")
 ax1.minorticks_on()
@@ -62,5 +62,5 @@ ax1.minorticks_on()
 plt.tight_layout()
 plt.show()
 
-# Save it
+# Save it#
 plt.savefig(figure_filename)

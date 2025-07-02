@@ -51,30 +51,30 @@ ax0 = plt.subplot(121)
 ax0.plot(mech_result_nonlinear_0_0["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_0_0], Λ_nonlinear_0_0[loc_truths_nonlinear_0_0]./2, color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$\zeta=0.0$")
 ax0.plot(mech_result_nonlinear_0_5["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_0_5], Λ_nonlinear_0_5[loc_truths_nonlinear_0_5]./2, color=colour_map(colour_vec[2]), linestyle=line_split[1], label=L"$\zeta=0.5$")
 ax0.plot(mech_result_nonlinear_1_0["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_1_0], Λ_nonlinear_1_0[loc_truths_nonlinear_1_0]./2, color=colour_map(colour_vec[3]), linestyle=line_split[1], label=L"$\zeta=1.0$")
-ax0.set_xlim(0.0, 0.20)
+ax0.set_xlim(0.0, 0.05)
 ax0.set_xlabel(L"$\Delta\gamma_{12}$")
-ax0.set_ylim(0, 55)
+ax0.set_ylim(0, 22)
 ax0.set_ylabel(L"\textrm{Band thickness (mm)}")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
 
-# Plot the eigenvector orieentation product vs γ12
-ax2 = plt.subplot(122)
-ax2.plot(mech_result_nonlinear_0_0["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_0_0], eigenvector_product_nonlinear_0_0[loc_truths_nonlinear_0_0], color=colour_map(colour_vec[1]), linestyle=line_split[1])
-ax2.plot(mech_result_nonlinear_0_5["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_0_5], eigenvector_product_nonlinear_0_5[loc_truths_nonlinear_0_5], color=colour_map(colour_vec[2]), linestyle=line_split[1])
-ax2.plot(mech_result_nonlinear_1_0["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_1_0], eigenvector_product_nonlinear_1_0[loc_truths_nonlinear_1_0], color=colour_map(colour_vec[3]), linestyle=line_split[1])
-ax2.set_xlim(0.0, 0.2)
-ax2.set_xlabel(L"$\Delta\gamma_{12}$")
-ax2.set_ylim(0, 0.33)
-ax2.set_ylabel(L"$n_{i}g_{i}$")
-ax2.minorticks_on()
-ax2.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax2.transAxes, fontsize=10)
+# Plot the eigenvector orientation product vs γ12
+ax1 = plt.subplot(122)
+ax1.plot(mech_result_nonlinear_0_0["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_0_0], eigenvector_product_nonlinear_0_0[loc_truths_nonlinear_0_0], color=colour_map(colour_vec[1]), linestyle=line_split[1])
+ax1.plot(mech_result_nonlinear_0_5["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_0_5], eigenvector_product_nonlinear_0_5[loc_truths_nonlinear_0_5], color=colour_map(colour_vec[2]), linestyle=line_split[1])
+ax1.plot(mech_result_nonlinear_1_0["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_1_0], eigenvector_product_nonlinear_1_0[loc_truths_nonlinear_1_0], color=colour_map(colour_vec[3]), linestyle=line_split[1])
+ax1.set_xlim(0.0, 0.05)
+ax1.set_xlabel(L"$\Delta\gamma_{12}$")
+ax1.set_ylim(0, 0.3)
+ax1.set_ylabel(L"$n_{i}g_{i}$")
+ax1.minorticks_on()
+ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)
 
 # Tighten the layout
 plt.tight_layout()
 
 # Add a legend
-fig.subplots_adjust(top=0.875)
+fig.subplots_adjust(top=0.85)
 fig.legend(loc=9, ncol=3, borderaxespad=0.)
 
 # Save it
