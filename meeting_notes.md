@@ -1,3 +1,8 @@
+# Meeting 
+ - Recalibration of old model, simulations correspondingly
+ - Simulation (FEM with old model)
+ - Plots with cross-section at key times
+
 # Meeting notes 2025.07.01 Unscheduled moderate length meeting with Jean
 
   - Better to verify just that fitting on B and on gamma_p_21 give essentially the same result
