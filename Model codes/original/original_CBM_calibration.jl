@@ -155,7 +155,7 @@ end
 
 
 # Yield surface
-function y!(kinetic_variables, state_variables, M)
+function y!(kinetic_variables, state_variables, M, Ec)
     kinetic_variables[42] = (kinetic_variables[19]*(1 - state_variables[19])^2)/Ec + (kinetic_variables[41]/(M*kinetic_variables[20]))^2 - 1
 end
 
@@ -180,12 +180,13 @@ end
 
 
 # Now write the function that is optimised in order to find the value of M
-function M_optimisation_function(parameter_vec, gradient, (state_variables_vec, dΨ_val, kinetic_variables))
+function M_Ec_optimisation_function(parameter_vec, gradient, (state_variables_vec, dΨ_val, kinetic_variables))
     # Apply gradient-free method so set the grad vector to zero
     if length(gradient) > 0
         gradient[:] .= 0.0
     end
     println("Optimising with M = ", parameter_vec[1])
+    println("Optimising with Ec = ", parameter_vec[2])
     # Zero the norm value
     norm_val = 0.0
     # Loop through each of the p-q pairs
@@ -201,7 +202,7 @@ function M_optimisation_function(parameter_vec, gradient, (state_variables_vec, 
         l_e!(kinetic_variables, state_variables_vec[i, :])
         q!(kinetic_variables)
         # Get the value of the yield surface that depends on M
-        y!(kinetic_variables, state_variables_vec[i, :], parameter_vec[1])
+        y!(kinetic_variables, state_variables_vec[i, :], parameter_vec[1], parameter_vec[2])
         # Get the norm of the yield surface at this point and add it to the total
         norm_val += kinetic_variables[42]^2
     end
@@ -210,19 +211,19 @@ end
 
 
 # Write the function that finds the values of M and c
-function M_finder(state_variables_vec, dΨ_val, kinetic_variables)
+function M_Ec_finder(state_variables_vec, dΨ_val, kinetic_variables)
     # Set up the optimisation problem
-    opt = Opt(:LN_NELDERMEAD, 1)
+    opt = Opt(:LN_NELDERMEAD, 2)
     # Set the tolerance
     opt.ftol_abs = 1e-11
     opt.xtol_abs = 1e-11
     # Set the bounds, making sure we don't go to zero or unreasonably large
-    opt.lower_bounds = [0.001]
-    opt.upper_bounds = [5]
+    opt.lower_bounds = [0.001, 0.001]
+    opt.upper_bounds = [5.0, 10.0]
     # Make an initial guess
-    parameter_vec = [0.5]
+    parameter_vec = [0.5, 4.5]
     # Set the function to optimise
-    opt.min_objective = (parameter_vec, grad) -> M_optimisation_function(parameter_vec, grad, (state_variables_vec, dΨ_val, kinetic_variables))
+    opt.min_objective = (parameter_vec, grad) -> M_Ec_optimisation_function(parameter_vec, grad, (state_variables_vec, dΨ_val, kinetic_variables))
     # Optimise
     (minf, minx, ret) = optimize(opt, parameter_vec)
     return minx
@@ -247,10 +248,10 @@ q_vec_Klein_Reuschlé = σ_1_vec .- σ_3_vec
 p_crushing = (p_data_Klein_et_al[end])
 
 # Now we trim the data to exclude these last points because they will interfere with the optimisation if left in
-p_data_Klein_et_al = p_data_Klein_et_al[1:end - 1]
-q_data_Klein_et_al = q_data_Klein_et_al[1:end - 1]
-p_vec_Baud = p_vec_Baud[1:end - 1]
-q_vec_Baud = q_vec_Baud[1:end - 1]
+#p_data_Klein_et_al = p_data_Klein_et_al[1:end - 1]
+#q_data_Klein_et_al = q_data_Klein_et_al[1:end - 1]
+#p_vec_Baud = p_vec_Baud[1:end - 1]
+#q_vec_Baud = q_vec_Baud[1:end - 1]
 
 # Now get the strains associated with the crushing pressure that reported in Klein et al. (2001)
 dΨ_val = zeros(Float64, 19)
@@ -263,8 +264,8 @@ state_variables_crushing[9] = ε_crushing
 dΨ!(dΨ_val, state_variables_crushing)
 EB!(kinetic_variables, dΨ_val)
 # Now get Ec by rearranging the yield surface (noting that q= 0 at crushing)
-Ec = kinetic_variables[19]*(1 - B_nought)^2
-println("Ec = ", Ec)
+#Ec = kinetic_variables[19]*(1 - B_nought)^2
+#println("Ec = ", Ec)
 
 # Now merge all the data into one set and sort it
 p_vec = [p_data_Klein_et_al; p_vec_Baud; p_vec_Klein_Reuschlé]
@@ -274,16 +275,25 @@ p_sort_key = sortperm(p_vec)
 p_vec = p_vec[p_sort_key]
 q_vec = q_vec[p_sort_key]
 
+# Set the exclusion threshold for the calibration data
+p_exclusion = 450.0
+
+# Exclude all data corresponding to a p value greater than the exclusion threshold
+p_vec_excluded = p_vec[p_vec .<= p_exclusion]
+q_vec_excluded = q_vec[p_vec .<= p_exclusion]
+
 # Get the isotropic strains associated with each p value
-state_variables_vec = zeros(Float64, length(p_vec), 19)
+state_variables_vec = zeros(Float64, length(p_vec_excluded), 19)
 state_variables = zeros(Float64, 19)
-for i in eachindex(p_vec)
+for i in eachindex(p_vec_excluded)
     # First get the isotropic strains associated with the p value
-    state_variables_vec[i, :] = pq_val_strain_finder(p_vec[i], q_vec[i], B_nought)
+    state_variables_vec[i, :] = pq_val_strain_finder(p_vec_excluded[i], q_vec_excluded[i], B_nought)
 end
 
 
 # Run the optimisation
-parameter_vec = M_finder(state_variables_vec, dΨ_val, kinetic_variables)
+parameter_vec = M_Ec_finder(state_variables_vec, dΨ_val, kinetic_variables)
 M = parameter_vec[1]
+Ec = parameter_vec[2]
 println("M = ", M)
+println("Ec = ", Ec)

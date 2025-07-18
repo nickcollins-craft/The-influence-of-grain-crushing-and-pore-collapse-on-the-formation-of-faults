@@ -85,4 +85,4 @@ fig.subplots_adjust(top=0.8)
 fig.legend(loc=9, ncol=2, borderaxespad=0.)
 
 # Save it
-plt.savefig(figure_filename)
+#plt.savefig(figure_filename)
