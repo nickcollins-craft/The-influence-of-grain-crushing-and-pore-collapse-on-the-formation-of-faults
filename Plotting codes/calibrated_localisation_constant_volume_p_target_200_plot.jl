@@ -61,7 +61,7 @@ ax1.plot(mech_result_nonlinear["γ_t_accumulated_res"][1, 2, loc_truths_nonlinea
 ax1.plot(mech_result_original["γ_t_accumulated_res"][1, 2, loc_truths_original], eigenvector_product_original[loc_truths_original], color=colour_map(colour_vec[5]), linestyle=line_split[2])
 ax1.set_xlim(0.0, 0.05)
 ax1.set_xlabel(L"$\Delta\gamma_{12}$")
-ax1.set_ylim(0, 0.625)
+ax1.set_ylim(0, 0.7)
 ax1.set_ylabel(L"$n_{i}g_{i}$")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)

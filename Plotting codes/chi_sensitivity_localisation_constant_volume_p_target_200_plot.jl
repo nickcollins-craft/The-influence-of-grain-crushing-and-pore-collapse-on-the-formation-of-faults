@@ -49,7 +49,6 @@ loc_truths_original_90 = loc_result_original_90["loc_truth_res"]
 eigenvector_product_original_90 = loc_result_original_90["eigenvector_orientation_product"]
 
 
-
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)
 fig, axes = plt.subplots(nrows=1, ncols=2, figsize=(width_in_inches, 0.5*0.625*width_in_inches))
@@ -74,7 +73,7 @@ ax0.plot(mech_result_original_45["γ_t_accumulated_res"][1, 2, loc_truths_origin
 ax0.plot(mech_result_original_0["γ_t_accumulated_res"][1, 2, loc_truths_original_0], Λ_original_0[loc_truths_original_0]./2, color=colour_map(colour_vec[6]), linestyle=line_split[2], label=L"$\bar{\omega}=0^{\circ}$")
 ax0.set_xlim(0.0, 0.05)
 ax0.set_xlabel(L"$\Delta\gamma_{12}$")
-ax0.set_ylim(0, 24)
+ax0.set_ylim(0, 26)
 ax0.set_ylabel(L"\textrm{Band thickness (mm)}")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
@@ -89,7 +88,7 @@ ax1.plot(mech_result_original_45["γ_t_accumulated_res"][1, 2, loc_truths_origin
 ax1.plot(mech_result_original_0["γ_t_accumulated_res"][1, 2, loc_truths_original_0], eigenvector_product_original_0[loc_truths_original_0], color=colour_map(colour_vec[6]), linestyle=line_split[2])
 ax1.set_xlim(0.0, 0.05)
 ax1.set_xlabel(L"$\Delta\gamma_{12}$")
-ax1.set_ylim(0, 0.725)
+ax1.set_ylim(0, 0.9)
 ax1.set_ylabel(L"$n_{i}g_{i}$")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)

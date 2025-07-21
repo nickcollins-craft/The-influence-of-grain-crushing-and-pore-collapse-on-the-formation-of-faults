@@ -276,7 +276,7 @@ p_vec = p_vec[p_sort_key]
 q_vec = q_vec[p_sort_key]
 
 # Set the exclusion threshold for the calibration data
-p_exclusion = 450.0
+p_exclusion = 350.0
 
 # Exclude all data corresponding to a p value greater than the exclusion threshold
 p_vec_excluded = p_vec[p_vec .<= p_exclusion]

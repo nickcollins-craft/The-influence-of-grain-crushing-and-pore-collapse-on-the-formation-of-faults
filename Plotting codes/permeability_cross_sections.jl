@@ -12,7 +12,7 @@ shared_posttag = "_p_200/processed_file.jld2"
 
 # Give the name of the file to save the figure as
 figure_folder = "../Images/discussion/"
-figure_filename = figure_folder * "spatio_temporal_permeability.png"
+figure_filename = figure_folder * "permeability_cross_section.pdf"
 
 # Constant volume zeta 0.5 chi 0.5
 volume_chi_0_5 = load(load_folder_constant_volume * "0_5_chi_0_5" * shared_posttag)
@@ -121,11 +121,11 @@ text_y_pos = 0.885
 
 # Constant volume zeta 0.5 chi 0.5
 ax0 = plt.subplot(521)
-ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, 1], color=colour_map(0.0))
-ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_25], color=colour_map(0.25))
-ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_5], color=colour_map(0.5))
-ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_75], color=colour_map(0.75))
-ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, end], color=colour_map(1.0))
+ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, 1], color=colour_map(0.0), label=L"t=0.0")
+ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_25], color=colour_map(0.25), label=L"$t=0.25$")
+ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_5], color=colour_map(0.5), label=L"$t=0.5$")
+ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_75], color=colour_map(0.75), label=L"$t=0.75$")
+ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, end], color=colour_map(1.0), label=L"$t=1.0$")
 ax0.set_yscale("log")
 ax0.set_xlim(-25, 25)
 ax0.set_xlabel(L"$x$ (mm)")
@@ -134,6 +134,13 @@ ax0.set_ylabel(L"$\mathcal{R}$")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10, color="black")
 ax0.set_title(L"$\zeta=0.5,\,\chi_{0}=0.5$", fontsize=10)
+axins0 = ax0.inset_axes([12.5, 0.0002, 10.0, 0.4], xlim=(5, 20), ylim=(0.9, 1.15), transform=ax0.transData)
+axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, 1], color=colour_map(0.0))
+axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_zeta_1_0_time_index_0_25], color=colour_map(0.25))
+axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_zeta_1_0_time_index_0_5], color=colour_map(0.5))
+axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_zeta_1_0_time_index_0_75], color=colour_map(0.75))
+axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, end], color=colour_map(1.0))
+ax0.indicate_inset_zoom(axins0, edgecolor="black")
 
 # Constant confining stress zeta 0.5 chi 0.5
 ax1 = plt.subplot(522)
@@ -290,6 +297,9 @@ ax9.set_title(L"$\zeta=1.0,\,\chi_{0}=0.5$", fontsize=10)
 plt.tight_layout()
 plt.show()
 
+# Add a legend
+fig.subplots_adjust(top=0.945)
+fig.legend(loc=9, ncol=5, borderaxespad=0.)
+
 # Save it
-#plt.savefig(figure_filename, dpi=300, bbox_inches="tight")
-#symlog, asinh, logit
+plt.savefig(figure_filename)

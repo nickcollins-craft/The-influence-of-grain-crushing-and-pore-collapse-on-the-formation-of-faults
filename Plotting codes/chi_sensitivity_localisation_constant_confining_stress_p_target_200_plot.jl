@@ -89,7 +89,7 @@ ax1.plot(mech_result_original_45["γ_t_accumulated_res"][1, 2, loc_truths_origin
 ax1.plot(mech_result_original_0["γ_t_accumulated_res"][1, 2, loc_truths_original_0], eigenvector_product_original_0[loc_truths_original_0], color=colour_map(colour_vec[6]), linestyle=line_split[2])
 ax1.set_xlim(0.0, 0.1)
 ax1.set_xlabel(L"$\Delta\gamma_{12}$")
-ax1.set_ylim(0, 0.85)
+ax1.set_ylim(0, 0.9)
 ax1.set_ylabel(L"$n_{i}g_{i}$")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)

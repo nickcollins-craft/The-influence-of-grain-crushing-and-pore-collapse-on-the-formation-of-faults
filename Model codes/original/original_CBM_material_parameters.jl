@@ -19,12 +19,12 @@ const G::Float64 = 6900.  # Shear stiffness (MPa)
 const ζ::Float64 = 1.  # Elastic-to-plastic length scale ratio
 const model_dimension::Int = 3  # The dimension of the model (2D or 3D). This is used to set the stress invariant factors.
 const model_type::String = "kinematic"  # The type of model (kinematic or static). This is used to set the stress invariant factors.
-const Ec::Float64 = 7.33  # Grain crushing strength (MPa)
-const M::Float64 = 2.04  # Critical state line slope in the p-q plane
+const Ec::Float64 = 4.86  # Grain crushing strength (MPa), using the 350 MPa cut-off value
+const M::Float64 = 2.12  # Critical state line slope in the p-q plane, using the 350 MPa cut-off value
 
 # ----------------- Set the material parameters that are varied ----------------- #
 
-const ω::Float64 = 90.0  # Plastic coupling angle (in degrees) that controls the ratio between the plastic volumetric shear and the grain breakage
+const ω::Float64 = 45.0  # Plastic coupling angle (in degrees) that controls the ratio between the plastic volumetric shear and the grain breakage
 
 # ----------------- Set the material parameters that are derived ----------------- #
 
@@ -92,7 +92,7 @@ const Hc::Float64 = 3*G/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
 p_target::Float64 = 200  # Initial confining pressure
 B_nought::Float64 = 0.0  # Initial breakage value
 γ_t_dot_applied::Float64 = 0.002  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_confining_stress_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 
 # Set the time integration parameters
 tmax::Float64 = 100.0  # Maximum integration time

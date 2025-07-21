@@ -55,6 +55,8 @@ ax0.set_ylim(0.0, 950.0)
 ax0.set_ylabel(L"$q$ (MPa)")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
+ax0.annotate("", xy=(0.95, 0.95), xytext=(0.15, 0.15), xycoords="axes fraction", arrowprops=Dict(["color"=>"black", "arrowstyle"=>"->"]))
+ax0.annotate(L"$\textrm{Increasing }B$", xy=(0.8, 0.8), xytext=(0.9, 0.55), xycoords="axes fraction", fontsize=10, ha="right", va="center", rotation=0, color="black")
 
 # New model, B = 0, vary χ
 ax1 = plt.subplot(122)
@@ -69,6 +71,8 @@ ax1.set_ylim(0.0, 325.0)
 ax1.set_ylabel(L"$q$ (MPa)")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)
+ax1.annotate("", xy=(0.95, 0.95), xytext=(0.15, 0.15), xycoords="axes fraction", arrowprops=Dict(["color"=>"black", "arrowstyle"=>"->"]))
+ax1.annotate(L"$\textrm{Increasing }\chi$", xy=(0.8, 0.8), xytext=(0.55, 0.2), xycoords="axes fraction", fontsize=10, ha="right", va="center", rotation=0, color="black")
 
 # Tighten the layout
 plt.tight_layout()
