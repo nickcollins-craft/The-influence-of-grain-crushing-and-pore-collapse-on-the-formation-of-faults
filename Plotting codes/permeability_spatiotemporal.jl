@@ -1,4 +1,4 @@
-#= This is a code to generate spatiotemporal plots of the permeability for all systems =#
+#= This is a code to generate spatiotemporal plots of the permeability ratio for all systems =#
 
 using FileIO
 using PyPlot

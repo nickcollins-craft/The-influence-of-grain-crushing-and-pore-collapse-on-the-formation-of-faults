@@ -37,6 +37,7 @@ data = CSV.read("/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/e
 p_data = collect(data[:, 1])
 q_data = collect(data[:, 2])
 
+
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)
 fig, axes = plt.subplots(nrows=1, ncols=2, figsize=(width_in_inches, 0.6*0.625*width_in_inches))

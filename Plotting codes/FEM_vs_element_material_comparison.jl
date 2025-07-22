@@ -75,6 +75,7 @@ apparent_dilation_coefficient_FEM_constant_confining_stress = ε_v_p_dot_FEM_con
 constant_volume_FEM_p = processed_file_FEM_constant_volume["p_t"][index_max_B_constant_volume, :] + processed_file_FEM_constant_volume["p_e"][index_max_B_constant_volume, :]
 constant_confining_stress_FEM_p = processed_file_FEM_constant_confining_stress["p_t"][index_max_B_constant_confining_stress, :] + processed_file_FEM_constant_confining_stress["p_e"][index_max_B_constant_confining_stress, :]
 
+
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)
 fig, axes = plt.subplots(nrows=4, ncols=2, figsize=(width_in_inches, 1.25*width_in_inches))

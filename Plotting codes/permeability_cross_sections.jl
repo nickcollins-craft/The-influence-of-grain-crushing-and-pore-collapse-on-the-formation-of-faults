@@ -1,4 +1,4 @@
-#= This is a code to plot cross-sections of the permeability for all systems at key points =#
+#= This is a code to plot cross-sections of the permeability ratio for all systems at key points =#
 
 using FileIO
 using PyPlot

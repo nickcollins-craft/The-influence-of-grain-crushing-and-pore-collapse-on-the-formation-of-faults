@@ -42,11 +42,11 @@ current_distribution = ultimate_gsd(dmin, dmax, alpha - 0.4, grain_sizes)
 current_passing_fraction = sp.cumulative_trapezoid(current_distribution, grain_sizes)
 current_passing_fraction = np.insert(current_passing_fraction, 0, 0)
 
-# Get the true current distribution calculated with breakage mechanics with 
-# respect to the universal initial distribution
+# Get the true current distribution calculated with breakage mechanics with respect to the universal initial distribution
 true_current_distribution = current_distribution_func(dmin, dmax, alpha, grain_sizes, 0.6)
 true_current_passing_fraction = sp.cumulative_trapezoid(true_current_distribution, grain_sizes)
 true_current_passing_fraction = np.insert(true_current_passing_fraction, 0, 0)
+
 
 # Plot the distributions
 # Set the size

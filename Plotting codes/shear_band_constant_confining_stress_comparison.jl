@@ -163,7 +163,6 @@ plt.rc("font", family="serif")
 text_x_pos = 0.0075
 text_y_pos = 0.95
 
-
 # Plot initial shear band thickness varying χ
 ax0 = plt.subplot(221)
 ax0.scatter(mech_result_0_0_chi["γ_t_accumulated_res"][1, 2, loc_0_instant_chi], Λ_0_0_chi[loc_0_instant_chi]./2, s=20, color=colour_map(colour_vec[1]), marker="o", label=L"$\textrm{LSA }\chi_{0}=0.0$")

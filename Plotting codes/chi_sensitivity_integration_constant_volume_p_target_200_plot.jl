@@ -44,6 +44,7 @@ apparent_dilation_coefficient_original_0 = ε_v_p_dot_original_0./γ_s_p_dot_ori
 ε_v_p_dot_original_90 =  mech_result_original_90["ε_v_p_dot_res"]
 apparent_dilation_coefficient_original_90 = ε_v_p_dot_original_90./γ_s_p_dot_original_90
 
+
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)
 fig, axes = plt.subplots(nrows=4, ncols=2, figsize=(width_in_inches, 1.25*width_in_inches))

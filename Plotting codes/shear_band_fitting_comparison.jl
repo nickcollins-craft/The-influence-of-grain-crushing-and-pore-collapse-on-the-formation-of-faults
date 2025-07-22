@@ -30,6 +30,7 @@ for t in eachindex(time_vec)
     Δγ_FEM[t] = Δγ_total*time_vec[t]/maximum(time_vec)
 end
 
+
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)/1.5
 fig, axes_plotting = plt.subplots(nrows=1, ncols=1, figsize=(width_in_inches, 0.625*width_in_inches))

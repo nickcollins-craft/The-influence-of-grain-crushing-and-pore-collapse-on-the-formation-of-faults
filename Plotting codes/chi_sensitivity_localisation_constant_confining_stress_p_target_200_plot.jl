@@ -49,7 +49,6 @@ loc_truths_original_90 = loc_result_original_90["loc_truth_res"]
 eigenvector_product_original_90 = loc_result_original_90["eigenvector_orientation_product"]
 
 
-
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)
 fig, axes = plt.subplots(nrows=1, ncols=2, figsize=(width_in_inches, 0.5*0.625*width_in_inches))
