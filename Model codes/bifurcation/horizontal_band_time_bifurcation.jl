@@ -155,18 +155,7 @@ end
 
 # Now find the value of Λ that maximises s_bar (we need to phrase as a minimisation problem because that's how NLopt works)
 function smaxfunc(t, Λmax, Λguess)
-    # Declare the *global* optimisation object, the algorithm and tolerance
-    #=opt = Opt(:GN_CRS2_LM, 1)
-    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLopt syntax)
-    opt.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
-    opt.ftol_abs = 1e-11
-    opt.xtol_abs = optimisation_x_tol
-    opt.maxeval = optimisation_iterations
-    opt.lower_bounds = [dmin]
-    opt.upper_bounds = [Λmax]
     # Optimise and get the result (returning just the first entry in the minimiser, which is returned as a vector)
-    (minf, global_algorithm_minimiser, ret) = optimize(opt, [Λguess])=#
-    # Now take the global algorithm minimiser and use it as the initial guess for the local algorithm
     local_opt = Opt(:LN_NELDERMEAD, 1)
     local_opt.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
     local_opt.ftol_abs = 1e-11
@@ -174,21 +163,7 @@ function smaxfunc(t, Λmax, Λguess)
     local_opt.maxeval = optimisation_iterations
     local_opt.lower_bounds = [dmin]
     local_opt.upper_bounds = [Λmax]
-    (minf_local, local_algorithm_minimiser, ret) = optimize(local_opt, [Λguess])#global_algorithm_minimiser)
-    # We also check a local minimisation run from the initial guess
-    #=local_opt2 = Opt(:LN_NELDERMEAD, 1)
-    local_opt2.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
-    local_opt2.ftol_abs = 1e-11
-    local_opt2.xtol_abs = optimisation_x_tol
-    local_opt2.maxeval = optimisation_iterations
-    local_opt2.lower_bounds = [dmin]
-    local_opt2.upper_bounds = [Λmax]
-    (minf_local2, local_algorithm_minimiser2, ret) = optimize(local_opt2, [Λguess])
-    # Check if the local algorithm minimiser starting from the last value is better than the one started from the global minimiser
-    if minf_local2 < minf_local
-        local_algorithm_minimiser = local_algorithm_minimiser2
-    end
-    # Return the minimiser=#
+    (minf_local, local_algorithm_minimiser, ret) = optimize(local_opt, [Λguess])
     return local_algorithm_minimiser[1]
 end
 

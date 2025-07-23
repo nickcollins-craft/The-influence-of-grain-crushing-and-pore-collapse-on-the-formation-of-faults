@@ -4,7 +4,6 @@
  - Plots with cross-section at key times
 
 # Meeting notes 2025.07.01 Unscheduled moderate length meeting with Jean
-
   - Better to verify just that fitting on B and on gamma_p_21 give essentially the same result
   - Truncate LSA plots at about 0.05, really getting far away from being valid after that
   - Better to show initial predictions of shear band thickness from LSA and by FEM on a scatter plot (can probably also move these to discussion)
@@ -15,7 +14,6 @@
   - Also interesting to note that even if the microstructure within the bands is different, we have very similar band widths generally
 
 # Very short conversation with Jean
-
  - Good to plot the quantities' evolutions at the centre of the shear band
  - In the introduction, need to structure it to make clear what we bring with the new model
 

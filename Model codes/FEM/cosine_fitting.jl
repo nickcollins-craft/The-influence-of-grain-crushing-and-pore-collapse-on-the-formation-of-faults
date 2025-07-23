@@ -42,20 +42,14 @@ end
 # Write a function that returns the time derivative of γ_p_21, and returns it plus the fitted cosine for B and γ_p_dot_21
 function fitting_function(γ_p_21, B, time_vec)
     # Initialise the variables for the time derivatives and the fitting
-    #γ_p_dot = zeros(size(γ_p_21))
-    #γ_p_dot_fitted = zeros(size(γ_p_21))
     γ_p_fitted = zeros(size(γ_p_21))
     B_fitted = zeros(size(B))
     fitted_params_B = zeros(3, size(B, 2))
     fitted_params_γ = zeros(3, size(γ_p_21, 2))
 
     for t in ProgressBar(axes(γ_p_21, 2)[2:end])
-        # Get the time derivative of γ_p_21
-        #γ_p_dot[:, t] = (γ_p_21[:, t] - γ_p_21[:, t - 1])/(time_vec[t] - time_vec[t - 1])
-
         # Get the maximum values for the fitting
         A_B = maximum(B[:, t])
-        #A_γ = maximum(γ_p_dot[:, t])
         A_γ = maximum(γ_p_21[:, t])
 
         # Fit the cosine to B
@@ -71,13 +65,11 @@ function fitting_function(γ_p_21, B, time_vec)
         fitted_params_B[:, t], minf_B = fit_cosine(x, B[:, t], params_B)
         B_fitted[:, t] = cosine_func(fitted_params_B[:, t], x, A_B)
 
-        # Fit the cosine to γ_p_dot_21
-        #fitted_params_γ[:, t], minf_γ = fit_cosine(x, γ_p_dot[:, t], params_γ)
-        #γ_p_dot_fitted[:, t] = cosine_func(fitted_params_γ[:, t], x, A_γ)
+        # Fit the cosine to γ_p_21
         fitted_params_γ[:, t], minf_γ = fit_cosine(x, γ_p_21[:, t], params_γ)
         γ_p_fitted[:, t] = cosine_func(fitted_params_γ[:, t], x, A_γ)
     end
-    return B_fitted, γ_p_fitted, fitted_params_B, fitted_params_γ#γ_p_dot, B_fitted, γ_p_dot_fitted, fitted_params_B, fitted_params_γ
+    return B_fitted, γ_p_fitted, fitted_params_B, fitted_params_γ
 end
 
 
@@ -117,10 +109,9 @@ end
 x = collect(range(-50/2, 50/2, size(γ_p_21, 1)))
 
 # Call the fitting function
-#γ_p_dot, B_fitted, γ_p_dot_fitted, fitted_params_B, fitted_params_γ = fitting_function(γ_p_21, B, time_vec)
 B_fitted, γ_p_fitted, fitted_params_B, fitted_params_γ = fitting_function(γ_p_21, B, time_vec)
 
 # Save the values to a JLD2 file, using a dictionary to store the results
 save_file_name = folder_name * "fitting_results.jld2"
-save(save_file_name, Dict("x"=>x, "B_fitted"=>B_fitted, "γ_p_fitted"=>γ_p_fitted, "fitted_params_B"=>fitted_params_B, "fitted_params_γ"=>fitted_params_γ))#"γ_p_dot"=>γ_p_dot, "γ_p_dot_fitted"=>γ_p_dot_fitted, "fitted_params_B"=>fitted_params_B, "fitted_params_γ"=>fitted_params_γ))
+save(save_file_name, Dict("x"=>x, "B_fitted"=>B_fitted, "γ_p_fitted"=>γ_p_fitted, "fitted_params_B"=>fitted_params_B, "fitted_params_γ"=>fitted_params_γ))
 
