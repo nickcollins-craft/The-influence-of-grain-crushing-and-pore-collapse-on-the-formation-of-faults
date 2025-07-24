@@ -1,4 +1,4 @@
-# Meeting 
+# Meeting notes I don't remember when with Ioannis and Jean
  - Recalibration of old model, simulations correspondingly
  - Simulation (FEM with old model)
  - Plots with cross-section at key times
