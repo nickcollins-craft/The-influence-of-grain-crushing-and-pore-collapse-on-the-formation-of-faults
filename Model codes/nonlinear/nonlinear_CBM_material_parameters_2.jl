@@ -33,7 +33,7 @@ const ζ::Float64 = 0.5  # Dilaton parameter. This is free to fit or vary for us
 # Set the initial values that we care about
 p_target::Float64 = 200.0  # Initial confining pressure (left us a generic Float64 rather than const because we change it often)
 const B_nought::Float64 = 0.0  # Initial breakage value
-const χ_nought::Float64 = 1.0  # Initial relative solid fraction value
+const χ_nought::Float64 = 0.0  # Initial relative solid fraction value
 
 # ----------------- Set the material parameters that are derived ----------------- #
 
