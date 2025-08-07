@@ -25,9 +25,10 @@ yield_surface_χ_points = yield_surface_χ["yield_surface_points"]
 
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)
-fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(width_in_inches, 0.625*width_in_inches))
+fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(width_in_inches, 0.6*width_in_inches))
 colour_map = get_cmap("viridis")
-colour_vec_B = LinRange(0, 1, 9)
+colour_vec_B_zeta_0 = LinRange(0, 1, 9)
+colour_vec_B_zeta_1 = LinRange(0, 1, 5)
 colour_vec_χ = LinRange(0, 1, 5)
 line_split = ["-", "--", "-.", ":", "-", "--"]
 # TeX the written elements so that it looks good
@@ -36,25 +37,26 @@ plt.rc("font", family="serif")
 
 # Set the text position
 text_x_pos = 0.0075
-text_y_pos = 0.92
+text_y_pos = 0.905
 
 # New model, ζ = 0, χ = 0.5, vary B
 ax0 = plt.subplot(221)
-ax0.plot(yield_surface_B_points[1, 1, 1, :, 1], yield_surface_B_points[1, 1, 1, :, 2], color=colour_map(colour_vec_B[1]), linestyle=line_split[1], label=L"$B=0.0$")
-ax0.plot(yield_surface_B_points[1, 1, 2, :, 1], yield_surface_B_points[1, 1, 2, :, 2], color=colour_map(colour_vec_B[2]), linestyle=line_split[1], label=L"$B=0.1$")
-ax0.plot(yield_surface_B_points[1, 1, 3, :, 1], yield_surface_B_points[1, 1, 3, :, 2], color=colour_map(colour_vec_B[3]), linestyle=line_split[1], label=L"$B=0.2$")
-ax0.plot(yield_surface_B_points[1, 1, 4, :, 1], yield_surface_B_points[1, 1, 4, :, 2], color=colour_map(colour_vec_B[4]), linestyle=line_split[1], label=L"$B=0.3$")
-ax0.plot(yield_surface_B_points[1, 1, 5, :, 1], yield_surface_B_points[1, 1, 5, :, 2], color=colour_map(colour_vec_B[5]), linestyle=line_split[1], label=L"$B=0.4$")
-ax0.plot(yield_surface_B_points[1, 1, 6, :, 1], yield_surface_B_points[1, 1, 6, :, 2], color=colour_map(colour_vec_B[6]), linestyle=line_split[1], label=L"$B=0.5$")
-ax0.plot(yield_surface_B_points[1, 1, 7, :, 1], yield_surface_B_points[1, 1, 7, :, 2], color=colour_map(colour_vec_B[7]), linestyle=line_split[1], label=L"$B=0.6$")
-ax0.plot(yield_surface_B_points[1, 1, 8, :, 1], yield_surface_B_points[1, 1, 8, :, 2], color=colour_map(colour_vec_B[8]), linestyle=line_split[1], label=L"$B=0.7$")
-ax0.plot(yield_surface_B_points[1, 1, 9, :, 1], yield_surface_B_points[1, 1, 9, :, 2], color=colour_map(colour_vec_B[9]), linestyle=line_split[1], label=L"$B=0.8$")
+ax0.plot(yield_surface_B_points[1, 1, 1, :, 1], yield_surface_B_points[1, 1, 1, :, 2], color=colour_map(colour_vec_B_zeta_0[1]), linestyle=line_split[1], label=L"$B=0.0$")
+ax0.plot(yield_surface_B_points[1, 1, 2, :, 1], yield_surface_B_points[1, 1, 2, :, 2], color=colour_map(colour_vec_B_zeta_0[2]), linestyle=line_split[1], label=L"$B=0.1$")
+ax0.plot(yield_surface_B_points[1, 1, 3, :, 1], yield_surface_B_points[1, 1, 3, :, 2], color=colour_map(colour_vec_B_zeta_0[3]), linestyle=line_split[1], label=L"$B=0.2$")
+ax0.plot(yield_surface_B_points[1, 1, 4, :, 1], yield_surface_B_points[1, 1, 4, :, 2], color=colour_map(colour_vec_B_zeta_0[4]), linestyle=line_split[1], label=L"$B=0.3$")
+ax0.plot(yield_surface_B_points[1, 1, 5, :, 1], yield_surface_B_points[1, 1, 5, :, 2], color=colour_map(colour_vec_B_zeta_0[5]), linestyle=line_split[1], label=L"$B=0.4$")
+ax0.plot(yield_surface_B_points[1, 1, 6, :, 1], yield_surface_B_points[1, 1, 6, :, 2], color=colour_map(colour_vec_B_zeta_0[6]), linestyle=line_split[1], label=L"$B=0.5$")
+ax0.plot(yield_surface_B_points[1, 1, 7, :, 1], yield_surface_B_points[1, 1, 7, :, 2], color=colour_map(colour_vec_B_zeta_0[7]), linestyle=line_split[1], label=L"$B=0.6$")
+ax0.plot(yield_surface_B_points[1, 1, 8, :, 1], yield_surface_B_points[1, 1, 8, :, 2], color=colour_map(colour_vec_B_zeta_0[8]), linestyle=line_split[1], label=L"$B=0.7$")
+ax0.plot(yield_surface_B_points[1, 1, 9, :, 1], yield_surface_B_points[1, 1, 9, :, 2], color=colour_map(colour_vec_B_zeta_0[9]), linestyle=line_split[1], label=L"$B=0.8$")
 ax0.set_xlim(0.0, 560.0)
 ax0.set_xlabel(L"$p$ (MPa)")
-ax0.set_ylim(0.0, 330.0)
+ax0.set_ylim(0.0, 520.0)
 ax0.set_ylabel(L"$q$ (MPa)")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
+ax0.legend(loc="upper right", fontsize=10, ncols=3, frameon=false, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.0)
 
 # New model, ζ = 0, B = 0, vary χ
 ax1 = plt.subplot(222)
@@ -65,24 +67,26 @@ ax1.plot(yield_surface_χ_points[1, 4, 1, :, 1], yield_surface_χ_points[1, 4, 1
 ax1.plot(yield_surface_χ_points[1, 5, 1, :, 1], yield_surface_χ_points[1, 5, 1, :, 2], color=colour_map(colour_vec_χ[5]), linestyle=line_split[1], label=L"$\chi=1.0$")
 ax1.set_xlim(0.0, 280.0)
 ax1.set_xlabel(L"$p$ (MPa)")
-ax1.set_ylim(0.0, 180.0)
+ax1.set_ylim(0.0, 260.0)
 ax1.set_ylabel(L"$q$ (MPa)")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)
+ax1.legend(loc="upper right", fontsize=10, ncols=3, frameon=false, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.0)
 
 # New model, ζ = 1, χ = 0.5, vary B
 ax2 = plt.subplot(223)
-ax2.plot(yield_surface_B_points[2, 1, 1, :, 1], yield_surface_B_points[2, 1, 1, :, 2], color=colour_map(colour_vec_B[1]), linestyle=line_split[1], label=L"$B=0.0$")
-ax2.plot(yield_surface_B_points[2, 1, 2, :, 1], yield_surface_B_points[2, 1, 2, :, 2], color=colour_map(colour_vec_B[2]), linestyle=line_split[1], label=L"$B=0.1$")
-ax2.plot(yield_surface_B_points[2, 1, 3, :, 1], yield_surface_B_points[2, 1, 3, :, 2], color=colour_map(colour_vec_B[3]), linestyle=line_split[1], label=L"$B=0.2$")
-ax2.plot(yield_surface_B_points[2, 1, 4, :, 1], yield_surface_B_points[2, 1, 4, :, 2], color=colour_map(colour_vec_B[4]), linestyle=line_split[1], label=L"$B=0.3$")
-ax2.plot(yield_surface_B_points[2, 1, 5, :, 1], yield_surface_B_points[2, 1, 5, :, 2], color=colour_map(colour_vec_B[5]), linestyle=line_split[1], label=L"$B=0.4$")
+ax2.plot(yield_surface_B_points[2, 1, 1, :, 1], yield_surface_B_points[2, 1, 1, :, 2], color=colour_map(colour_vec_B_zeta_1[1]), linestyle=line_split[1], label=L"$B=0.0$")
+ax2.plot(yield_surface_B_points[2, 1, 2, :, 1], yield_surface_B_points[2, 1, 2, :, 2], color=colour_map(colour_vec_B_zeta_1[2]), linestyle=line_split[1], label=L"$B=0.1$")
+ax2.plot(yield_surface_B_points[2, 1, 3, :, 1], yield_surface_B_points[2, 1, 3, :, 2], color=colour_map(colour_vec_B_zeta_1[3]), linestyle=line_split[1], label=L"$B=0.2$")
+ax2.plot(yield_surface_B_points[2, 1, 4, :, 1], yield_surface_B_points[2, 1, 4, :, 2], color=colour_map(colour_vec_B_zeta_1[4]), linestyle=line_split[1], label=L"$B=0.3$")
+ax2.plot(yield_surface_B_points[2, 1, 5, :, 1], yield_surface_B_points[2, 1, 5, :, 2], color=colour_map(colour_vec_B_zeta_1[5]), linestyle=line_split[1], label=L"$B=0.4$")
 ax2.set_xlim(0.0, 660.0)
 ax2.set_xlabel(L"$p$ (MPa)")
-ax2.set_ylim(0.0, 450.0)
+ax2.set_ylim(0.0, 600.0)
 ax2.set_ylabel(L"$q$ (MPa)")
 ax2.minorticks_on()
 ax2.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax2.transAxes, fontsize=10)
+ax2.legend(loc="upper right", fontsize=10, ncols=3, frameon=false, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.0)
 
 # New model, ζ = 1, B = 0, vary χ
 ax3 = plt.subplot(224)
@@ -93,10 +97,11 @@ ax3.plot(yield_surface_χ_points[2, 4, 1, :, 1], yield_surface_χ_points[2, 4, 1
 ax3.plot(yield_surface_χ_points[2, 5, 1, :, 1], yield_surface_χ_points[2, 5, 1, :, 2], color=colour_map(colour_vec_χ[5]), linestyle=line_split[1], label=L"$\chi=1.0$")
 ax3.set_xlim(0.0, 600.0)
 ax3.set_xlabel(L"$p$ (MPa)")
-ax3.set_ylim(0.0, 440.0)
+ax3.set_ylim(0.0, 575.0)
 ax3.set_ylabel(L"$q$ (MPa)")
 ax3.minorticks_on()
 ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10)
+ax3.legend(loc="upper right", fontsize=10, ncols=3, frameon=false, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.0)
 
 # Tighten the layout
 plt.tight_layout()

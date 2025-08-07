@@ -49,12 +49,11 @@ ax0.plot(yield_surface_B_points[1, 1, 6, :, 1], yield_surface_B_points[1, 1, 6, 
 ax0.plot(yield_surface_B_points[1, 1, 7, :, 1], yield_surface_B_points[1, 1, 7, :, 2], color=colour_map(colour_vec_B[7]), linestyle=line_split[1], label=L"$B=0.6$")
 ax0.set_xlim(0.0, 615.0)
 ax0.set_xlabel(L"$p$ (MPa)")
-ax0.set_ylim(0.0, 400.0)
+ax0.set_ylim(0.0, 525.0)
 ax0.set_ylabel(L"$q$ (MPa)")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
-ax0.annotate("", xy=(0.95, 0.95), xytext=(0.15, 0.15), xycoords="axes fraction", arrowprops=Dict(["color"=>"black", "arrowstyle"=>"->"]))
-ax0.annotate(L"$\textrm{Increasing }B$", xy=(0.8, 0.8), xytext=(0.55, 0.2), xycoords="axes fraction", fontsize=10, ha="right", va="center", rotation=0, color="black")
+ax0.legend(loc="upper right", fontsize=10, ncols=3, frameon=false, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.0)
 
 # New model, B = 0, vary χ
 ax1 = plt.subplot(122)
@@ -65,12 +64,11 @@ ax1.plot(yield_surface_chi_points[1, 4, 1, :, 1], yield_surface_chi_points[1, 4,
 ax1.plot(yield_surface_chi_points[1, 5, 1, :, 1], yield_surface_chi_points[1, 5, 1, :, 2], color=colour_map(colour_vec_χ[5]), linestyle=line_split[1], label=L"$\chi=1.0$")
 ax1.set_xlim(0.0, 475.0)
 ax1.set_xlabel(L"$p$ (MPa)")
-ax1.set_ylim(0.0, 325.0)
+ax1.set_ylim(0.0, 420.0)
 ax1.set_ylabel(L"$q$ (MPa)")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)
-ax1.annotate("", xy=(0.95, 0.95), xytext=(0.15, 0.15), xycoords="axes fraction", arrowprops=Dict(["color"=>"black", "arrowstyle"=>"->"]))
-ax1.annotate(L"$\textrm{Increasing }\chi$", xy=(0.8, 0.8), xytext=(0.55, 0.2), xycoords="axes fraction", fontsize=10, ha="right", va="center", rotation=0, color="black")
+ax1.legend(loc="upper right", fontsize=10, ncols=3, frameon=false, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.0)
 
 # Tighten the layout
 plt.tight_layout()

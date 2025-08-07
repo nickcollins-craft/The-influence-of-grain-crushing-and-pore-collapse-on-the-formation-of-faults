@@ -133,8 +133,8 @@ ax7.text(text_x_pos, text_y_pos, L"$(h)$", transform=ax7.transAxes, fontsize=10)
 plt.tight_layout()
 
 # Add a legend
-fig.subplots_adjust(top=0.965)
-fig.legend(loc=9, ncol=3, borderaxespad=0.)
+fig.subplots_adjust(top=0.97)
+fig.legend(loc=9, ncol=3, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
 
 # Save it
 plt.savefig(figure_filename)
