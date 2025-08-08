@@ -134,7 +134,7 @@ plt.tight_layout()
 
 # Add a legend
 fig.subplots_adjust(top=0.965)
-fig.legend(loc=9, ncol=3, borderaxespad=0.)
+fig.legend(loc=9, ncol=3, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
 
 # Save it
 plt.savefig(figure_filename)

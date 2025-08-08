@@ -299,7 +299,7 @@ plt.show()
 
 # Add a legend
 fig.subplots_adjust(top=0.945)
-fig.legend(loc=9, ncol=5, borderaxespad=0.)
+fig.legend(loc=9, ncol=5, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
 
 # Save it
 plt.savefig(figure_filename)

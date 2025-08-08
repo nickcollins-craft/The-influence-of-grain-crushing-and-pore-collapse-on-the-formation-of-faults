@@ -67,7 +67,7 @@ stress_strain_vec_zeta_1_0 = 0.2*stress_zeta_1_0["time_vec"]
 
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)
-fig, axes = plt.subplots(nrows=1, ncols=2, figsize=(width_in_inches, 0.65*0.625*width_in_inches))
+fig, axes = plt.subplots(nrows=1, ncols=2, figsize=(width_in_inches, 0.525*0.625*width_in_inches))
 colour_map = get_cmap("viridis")
 colour_vec = LinRange(0, 1, 5)
 line_split = ["-", "--", "-.", ":", "-", "--"]
@@ -89,7 +89,7 @@ ax0.plot(volume_strain_vec_zeta_1_0, volume_permeability_zeta_1_0, color=colour_
 ax0.set_yscale("log")
 ax0.set_xlim(0, 0.2)
 ax0.set_xlabel(L"$\Delta\gamma_{12}$")
-ax0.set_ylim(0.00001, 2.75)
+ax0.set_ylim(0.00001, 4)
 ax0.set_ylabel(L"$\mathcal{R}$")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10, color="black")
@@ -104,7 +104,7 @@ ax1.plot(stress_strain_vec_zeta_1_0, stress_permeability_zeta_1_0, color=colour_
 ax1.set_yscale("log")
 ax1.set_xlim(0, 0.2)
 ax1.set_xlabel(L"$\Delta\gamma_{12}$")
-ax1.set_ylim(0.00001, 2.75)
+ax1.set_ylim(0.00001, 4)
 ax1.set_ylabel(L"$\mathcal{R}$")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10, color="black")
@@ -114,8 +114,8 @@ plt.tight_layout()
 plt.show()
 
 # Add a legend
-fig.subplots_adjust(top=0.775)
-fig.legend(loc=9, ncol=2, borderaxespad=0.)
+fig.subplots_adjust(top=0.875)
+fig.legend(loc=9, ncol=5, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
 
 # Save it
 plt.savefig(figure_filename)
