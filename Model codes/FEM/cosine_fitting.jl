@@ -2,8 +2,6 @@
 using FileIO
 using JLD2
 using NLopt
-using PyPlot
-using LaTeXStrings
 using ProgressBars
 
 

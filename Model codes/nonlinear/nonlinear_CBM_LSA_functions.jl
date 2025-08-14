@@ -1,7 +1,6 @@
 #= This file holds functions that are used in the linear stability analysis of the model, and not for temporal integration =#
 using ForwardDiff
 using LinearAlgebra
-using Revise
 include("nonlinear_CBM_material_parameters_2.jl")
 include("nonlinear_CBM_model_functions.jl")
 

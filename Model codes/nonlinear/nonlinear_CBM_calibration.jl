@@ -3,7 +3,6 @@ using LinearAlgebra
 using ForwardDiff
 using NaNMath
 using NLopt
-using Statistics
 using CSV
 using DataFrames
 

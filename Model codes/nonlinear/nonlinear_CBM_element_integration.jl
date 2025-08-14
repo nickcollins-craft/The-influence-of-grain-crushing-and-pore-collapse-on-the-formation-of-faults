@@ -1,7 +1,4 @@
-#=This file instantiates a particular loading protocol and solves the model equations for the given loading protocol, saves the results, then plots them=#
-using Revise
-using Plots
-using LaTeXStrings
+#= This file instantiates a particular loading protocol and solves the model equations for the given loading protocol and saves the results =#
 using FileIO
 using LinearAlgebra
 using ProgressBars
@@ -253,20 +250,3 @@ time_vec = 1:n_timesteps + 1
 save(integration_save_filename, Dict(
     "γ_e_res"=>γeres, "κ_e_res"=>κeres, "ρres"=>ρres, "φres"=>φres, "Bres"=>Bres, "λres"=>λres, "τ_e_res"=>τ_e_res, "μres"=>μres, "ηres"=>η_res, "p_t_res"=>p_t_res, "EBres"=>EBres, "τres"=>τres, "p_e_res"=>p_e_res, "q_e_res"=>q_e_res, "χres"=>χres, "Fres"=>Fres, "βLoderes"=>βLoderes, "M0res"=>M0res, "Mres"=>Mres, "yres"=>yres, "ωres"=>ωres, "γ_e_dot_res"=>γedotres, "γ_p_dot_res"=>γpdotres, "γ_t_dot_res"=>γtdotres, "γ_p_accumulated_res"=>γpres, "γ_t_accumulated_res"=>γtotres, "κ_e_dot_res"=>κedotres, "κ_p_dot_res"=>κpdotres, "κ_t_dot_res"=>κtdotres, "κ_p_accumulated_res"=>κpres, "κ_t_accumulated_res"=>κtotres, "ε_v_p_dot_res"=>εvpdotres, "γ_s_p_dot_res"=>γspdotres, "ρ_dot_res"=>ρdotres, "φ_dot_res"=>φdotres, "B_dot_res"=>Bdotres, "pres"=>pres, "I_res"=>Ires, "ε_v_e_res"=>εveres, "ε_v_p_res"=>εvpres, "ε_v_t_res"=>εvtres, "permeability_ratio_res"=>permeability_ratio_res, "time_vec"=>time_vec)
     )
-
-# Now plot them
-gr()
-default(size=(1500, 1000), tickfont=10, guidefont=10, legendfontsize=10)
-Plots.font("serif")
-p1 = plot(time_vec,  [τres[1, 1, :], τres[2, 2, :], τres[3, 3, :]], label="", xlabel=L"$t$", ylabel=L"$\sigma$")
-p2 = plot(time_vec, pres, xlabel=L"$t$", ylabel=L"$p$", label="")
-p3 = plot(time_vec, q_e_res, xlabel=L"$t$", ylabel=L"$q$", label="")
-p4 = plot(pres, q_e_res, xlabel=L"$p$", ylabel=L"$q$", label="")
-p5 = plot(time_vec, Bres, xlabel=L"$t$", ylabel=L"$B$", label="")
-p6 = plot(time_vec, yres, xlabel=L"$t$", ylabel=L"$y$", label="")
-p7 = plot(time_vec, φres, xlabel=L"$t$", ylabel=L"$\phi$",label="")
-p8 = plot(time_vec, χres, xlabel=L"$t$", ylabel=L"$\chi$", label="")
-p9 = plot(time_vec, λres, xlabel=L"$t$", ylabel=L"$\lambda$",label="")
-p10 = plot(time_vec, Fres, xlabel=L"$t$", ylabel=L"$F$", label="")
-
-plot(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, layout = (5, 2))

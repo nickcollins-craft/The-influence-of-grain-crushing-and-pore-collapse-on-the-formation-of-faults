@@ -1,9 +1,4 @@
-#=This file takes integration results and passes them to the LSA function code to generate the incremental constitutive matrices and then saves them=#
-using Revise
-using Plots
-using LaTeXStrings
-using FileIO
-using LinearAlgebra
+#= This file takes integration results and passes them to the LSA function code to generate the incremental constitutive matrices and then saves them =#
 using ProgressBars
 using JLD2
 include("nonlinear_CBM_material_parameters_2.jl")

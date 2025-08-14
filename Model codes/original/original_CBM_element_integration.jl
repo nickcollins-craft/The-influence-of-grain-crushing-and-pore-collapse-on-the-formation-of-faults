@@ -1,11 +1,7 @@
 #= This is a code to integrate the Cosserat Breakage Mechanics model under arbitrary boundary conditions i.e. with stress, strain or mixed controls. The model is described in the paper "A Cosserat Breakage Mechanics model for brittle granular media", by N.A. Collins-Craft, I. Stefanou, J. Sulem & I. Einav, in the Journal of the Mechanics and Phyics of Solids (2020). Publsihed version: https://www.sciencedirect.com/science/article/pii/S0022509620302106 Open access version: https://hal.science/hal-03120686v1 =#
 
 # Import the necessary packages
-using Revise
-using Plots
-using LaTeXStrings
 using FileIO
-using LinearAlgebra
 using ProgressBars
 using JLD2
 
@@ -194,17 +190,3 @@ time_vec = 1:n_timesteps + 1
 save(integration_save_filename, Dict(
     "γ_e_res"=>γeres, "κ_e_res"=>κeres, "Bres"=>Bres, "λres"=>λres, "τres"=>τres, "μres"=>μres, "EBres"=>EBres, "pres"=>pres, "qres"=>qres, "yres"=>yres, "γ_e_dot_res"=>γedotres, "γ_p_dot_res"=>γpdotres, "γ_t_dot_res"=>γtdotres, "γ_p_accumulated_res"=>γpres, "γ_t_accumulated_res"=>γtotres, "κ_e_dot_res"=>κedotres, "κ_p_dot_res"=>κpdotres, "κ_t_dot_res"=>κtdotres, "κ_p_accumulated_res"=>κpres, "κ_t_accumulated_res"=>κtotres, "ε_v_p_dot_res"=>εvpdotres, "γ_s_p_dot_res"=>γspdotres, "B_dot_res"=>Bdotres, "ρres"=>ρres, "I_res"=>Ires, "ε_v_e_res"=>εveres, "ε_v_p_res"=>εvpres, "ε_v_t_res"=>εvtres, "time_vec"=>time_vec)
     )
-
-# Now plot them
-gr()
-default(size=(1500, 1000), tickfont=10, guidefont=10, legendfontsize=10)
-Plots.font("serif")
-p1 = plot(time_vec,  [τres[1, 1, :], τres[2, 2, :], τres[3, 3, :]], label="", xlabel=L"$t$", ylabel=L"$\sigma$")
-p2 = plot(time_vec, pres, xlabel=L"$t$", ylabel=L"$p$", label="")
-p3 = plot(time_vec, qres, xlabel=L"$t$", ylabel=L"$q$", label="")
-p4 = plot(pres, qres, xlabel=L"$p$", ylabel=L"$q$", label="")
-p5 = plot(time_vec, Bres, xlabel=L"$t$", ylabel=L"$B$", label="")
-p6 = plot(time_vec, yres, xlabel=L"$t$", ylabel=L"$y$", label="")
-p7 = plot(time_vec, λres, xlabel=L"$t$", ylabel=L"$\lambda$",label="")
-
-plot(p1, p2, p3, p4, p5, p6, p7, layout = (4, 2))

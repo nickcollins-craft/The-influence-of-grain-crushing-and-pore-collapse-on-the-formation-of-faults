@@ -1,10 +1,8 @@
 #= This is a code to compare the localisation wavelengths of the constant volume integrations comparing between the original model, the linear model and the nonlinear model =#
-
 using FileIO
 using PyPlot
 using LaTeXStrings
 using JLD2
-using Statistics
 using CSV
 using DataFrames
 

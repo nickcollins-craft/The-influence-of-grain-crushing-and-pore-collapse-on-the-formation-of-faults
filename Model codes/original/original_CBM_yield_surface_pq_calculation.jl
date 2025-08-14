@@ -228,15 +228,7 @@ function p_crushing_strain_finder(B_nought, dΨ_val, kinetic_variables)
     opt.lower_bounds = [0.001]
     opt.upper_bounds = [0.2]
     # Make an initial guess
-    #if B_nought < 0.7
     γ_e = 0.01*ones(Float64, 1)
-    #=elseif B_nought == 0.7
-        γ_e = 0.02*ones(Float64, 1)
-    elseif B_nought == 0.8
-        γ_e = 0.03*ones(Float64, 1)
-    elseif B_nought == 0.9
-        γ_e = 0.05*ones(Float64, 1)
-    end=#
     # Set the function to optimise
     opt.min_objective = (γ_e, grad) -> p_val_optimisation_function(γ_e, grad, (B_nought, state_variables, dΨ_val, kinetic_variables))
     # Optimise

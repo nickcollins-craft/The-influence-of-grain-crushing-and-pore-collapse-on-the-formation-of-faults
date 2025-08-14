@@ -1,9 +1,8 @@
-#= This is a code to calibrate the original Cosserat Breakage Mechanics model for given values of critical grain crushing pressure and p-q pairs that lie on the yield surface. It returns first Ec and then M =#
+#= This is a code to calibrate the original Cosserat Breakage Mechanics model for given values of critical grain crushing pressure and p-q pairs that lie on the yield surface. It returns M and Ec =#
 using LinearAlgebra
 using ForwardDiff
 using NaNMath
 using NLopt
-using Statistics
 using CSV
 using DataFrames
 
@@ -185,8 +184,6 @@ function M_Ec_optimisation_function(parameter_vec, gradient, (state_variables_ve
     if length(gradient) > 0
         gradient[:] .= 0.0
     end
-    println("Optimising with M = ", parameter_vec[1])
-    println("Optimising with Ec = ", parameter_vec[2])
     # Zero the norm value
     norm_val = 0.0
     # Loop through each of the p-q pairs
@@ -247,12 +244,6 @@ q_vec_Klein_Reuschlé = σ_1_vec .- σ_3_vec
 # Take the crushing pressures given in Klein et al. (2001)
 p_crushing = (p_data_Klein_et_al[end])
 
-# Now we trim the data to exclude these last points because they will interfere with the optimisation if left in
-#p_data_Klein_et_al = p_data_Klein_et_al[1:end - 1]
-#q_data_Klein_et_al = q_data_Klein_et_al[1:end - 1]
-#p_vec_Baud = p_vec_Baud[1:end - 1]
-#q_vec_Baud = q_vec_Baud[1:end - 1]
-
 # Now get the strains associated with the crushing pressure that reported in Klein et al. (2001)
 dΨ_val = zeros(Float64, 19)
 kinetic_variables = zeros(Float64, 42)
@@ -263,9 +254,6 @@ state_variables_crushing[5] = ε_crushing
 state_variables_crushing[9] = ε_crushing
 dΨ!(dΨ_val, state_variables_crushing)
 EB!(kinetic_variables, dΨ_val)
-# Now get Ec by rearranging the yield surface (noting that q= 0 at crushing)
-#Ec = kinetic_variables[19]*(1 - B_nought)^2
-#println("Ec = ", Ec)
 
 # Now merge all the data into one set and sort it
 p_vec = [p_data_Klein_et_al; p_vec_Baud; p_vec_Klein_Reuschlé]
