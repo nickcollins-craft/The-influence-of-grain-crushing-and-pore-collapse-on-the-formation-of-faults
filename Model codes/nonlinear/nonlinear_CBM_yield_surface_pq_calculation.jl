@@ -25,12 +25,12 @@ n_points = 1200
 u_index = 0.12
 l_index = 0.16
 ρ_s_star = 2.01*(10^(-3))/0.76
-n_ρ = 3.0
+n = 3.0
 dmin = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
 α = 2.6
 dmax = 0.5
-K_bar = 8.5E3/(0.76^n_ρ)
-G_bar = 6.9E3/(0.76^n_ρ)
+K_bar = 8.5E3/(0.76^n)
+G_bar = 6.9E3/(0.76^n)
 h1 = 6/5.
 h2 = 3/10.
 h3 = 6/5.
@@ -131,7 +131,7 @@ end
 
 # Potential energy function
 function Ψ(state_variables)
-    Ψ_val = ((state_variables[19]/ρ_s_star)^n_ρ)*(0.5*(1 - θ_γ*state_variables[21])*transpose(state_variables[1:9])*C_matrix*state_variables[1:9] + 0.5*(1 - θ_κ*state_variables[21])*(dmax^2)*transpose(state_variables[10:18])*D_matrix*state_variables[10:18])
+    Ψ_val = ((state_variables[19]/ρ_s_star)^n)*(0.5*(1 - θ_γ*state_variables[21])*transpose(state_variables[1:9])*C_matrix*state_variables[1:9] + 0.5*(1 - θ_κ*state_variables[21])*(dmax^2)*transpose(state_variables[10:18])*D_matrix*state_variables[10:18])
     return Ψ_val
 end
 

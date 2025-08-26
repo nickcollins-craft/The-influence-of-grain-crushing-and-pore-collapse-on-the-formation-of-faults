@@ -11,8 +11,8 @@ using ProgressBars
 
 
 # Import the material parameters and the bifurcation matrix
-include("../nonlinear/nonlinear_CBM_material_parameters_2.jl")
-#include("../original/original_CBM_material_parameters.jl")
+#include("../nonlinear/nonlinear_CBM_material_parameters_2.jl")
+include("../original/original_CBM_material_parameters.jl")
 include("bifurcation_matrix.jl")
 
 # Import the results of the original integration
@@ -269,7 +269,7 @@ println("Calculating the product of the eigenvector with the band orientation:")
 product_eigenvector_band_orientation = zeros(n_timesteps + 1)
 for t in ProgressBar(1:n_timesteps + 1)
     # Calculate the product of the eigenvector with the band orientation
-    product_eigenvector_band_orientation[t] = dot(zero_eigenvalue_eigenvector[:, t], n_res[:, t])
+    product_eigenvector_band_orientation[t] = real(dot(zero_eigenvalue_eigenvector[:, t], n_res[:, t]))
 end
 
 

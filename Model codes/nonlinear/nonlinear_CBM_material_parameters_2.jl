@@ -18,9 +18,9 @@ const l_index::Float64 = 0.16  # Index for the lower bound of the solid fraction
 const ρ_s_star::Float64 = 2.01*(10^(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël et al. (2021) bulk density divided by their reported solid fraction.
 
 # Set the mechanical parameters
-const n_ρ::Float64 = 3.0  # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
-const K_bar::Float64 = 8.5E3/(0.76^n_ρ)  # Nonlinear bulk stiffness (MPa). Taken from Noël et al. (2021) based on the p-wave and s-wave velocities measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the bulk tangent stiffness.
-const G_bar::Float64 = 6.9E3/(0.76^n_ρ)  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2021) based on the s-wave velocity measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the shear tangent stiffness.
+const n::Float64 = 3.0  # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
+const K_bar::Float64 = 8.5E3/(0.76^n)  # Nonlinear bulk stiffness (MPa). Taken from Noël et al. (2021) based on the p-wave and s-wave velocities measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the bulk tangent stiffness.
+const G_bar::Float64 = 6.9E3/(0.76^n)  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2021) based on the s-wave velocity measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the shear tangent stiffness.
 const model_dimension::Int = 3  # The dimension of the model (2D or 3D). This is used to set the stress invariant factors.
 const model_type::String = "kinematic"  # The type of model (kinematic or static). This is used to set the stress invariant factors.
 const Ec::Float64 = 3.32  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006)
@@ -31,9 +31,9 @@ const c::Float64 = 21.5  # Cohesion (MPa). This is back-calibrated from the data
 
 const ζ::Float64 = 0.5  # Dilaton parameter. This is free to fit or vary for us.
 # Set the initial values that we care about
-p_target::Float64 = 200.0  # Initial confining pressure (left us a generic Float64 rather than const because we change it often)
+p_target::Float64 = 200.0  # Initial confining pressure (left as a generic Float64 rather than const because we change it often)
 const B_nought::Float64 = 0.0  # Initial breakage value
-const χ_nought::Float64 = 0.0  # Initial relative solid fraction value
+const χ_nought::Float64 = 0.5  # Initial relative solid fraction value
 
 # ----------------- Set the material parameters that are derived ----------------- #
 

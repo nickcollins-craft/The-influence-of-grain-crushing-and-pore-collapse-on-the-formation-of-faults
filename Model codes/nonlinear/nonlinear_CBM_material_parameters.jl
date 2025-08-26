@@ -15,7 +15,7 @@ const u_index::Float64 = 0.0#0.12#  # Index for the upper bound of the solid fra
 const l_index::Float64 = 0.0#0.16#  # Index for the lower bound of the solid fraction. Taken from Cil et al. (2020) in the absence of any data from experiments.
 
 # Set the mechanical parameters
-const n_ρ::Float64 = 0.0#1.0# # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
+const n::Float64 = 0.0#1.0# # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
 const K_bar::Float64 = 13833.#(8.5E3)/0.76#  # Nonlinear bulk stiffness (MPa). Taken from Noël et al. (2022) and divided by the solid fraction to get the volumetric tangent stiffness.
 const G_bar::Float64 = 7588.#(6.9E3)/0.76#  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2022) and divided by the solid fraction to get the shear tangent stiffness.
 const h1::Float64 = 6/5.  # First 3D Cosserat kinematic model parameter
@@ -72,7 +72,7 @@ const optimisation_iterations::Int = 25  # Number of iterations for the optimisa
 const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation solver in the x direction (Λ)
 
 # Set the save file for the data in julia's version of pickling
-subfolder = "/n_rho_" * @sprintf("%.1f", n_ρ) * "_zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
+subfolder = "/n_rho_" * @sprintf("%.1f", n) * "_zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
 save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/" * load_type * subfolder
 # Make the folder if it doesn't exist
 if !isdir(save_folder)
