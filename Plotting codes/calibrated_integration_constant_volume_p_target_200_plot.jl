@@ -34,7 +34,7 @@ width_in_inches = (8.27 - 2*1.5/2.54)
 fig, axes = plt.subplots(nrows=4, ncols=2, figsize=(width_in_inches, 1.25*width_in_inches))
 colour_map = get_cmap("viridis")
 colour_vec = LinRange(0, 1, 6)
-line_split = ["-", "--", "-.", ":", "-", "--"]
+line_split = ["-", "--", "-.", ":"]
 # TeX the written elements so that it looks good
 plt.rc("text", usetex=true)
 plt.rc("font", family="serif")
@@ -80,7 +80,7 @@ ax2.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax2.transAxes, fontsize=10)
 ax3 = plt.subplot(424)
 ax3.plot(mech_result_nonlinear["pres"], mech_result_nonlinear["q_e_res"], color=colour_map(colour_vec[2]), linestyle=line_split[1])
 ax3.plot(mech_result_original["pres"], mech_result_original["qres"], color=colour_map(colour_vec[5]), linestyle=line_split[2])
-ax3.set_xlim(-0.0, 210)
+ax3.set_xlim(0.0, 210)
 ax3.set_xlabel(L"$p$ (MPa)")
 ax3.set_ylim(0, 260)
 ax3.set_ylabel(L"$q$ (MPa)")

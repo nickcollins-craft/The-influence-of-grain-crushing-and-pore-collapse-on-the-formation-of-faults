@@ -49,7 +49,7 @@ rc("text", usetex=true)
 rc("font", family="serif")
 colour_map = get_cmap("viridis")
 colour_vec = LinRange(0, 1, 6)
-line_split = ["-", "--", "-.", ":", "-", "--"]
+line_split = ["-", "--", "-.", ":"]
 # Draw the initial curve, the ultimate curve and the current curve for the 
 # ad-hoc current curve
 ax0 = subplot(111)

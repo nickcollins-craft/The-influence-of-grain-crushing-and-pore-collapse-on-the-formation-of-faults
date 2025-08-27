@@ -29,7 +29,7 @@ fig, axes = plt.subplots(nrows=1, ncols=2, figsize=(width_in_inches, 0.325*width
 colour_map = get_cmap("viridis")
 colour_vec_B = LinRange(0, 1, 7)
 colour_vec_χ = LinRange(0, 1, 5)
-line_split = ["-", "--", "-.", ":", "-", "--"]
+line_split = ["-", "--", "-.", ":"]
 # TeX the written elements so that it looks good
 plt.rc("text", usetex=true)
 plt.rc("font", family="serif")

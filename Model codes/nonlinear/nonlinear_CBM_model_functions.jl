@@ -883,13 +883,14 @@ function libplast_initial_values(kinetic_variables, state_variables)
     svarsGP_t[210] = d_H(state_variables)
     svarsGP_t[211] = permeability_ratio(state_variables)
     # Now write to a .csv file
-    filename = "libplast_initial_values_zeta_" * @sprintf("%.1f", ζ) *"_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * ".csv"
+    save_folder_libplast = "./FEM/"
+    filename = joinpath(save_folder_libplast, "libplast_initial_values_zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * ".csv")
     open(filename, "w") do file
         # Write the header
-        write(file, "svarsGP_t\n")
+        write(file, "svarsGP_t,\n")
         # Write the values
         for value in svarsGP_t
-            write(file, "$value\n")
+            write(file, "$value,\n")
         end
     end
 end

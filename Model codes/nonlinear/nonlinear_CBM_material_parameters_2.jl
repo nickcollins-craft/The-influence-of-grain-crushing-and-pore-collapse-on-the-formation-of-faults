@@ -29,11 +29,11 @@ const c::Float64 = 21.5  # Cohesion (MPa). This is back-calibrated from the data
 
 # ----------------- Set the material parameters that are varied ----------------- #
 
-const ζ::Float64 = 0.5  # Dilaton parameter. This is free to fit or vary for us.
+ζ::Float64 = 0.5  # Dilaton parameter. This is free to fit or vary for us.
 # Set the initial values that we care about
-p_target::Float64 = 200.0  # Initial confining pressure (left as a generic Float64 rather than const because we change it often)
-const B_nought::Float64 = 0.0  # Initial breakage value
-const χ_nought::Float64 = 0.5  # Initial relative solid fraction value
+p_target::Float64 = 200.0  # Initial confining pressure
+B_nought::Float64 = 0.0  # Initial breakage value
+χ_nought::Float64 = 0.5  # Initial relative solid fraction value
 
 # ----------------- Set the material parameters that are derived ----------------- #
 
@@ -130,7 +130,7 @@ write_initial_svarsGP_t::Bool = false  # Whether to write the initial svars
 subfolder = "/zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
 save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/" * load_type * subfolder
 # Make the folder if it doesn't exist
-#if !isdir(save_folder)
-#    mkpath(save_folder)
-#end
+if !isdir(save_folder)
+    mkpath(save_folder)
+end
 integration_save_filename = save_folder * "integration_results.jld2"

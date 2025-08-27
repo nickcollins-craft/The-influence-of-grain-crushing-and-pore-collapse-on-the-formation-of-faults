@@ -134,7 +134,7 @@ ax3.plot(constant_volume_FEM_p_outside, processed_file_FEM_constant_volume["q"][
 ax3.plot(constant_confining_stress_FEM_p_outside, processed_file_FEM_constant_confining_stress["q"][index_outside_band, :], color=colour_map(colour_vec[2]), linestyle=line_split[1])
 ax3.plot(constant_volume_FEM_p, processed_file_FEM_constant_volume["q"][index_max_B_constant_volume, :], color=colour_map(colour_vec[4]), linestyle=line_split[2])
 ax3.plot(constant_confining_stress_FEM_p, processed_file_FEM_constant_confining_stress["q"][index_max_B_constant_confining_stress, :], color=colour_map(colour_vec[5]), linestyle=line_split[2])
-ax3.set_xlim(-0.0, 210)
+ax3.set_xlim(0.0, 210)
 ax3.set_xlabel(L"$p$ (MPa)")
 ax3.set_ylim(0, 200)
 ax3.set_ylabel(L"$q$ (MPa)")

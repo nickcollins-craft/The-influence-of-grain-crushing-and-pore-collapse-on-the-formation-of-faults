@@ -110,7 +110,7 @@ width_in_inches = (8.27 - 2*1.5/2.54)
 fig, axes = plt.subplots(nrows=5, ncols=2, figsize=(width_in_inches, 1.25*width_in_inches))
 colour_map = get_cmap("plasma")
 colour_vec = LinRange(0, 1, 5)
-line_split = ["-", "--", "-.", ":", "-", "--"]
+line_split = ["-", "--", "-.", ":"]
 # TeX the written elements so that it looks good
 plt.rc("text", usetex=true)
 plt.rc("font", family="serif")
