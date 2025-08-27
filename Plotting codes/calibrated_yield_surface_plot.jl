@@ -37,8 +37,8 @@ q_data = collect(data[:, 2])
 
 
 # Plot the results
-width_in_inches = (8.27 - 2*1.5/2.54)
-fig, axes = plt.subplots(nrows=1, ncols=2, figsize=(width_in_inches, 0.6*0.625*width_in_inches))
+width_in_inches = (8.27 - 2*1.5/2.54)/1.5
+fig, axes = plt.subplots(nrows=1, ncols=1, figsize=(width_in_inches, 0.625*width_in_inches))
 colour_map = get_cmap("viridis")
 colour_vec = LinRange(0, 1, 5)
 line_split = ["-", "--", "-.", ":"]
@@ -51,37 +51,24 @@ text_x_pos = 0.0075
 text_y_pos = 0.92
 
 # Plot the data points and the yield surface
-ax0 = plt.subplot(121)
+ax0 = plt.subplot(111)
 ax0.scatter(p_Baud, q_Baud, marker="o", color=colour_map(colour_vec[1]), label=L"\textrm{Baud et al. (2006)}")
 ax0.scatter(p_Klein, q_Klein, marker="X", color=colour_map(colour_vec[1]), label=L"\textrm{Klein \& Reuschlé (2003)}")
 ax0.scatter(p_data, q_data, marker="s", color=colour_map(colour_vec[1]), label=L"\textrm{Klein et al. (2001)}")
-ax0.plot(p_vals, q_vals, color=colour_map(colour_vec[2]), linestyle=line_split[2], label=L"\textrm{Calibrated yield surface}")
+ax0.plot(p_vals, q_vals, color=colour_map(colour_vec[2]), linestyle=line_split[1], label=L"\textrm{New model yield surface}")
+ax0.plot(p_vals_original, q_vals_original, color=colour_map(colour_vec[4]), linestyle=line_split[2], label=L"\textrm{Original model yield surface}")
 ax0.set_xlim(0, 450)
 ax0.set_xlabel(L"$p$ (MPa)")
 ax0.set_ylim(0, 275)
 ax0.set_ylabel(L"$q$ (MPa)")
 ax0.minorticks_on()
-ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
-
-# Plot the original yield surface
-ax1 = plt.subplot(122)
-ax1.scatter(p_Baud, q_Baud, marker="o", color=colour_map(colour_vec[1]))
-ax1.scatter(p_Klein, q_Klein, marker="X", color=colour_map(colour_vec[1]))
-ax1.scatter(p_data, q_data, marker="s", color=colour_map(colour_vec[1]))
-ax1.plot(p_vals_original, q_vals_original, color=colour_map(colour_vec[2]), linestyle=line_split[2])
-ax1.set_xlim(0, 450)
-ax1.set_xlabel(L"$p$ (MPa)")
-ax1.set_ylim(0, 275)
-ax1.set_ylabel(L"$q$ (MPa)")
-ax1.minorticks_on()
-ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)
 
 # Tighten the layout
 plt.tight_layout()
 
 # Add a legend
-fig.subplots_adjust(top=0.8)
-fig.legend(loc=9, ncol=2, borderaxespad=0.)
+fig.subplots_adjust(top=0.78)
+fig.legend(loc=9, ncol=2, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
 
 # Save it
 plt.savefig(figure_filename)
