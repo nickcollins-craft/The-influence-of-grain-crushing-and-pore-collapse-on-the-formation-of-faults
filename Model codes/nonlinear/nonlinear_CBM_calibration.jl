@@ -295,7 +295,7 @@ end
 
 # Write the function that is optimised in order to find the isotropic strains associated with a given mean stress
 function p_val_optimisation_function(γ_e, gradient, (p_target, ρ_nought, φ_nought, B_nought, state_variables, dΨ_val, kinetic_variables))
-     # Apply gradient-free method so set the grad vector to zero
+    # Apply gradient-free method so set the grad vector to zero
     if length(gradient) > 0
         gradient[:] .= 0.0
     end

@@ -27,7 +27,7 @@ const Ec::Float64 = 3.32  # Critical breakage energy (MPa). This is back-calibra
 const varφ::Float64 = 0.583  # Angle of internal friction (radians). This is back-calibrated from the data in Klein et al. (2001), Klein & Reuschlé (2003) and Baud et al. (2006), 
 const c::Float64 = 21.5  # Cohesion (MPa). This is back-calibrated from the data in Klein et al. (2001), Klein & Reuschlé (2003) and  Baud et al. (2006)
 
-# ----------------- Set the material parameters that are varied ----------------- #
+# ------ Set the material parameters and initial conditions that are varied ----- #
 
 ζ::Float64 = 0.5  # Dilaton parameter. This is free to fit or vary for us.
 # Set the initial values that we care about

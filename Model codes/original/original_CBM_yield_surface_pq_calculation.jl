@@ -1,4 +1,4 @@
-#= This is a code to calculate the points that belong to the yield surface, given the material parameters and a value of χ =#
+#= This is a code to calculate the points that belong to the yield surface in the original CBM model, given the material parameters =#
 using LinearAlgebra
 using ForwardDiff
 using NaNMath
@@ -8,10 +8,10 @@ using NLopt
 
 
 # Set where the data will be saved
-save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/concepts/original_calibration_yield_surface/"#yield_surface/zeta_sensitivity/"
+save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/concepts/original_calibration_yield_surface/"
 
 # Set the values we want to investigate
-B_nought_vec = [0.0]#[0.0; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9]#
+B_nought_vec = [0.0]
 # Set the number of points we want to investigate
 n_points = 1200
 
@@ -19,8 +19,8 @@ n_points = 1200
 dmin = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
 α = 2.6
 dmax = 0.5 
-K = 8.5E3
-G = 6.9E3
+K = 19.9E3
+G = 16.2E3
 h1 = 6/5.
 h2 = 3/10.
 h3 = 6/5.
@@ -31,8 +31,8 @@ H = 3*G/(2*(h3 + h4))
 Hc = 3*G/(2*(h3 - h4))
 θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
-Ec = 4.86  # Using the 350 MPa cut-off value
-M = 2.12  # Using the 350 MPa cut-off value
+Ec = 2.12  # Using the 350 MPa cut-off value
+M = 2.08  # Using the 350 MPa cut-off value
 
 # Create the transposition vector
 transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]
@@ -279,7 +279,7 @@ function pq_val_strain_finder(ε_v_e, B_nought, dΨ_val, kinetic_variables)
     opt.lower_bounds = [ε_v_e/3]
     opt.upper_bounds = [0.4]
     # Make an initial guess
-    γ_e = [ε_v_e/3 + 0.001]
+    γ_e = [ε_v_e/3 + 0.0001]
     # Set the function to optimise
     opt.min_objective = (γ_e, grad) -> pq_val_optimisation_function(γ_e, grad, (ε_v_e, B_nought, state_variables, dΨ_val, kinetic_variables))
     # Optimise
@@ -316,4 +316,4 @@ for (i, B_nought) in enumerate(B_nought_vec)
 end
 
                 
-save(save_directory * "yield_surface_points.jld2", "yield_surface_points", yield_surface_points)#"B_varying_yield_surface_points.jld2", "yield_surface_points", yield_surface_points)
+save(save_directory * "yield_surface_points.jld2", "yield_surface_points", yield_surface_points)

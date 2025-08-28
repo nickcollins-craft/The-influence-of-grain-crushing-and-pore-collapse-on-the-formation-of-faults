@@ -14,17 +14,19 @@ const dmax::Float64 = 0.5  # Maximum grain size
 const ρ_s::Float64 = 2.01*(10^(-3))  # Constant material density
 
 # Set the material values
-const K::Float64 = 8500.  # Bulk stiffness (MPa)
-const G::Float64 = 6900.  # Shear stiffness (MPa)
+const K::Float64 = 19.9E3  # Bulk stiffness (MPa)
+const G::Float64 = 16.2E3  # Shear stiffness (MPa)
 const ζ::Float64 = 1.  # Elastic-to-plastic length scale ratio
 const model_dimension::Int = 3  # The dimension of the model (2D or 3D). This is used to set the stress invariant factors.
 const model_type::String = "kinematic"  # The type of model (kinematic or static). This is used to set the stress invariant factors.
-const Ec::Float64 = 4.86  # Grain crushing strength (MPa), using the 350 MPa cut-off value
-const M::Float64 = 2.12  # Critical state line slope in the p-q plane, using the 350 MPa cut-off value
+const Ec::Float64 = 2.12  # Grain crushing strength (MPa), using the 350 MPa cut-off value
+const M::Float64 = 2.08  # Critical state line slope in the p-q plane, using the 350 MPa cut-off value
 
 # ----------------- Set the material parameters that are varied ----------------- #
 
-const ω::Float64 = 45.0  # Plastic coupling angle (in degrees) that controls the ratio between the plastic volumetric shear and the grain breakage
+ω::Float64 = 45.0  # Plastic coupling angle (in degrees) that controls the ratio between the plastic volumetric shear and the grain breakage
+p_target::Float64 = 200  # Initial confining pressure
+B_nought::Float64 = 0.0  # Initial breakage value
 
 # ----------------- Set the material parameters that are derived ----------------- #
 
@@ -88,15 +90,13 @@ const H::Float64 = 3*G/(2*(h3 + h4))  # Second Cosserat shear stiffness (MPa)
 const Hc::Float64 = 3*G/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
 
 
-# Set the initial values that we care about
-p_target::Float64 = 200  # Initial confining pressure
-B_nought::Float64 = 0.0  # Initial breakage value
+# Get other important values
 γ_t_dot_applied::Float64 = 0.002  # The applied straining rate along which ever directions are being strained
 load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 
 # Set the time integration parameters
 tmax::Float64 = 100.0  # Maximum integration time
-h_step::Float64 = 0.5  # Time step size
+h_step::Float64 = 0.05  # Time step size
 n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
 
 # Set the vector that does transposition of a 9x1 vector as if we had transposed a 3x3 matrix

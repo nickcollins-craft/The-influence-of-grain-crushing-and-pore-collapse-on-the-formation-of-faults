@@ -227,10 +227,10 @@ and $\omega$ is a coupling angle that allocates dissipation between plastic volu
 \end{equation}
 where $\mathcal{H}(\cdot)$ is the Heaviside step function, defined such that $\mathcal{H}(0)=1$. We take these evolution rules from \citet{Tengattini2016}, who demonstrated the model's ability to represent crushable granular soils that can experience dilation. We generalise their rules slightly to include cohesion in the expression for the shear strain rate invariant, allowing us to model granular rocks in addition to granular soils. We can use \eqref{eq:phi_dot_p} of Appendix~\ref{sec:thermodynamic_admissibility} to transform \eqref{eq:phi_p_dot} into an expression for $\dot{\varepsilon}_{v}^{p}$, as well as the derivative of \eqref{eq:gamma_s_p_dot} with respect to the plastic deviatoric strain and curvature rates to deduce the flow rule for the complete set of plastic strain and curvature rates:
 \begin{align}
-	\dot{\gamma}_{ij}^{p}&=\lambda\left[\left(\sqrt{\frac{E_{B}}{E_{c}}}(1-B)-\zeta\chi\right)\frac{2(1-B)}{3p^{e}}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp^{e}+\phi(1-B)c)^{2}}\left(h_{1}^{\star}s_{ij}^{e}+h_{2}^{\star}s_{ji}^{e}\right)\right],\label{eq:gamma_p_dot}\\
+	\dot{\gamma}_{ij}^{p}&=\lambda\left[F\frac{2(1-B)}{3p^{e}}\sqrt{\frac{E_{B}}{E_{c}}}\sin^{2}(\omega)\delta_{ij}+\frac{2}{(Mp^{e}+\phi(1-B)c)^{2}}\left(h_{1}^{\star}s_{ij}^{e}+h_{2}^{\star}s_{ji}^{e}\right)\right],\label{eq:gamma_p_dot}\\
 	\dot{\kappa}_{ij}^{p}&=\lambda\frac{2}{[\ell(Mp^{e}+\phi(1-B)c)]^{2}}\left(h_{3}^{\star}m_{ij}+h_{4}^{\star}m_{ji}\right).\label{eq:kappa_p_dot}
 \end{align}
-As is well-known, densely-packed sands dilate under shear, and the function $F$ allows the model to express how the behaviour changes as the density and GSD evolves. When $F<0$ the system dilates due to grain rearrangement without grain breakage \textit{i.e.} the rate of breakage $\dot{B}=0$ and the plastic rate of the solid fraction $\dot{\phi}^{p}<0$. We refer to this as the dilative side of the critical state line. When $F>0$ grains break and the solid fraction increases \textit{i.e.} $\dot{B}>0$ and $\dot{\phi}>0$. We will refer to this as the compactive side of the critical state line. When $F=0$ we are in a state of zero breakage growth and isochoric plastic straining, \textit{i.e.} the critical state. In this model, the critical state appears at a lower confining stress than the peak deviatoric stress. The mathematical form of \eqref{eq:omega} allows us to guarantee all the volumetric straining goes to solid fraction changes when $F<0$, while smoothly varying the allocation between grain breakage and pore collapse when $F>0$. This is a point of contrast with the model specified in \citet{Collins-Craft2020}, where $\omega$ is a fixed material constant that does not evolve in time, and dilation cannot occur.\\\\\\\\
+As is well-known, densely-packed sands dilate under shear, and the function $F$ allows the model to express how the behaviour changes as the density and GSD evolves. When $F<0$ the system dilates due to grain rearrangement without grain breakage \textit{i.e.} the rate of breakage $\dot{B}=0$ and the plastic rate of the solid fraction $\dot{\phi}^{p}<0$. We refer to this as the dilative side of the critical state line. When $F>0$ grains break and the solid fraction increases \textit{i.e.} $\dot{B}>0$ and $\dot{\phi}>0$. We will refer to this as the compactive side of the critical state line. When $F=0$ we are in a state of zero breakage growth and isochoric plastic straining, \textit{i.e.} the critical state. In this model, the critical state appears at a lower confining stress than the peak deviatoric stress. The mathematical form of \eqref{eq:omega} allows us to guarantee all the volumetric straining goes to solid fraction changes when $F<0$, while smoothly varying the allocation between grain breakage and pore collapse when $F>0$. This is a point of contrast with the model specified in \citet{Collins-Craft2020}, where $\omega$ is a fixed material constant that does not evolve in time, and dilation cannot occur.\\\\
 We take $M$ to be dependent on the position of the state relative to the critical state by:
 \begin{equation}
 	M=M_{0}[1+\zeta\mathcal{H}(-F)F].\label{eq:M_variable}
@@ -259,7 +259,7 @@ The minimum grain $d_{\textrm{min}}=1$~$\mu$m size is chosen following arguments
 	\bar{H}_{c}&=\frac{3\bar{G}}{2(h_{3}^{\star}-h_{4}^{\star})},\label{eq:Hc_calibration}
 \end{align}
 The density of the solid material is taken by dividing the reported bulk density in \citet{Noel2021} by their reported solid fraction, two quantities that can be measured by weighing samples when both dry and wet. The solid fraction can also be obtained by x-ray $\mu$-CT scans where available.\\\\
-This leaves us three remaining constants to calibrate using experiments. $E_{c}$ is generally obtained by performing an isotropic volumetric compaction and observing the point at which the grains start to break, then re-arranging \eqref{eq:y_mix} suitably. In our case we take the value given in \citet{Klein2001} (as well as our previously established material parameters) and calculate the elastic strains (and associated density and solid fraction) for their reported crushing pressure of 390~MPa, noting that for their samples of Bentheim sandstone they report an initial solid fraction of 0.772, so we use this value for the calibration, rather than our assumed initial value of 0.775. Then, having obtained the set of state variables at the crushing pressure (and hence $\chi$ and $E_{B}$), we obtain $E_{c}$ by
+This leaves us three remaining constants to calibrate using experiments. $E_{c}$ is generally obtained by performing an isotropic volumetric compaction and observing the point at which the grains start to break, then re-arranging \eqref{eq:y_mix} suitably. In our case we take the value given in \citet{Klein2001} (as well as our previously established material parameters) and calculate the elastic strains (and associated density and solid fraction) for their reported crushing pressure of 390~MPa, noting that for their samples of Bentheim sandstone they report an initial solid fraction of 0.772 (corresponding to $\chi_{0}=0.44$), so we use this value for the calibration, rather than our assumed initial value of 0.775 (corresponding to $\chi_{0}=0.5$). Then, having obtained the set of state variables at the crushing pressure (and hence $\chi$ and $E_{B}$), we obtain $E_{c}$ by
 \begin{equation}
 	E_{c}=\frac{E_{B}(1-B)^{2}}{(1+\zeta\chi)^{2}}.\label{eq:Ec_from_crushing_pressure}
 \end{equation}
@@ -269,62 +269,62 @@ $\varphi$ can be obtained by observing the ratio between $p$ and $q$ in a triaxi
 	\begin{tabular}{rlll}
 		\hline
 		\multicolumn{4}{c}{Basic granulometric parameters}\\ \hline				
-		Minimum grain size & $d_{\textrm{min}}$ & 0.001 & mm\\
-		Maximum grain size & $d_{\textrm{Max}}$ & 0.5 & mm\\
+		Minimum grain size & $d_{\textrm{min}}$ & $0.001$ & mm\\
+		Maximum grain size & $d_{\textrm{Max}}$ & $0.5$ & mm\\
 		Ultimate GSD exponent & $\alpha$ & 2.6 & \\ \hline
 		\multicolumn{4}{c}{Derived granulometric parameters}\\ \hline
-		First grading index & $\theta_{\gamma}$ & 0.818 & \\
-		Second grading index & $\theta_{\kappa}$ & 0.901 & \\
-		Third grading index & $\theta_{I}$ & 0.919 & \\ \hline
+		First grading index & $\theta_{\gamma}$ & $0.818$ & \\
+		Second grading index & $\theta_{\kappa}$ & $0.901$ & \\
+		Third grading index & $\theta_{I}$ & $0.919$ & \\ \hline
 		\multicolumn{4}{c}{Porosimetric parameters}\\ \hline
-		Upper limit leading term & $\alpha_{\textrm{upper}}$ & 0.2 & \\
-		Lower limit leading term & $\alpha_{\textrm{lower}}$ & 0.25 & \\
-		Upper solid fraction bound & $u_{\phi}$ & 0.12 & \\
-		Lower solid fraction bound & $l_{\phi}$ & 0.16 & \\ \hline
+		Upper limit leading term & $\alpha_{\textrm{upper}}$ & $0.2$ & \\
+		Lower limit leading term & $\alpha_{\textrm{lower}}$ & $0.25$ & \\
+		Upper solid fraction bound & $u_{\phi}$ & $0.12$ & \\
+		Lower solid fraction bound & $l_{\phi}$ & $0.16$ & \\ \hline
 		\multicolumn{4}{c}{Mechanical parameters}\\ \hline
-		Density nonlinearity index & $n$ & 3 & \\
-		Nonlinear bulk stiffness & $\bar{K}$ & 19363 & MPa \\
-		Nonlinear shear stiffness & $\bar{G}$ & 15718 & MPa \\
+		Density nonlinearity index & $n$ & $3$ & \\
+		Nonlinear bulk stiffness & $\bar{K}$ & $19363$ & MPa \\
+		Nonlinear shear stiffness & $\bar{G}$ & $15718$ & MPa \\
 		Cosserat kinematic model $h_{i}$ parameters & $\{h_{1}^{\star},h_{2}^{\star},h_{3}^{\star},h_{4}^{\star}\}$ & $\{6/5,3/10,6/5,3/10\}$ & \\
 		Cosserat kinematic model $g_{i}$ parameters & $\{g_{1}^{\star},g_{2}^{\star},g_{3}^{\star},g_{4}^{\star}\}$ & $\{8/9,-2/9,8/9,-2/9\}$ & \\
-		First nonlinear Cosserat shear stiffness & $\bar{G}_{c}$ & 26197 & MPa \\
-		Nonlinear Cosserat torsion stiffness & $\bar{L}$ & 0 & MPa \\
-		Second nonlinear Cosserat shear stiffness & $\bar{H}$ & 15718 & MPa \\
-		Third nonlinear Cosserat shear stiffness & $\bar{H}_{c}$ & 26197 & MPa \\
+		First nonlinear Cosserat shear stiffness & $\bar{G}_{c}$ & $26197$ & MPa \\
+		Nonlinear Cosserat torsion stiffness & $\bar{L}$ & $0$ & MPa \\
+		Second nonlinear Cosserat shear stiffness & $\bar{H}$ & $15718$ & MPa \\
+		Third nonlinear Cosserat shear stiffness & $\bar{H}_{c}$ & $26197$ & MPa \\
 		Unstressed solid mass density & $\rho_{s}^{\star}$ & $2.645\times10^{-3}$ & g/mm$^{3}$ \\
-		Critical breakage energy & $E_{c}$ & 3.32 & MPa \\
-		Internal friction angle & $\varphi$ & 0.583 & \\
-		Cohesion & $c$ & 21.5 & MPa \\
-		Potential to dilate & $\zeta$ & 0.5 & \\ \hline
+		Critical breakage energy & $E_{c}$ & $3.32$ & MPa \\
+		Internal friction angle & $\varphi$ & $0.583$ & \\
+		Cohesion & $c$ & $21.5$ & MPa \\
+		Potential to dilate & $\zeta$ & $0.5$ & \\ \hline
 	\end{tabular}
 	\caption{Calibrated parameter values for the model developed in this paper.}
 	\label{tab:parameter_values}
 \end{table}
 To demonstrate the capabilities offered by the proposed model, we compare it with the model detailed in \citet{Collins-Craft2020}, which entails calibrating that model against the same data. We note that the model in \citet{Collins-Craft2020} does not possess certain parameters or their equivalents (namely, the porosimetric terms, the density nonlinearity index, the unstressed solid mass density and the cohesion). In the newly proposed model, $M$ and $\omega$ are functions of the state, the parameter $\varphi$ is calibrated against data and the parameter $\zeta$ is chosen to be in the middle of its possible range. In the previous model from  \citet{Collins-Craft2020}, $\bar{M}$ is a parameter that we calibrate against data and $\bar{\omega}$ is a parameter chosen to be in the middle of its possible range. We add a bar to distinguish between the usages of these quantities as variables and parameters, and further distinguish $\bar{\omega}$ by reporting its value in degrees, while the variable $\omega$ is in radians.\\\\
-We once again obtain the relevant parameters ($\bar{M}$ and $E_{c}$) by minimising the norm of $y$ against the experimental data. However, due to the reduced capacity of the previous model to fully fit the experimental data, we fit over a reduced range of points so that in the region where we conduct our simulations, the quality of the fit is reasonable. We use only the experimental data points with $p$ less than 350~MPa to fit the yield surface, and as a consequence at higher stresses there is a severe mismatch between the model yield surface and the experimental values. The full set of calibrated values for the model presented in \citet{Collins-Craft2020} are given in Table~\ref{tab:original_parameter_values}.
+We once again obtain the relevant parameters ($\bar{M}$ and $E_{c}$) by minimising the norm of $y$ against the experimental data. However, due to the reduced capacity of the previous model to fully fit the experimental data, we fit over a reduced range of points so that in the region where we conduct our simulations, the quality of the fit is reasonable. We use only the experimental data points with $p$ less than 350~MPa to fit the yield surface, and as a consequence at higher stresses there is a severe mismatch between the model yield surface and the experimental values. Further, we set the bulk stiffness $K$ and shear stiffness $G$ to have the same values as the effective nonlinear stiffness at $200$~MPa. The full set of calibrated values for the model presented in \citet{Collins-Craft2020} are given in Table~\ref{tab:original_parameter_values}.
 \begin{table}[H]
 	\centering
 	\begin{tabular}{rlll}
 		\hline
 		\multicolumn{4}{c}{Basic granulometric parameters}\\ \hline				
-		Minimum grain size & $d_{\textrm{min}}$ & 0.001 & mm\\
-		Maximum grain size & $d_{\textrm{Max}}$ & 0.5 & mm\\
-		Ultimate GSD exponent & $\alpha$ & 2.6 & \\ \hline
+		Minimum grain size & $d_{\textrm{min}}$ & $0.001$ & mm\\
+		Maximum grain size & $d_{\textrm{Max}}$ & $0.5$ & mm\\
+		Ultimate GSD exponent & $\alpha$ & $2.6$ & \\ \hline
 		\multicolumn{4}{c}{Derived granulometric parameters}\\ \hline
-		First grading index & $\theta_{\gamma}$ & 0.818 & \\
-		Second grading index & $\theta_{\kappa}$ & 0.901 & \\
-		Third grading index & $\theta_{I}$ & 0.919 & \\ \hline
+		First grading index & $\theta_{\gamma}$ & $0.818$ & \\
+		Second grading index & $\theta_{\kappa}$ & $0.901$ & \\
+		Third grading index & $\theta_{I}$ & $0.919$ & \\ \hline
 		\multicolumn{4}{c}{Mechanical parameters}\\ \hline
-		Bulk stiffness & $\bar{K}$ & 8500 & MPa \\
-		Shear stiffness & $\bar{G}$ & 6900 & MPa \\
+		Bulk stiffness & $K$ & $19.9\times10^{3}$ & MPa \\
+		Shear stiffness & $G$ & $16.2\times10^{3}$ & MPa \\
 		Cosserat kinematic model $h_{i}$ parameters & $\{h_{1}^{\star},h_{2}^{\star},h_{3}^{\star},h_{4}^{\star}\}$ & $\{6/5,3/10,6/5,3/10\}$ & \\
 		Cosserat kinematic model $g_{i}$ parameters & $\{g_{1}^{\star},g_{2}^{\star},g_{3}^{\star},g_{4}^{\star}\}$ & $\{8/9,-2/9,8/9,-2/9\}$ & \\
-		First Cosserat shear stiffness & $\bar{G}_{c}$ & 11500 & MPa \\
-		Cosserat torsion stiffness & $\bar{L}$ & 0 & MPa \\
-		Second Cosserat shear stiffness & $\bar{H}$ & 6900 & MPa \\
-		Third Cosserat shear stiffness & $\bar{H}_{c}$ & 11500 & MPa \\
-		Critical breakage energy & $E_{c}$ & 4.86 & MPa \\
-		Slope of the critical state line in the $p-q$ plane & $\bar{M}$ & 2.12 & \\
+		First Cosserat shear stiffness & $G_{c}$ & $27.0\times10^{3}$ & MPa \\
+		Cosserat torsion stiffness & $L$ & 0 & MPa \\
+		Second Cosserat shear stiffness & $H$ & $16.2\times10^{3}$ & MPa \\
+		Third Cosserat shear stiffness & $H_{c}$ & $27.0\times10^{3}$ & MPa \\
+		Critical breakage energy & $E_{c}$ & $2.12$ & MPa \\
+		Slope of the critical state line in the $p-q$ plane & $\bar{M}$ & $2.08$ & \\
 		Coupling angle & $\bar{\omega}$ & $45$ & $^{\circ}$\\ \hline
 	\end{tabular}
 	\caption{Calibrated parameter values for the model presented in \citet{Collins-Craft2020}.}
@@ -337,7 +337,7 @@ The yield surfaces obtained using the calibrated values (with $\phi=0.772$ for t
 	\caption{Yield surfaces of the model presented in this paper and the model presented in \citet{Collins-Craft2020}, and the experimental values from \citet{Klein2001,Klein2003,Baud2006} used to calibrate the relevant parameters.}
 	\label{fig:calibrated_yield_surface}
 \end{figure}
-\figref{fig:calibrated_yield_surface} shows that the new model is able to fit the experimental data substantially better than the original model\notencc{I don't completely follow Itai's comment here, need to check with him}. The tests done at low confinement stresses clearly point towards Bentheim sandstone having cohesion, which the new model accommodates, while the original model cannot. Also visible in the experimental data is a slight non-convexity of the yield surface at low confining stresses, which only the new model can match. As such, we conclude that the new model more accurately describes the initiation of plasticity than the original model, at low, intermediate and high ranges of confining stress.\\\\
+\figref{fig:calibrated_yield_surface} shows that the new model is able to fit the experimental data substantially better than the original model. The tests done at low confinement stresses clearly point towards Bentheim sandstone having cohesion, which the new model accommodates, while the original model cannot. Also visible in the experimental data is a slight non-convexity of the yield surface at low confining stresses, which only the new model can match. In general, we are not aware of any previously developed model that has been fitted to these data points that could recover this observation, and very often classical plasticity models insist on the convexity of the yield surface. This restriction can be lifted without affecting the non-negativeness of the rate of dissipation, as demonstrated in Appendix~\ref{sec:thermodynamic_admissibility}. As such, we conclude that the new model more accurately describes the initiation of plasticity than the original model, at low, intermediate and high ranges of confining stress.\\\\
 We observe how the yield surface of the new model changes as we vary the breakage index and the relative solid fraction, in \figref{fig:calibrated_yield_surface_varying_B_and_chi}.
 \begin{figure}[H]
 	\centering
@@ -346,14 +346,14 @@ We observe how the yield surface of the new model changes as we vary the breakag
 	\label{fig:calibrated_yield_surface_varying_B_and_chi}
 \end{figure}
 As the breakage value increases, the yield surface grows steadily larger and moves rightward, with decreasing shear strength before yield at lower confining stresses and increasing shear capacity at higher confining stresses. This is the same pattern as the for the model in \citet{Collins-Craft2020}, other than an absence of decrease of shear strength at low confining stresses. Similarly, as the solid fraction is increased the yield surface also enlarges, although the effect on the shear behaviour is much smaller than that of the breakage index.\\\\
-We can also examine the effect of changing the parameter $\zeta$, the tendency to dilate, on the system. We explore the two extreme values, $\zeta=0$ (minimal dilation) and $\zeta=1$ (maximal dilation) in \figref{fig:zeta_sensitivity_yield_surface_varying_B_and_chi}.
+We can also examine the effect of changing the parameter $\zeta$, the tendency to dilate, on the system, varying from $\zeta=0$ (minimal dilation) to $\zeta=1$ (maximal dilation), and shown in \figref{fig:zeta_sensitivity_yield_surface}.
 \begin{figure}[H]
 	\centering
-	\includegraphics{sensitivity_analysis/zeta_sensitivity_yield_surface_varying_B_and_chi.pdf}
+	\includegraphics{sensitivity_analysis/zeta_sensitivity_yield_surface.pdf}
 	\caption{The changes in the yield surface in $p-q$ space as (a) the breakage is varied from $0$ to $0.8$ in increments of $0.1$ with $\zeta=0$, (b) the relative solid fraction is varied from $0$ to $1$ in increments of $0.2$ with $\zeta=0$, (c) the breakage is varied from $0$ to $0.4$ in increments of $0.1$ with $\zeta=1$, (d) the relative solid fraction is varied from $0$ to $1$ in increments of $0.2$ with $\zeta=1$.}
-	\label{fig:zeta_sensitivity_yield_surface_varying_B_and_chi}
+	\label{fig:zeta_sensitivity_yield_surface}
 \end{figure}
-For all values of $\zeta$, increasing the breakage enlarges the yield surface and moves it rightwards, decreasing the tensile and (low-confinement) shear capacities. In the case of $\zeta=0$, we see that varying the relative solid fraction has an essentially negligible effect, as this choice largely ``turns off'' consideration of the solid fraction in the plastic behaviour of the system. However, as the stiffness depends on the solid fraction, we can see that the denser systems have slightly larger yield surfaces by virtue of being slightly stiffer. In the case of $\zeta=1$, varying $\chi$ has a very large effect as both the crushing pressure changes significantly with increasing relative solid fraction, as does the shear and tensile capacity. The shape of the yield surface is also visibly modified as it becomes non-convex at lower confining stresses. This is a necessary consequence of the system softening with dilation, in a manner analogous to the softening with increasing wetting in unsaturated soil mechanics, where non-convex yield surfaces are common \citep{Sheng2008}. The point at which the convexity of the yield surface changes does not require any special numerical treatment to deal with the nonsmooth behaviour, as both $\dot{B}$ and $\dot{\phi}^{p}$ will be zero at this point and so only the shear plastic flow component will be non-zero.
+\notencc{Up to here}In the case of $\zeta=0$, we see that varying the relative solid fraction has an essentially negligible effect, as this choice largely ``turns off'' consideration of the solid fraction in the plastic behaviour of the system. However, as the stiffness depends on the solid fraction, we can see that the denser systems have slightly larger yield surfaces by virtue of being slightly stiffer. In the case of $\zeta=1$, varying $\chi$ has a very large effect as both the crushing pressure changes significantly with increasing relative solid fraction, as does the shear and tensile capacity. The shape of the yield surface is also visibly modified as it becomes non-convex at lower confining stresses. This is a necessary consequence of the system softening with dilation, in a manner analogous to the softening with increasing wetting in unsaturated soil mechanics, where non-convex yield surfaces are common \citep{Sheng2008}. The point at which the convexity of the yield surface changes does not require any special numerical treatment to deal with the nonsmooth behaviour, as both $\dot{B}$ and $\dot{\phi}^{p}$ will be zero at this point and so only the shear plastic flow component will be non-zero.
 \subsection{Simulations and stability analysis of shear tests under constant volume and constant confining stress}\label{sec:element_simulations}
 In order to understand the mechanical behaviour as well as the localisation tendency of the system we consider two loading cases, shearing at constant volume, which approximates the fast undrained shear that faults typically experience, and shearing at constant confining stress, which approximates the behaviour of the system under slow drained loading. In both cases we follow \citet{Sulem2011} in choosing 200~MPa as being a representative pressure for the depth at which seismic faulting typically occurs. We confine the system uniformly (that is $\gamma_{11}^{e}=\gamma_{22}^{e}=\gamma_{33}^{e}$) and apply 0.2 strain in to the $\gamma_{12}$ and $\gamma_{21}$ entries, using 200 time steps, and simulate from this point while maintaining the appropriate boundary condition, using the numerical methods detailed in supporting~information~\secref{supp-sec:numerical_method}. Once the results of each simulation have been obtained, a linear stability analysis is conducted where the system is perturbed and we study whether the perturbations grow or decay in time. We fix the perturbation to be horizontal \textit{i.e.} $n_{i}=\{1,0,0\}$, as analyses allowing the band orientation to vary have shown this to be the orientation with the fastest growth rate. An eigenvector analysis is also undertaken to qualitatively characterise the nature of the shear band. These procedures are detailed in supporting~information~\secref{supp-sec:linear_stability_analysis}.
 \subsubsection{Calibrated values}\label{sec:calibrated_values}

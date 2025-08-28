@@ -347,7 +347,7 @@ end
 
 
 # ------------------------------------------------------------------------------------------------- #
-# -Now some functions that we don't need for the integration, but produce useful information for us-#
+# -Now some functions that we don't need for the integration, but produce useful information for us #
 # ------------------------------------------------------------------------------------------------- #
 
 
