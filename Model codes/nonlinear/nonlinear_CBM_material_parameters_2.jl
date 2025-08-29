@@ -18,9 +18,9 @@ const l_index::Float64 = 0.16  # Index for the lower bound of the solid fraction
 const ρ_s_star::Float64 = 2.01*(10^(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël et al. (2021) bulk density divided by their reported solid fraction.
 
 # Set the mechanical parameters
-const n::Float64 = 3.0  # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
-const K_bar::Float64 = 8.5E3/(0.76^n)  # Nonlinear bulk stiffness (MPa). Taken from Noël et al. (2021) based on the p-wave and s-wave velocities measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the bulk tangent stiffness.
-const G_bar::Float64 = 6.9E3/(0.76^n)  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2021) based on the s-wave velocity measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the shear tangent stiffness.
+const n_index::Float64 = 3.0  # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
+const K_bar::Float64 = 8.5E3/(0.76^n_index)  # Nonlinear bulk stiffness (MPa). Taken from Noël et al. (2021) based on the p-wave and s-wave velocities measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the bulk tangent stiffness.
+const G_bar::Float64 = 6.9E3/(0.76^n_index)  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2021) based on the s-wave velocity measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the shear tangent stiffness.
 const model_dimension::Int = 3  # The dimension of the model (2D or 3D). This is used to set the stress invariant factors.
 const model_type::String = "kinematic"  # The type of model (kinematic or static). This is used to set the stress invariant factors.
 const Ec::Float64 = 3.32  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006)
@@ -98,16 +98,16 @@ const H_bar::Float64 = 3*G_bar/(2*(h3 + h4))  # Second Cosserat shear stiffness 
 const Hc_bar::Float64 = 3*G_bar/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa), using the relationships from Collins-Craft et al. (2020)
 
 # Calculate other initial values
-const φmin_nought::Float64 = 1 - α_lower*((1 - B_nought)^l_index)*exp(-l_index*B_nought)  # Minimum solid fraction value
-const φmax_nought::Float64 = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index*B_nought)  # Maximum solid fraction value
-const φ_nought::Float64 = χ_nought*(φmax_nought - φmin_nought) + φmin_nought  # Initial solid fraction value
-const T_nought::Float64 = (1 - φ_nought)^(-5)  # Initial value of the tortuosity (technically this can have a constant in front of it, but as we only care about the ratio, we can set this to 1)
+φmin_nought::Float64 = 1 - α_lower*((1 - B_nought)^l_index)*exp(-l_index*B_nought)  # Minimum solid fraction value
+φmax_nought::Float64 = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index*B_nought)  # Maximum solid fraction value
+φ_nought::Float64 = χ_nought*(φmax_nought - φmin_nought) + φmin_nought  # Initial solid fraction value
+T_nought::Float64 = (1 - φ_nought)^(-5)  # Initial value of the tortuosity (technically this can have a constant in front of it, but as we only care about the ratio, we can set this to 1)
 γ_t_dot_applied::Float64 = 0.002  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+load_type::String = "constant_confining_stress_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading and volumetric compaction). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
 
 # Set the time integration parameters
 tmax::Float64 = 100.0  # Maximum integration time
-h_step::Float64 = 0.5  # Time step size
+h_step::Float64 = 0.05  # Time step size
 n_timesteps::Int = Int(ceil(tmax/h_step))  # Number of time steps
 
 # Set the numerical tolerance on the norm of the residual
@@ -123,7 +123,7 @@ const Λmax_limit::Float64 = 200.0  # Largest wavelength to consider for localis
 const optimisation_iterations::Int = 25  # Number of iterations for the optimisation solver
 const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation solver in the x direction (Λ)
 
-# Choose whether to write the initial svarsGP_t values to a file for the finite element code
+# Choose whether to write the initial svarsGP_t values to a file for the finite element code to use
 write_initial_svarsGP_t::Bool = false  # Whether to write the initial svars
 
 # Set the save file for the data in julia's version of pickling

@@ -95,11 +95,6 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
     φ_vals[1] = current_state_variables[20]
     B_vals[1] = current_state_variables[21]
 
-    K_eff = K_bar*(current_state_variables[19]/ρ_s_star)^n
-    G_eff = G_bar*(current_state_variables[19]/ρ_s_star)^n
-    println("Initial bulk modulus = ", K_eff, " MPa")
-    println("Initial shear modulus = ", G_eff, " MPa")
-    readline()
     # Then save any other quantities that could or should be non-zero at initialisation
     τ_e_vals[:, 1] = kinetic_variables[1:9]
     μ_vals[:, 1] = kinetic_variables[10:18]

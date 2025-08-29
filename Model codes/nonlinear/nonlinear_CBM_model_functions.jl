@@ -79,7 +79,7 @@ D_matrix = reshape(Delastic_linear_part, (9, 9))
 
 # Potential energy function
 function Ψ(state_variables)
-    Ψ_val = ((state_variables[19]/ρ_s_star)^n)*(0.5*(1 - θ_γ*state_variables[21])*transpose(state_variables[1:9])*C_matrix*state_variables[1:9] + 0.5*(1 - θ_κ*state_variables[21])*(dmax^2)*transpose(state_variables[10:18])*D_matrix*state_variables[10:18])
+    Ψ_val = ((state_variables[19]/ρ_s_star)^n_index)*(0.5*(1 - θ_γ*state_variables[21])*transpose(state_variables[1:9])*C_matrix*state_variables[1:9] + 0.5*(1 - θ_κ*state_variables[21])*(dmax^2)*transpose(state_variables[10:18])*D_matrix*state_variables[10:18])
     return Ψ_val
 end
 
@@ -302,7 +302,7 @@ end
 
 
 # Write the kinetic variable update function
-function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
+function kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
     # Entries 1:9 are the elastic stress, 10:18 the couple stress
     τ_e!(kinetic_variables, dΨ_val)
     μ!(kinetic_variables, dΨ_val)
@@ -446,7 +446,7 @@ function inplace_implicit_return_map_residual_strain_control!(residual, new_stat
     # Update the gradient of Ψ with the new state variables
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
-    new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
+    kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
     # Calculate the residual of the fully implicit problem using the trial state, first starting with the elastic strains and curvatures
     residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[82:90]
     residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[71:79]
@@ -480,7 +480,7 @@ function one_step_predictor_corrector_strain_control(new_state_variables, curren
     # Update the gradient of Ψ with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
-    new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
+    kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
     # Check the yield surface
     if kinetic_variables[60] < 0.0
         # If the yield surface is negative, we can return the trial state as the new state
@@ -534,7 +534,7 @@ function elastic_prediction_stress_control_residual!(ε_u, gradient, (trial_stat
         # Update the gradient of Ψ with the trial state variables
         dΨ!(dΨ_val, trial_state_variables)
         # Update the kinetic variables with the trial state variables
-        new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
+        kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
         # Get the residual of the stress-controlled entries
         residual_vec = (vcat(kinetic_variables[22:30], kinetic_variables[10:18]) .- σ_at_previous_time_step .- h_step*σ_dot)[stress_control_vector]
         residual_norm = norm(residual_vec)
@@ -622,7 +622,7 @@ function inplace_implicit_return_map_stress_control_residual!(residual, new_stat
     # Update the gradient of Ψ with the new state variables
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
-    new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
+    kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
     # Calculate the residual of the fully implicit problem using the trial state and the current state, starting with strains and curvatures
     residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[82:90]
     residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[71:79]
@@ -658,7 +658,7 @@ function one_step_predictor_corrector_stress_control(new_state_variables, curren
     # Update the gradient of Ψ with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
-    new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
+    kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
     # Check the yield surface
     if kinetic_variables[60] < 0.0
         # If the yield surface is negative, we can return the trial state as the new state
@@ -708,7 +708,7 @@ function consistent_elastoplastic_tangent_operator(trial_state_variables::Vector
         
         # Update gradient and kinetic variables with trial state (x)
         dΨ!(dΨ_local, x)
-        new_kinetic_variables!(kinetic_local, dΨ_local, x)
+        kinetic_variables!(kinetic_local, dΨ_local, x)
         
         # Check yield condition
         if kinetic_local[60] < 0.0
@@ -721,7 +721,7 @@ function consistent_elastoplastic_tangent_operator(trial_state_variables::Vector
                 new_state_local = plastic_solution.u
                 # Update gradient and kinetic variables with converged solution
                 dΨ!(dΨ_local, new_state_local)
-                new_kinetic_variables!(kinetic_local, dΨ_local, new_state_local)
+                kinetic_variables!(kinetic_local, dΨ_local, new_state_local)
                 return kinetic_local[indices_stress_couple_stress]
             else
                 return fill(convert(eltype(x), Inf), 18)
@@ -753,7 +753,7 @@ function p_target_optimisation_function(γ_e, gradient, (p_target, B_nought, φ_
     state_variables[21] = B_nought
     # We want to make sure we apply uniform streses, so get the stress state by updating the kinetic variables
     dΨ!(dΨ_val, state_variables)
-    new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
+    kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
     # Get the value of the pressure difference, making sure each entry is counted individually. We are using the full stress here, not just the elastic part
     opt_val = norm(kinetic_variables[22:30] - p_target*vectorised_I())
     return opt_val
@@ -892,5 +892,223 @@ function libplast_initial_values(kinetic_variables, state_variables)
         for value in svarsGP_t
             write(file, "$value,\n")
         end
+    end
+end
+
+
+# ----------------------------------------------------------------------------------------------- #
+# ----------- Pre-allocating versions of LSA functions for performance -------------------------- #
+# ----------------------------------------------------------------------------------------------- #
+
+
+# Create a pre-allocating wrapper function for τ!
+function τ_func!(result, kinetic_variables, dΨ_val, state_variables)
+    # Update gradient and kinetic variables using pre-allocated arrays
+    dΨ!(dΨ_val, state_variables)
+    kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
+    
+    # Extract the total stress (entries 22:30 in kinetic_variables)
+    result[:] = kinetic_variables[22:30]
+end
+
+
+# Pre-allocating version for computing the Jacobian of τ
+function dτ!(dτ, state_variables) 
+    # Create a function that works with ForwardDiff
+    function τ_for_diff(x)
+        # Create arrays with the same element type as x (dual numbers)
+        dΨ_local = similar(x, 21)
+        kinetic_local = similar(x, 90)
+        result_local = similar(x, 9)
+        
+        # Update gradient and kinetic variables
+        dΨ!(dΨ_local, x)
+        kinetic_variables!(kinetic_local, dΨ_local, x)
+        
+        # Extract the total stress (entries 22:30 in kinetic_variables)
+        result_local[:] = kinetic_local[22:30]
+        return result_local
+    end
+    
+    # Compute the Jacobian
+    ForwardDiff.jacobian!(dτ, τ_for_diff, state_variables)
+end
+
+
+# Compute the Jacobian of μ
+function dμ!(dμ, state_variables)
+    # Create a function that works with ForwardDiff
+    function μ_for_diff(x)
+        # Create arrays with the same element type as x (dual numbers)
+        dΨ_local = similar(x, 21)
+        kinetic_local = similar(x, 90)
+        
+        # Update gradient and kinetic variables
+        dΨ!(dΨ_local, x)
+        kinetic_variables!(kinetic_local, dΨ_local, x)
+        
+        # Return the couple-stress (entries 10:18 in kinetic_variables)
+        return kinetic_local[10:18]
+    end
+    
+    # Compute the Jacobian
+    ForwardDiff.jacobian!(dμ, μ_for_diff, state_variables)
+end
+
+
+# Create a pre-allocating wrapper function for y
+function yfunc_preallocated!(y_val, kinetic_variables, dΨ_val, state_variables)
+    # Update gradient and kinetic variables using pre-allocated arrays
+    dΨ!(dΨ_val, state_variables)
+    kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
+    
+    # Return the yield surface value
+    y_val[1] = kinetic_variables[60]
+end
+
+
+# Wrapper for ForwardDiff
+function yfunc(state_variables)
+    # Create arrays with correct sizes
+    dΨ_val = similar(state_variables, 21)
+    kinetic_variables = similar(state_variables, 90)
+    y_temp = similar(state_variables, 1)
+    
+    yfunc_preallocated!(y_temp, kinetic_variables, dΨ_val, state_variables)
+    return y_temp[1]
+end
+
+
+# Get the gradient
+function dy!(dy, state_variables)
+    ForwardDiff.gradient!(dy, yfunc, state_variables)
+end
+
+
+function λ_den_γ_part!(λ_variables, kinetic_variables, dy)
+    # (dy/dγ)*γ_p_bar
+    λ_variables[1] = transpose(dy[1:9])*kinetic_variables[82:90]
+end
+
+
+function λ_den_κ_part!(λ_variables, kinetic_variables, dy)
+    # (dy/dκ)*κ_p_bar
+    λ_variables[2] = transpose(dy[10:18])*kinetic_variables[71:79]
+end
+
+
+function λ_den_φ_part!(λ_variables, kinetic_variables, dy, state_variables)
+    # (dy/dφ)*((dϕ/dγ)*γ_p_bar - γ_p_bar)
+    λ_variables[3] = dy[20]*(transpose(state_variables[20]*(1 - kinetic_variables[55])*vectorised_I())*kinetic_variables[82:90] - kinetic_variables[80])
+end
+
+
+function λ_den_B_part!(λ_variables, kinetic_variables, dy)
+    # (dy/dB)*B_bar
+    λ_variables[4] = dy[21]*kinetic_variables[81]
+end
+
+
+function λ_den!(λ_variables)
+    # Sum of the denominator parts (negative for the breakage)
+    λ_variables[5] = λ_variables[1] + λ_variables[2] + λ_variables[3] - λ_variables[4]
+end
+
+
+function λ_γ_numerator!(λ_variables, kinetic_variables, dy, state_variables)
+    # Given by dy/dγ + (dy/dρ)*(dρdot/dγdot)*I + (dy/dφ_dot)*(dϕ̇_dot/dγ̇_dot). This term will be multiplied with γ̇_dot when forming λ
+    λ_variables[6:14] = dy[1:9] + dy[19]*state_variables[19]*vectorised_I() + dy[20]*state_variables[20]*(1 - kinetic_variables[55])[1]*vectorised_I()
+end
+
+
+function λ_κ_numerator!(λ_variables, dy)
+    λ_variables[15:23] = dy[10:18]
+end
+
+
+function λ_γ!(λ_variables)
+    λ_variables[24:32] = λ_variables[6:14]/λ_variables[5]
+end
+
+
+function λ_κ!(λ_variables)
+    λ_variables[33:41] = λ_variables[15:23]/λ_variables[5]
+end
+
+
+# Get λ for the sake of completeness
+function λfunc!(λ_variables, γ_t_dot, κ_t_dot)
+    λ_variables[42] = transpose(λ_variables[24:32])*γ_t_dot + transpose(λ_variables[33:41])*κ_t_dot
+end
+
+
+# Get a function that updates all of the λs
+function λ_variables!(λ_variables, kinetic_variables, dy, state_variables, γ_t_dot, κ_t_dot)
+    λ_den_γ_part!(λ_variables, kinetic_variables, dy)
+    λ_den_κ_part!(λ_variables, kinetic_variables, dy)
+    λ_den_φ_part!(λ_variables, kinetic_variables, dy, state_variables)
+    λ_den_B_part!(λ_variables, kinetic_variables, dy)
+    λ_den!(λ_variables)
+    λ_γ_numerator!(λ_variables, kinetic_variables, dy, state_variables)
+    λ_κ_numerator!(λ_variables, dy)
+    λ_γ!(λ_variables)
+    λ_κ!(λ_variables)
+    λfunc!(λ_variables, γ_t_dot, κ_t_dot)
+end
+
+
+# Elastoplastic tangent components
+function Eepfunc!(Eep_val, elastic_part, dτ, kinetic_variables, λ_variables, state_variables)
+    # First we get the elastic part, which is dτdγ + dτdρ*ρ*I
+    elastic_part[:, :] = dτ[:, 1:9] + dτ[:, 19]*transpose(state_variables[19]*vectorised_I())
+
+    # Now if the plastic multiplier is positive, plasticity is active and we have to take that into account
+    if state_variables[22] > 0.0
+        # Elastic part - ((dτ/dγ)*γ_p_bar + (dτ/dκ)*κ_p_bar - (dτ/dB)*B_bar)*λ_γ^T
+        Eep_val[:, :] = elastic_part - (dτ[:, 1:9]*kinetic_variables[82:90] + dτ[:, 10:18]*kinetic_variables[71:79] - dτ[:, 21]*kinetic_variables[81])*transpose(λ_variables[24:32])
+    else
+        Eep_val[:, :] = elastic_part
+    end
+end
+
+
+function Fepfunc!(Fep_val, elastic_part, dτ, kinetic_variables, λ_variables, state_variables)
+    # First we get the elastic part, which is dτdκ
+    elastic_part[:, :] = dτ[:, 10:18]
+
+    # Now if the plastic multiplier is positive, plasticity is active and we have to take that into account
+    if state_variables[22] > 0.0
+        # Elastic part - ((dτ/dγ)*γ_p_bar + (dτ/dκ)*κ_p_bar - (dτ/dB)*B_bar)*λ_κ^T
+        Fep_val[:, :] = elastic_part - (dτ[:, 1:9]*kinetic_variables[82:90] + dτ[:, 10:18]*kinetic_variables[71:79] - dτ[:, 21]*kinetic_variables[81])*transpose(λ_variables[33:41])
+    else
+        Fep_val[:, :] = elastic_part
+    end
+end
+
+
+function Kepfunc!(Kep_val, elastic_part, dμ, kinetic_variables, λ_variables, state_variables)
+    # First we get the elastic part, which is dμ/dγ + dμ/dρ*ρ*I
+    elastic_part[:, :] = dμ[:, 1:9] + dμ[:, 19]*transpose(state_variables[19]*vectorised_I())
+
+    # Now, if the plastic multiplier is positive, plasticity is active and we have to take that into account
+    if state_variables[22] > 0.0
+        # Elastic part - ((dμ/dγ)*γ_p_bar + (dμ/dκ)*κ_p_bar - (dμ/dB)*B_bar)*λ_γ^T
+        Kep_val[:, :] = elastic_part - (dμ[:, 1:9]*kinetic_variables[82:90] + dμ[:, 10:18]*kinetic_variables[71:79] - dμ[:, 21]*kinetic_variables[81])*transpose(λ_variables[24:32])
+    else
+        Kep_val[:, :] = elastic_part
+    end
+end
+
+
+function Mepfunc!(Mep_val, elastic_part, dμ, kinetic_variables, λ_variables, state_variables)
+    # First we get the elastic part, which is dμ/dκ
+    elastic_part[:, :] = dμ[:, 10:18]
+
+    # Now, if the plastic multiplier is positive, plasticity is active and we have to take that into account
+    if state_variables[22] > 0.0
+        # Elastic part - ((dμ/dγ)*γ_p_bar + (dμ/dκ)*κ_p_bar - (dμ/dB)*B_bar)*λ_κ^T
+        Mep_val[:, :] = elastic_part - (dμ[:, 1:9]*kinetic_variables[82:90] + dμ[:, 10:18]*kinetic_variables[71:79] - dμ[:, 21]*kinetic_variables[81])*transpose(λ_variables[33:41])
+    else
+        Mep_val[:, :] = elastic_part
     end
 end

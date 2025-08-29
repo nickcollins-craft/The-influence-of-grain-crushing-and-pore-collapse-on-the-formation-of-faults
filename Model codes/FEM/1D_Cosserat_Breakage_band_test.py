@@ -228,7 +228,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         else:
             T_nought = (1 - φ_nought)**(-5)  # Initial tortuosity
         # Set the mechanical material values
-        n = 1.0  # Index of nonlinearity in the solid fraction
+        n_index = 1.0  # Index of nonlinearity in the solid fraction
         K_bar = (8.5E3)/0.76  # Nonlinear bulk stiffness (MPa)
         G_bar = (6.9E3)/0.76  # Nonlinear shear stiffness (MPa)
         h1 = 6/5.  # First 3D Cosserat kinematic model parameter

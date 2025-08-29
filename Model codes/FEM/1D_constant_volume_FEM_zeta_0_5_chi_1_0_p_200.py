@@ -261,7 +261,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         ρ_s_star = 2.01*(10**(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël et al. (2021) bulk density divided by their reported solid fraction.
 
         # Set the mechanical material values
-        n = 3.0  # Index of nonlinearity in the solid fraction
+        n_index = 3.0  # Index of nonlinearity in the solid fraction
         K_bar = 8.5E3/(0.76**n)  # Nonlinear bulk stiffness (MPa)
         G_bar = 6.9E3/(0.76**n)  # Nonlinear shear stiffness (MPa)
         g1 = 8/9.  # First 3D Cosserat kinematic model parameter
@@ -334,7 +334,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         ρ_s_star = 2.01*(10**(-3))/0.76  # Unstressed solid grain density (g/mm^3). Taken from Noël et al. (2021) bulk density divided by their reported solid fraction.
 
         # Set the mechanical material values
-        n = 3.0  # Index of nonlinearity in the solid fraction
+        n_index = 3.0  # Index of nonlinearity in the solid fraction
         K_bar = 8.5E3/(0.76**n)  # Nonlinear bulk stiffness (MPa)
         G_bar = 6.9E3/(0.76**n)  # Nonlinear shear stiffness (MPa)
         g1 = 8/9.  # First 3D Cosserat kinematic model parameter
