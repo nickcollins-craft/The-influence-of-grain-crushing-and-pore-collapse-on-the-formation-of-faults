@@ -64,7 +64,7 @@ function loading_protocol(γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot,
     dΨ_val = zeros(Float64, (20))
     kinetic_variables = zeros(Float64, (61))
     dΨ!(dΨ_val, current_state_variables)
-    new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
+    kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
     # Construct the extended stress control vector
     extended_stress_control_vector = vcat(stress_control_vector, [false, false])
     # Get the initial values of the total stresses
@@ -97,7 +97,7 @@ function loading_protocol(γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot,
 
         # Make sure that dΨ and kinetic variables are updated (should be anyway, this is insurance)
         dΨ!(dΨ_val, new_state_variables)
-        new_kinetic_variables!(kinetic_variables, dΨ_val, new_state_variables)
+        kinetic_variables!(kinetic_variables, dΨ_val, new_state_variables)
 
         # Get the increments of the state variables
         γ_e_dot = (new_state_variables[1:9] - current_state_variables[1:9])/h_step

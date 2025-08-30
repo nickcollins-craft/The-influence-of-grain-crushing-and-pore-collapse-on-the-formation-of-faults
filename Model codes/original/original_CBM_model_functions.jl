@@ -162,7 +162,7 @@ end
 
 
 # Write the kinetic variable update function
-function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
+function kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
     # Entries 1:9 are the stress components and entries 10:18 are the couple stress components
     τ!(kinetic_variables, dΨ_val)
     μ!(kinetic_variables, dΨ_val)
@@ -245,7 +245,7 @@ function inplace_implicit_return_map_residual_strain_control!(residual, new_stat
     # Update the gradient of Ψ with the new state variables
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
-    new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
+    kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
     # Calculate the residual of the fully implicit problem using the trial state, first starting with the elastic strains and curvatures
     residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[20]*kinetic_variables_from_preallocation[43:51]
     residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[20]*kinetic_variables_from_preallocation[52:60]
@@ -275,7 +275,7 @@ function one_step_predictor_corrector_strain_control(new_state_variables, curren
     # Update the gradient of Ψ with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
-    new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
+    kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
     # Check the yield surface
     if kinetic_variables[42] < 0.0
         # If the yield surface is negative, we can return the trial state as the new state
@@ -309,7 +309,7 @@ function elastic_prediction_stress_control_residual!(ε_u, gradient, (trial_stat
         # Update the gradient of Ψ with the trial state variables
         dΨ!(dΨ_val, trial_state_variables)
         # Update the kinetic variables with the trial state variables
-        new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
+        kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
         # Get the residual of the stress-controlled entries
         residual_vec = (kinetic_variables[1:18] .- σ_at_previous_time_step .- h_step*σ_dot)[stress_control_vector]
         residual_norm = norm(residual_vec)
@@ -354,7 +354,7 @@ function inplace_implicit_return_map_stress_control_residual!(residual, new_stat
     # Update the gradient of Ψ with the new state variables
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
-    new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
+    kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
     # Calculate the residual of the fully implicit problem using the trial state and the current state, starting with strains and curvatures
     residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + h_step*new_state_variables[20]*kinetic_variables_from_preallocation[43:51]
     residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[20]*kinetic_variables_from_preallocation[52:60]
@@ -385,7 +385,7 @@ function one_step_predictor_corrector_stress_control(new_state_variables, curren
     # Update the gradient of Ψ with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
-    new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
+    kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
     # Check the yield surface
     if kinetic_variables[42] < 0.0
         # If the yield surface is negative, we can return the trial state as the new state

@@ -24,10 +24,6 @@ Eep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 Fep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 Kep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
-#Eep_vals[:, :, 1] =  Eepfunc(state_variables)
-#Fep_vals[:, :, 1] =  Fepfunc(state_variables)
-#Kep_vals[:, :, 1] =  Kepfunc(state_variables)
-#Mep_vals[:, :, 1] =  Mepfunc(state_variables)
 
 # Pre-allocate arrays for each thread
 state_vars_per_thread = [zeros(Float64, 22) for _ in 1:Threads.nthreads()]
@@ -103,5 +99,5 @@ Kepres = reshape(Kep_vals, (3, 3, 3, 3, n_timesteps + 1))
 Mepres = reshape(Mep_vals, (3, 3, 3, 3, n_timesteps + 1))
 
 # Save the incremental elastoplastic stiffnesses
-incremental_save_filename = save_folder * "incremental_stiffness_tensors_alt.jld2"
+incremental_save_filename = save_folder * "incremental_stiffness_tensors.jld2"
 save(incremental_save_filename, Dict("Eepres" => Eepres, "Fepres" => Fepres, "Kepres" => Kepres, "Mepres" => Mepres))

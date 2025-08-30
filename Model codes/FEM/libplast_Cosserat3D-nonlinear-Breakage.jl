@@ -311,7 +311,7 @@ end
 
 
 # Write the kinetic variable update function
-function new_kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
+function kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
     # Entries 1:9 are the elastic stress, 10:18 the couple stress
     τ_e!(kinetic_variables, dΨ_val)
     μ!(kinetic_variables, dΨ_val)
@@ -455,7 +455,7 @@ function inplace_implicit_return_map_residual!(residual, new_state_variables, (d
     # Update the gradient of Ψ with the new state variables
     dΨ!(dΨ_from_preallocation, new_state_variables)
     # Update the kinetic variables with the new state variables
-    new_kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
+    kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables)
     # Calculate the residual of the fully implicit problem using the trial state, first starting with the elastic strains and curvatures
     residual[1:9] = new_state_variables[1:9] - trial_state_variables[1:9] + Δt*new_state_variables[22]*kinetic_variables_from_preallocation[82:90]
     residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + Δt*new_state_variables[22]*kinetic_variables_from_preallocation[71:79]
@@ -489,7 +489,7 @@ function one_step_predictor_corrector(new_state_variables, current_state_variabl
     # Update the gradient of Ψ with the trial state variables
     dΨ!(dΨ_val, trial_state_variables)
     # Update the kinetic variables with the trial state variables
-    new_kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
+    kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
     # Check the yield surface
     if kinetic_variables[60] < 0.0
         # If the yield surface is negative, we can return the trial state as the new state
@@ -525,7 +525,7 @@ function consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variab
         
         # Update gradient and kinetic variables with trial state (x)
         dΨ!(dΨ_local, x)
-        new_kinetic_variables!(kinetic_local, dΨ_local, x)
+        kinetic_variables!(kinetic_local, dΨ_local, x)
         
         # Check yield condition
         if kinetic_local[60] < 0.0
@@ -538,7 +538,7 @@ function consistent_elastoplastic_tangent_operator!(dsdeGP_t, trial_state_variab
                 new_state_local = plastic_solution.u
                 # Update gradient and kinetic variables with converged solution
                 dΨ!(dΨ_local, new_state_local)
-                new_kinetic_variables!(kinetic_local, dΨ_local, new_state_local)
+                kinetic_variables!(kinetic_local, dΨ_local, new_state_local)
                 return kinetic_local[indices_stress_couple_stress]
             else
                 # If it failed, return the trial state stresses
@@ -575,7 +575,7 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
     dΨ_val = zeros(22)
     # Update the various quantities of interest with respect to the current variables to ensure that they start at the right values
     dΨ!(dΨ_val, current_state_variables)
-    new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
+    kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
     # Because the deGP given by Numerical Geolab is tension positive, but the material model is compression postive, we multiply by -1 when we pass the argument into the one_step_predictor_corrector function
     new_state_variables, C_type_return_val = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, -1*deGP, dt, C_type_return_val)
     if C_type_return_val == 0

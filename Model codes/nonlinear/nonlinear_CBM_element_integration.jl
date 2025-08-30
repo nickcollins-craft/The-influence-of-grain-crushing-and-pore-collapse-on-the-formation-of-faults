@@ -78,7 +78,7 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
     dΨ_val = zeros(Float64, (22))
     kinetic_variables = zeros(Float64, (90))
     dΨ!(dΨ_val, current_state_variables)
-    new_kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
+    kinetic_variables!(kinetic_variables, dΨ_val, current_state_variables)
     if write_initial_svarsGP_t
         # Write the svarsGP_t to a file for the finite element code
         libplast_initial_values(kinetic_variables, current_state_variables)
@@ -127,7 +127,7 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
         
         # Make sure that dΨ and kinetic variables are updated (should be anyway, this is insurance)
         dΨ!(dΨ_val, new_state_variables)
-        new_kinetic_variables!(kinetic_variables, dΨ_val, new_state_variables)
+        kinetic_variables!(kinetic_variables, dΨ_val, new_state_variables)
         
         # Get the increments of the state variables
         γ_e_dot = (new_state_variables[1:9] - current_state_variables[1:9])/h_step
