@@ -4,7 +4,7 @@ using Printf
 # ----------------- Set the material parameters that are calibrated ----------------- #
 
 # Set the the grain size distribution parameters
-const dmin::Float64 = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
+const dmin_index::Float64 = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
 const α::Float64 = 2.6  # Power law term (between 2 and 3) for the ultimate grain size distribution. Value chosen in line with Sammis et al. (1986, 1987) and Sammis & Biegel (1989)
 const dmax::Float64 = 0.105#0.5#  # Maximum grain size. From Klein et al. (2001) the maximum grain size is 0.5mm
 
@@ -15,7 +15,7 @@ const u_index::Float64 = 0.0#0.12#  # Index for the upper bound of the solid fra
 const l_index::Float64 = 0.0#0.16#  # Index for the lower bound of the solid fraction. Taken from Cil et al. (2020) in the absence of any data from experiments.
 
 # Set the mechanical parameters
-const n::Float64 = 0.0#1.0# # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
+const n_index::Float64 = 0.0#1.0# # Index of nonlinearity in the solid fraction. This is set to a linear dependence following the arguments in Riley & Einav (2025).
 const K_bar::Float64 = 13833.#(8.5E3)/0.76#  # Nonlinear bulk stiffness (MPa). Taken from Noël et al. (2022) and divided by the solid fraction to get the volumetric tangent stiffness.
 const G_bar::Float64 = 7588.#(6.9E3)/0.76#  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2022) and divided by the solid fraction to get the shear tangent stiffness.
 const h1::Float64 = 6/5.  # First 3D Cosserat kinematic model parameter
