@@ -6,7 +6,7 @@ using Printf
 # ----------------- Set the material parameters that are calibrated ----------------- #
 
 # Set the the grain size distribution parameters
-const dmin_index::Float64 = 0.001  # Minimum grain size
+const dmin::Float64 = 0.001  # Minimum grain size
 const α::Float64 = 2.6  # Power law term (between 2 and 3)
 const dmax::Float64 = 0.5  # Maximum grain size
 

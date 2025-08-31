@@ -4,7 +4,7 @@ using Printf
 # ----------------- Set the material parameters that are calibrated ----------------- #
 
 # Set the the grain size distribution parameters
-const dmin_index::Float64 = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
+const dmin::Float64 = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
 const α::Float64 = 2.6  # Power law term (between 2 and 3) for the ultimate grain size distribution. Value chosen in line with Sammis et al. (1986, 1987) and Sammis & Biegel (1989)
 const dmax::Float64 = 0.105#0.5#  # Maximum grain size. From Klein et al. (2001) the maximum grain size is 0.5mm
 
