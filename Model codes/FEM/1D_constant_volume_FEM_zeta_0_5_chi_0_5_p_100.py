@@ -88,7 +88,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         Set mesh and subdomains
         """
-        self.w = 125.0
+        self.w = 50.0
         self.nw = int(200)
         mesh = IntervalMesh(self.nw, -self.w/2., self.w/2.)
         cd = MeshFunction("size_t", mesh, mesh.topology().dim())
