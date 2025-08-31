@@ -265,8 +265,8 @@ class Cosserat2DFEproblem(UserFEproblem):
 
         # Set the mechanical material values
         n_index = 3.0  # Index of nonlinearity in the solid fraction
-        K_bar = 8.5E3/(0.76**n)  # Nonlinear bulk stiffness (MPa)
-        G_bar = 6.9E3/(0.76**n)  # Nonlinear shear stiffness (MPa)
+        K_bar = 8.5E3/(0.76**n_index)  # Nonlinear bulk stiffness (MPa)
+        G_bar = 6.9E3/(0.76**n_index)  # Nonlinear shear stiffness (MPa)
         g1 = 8/9.  # First 3D Cosserat kinematic model parameter
         g2 = -2/9.  # Second 3D Cosserat kinematic model parameter
         g3 = 8/9.  # Third 3D Cosserat kinematic model parameter
