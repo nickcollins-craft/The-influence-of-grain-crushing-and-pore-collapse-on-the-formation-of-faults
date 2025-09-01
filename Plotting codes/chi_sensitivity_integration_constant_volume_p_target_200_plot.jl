@@ -99,7 +99,7 @@ ax2.plot(mech_result_original_45["γ_t_accumulated_res"][1, 2, :], mech_result_o
 ax2.plot(mech_result_original_0["γ_t_accumulated_res"][1, 2, :], mech_result_original_0["qres"], color=colour_map(colour_vec[6]), linestyle=line_split[2])
 ax2.set_xlim(0.0, 0.2)
 ax2.set_xlabel(L"$\Delta\gamma_{12}$")
-ax2.set_ylim(0, 280)
+ax2.set_ylim(0, 285)
 ax2.set_ylabel(L"$q$ (MPa)")
 ax2.minorticks_on()
 ax2.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax2.transAxes, fontsize=10)
@@ -168,7 +168,7 @@ ax7.plot(mech_result_original_45["γ_t_accumulated_res"][1, 2, :], apparent_dila
 ax7.plot(mech_result_original_0["γ_t_accumulated_res"][1, 2, :], apparent_dilation_coefficient_original_0, color=colour_map(colour_vec[6]), linestyle=line_split[2])
 ax7.set_xlim(0.0, 0.2)
 ax7.set_xlabel(L"$\Delta\gamma_{12}$")
-ax7.set_ylim(0.0, 2.35)
+ax7.set_ylim(0.0, 2.45)
 ax7.set_ylabel(L"$\dot{\varepsilon}_{v}^{p}/\dot{\gamma}_{s}^{p}$")
 ax7.minorticks_on()
 ax7.text(text_x_pos, text_y_pos, L"$(h)$", transform=ax7.transAxes, fontsize=10)
@@ -177,8 +177,8 @@ ax7.text(text_x_pos, text_y_pos, L"$(h)$", transform=ax7.transAxes, fontsize=10)
 plt.tight_layout()
 
 # Add a legend
-fig.subplots_adjust(top=0.965)
-fig.legend(loc=9, ncol=6, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
+fig.subplots_adjust(top=0.91)
+fig.legend(loc=9, ncol=2, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=1.5, borderpad=0.5, frameon=false, title=L"\textrm{New model}\qquad\textrm{Original model}", title_fontsize=10, alignment="left")
 
 # Save it
-#plt.savefig(figure_filename)
+plt.savefig(figure_filename)

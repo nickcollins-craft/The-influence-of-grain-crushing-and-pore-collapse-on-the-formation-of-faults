@@ -2,9 +2,8 @@
 using JLD2
 using ProgressMeter
 using Base.Threads
-include("nonlinear_CBM_material_parameters_2.jl")
+include("nonlinear_CBM_material_parameters.jl")
 include("nonlinear_CBM_model_functions.jl")
-include("nonlinear_CBM_LSA_functions.jl")
 
 
 # Load the integration results that we need to calculate the incremental elastoplastic stiffnesses
@@ -25,36 +24,69 @@ Eep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 Fep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 Kep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
 Mep_vals = zeros(Float64, (9, 9, n_timesteps + 1))
-Eep_vals[:, :, 1] = Eepfunc(state_variables)
-Fep_vals[:, :, 1] = Fepfunc(state_variables)
-Kep_vals[:, :, 1] = Kepfunc(state_variables)
-Mep_vals[:, :, 1] = Mepfunc(state_variables)
 
-# Pre-allocate state variable arrays for each thread
+# Pre-allocate arrays for each thread
 state_vars_per_thread = [zeros(Float64, 22) for _ in 1:Threads.nthreads()]
+dΨ_vals_per_thread = [zeros(Float64, 22) for _ in 1:Threads.nthreads()]
+kinetic_variables_per_thread = [zeros(Float64, 90) for _ in 1:Threads.nthreads()]
+dy_per_thread = [zeros(Float64, 22) for _ in 1:Threads.nthreads()]
+λ_variables_per_thread = [zeros(Float64, 42) for _ in 1:Threads.nthreads()]
+γ_t_dot_per_thread = [zeros(Float64, 9) for _ in 1:Threads.nthreads()]
+κ_t_dot_per_thread = [zeros(Float64, 9) for _ in 1:Threads.nthreads()]
+dτ_per_thread = [zeros(Float64, 9, 22) for _ in 1:Threads.nthreads()]
+dμ_per_thread = [zeros(Float64, 9, 22) for _ in 1:Threads.nthreads()]
+Eep_vals_per_thread = [zeros(Float64, 9, 9) for _ in 1:Threads.nthreads()]
+Fep_vals_per_thread = [zeros(Float64, 9, 9) for _ in 1:Threads.nthreads()]
+Kep_vals_per_thread = [zeros(Float64, 9, 9) for _ in 1:Threads.nthreads()]
+Mep_vals_per_thread = [zeros(Float64, 9, 9) for _ in 1:Threads.nthreads()]
+elastic_part_per_thread = [zeros(Float64, 9, 9) for _ in 1:Threads.nthreads()]
 
 # Create a thread-safe progress meter
 progress = Progress(n_timesteps, color=:white)
 
 # Run through the time steps and calculate the incremental elastoplastic stiffnesses
-Threads.@threads for time_step in 1:n_timesteps
-    # Get the thread id
+Threads.@threads for time_step in 1:n_timesteps + 1
+    # Get the thread id and allocate the local variables
     thread_id = Threads.threadid()
     state_variables_local = state_vars_per_thread[thread_id]
-    
+    dΨ_local = dΨ_vals_per_thread[thread_id]
+    kinetic_variables_local = kinetic_variables_per_thread[thread_id]
+    dτ_local = dτ_per_thread[thread_id]
+    dμ_local = dμ_per_thread[thread_id]
+    dy_local = dy_per_thread[thread_id]
+    λ_variables_local = λ_variables_per_thread[thread_id]
+    γ_t_dot_local = γ_t_dot_per_thread[thread_id]
+    κ_t_dot_local = κ_t_dot_per_thread[thread_id]
+    Eep_local = Eep_vals_per_thread[thread_id]
+    Fep_local = Fep_vals_per_thread[thread_id]
+    Kep_local = Kep_vals_per_thread[thread_id]
+    Mep_local = Mep_vals_per_thread[thread_id]
+    elastic_part_local = elastic_part_per_thread[thread_id]
+
     # Populate the state variables
-    state_variables_local[1:9] .= γ_e[:, time_step + 1]
-    state_variables_local[10:18] .= κ_e[:, time_step + 1]
-    state_variables_local[19] = ρ[time_step + 1]
-    state_variables_local[20] = φ[time_step + 1]
-    state_variables_local[21] = B[time_step + 1]
-    state_variables_local[22] = λ[time_step + 1]
-    
+    state_variables_local[1:9] .= γ_e[:, time_step]
+    state_variables_local[10:18] .= κ_e[:, time_step]
+    state_variables_local[19] = ρ[time_step]
+    state_variables_local[20] = φ[time_step]
+    state_variables_local[21] = B[time_step]
+    state_variables_local[22] = λ[time_step]
+    # Make all of the updates required to calculate the intermediate variable
+    dΨ!(dΨ_local, state_variables_local)
+    kinetic_variables!(kinetic_variables_local, dΨ_local, state_variables_local)
+    dτ!(dτ_local, state_variables_local)
+    dμ!(dμ_local, state_variables_local)
+    dy!(dy_local, state_variables_local)
+    λ_variables!(λ_variables_local, kinetic_variables_local, dy_local, state_variables_local, γ_t_dot_local, κ_t_dot_local)
+
     # Calculate the incremental elastoplastic stiffnesses
-    Eep_vals[:, :, time_step + 1] = Eepfunc(state_variables_local)
-    Fep_vals[:, :, time_step + 1] = Fepfunc(state_variables_local)
-    Kep_vals[:, :, time_step + 1] = Kepfunc(state_variables_local)
-    Mep_vals[:, :, time_step + 1] = Mepfunc(state_variables_local)
+    Eepfunc!(Eep_local, elastic_part_local, dτ_local, kinetic_variables_local, λ_variables_local, state_variables_local)
+    Fepfunc!(Fep_local, elastic_part_local, dτ_local, kinetic_variables_local, λ_variables_local, state_variables_local)
+    Kepfunc!(Kep_local, elastic_part_local, dμ_local, kinetic_variables_local, λ_variables_local, state_variables_local)
+    Mepfunc!(Mep_local, elastic_part_local, dμ_local, kinetic_variables_local, λ_variables_local, state_variables_local)
+    Eep_vals[:, :, time_step] = Eep_local
+    Fep_vals[:, :, time_step] = Fep_local
+    Kep_vals[:, :, time_step] = Kep_local
+    Mep_vals[:, :, time_step] = Mep_local
 
     # Update the progress meter
     next!(progress)

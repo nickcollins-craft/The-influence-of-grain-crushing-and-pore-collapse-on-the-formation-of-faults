@@ -5,7 +5,7 @@ using NonlinearSolve
 using PreallocationTools
 using NaNMath
 using NLopt
-include("nonlinear_CBM_material_parameters_2.jl")
+include("nonlinear_CBM_material_parameters.jl")
 
 # ----------------------------------------------------------------------------------------------- #
 # ---------------------- We start with some generic mathematical functions ---------------------- #
@@ -897,19 +897,8 @@ end
 
 
 # ----------------------------------------------------------------------------------------------- #
-# ----------- Pre-allocating versions of LSA functions for performance -------------------------- #
+# ---------------------- Get the incremental matrices required for the LSA ---------------------- #
 # ----------------------------------------------------------------------------------------------- #
-
-
-# Create a pre-allocating wrapper function for τ!
-function τ_func!(result, kinetic_variables, dΨ_val, state_variables)
-    # Update gradient and kinetic variables using pre-allocated arrays
-    dΨ!(dΨ_val, state_variables)
-    kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
-    
-    # Extract the total stress (entries 22:30 in kinetic_variables)
-    result[:] = kinetic_variables[22:30]
-end
 
 
 # Pre-allocating version for computing the Jacobian of τ
@@ -986,25 +975,25 @@ end
 
 
 function λ_den_γ_part!(λ_variables, kinetic_variables, dy)
-    # (dy/dγ)*γ_p_bar
+    # ∂y∂γ*γ_p_bar
     λ_variables[1] = transpose(dy[1:9])*kinetic_variables[82:90]
 end
 
 
 function λ_den_κ_part!(λ_variables, kinetic_variables, dy)
-    # (dy/dκ)*κ_p_bar
+    # ∂y∂κ*κ_p_bar
     λ_variables[2] = transpose(dy[10:18])*kinetic_variables[71:79]
 end
 
 
 function λ_den_φ_part!(λ_variables, kinetic_variables, dy, state_variables)
-    # (dy/dφ)*((dϕ/dγ)*γ_p_bar - γ_p_bar)
+    # ∂y∂φ*(∂ϕ/dγ*γ_p_bar - γ_p_bar)
     λ_variables[3] = dy[20]*(transpose(state_variables[20]*(1 - kinetic_variables[55])*vectorised_I())*kinetic_variables[82:90] - kinetic_variables[80])
 end
 
 
 function λ_den_B_part!(λ_variables, kinetic_variables, dy)
-    # (dy/dB)*B_bar
+    # ∂y∂B*B_bar
     λ_variables[4] = dy[21]*kinetic_variables[81]
 end
 
@@ -1016,7 +1005,7 @@ end
 
 
 function λ_γ_numerator!(λ_variables, kinetic_variables, dy, state_variables)
-    # Given by dy/dγ + (dy/dρ)*(dρdot/dγdot)*I + (dy/dφ_dot)*(dϕ̇_dot/dγ̇_dot). This term will be multiplied with γ̇_dot when forming λ
+    # Given by ∂y∂γ + ∂y∂ρ*∂ρdot∂γdot*I + ∂y∂φdot*∂ϕ̇dot∂γ̇dot. This term will be multiplied with γ̇_dot when forming λ
     λ_variables[6:14] = dy[1:9] + dy[19]*state_variables[19]*vectorised_I() + dy[20]*state_variables[20]*(1 - kinetic_variables[55])[1]*vectorised_I()
 end
 
@@ -1059,12 +1048,12 @@ end
 
 # Elastoplastic tangent components
 function Eepfunc!(Eep_val, elastic_part, dτ, kinetic_variables, λ_variables, state_variables)
-    # First we get the elastic part, which is dτdγ + dτdρ*ρ*I
+    # First we get the elastic part, which is ∂τ∂γ + ∂τ∂ρ*ρ*I
     elastic_part[:, :] = dτ[:, 1:9] + dτ[:, 19]*transpose(state_variables[19]*vectorised_I())
 
     # Now if the plastic multiplier is positive, plasticity is active and we have to take that into account
     if state_variables[22] > 0.0
-        # Elastic part - ((dτ/dγ)*γ_p_bar + (dτ/dκ)*κ_p_bar - (dτ/dB)*B_bar)*λ_γ^T
+        # Elastic part - (∂τ∂γ*γ_p_bar + ∂τ∂κ*κ_p_bar - ∂τ∂B*B_bar)*λ_γ^T
         Eep_val[:, :] = elastic_part - (dτ[:, 1:9]*kinetic_variables[82:90] + dτ[:, 10:18]*kinetic_variables[71:79] - dτ[:, 21]*kinetic_variables[81])*transpose(λ_variables[24:32])
     else
         Eep_val[:, :] = elastic_part
@@ -1072,13 +1061,14 @@ function Eepfunc!(Eep_val, elastic_part, dτ, kinetic_variables, λ_variables, s
 end
 
 
+
 function Fepfunc!(Fep_val, elastic_part, dτ, kinetic_variables, λ_variables, state_variables)
-    # First we get the elastic part, which is dτdκ
+    # First we get the elastic part, which is ∂τ∂κ
     elastic_part[:, :] = dτ[:, 10:18]
 
     # Now if the plastic multiplier is positive, plasticity is active and we have to take that into account
     if state_variables[22] > 0.0
-        # Elastic part - ((dτ/dγ)*γ_p_bar + (dτ/dκ)*κ_p_bar - (dτ/dB)*B_bar)*λ_κ^T
+        # Elastic part - (∂τ∂γ*γ_p_bar + ∂τ∂κ*κ_p_bar - ∂τ∂B*B_bar)*λ_κ^T
         Fep_val[:, :] = elastic_part - (dτ[:, 1:9]*kinetic_variables[82:90] + dτ[:, 10:18]*kinetic_variables[71:79] - dτ[:, 21]*kinetic_variables[81])*transpose(λ_variables[33:41])
     else
         Fep_val[:, :] = elastic_part
@@ -1087,12 +1077,12 @@ end
 
 
 function Kepfunc!(Kep_val, elastic_part, dμ, kinetic_variables, λ_variables, state_variables)
-    # First we get the elastic part, which is dμ/dγ + dμ/dρ*ρ*I
+    # First we get the elastic part, which is ∂μ∂γ + ∂μ∂ρ*ρ*I
     elastic_part[:, :] = dμ[:, 1:9] + dμ[:, 19]*transpose(state_variables[19]*vectorised_I())
 
     # Now, if the plastic multiplier is positive, plasticity is active and we have to take that into account
     if state_variables[22] > 0.0
-        # Elastic part - ((dμ/dγ)*γ_p_bar + (dμ/dκ)*κ_p_bar - (dμ/dB)*B_bar)*λ_γ^T
+        # Elastic part - (∂μ∂γ*γ_p_bar + ∂μ∂κ*κ_p_bar - ∂μ∂B*B_bar)*λ_γ^T
         Kep_val[:, :] = elastic_part - (dμ[:, 1:9]*kinetic_variables[82:90] + dμ[:, 10:18]*kinetic_variables[71:79] - dμ[:, 21]*kinetic_variables[81])*transpose(λ_variables[24:32])
     else
         Kep_val[:, :] = elastic_part
@@ -1101,12 +1091,12 @@ end
 
 
 function Mepfunc!(Mep_val, elastic_part, dμ, kinetic_variables, λ_variables, state_variables)
-    # First we get the elastic part, which is dμ/dκ
+    # First we get the elastic part, which is ∂μ∂κ
     elastic_part[:, :] = dμ[:, 10:18]
 
     # Now, if the plastic multiplier is positive, plasticity is active and we have to take that into account
     if state_variables[22] > 0.0
-        # Elastic part - ((dμ/dγ)*γ_p_bar + (dμ/dκ)*κ_p_bar - (dμ/dB)*B_bar)*λ_κ^T
+        # Elastic part - (∂μ∂γ*γ_p_bar + ∂μ∂κ*κ_p_bar - ∂μ∂B*B_bar)*λ_κ^T
         Mep_val[:, :] = elastic_part - (dμ[:, 1:9]*kinetic_variables[82:90] + dμ[:, 10:18]*kinetic_variables[71:79] - dμ[:, 21]*kinetic_variables[81])*transpose(λ_variables[33:41])
     else
         Mep_val[:, :] = elastic_part

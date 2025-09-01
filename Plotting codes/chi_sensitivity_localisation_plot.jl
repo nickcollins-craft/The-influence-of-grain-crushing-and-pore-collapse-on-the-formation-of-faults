@@ -91,7 +91,7 @@ eigenvector_product_original_constant_confining_stress_90 = loc_result_original_
 
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)
-fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(width_in_inches, 0.6*width_in_inches))
+fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(width_in_inches, 0.65*width_in_inches))
 colour_map = get_cmap("viridis")
 colour_vec = LinRange(0, 1, 6)
 line_split = ["-", "--", "-.", ":"]
@@ -158,7 +158,7 @@ ax3.plot(mech_result_original_constant_confining_stress_45["γ_t_accumulated_res
 ax3.plot(mech_result_original_constant_confining_stress_0["γ_t_accumulated_res"][1, 2, loc_truths_original_constant_confining_stress_0], eigenvector_product_original_constant_confining_stress_0[loc_truths_original_constant_confining_stress_0], color=colour_map(colour_vec[6]), linestyle=line_split[2])
 ax3.set_xlim(0.0, 0.1)
 ax3.set_xlabel(L"$\Delta\gamma_{12}$")
-ax3.set_ylim(0, 0.9)
+ax3.set_ylim(0, 1.0)
 ax3.set_ylabel(L"$n_{i}g_{i}$")
 ax3.minorticks_on()
 ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10)
@@ -167,8 +167,8 @@ ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10)
 plt.tight_layout()
 
 # Add a legend
-fig.subplots_adjust(top=0.935)
-fig.legend(loc=9, ncol=6, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
+fig.subplots_adjust(top=0.825)
+fig.legend(loc=9, ncol=2, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=1.5, borderpad=0.5, frameon=false, title=L"\textrm{New model}\qquad\textrm{Original model}", title_fontsize=10, alignment="left")
 
 # Save it
-#plt.savefig(figure_filename)
+plt.savefig(figure_filename)

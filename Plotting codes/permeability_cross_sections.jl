@@ -6,16 +6,16 @@ using LaTeXStrings
 
 
 # Specify where the data is loaded from
-load_folder_constant_volume = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_"
-load_folder_constant_confining_stress = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_"
-shared_posttag = "_p_200/processed_file.jld2"
+load_folder_constant_volume = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_"
+load_folder_constant_confining_stress = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_0_5_"
+shared_posttag = "/processed_file.jld2"
 
 # Give the name of the file to save the figure as
 figure_folder = "../Images/discussion/"
 figure_filename = figure_folder * "permeability_cross_section.pdf"
 
-# Constant volume zeta 0.5 chi 0.5
-volume_chi_0_5 = load(load_folder_constant_volume * "0_5_chi_0_5" * shared_posttag)
+# Constant volume p 200 χ 0.5
+volume_chi_0_5 = load(load_folder_constant_volume * "chi_0_5_p_200" * shared_posttag)
 volume_permeability_chi_0_5 = volume_chi_0_5["permeability"]
 volume_time_vec_chi_0_5 = volume_chi_0_5["time_vec"]
 volume_chi_0_5_time_index_0_25 = findfirst(x -> x >= 0.25, volume_time_vec_chi_0_5)
@@ -23,8 +23,8 @@ volume_chi_0_5_time_index_0_5 = findfirst(x -> x >= 0.5, volume_time_vec_chi_0_5
 volume_chi_0_5_time_index_0_75 = findfirst(x -> x >= 0.75, volume_time_vec_chi_0_5)
 x_volume_chi_0_5 = collect(range(-50/2, 50/2, size(volume_permeability_chi_0_5, 1)))
 
-# Constant confining stress zeta 0.5 chi 0.5
-stress_chi_0_5 = load(load_folder_constant_confining_stress * "0_5_chi_0_5" * shared_posttag)
+# Constant confining stress p 200 χ 0.5
+stress_chi_0_5 = load(load_folder_constant_confining_stress * "chi_0_5_p_200" * shared_posttag)
 stress_permeability_chi_0_5 = stress_chi_0_5["permeability"]
 stress_time_vec_chi_0_5 = stress_chi_0_5["time_vec"]
 stress_chi_0_5_time_index_0_25 = findfirst(x -> x >= 0.25, stress_time_vec_chi_0_5)
@@ -32,8 +32,8 @@ stress_chi_0_5_time_index_0_5 = findfirst(x -> x >= 0.5, stress_time_vec_chi_0_5
 stress_chi_0_5_time_index_0_75 = findfirst(x -> x >= 0.75, stress_time_vec_chi_0_5)
 x_stress_chi_0_5 = collect(range(-50/2, 50/2, size(stress_permeability_chi_0_5, 1)))
 
-# Constant volume zeta 0.5 chi 0.0
-volume_chi_0_0 = load(load_folder_constant_volume * "0_5_chi_0_0" * shared_posttag)
+# Constant volume p 200 χ 0.0
+volume_chi_0_0 = load(load_folder_constant_volume * "chi_0_0_p_200" * shared_posttag)
 volume_permeability_chi_0_0 = volume_chi_0_0["permeability"]
 volume_time_vec_chi_0_0 = volume_chi_0_0["time_vec"]
 volume_chi_0_0_time_index_0_25 = findfirst(x -> x >= 0.25, volume_time_vec_chi_0_0)
@@ -41,8 +41,8 @@ volume_chi_0_0_time_index_0_5 = findfirst(x -> x >= 0.5, volume_time_vec_chi_0_0
 volume_chi_0_0_time_index_0_75 = findfirst(x -> x >= 0.75, volume_time_vec_chi_0_0)
 x_volume_chi_0_0 = collect(range(-50/2, 50/2, size(volume_permeability_chi_0_0, 1)))
 
-# Constant confining stress zeta 0.5 chi 0.0
-stress_chi_0_0 = load(load_folder_constant_confining_stress * "0_5_chi_0_0" * shared_posttag)
+# Constant confining stress p 200 χ 0.0
+stress_chi_0_0 = load(load_folder_constant_confining_stress * "chi_0_0_p_200" * shared_posttag)
 stress_permeability_chi_0_0 = stress_chi_0_0["permeability"]
 stress_time_vec_chi_0_0 = stress_chi_0_0["time_vec"]
 stress_chi_0_0_time_index_0_25 = findfirst(x -> x >= 0.25, stress_time_vec_chi_0_0)
@@ -50,8 +50,8 @@ stress_chi_0_0_time_index_0_5 = findfirst(x -> x >= 0.5, stress_time_vec_chi_0_0
 stress_chi_0_0_time_index_0_75 = findfirst(x -> x >= 0.75, stress_time_vec_chi_0_0)
 x_stress_chi_0_0 = collect(range(-50/2, 50/2, size(stress_permeability_chi_0_0, 1)))
 
-# Constant volume zeta 0.5 chi 1.0
-volume_chi_1_0 = load(load_folder_constant_volume * "0_5_chi_1_0" * shared_posttag)
+# Constant volume p 200 χ 1.0
+volume_chi_1_0 = load(load_folder_constant_volume * "chi_1_0_p_200" * shared_posttag)
 volume_permeability_chi_1_0 = volume_chi_1_0["permeability"]
 volume_time_vec_chi_1_0 = volume_chi_1_0["time_vec"]
 volume_chi_1_0_time_index_0_25 = findfirst(x -> x >= 0.25, volume_time_vec_chi_1_0)
@@ -59,8 +59,8 @@ volume_chi_1_0_time_index_0_5 = findfirst(x -> x >= 0.5, volume_time_vec_chi_1_0
 volume_chi_1_0_time_index_0_75 = findfirst(x -> x >= 0.75, volume_time_vec_chi_1_0)
 x_volume_chi_1_0 = collect(range(-50/2, 50/2, size(volume_permeability_chi_1_0, 1)))
 
-# Constant confining stress zeta 0.5 chi 1.0
-stress_chi_1_0 = load(load_folder_constant_confining_stress * "0_5_chi_1_0" * shared_posttag)
+# Constant confining stress p 200 χ 1.0
+stress_chi_1_0 = load(load_folder_constant_confining_stress * "chi_1_0_p_200" * shared_posttag)
 stress_permeability_chi_1_0 = stress_chi_1_0["permeability"]
 stress_time_vec_chi_1_0 = stress_chi_1_0["time_vec"]
 stress_chi_1_0_time_index_0_25 = findfirst(x -> x >= 0.25, stress_time_vec_chi_1_0)
@@ -68,41 +68,41 @@ stress_chi_1_0_time_index_0_5 = findfirst(x -> x >= 0.5, stress_time_vec_chi_1_0
 stress_chi_1_0_time_index_0_75 = findfirst(x -> x >= 0.75, stress_time_vec_chi_1_0)
 x_stress_chi_1_0 = collect(range(-50/2, 50/2, size(stress_permeability_chi_1_0, 1)))
 
-# Constant volume zeta 0.0 chi 0.5
-volume_zeta_0_0 = load(load_folder_constant_volume * "0_0_chi_0_5" * shared_posttag)
-volume_permeability_zeta_0_0 = volume_zeta_0_0["permeability"]
-volume_time_vec_zeta_0_0 = volume_zeta_0_0["time_vec"]
-volume_zeta_0_0_time_index_0_25 = findfirst(x -> x >= 0.25, volume_time_vec_zeta_0_0)
-volume_zeta_0_0_time_index_0_5 = findfirst(x -> x >= 0.5, volume_time_vec_zeta_0_0)
-volume_zeta_0_0_time_index_0_75 = findfirst(x -> x >= 0.75, volume_time_vec_zeta_0_0)
-x_volume_zeta_0_0 = collect(range(-50/2, 50/2, size(volume_permeability_zeta_0_0, 1)))
+# Constant volume p 100 χ 0.5
+volume_p_100 = load(load_folder_constant_volume * "chi_0_5_p_100" * shared_posttag)
+volume_permeability_p_100 = volume_p_100["permeability"]
+volume_time_vec_p_100 = volume_p_100["time_vec"]
+volume_p_100_time_index_0_25 = findfirst(x -> x >= 0.25, volume_time_vec_p_100)
+volume_p_100_time_index_0_5 = findfirst(x -> x >= 0.5, volume_time_vec_p_100)
+volume_p_100_time_index_0_75 = findfirst(x -> x >= 0.75, volume_time_vec_p_100)
+x_volume_p_100 = collect(range(-50/2, 50/2, size(volume_permeability_p_100, 1)))
 
-# Constant confining stress zeta 0.0 chi 0.5
-stress_zeta_0_0 = load(load_folder_constant_confining_stress * "0_0_chi_0_5" * shared_posttag)
-stress_permeability_zeta_0_0 = stress_zeta_0_0["permeability"]
-stress_time_vec_zeta_0_0 = stress_zeta_0_0["time_vec"]
-stress_zeta_0_0_time_index_0_25 = findfirst(x -> x >= 0.25, stress_time_vec_zeta_0_0)
-stress_zeta_0_0_time_index_0_5 = findfirst(x -> x >= 0.5, stress_time_vec_zeta_0_0)
-stress_zeta_0_0_time_index_0_75 = findfirst(x -> x >= 0.75, stress_time_vec_zeta_0_0)
-x_stress_zeta_0_0 = collect(range(-50/2, 50/2, size(stress_permeability_zeta_0_0, 1)))
+# Constant confining stress p 100 χ 0.5
+stress_p_100 = load(load_folder_constant_confining_stress * "chi_0_5_p_100" * shared_posttag)
+stress_permeability_p_100 = stress_p_100["permeability"]
+stress_time_vec_p_100 = stress_p_100["time_vec"]
+stress_p_100_time_index_0_25 = findfirst(x -> x >= 0.25, stress_time_vec_p_100)
+stress_p_100_time_index_0_5 = findfirst(x -> x >= 0.5, stress_time_vec_p_100)
+stress_p_100_time_index_0_75 = findfirst(x -> x >= 0.75, stress_time_vec_p_100)
+x_stress_p_100 = collect(range(-50/2, 50/2, size(stress_permeability_p_100, 1)))
 
-# Constant volume zeta 1.0 chi 0.5
-volume_zeta_1_0 = load(load_folder_constant_volume * "1_0_chi_0_5" * shared_posttag)
-volume_permeability_zeta_1_0 = volume_zeta_1_0["permeability"]
-volume_time_vec_zeta_1_0 = volume_zeta_1_0["time_vec"]
-volume_zeta_1_0_time_index_0_25 = findfirst(x -> x >= 0.25, volume_time_vec_zeta_1_0)
-volume_zeta_1_0_time_index_0_5 = findfirst(x -> x >= 0.5, volume_time_vec_zeta_1_0)
-volume_zeta_1_0_time_index_0_75 = findfirst(x -> x >= 0.75, volume_time_vec_zeta_1_0)
-x_volume_zeta_1_0 = collect(range(-50/2, 50/2, size(volume_permeability_zeta_1_0, 1)))
+# Constant volume p 300 χ 0.5
+volume_p_300 = load(load_folder_constant_volume * "chi_0_5_p_300" * shared_posttag)
+volume_permeability_p_300 = volume_p_300["permeability"]
+volume_time_vec_p_300 = volume_p_300["time_vec"]
+volume_p_300_time_index_0_25 = findfirst(x -> x >= 0.25, volume_time_vec_p_300)
+volume_p_300_time_index_0_5 = findfirst(x -> x >= 0.5, volume_time_vec_p_300)
+volume_p_300_time_index_0_75 = findfirst(x -> x >= 0.75, volume_time_vec_p_300)
+x_volume_p_300 = collect(range(-50/2, 50/2, size(volume_permeability_p_300, 1)))
 
-# Constant confining stress zeta 1.0 chi 0.5
-stress_zeta_1_0 = load(load_folder_constant_confining_stress * "1_0_chi_0_5" * shared_posttag)
-stress_permeability_zeta_1_0 = stress_zeta_1_0["permeability"]
-stress_time_vec_zeta_1_0 = stress_zeta_1_0["time_vec"]
-stress_zeta_1_0_time_index_0_25 = findfirst(x -> x >= 0.25, stress_time_vec_zeta_1_0)
-stress_zeta_1_0_time_index_0_5 = findfirst(x -> x >= 0.5, stress_time_vec_zeta_1_0)
-stress_zeta_1_0_time_index_0_75 = findfirst(x -> x >= 0.75, stress_time_vec_zeta_1_0)
-x_stress_zeta_1_0 = collect(range(-50/2, 50/2, size(stress_permeability_zeta_1_0, 1)))
+# Constant confining stress p 300 χ 0.5
+stress_p_300 = load(load_folder_constant_confining_stress * "chi_0_5_p_300" * shared_posttag)
+stress_permeability_p_300 = stress_p_300["permeability"]
+stress_time_vec_p_300 = stress_p_300["time_vec"]
+stress_p_300_time_index_0_25 = findfirst(x -> x >= 0.25, stress_time_vec_p_300)
+stress_p_300_time_index_0_5 = findfirst(x -> x >= 0.5, stress_time_vec_p_300)
+stress_p_300_time_index_0_75 = findfirst(x -> x >= 0.75, stress_time_vec_p_300)
+x_stress_p_300 = collect(range(-50/2, 50/2, size(stress_permeability_p_300, 1)))
 
 
 # Plot the results
@@ -119,7 +119,7 @@ plt.rc("font", family="serif")
 text_x_pos = 0.0075
 text_y_pos = 0.885
 
-# Constant volume zeta 0.5 chi 0.5
+# Constant volume p 200 χ 0.5
 ax0 = plt.subplot(521)
 ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, 1], color=colour_map(0.0), label=L"t=0.0")
 ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_25], color=colour_map(0.25), label=L"$t=0.25$")
@@ -136,13 +136,13 @@ ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10,
 ax0.set_title(L"$\zeta=0.5,\,\chi_{0}=0.5$", fontsize=10)
 axins0 = ax0.inset_axes([12.5, 0.0002, 10.0, 0.4], xlim=(5, 20), ylim=(0.9, 1.15), transform=ax0.transData)
 axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, 1], color=colour_map(0.0))
-axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_zeta_1_0_time_index_0_25], color=colour_map(0.25))
-axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_zeta_1_0_time_index_0_5], color=colour_map(0.5))
-axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_zeta_1_0_time_index_0_75], color=colour_map(0.75))
+axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_p_300_time_index_0_25], color=colour_map(0.25))
+axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_p_300_time_index_0_5], color=colour_map(0.5))
+axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_p_300_time_index_0_75], color=colour_map(0.75))
 axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, end], color=colour_map(1.0))
 ax0.indicate_inset_zoom(axins0, edgecolor="black")
 
-# Constant confining stress zeta 0.5 chi 0.5
+# Constant confining stress p 200 χ 0.5
 ax1 = plt.subplot(522)
 ax1.plot(x_stress_chi_0_5, stress_permeability_chi_0_5[:, 1], color=colour_map(0.0))
 ax1.plot(x_stress_chi_0_5, stress_permeability_chi_0_5[:, stress_chi_0_5_time_index_0_25], color=colour_map(0.25))
@@ -158,7 +158,7 @@ ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10, color="black")
 ax1.set_title(L"$\zeta=0.5,\,\chi_{0}=0.5$", fontsize=10)
 
-# Constant volume zeta 0.5 chi 0.0
+# Constant volume p 200 χ 0.0
 ax2 = plt.subplot(523)
 ax2.plot(x_volume_chi_0_0, volume_permeability_chi_0_0[:, 1], color=colour_map(0.0))
 ax2.plot(x_volume_chi_0_0, volume_permeability_chi_0_0[:, volume_chi_0_0_time_index_0_25], color=colour_map(0.25))
@@ -174,7 +174,7 @@ ax2.minorticks_on()
 ax2.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax2.transAxes, fontsize=10, color="black")
 ax2.set_title(L"$\zeta=0.5,\,\chi_{0}=0.0$", fontsize=10)
 
-# Constant confining stress zeta 0.5 chi 0.0
+# Constant confining stress p 200 χ 0.0
 ax3 = plt.subplot(524)
 ax3.plot(x_stress_chi_0_0, stress_permeability_chi_0_0[:, 1], color=colour_map(0.0))
 ax3.plot(x_stress_chi_0_0, stress_permeability_chi_0_0[:, stress_chi_0_0_time_index_0_25], color=colour_map(0.25))
@@ -190,7 +190,7 @@ ax3.minorticks_on()
 ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10, color="black")
 ax3.set_title(L"$\zeta=0.5,\,\chi_{0}=0.0$", fontsize=10)
 
-# Constant volume zeta 0.5 chi 1.0
+# Constant volume p 200 χ 1.0
 ax4 = plt.subplot(525)
 ax4.plot(x_volume_chi_1_0, volume_permeability_chi_1_0[:, 1], color=colour_map(0.0))
 ax4.plot(x_volume_chi_1_0, volume_permeability_chi_1_0[:, volume_chi_1_0_time_index_0_25], color=colour_map(0.25))
@@ -206,7 +206,7 @@ ax4.minorticks_on()
 ax4.text(text_x_pos, text_y_pos, L"$(e)$", transform=ax4.transAxes, fontsize=10, color="black")
 ax4.set_title(L"$\zeta=0.5,\,\chi_{0}=1.0$", fontsize=10)
 
-# Constant confining stress zeta 0.5 chi 1.0
+# Constant confining stress p 200 χ 1.0
 ax5 = plt.subplot(526)
 ax5.plot(x_stress_chi_0_0, stress_permeability_chi_1_0[:, 1], color=colour_map(0.0))
 ax5.plot(x_stress_chi_0_0, stress_permeability_chi_1_0[:, stress_chi_0_0_time_index_0_25], color=colour_map(0.25))
@@ -222,13 +222,13 @@ ax5.minorticks_on()
 ax5.text(text_x_pos, text_y_pos, L"$(f)$", transform=ax5.transAxes, fontsize=10, color="black")
 ax5.set_title(L"$\zeta=0.5,\,\chi_{0}=1.0$", fontsize=10)
 
-# Constant volume zeta 0.0 chi 0.5
+# Constant volume p 100 χ 0.5
 ax6 = plt.subplot(527)
-ax6.plot(x_volume_zeta_0_0, volume_permeability_zeta_0_0[:, 1], color=colour_map(0.0))
-ax6.plot(x_volume_zeta_0_0, volume_permeability_zeta_0_0[:, volume_zeta_0_0_time_index_0_25], color=colour_map(0.25))
-ax6.plot(x_volume_zeta_0_0, volume_permeability_zeta_0_0[:, volume_zeta_0_0_time_index_0_5], color=colour_map(0.5))
-ax6.plot(x_volume_zeta_0_0, volume_permeability_zeta_0_0[:, volume_zeta_0_0_time_index_0_75], color=colour_map(0.75))
-ax6.plot(x_volume_zeta_0_0, volume_permeability_zeta_0_0[:, end], color=colour_map(1.0))
+ax6.plot(x_volume_p_100, volume_permeability_p_100[:, 1], color=colour_map(0.0))
+ax6.plot(x_volume_p_100, volume_permeability_p_100[:, volume_p_100_time_index_0_25], color=colour_map(0.25))
+ax6.plot(x_volume_p_100, volume_permeability_p_100[:, volume_p_100_time_index_0_5], color=colour_map(0.5))
+ax6.plot(x_volume_p_100, volume_permeability_p_100[:, volume_p_100_time_index_0_75], color=colour_map(0.75))
+ax6.plot(x_volume_p_100, volume_permeability_p_100[:, end], color=colour_map(1.0))
 ax6.set_yscale("log")
 ax6.set_xlim(-25, 25)
 ax6.set_xlabel(L"$x$ (mm)")
@@ -237,14 +237,21 @@ ax6.set_ylabel(L"$\mathcal{R}$")
 ax6.minorticks_on()
 ax6.text(text_x_pos, text_y_pos, L"$(g)$", transform=ax6.transAxes, fontsize=10, color="black")
 ax6.set_title(L"$\zeta=0.0,\,\chi_{0}=0.5$", fontsize=10)
+axins6 = ax6.inset_axes([12.5, 0.0002, 10.0, 0.4], xlim=(5, 20), ylim=(0.9, 1.4), transform=ax6.transData)
+axins6.plot(x_volume_p_100, volume_permeability_p_100[:, 1], color=colour_map(0.0))
+axins6.plot(x_volume_p_100, volume_permeability_p_100[:, volume_p_300_time_index_0_25], color=colour_map(0.25))
+axins6.plot(x_volume_p_100, volume_permeability_p_100[:, volume_p_300_time_index_0_5], color=colour_map(0.5))
+axins6.plot(x_volume_p_100, volume_permeability_p_100[:, volume_p_300_time_index_0_75], color=colour_map(0.75))
+axins6.plot(x_volume_p_100, volume_permeability_p_100[:, end], color=colour_map(1.0))
+ax6.indicate_inset_zoom(axins6, edgecolor="black")
 
-# Constant confining stress zeta 0.0 chi 0.5
+# Constant confining stress p 100 χ 0.5
 ax7 = plt.subplot(528)
-ax7.plot(x_stress_zeta_0_0, stress_permeability_zeta_0_0[:, 1], color=colour_map(0.0))
-ax7.plot(x_stress_zeta_0_0, stress_permeability_zeta_0_0[:, stress_zeta_0_0_time_index_0_25], color=colour_map(0.25))
-ax7.plot(x_stress_zeta_0_0, stress_permeability_zeta_0_0[:, stress_zeta_0_0_time_index_0_5], color=colour_map(0.5))
-ax7.plot(x_stress_zeta_0_0, stress_permeability_zeta_0_0[:, stress_zeta_0_0_time_index_0_75], color=colour_map(0.75))
-ax7.plot(x_stress_zeta_0_0, stress_permeability_zeta_0_0[:, end], color=colour_map(1.0))
+ax7.plot(x_stress_p_100, stress_permeability_p_100[:, 1], color=colour_map(0.0))
+ax7.plot(x_stress_p_100, stress_permeability_p_100[:, stress_p_100_time_index_0_25], color=colour_map(0.25))
+ax7.plot(x_stress_p_100, stress_permeability_p_100[:, stress_p_100_time_index_0_5], color=colour_map(0.5))
+ax7.plot(x_stress_p_100, stress_permeability_p_100[:, stress_p_100_time_index_0_75], color=colour_map(0.75))
+ax7.plot(x_stress_p_100, stress_permeability_p_100[:, end], color=colour_map(1.0))
 ax7.set_yscale("log")
 ax7.set_xlim(-25, 25)
 ax7.set_xlabel(L"$x$ (mm)")
@@ -254,13 +261,13 @@ ax7.minorticks_on()
 ax7.text(text_x_pos, text_y_pos, L"$(h)$", transform=ax7.transAxes, fontsize=10, color="black")
 ax7.set_title(L"$\zeta=0.0,\,\chi_{0}=0.5$", fontsize=10)
 
-# Constant volume zeta 1.0 chi 0.5
+# Constant volume p 300 χ 0.5
 ax8 = plt.subplot(529)
-ax8.plot(x_volume_zeta_1_0, volume_permeability_zeta_1_0[:, 1], color=colour_map(0.0))
-ax8.plot(x_volume_zeta_1_0, volume_permeability_zeta_1_0[:, volume_zeta_1_0_time_index_0_25], color=colour_map(0.25))
-ax8.plot(x_volume_zeta_1_0, volume_permeability_zeta_1_0[:, volume_zeta_1_0_time_index_0_5], color=colour_map(0.5))
-ax8.plot(x_volume_zeta_1_0, volume_permeability_zeta_1_0[:, volume_zeta_1_0_time_index_0_75], color=colour_map(0.75))
-ax8.plot(x_volume_zeta_1_0, volume_permeability_zeta_1_0[:, end], color=colour_map(1.0))
+ax8.plot(x_volume_p_300, volume_permeability_p_300[:, 1], color=colour_map(0.0))
+ax8.plot(x_volume_p_300, volume_permeability_p_300[:, volume_p_300_time_index_0_25], color=colour_map(0.25))
+ax8.plot(x_volume_p_300, volume_permeability_p_300[:, volume_p_300_time_index_0_5], color=colour_map(0.5))
+ax8.plot(x_volume_p_300, volume_permeability_p_300[:, volume_p_300_time_index_0_75], color=colour_map(0.75))
+ax8.plot(x_volume_p_300, volume_permeability_p_300[:, end], color=colour_map(1.0))
 ax8.set_yscale("log")
 ax8.set_xlim(-25, 25)
 ax8.set_xlabel(L"$x$ (mm)")
@@ -270,20 +277,20 @@ ax8.minorticks_on()
 ax8.text(text_x_pos, text_y_pos, L"$(i)$", transform=ax8.transAxes, fontsize=10, color="black")
 ax8.set_title(L"$\zeta=1.0,\,\chi_{0}=0.5$", fontsize=10)
 axins8 = ax8.inset_axes([12.5, 0.0002, 10.0, 0.4], xlim=(5, 20), ylim=(0.9, 1.4), transform=ax8.transData)
-axins8.plot(x_volume_zeta_1_0, volume_permeability_zeta_1_0[:, 1], color=colour_map(0.0))
-axins8.plot(x_volume_zeta_1_0, volume_permeability_zeta_1_0[:, volume_zeta_1_0_time_index_0_25], color=colour_map(0.25))
-axins8.plot(x_volume_zeta_1_0, volume_permeability_zeta_1_0[:, volume_zeta_1_0_time_index_0_5], color=colour_map(0.5))
-axins8.plot(x_volume_zeta_1_0, volume_permeability_zeta_1_0[:, volume_zeta_1_0_time_index_0_75], color=colour_map(0.75))
-axins8.plot(x_volume_zeta_1_0, volume_permeability_zeta_1_0[:, end], color=colour_map(1.0))
+axins8.plot(x_volume_p_300, volume_permeability_p_300[:, 1], color=colour_map(0.0))
+axins8.plot(x_volume_p_300, volume_permeability_p_300[:, volume_p_300_time_index_0_25], color=colour_map(0.25))
+axins8.plot(x_volume_p_300, volume_permeability_p_300[:, volume_p_300_time_index_0_5], color=colour_map(0.5))
+axins8.plot(x_volume_p_300, volume_permeability_p_300[:, volume_p_300_time_index_0_75], color=colour_map(0.75))
+axins8.plot(x_volume_p_300, volume_permeability_p_300[:, end], color=colour_map(1.0))
 ax8.indicate_inset_zoom(axins8, edgecolor="black")
 
-# Constant confining stress zeta 1.0 chi 0.5
+# Constant confining stress p 300 χ 0.5
 ax9 = plt.subplot(5, 2, 10)
-ax9.plot(x_stress_zeta_1_0, stress_permeability_zeta_1_0[:, 1], color=colour_map(0.0))
-ax9.plot(x_stress_zeta_1_0, stress_permeability_zeta_1_0[:, stress_zeta_1_0_time_index_0_25], color=colour_map(0.25))
-ax9.plot(x_stress_zeta_1_0, stress_permeability_zeta_1_0[:, stress_zeta_1_0_time_index_0_5], color=colour_map(0.5))
-ax9.plot(x_stress_zeta_1_0, stress_permeability_zeta_1_0[:, stress_zeta_1_0_time_index_0_75], color=colour_map(0.75))
-ax9.plot(x_stress_zeta_1_0, stress_permeability_zeta_1_0[:, end], color=colour_map(1.0))
+ax9.plot(x_stress_p_300, stress_permeability_p_300[:, 1], color=colour_map(0.0))
+ax9.plot(x_stress_p_300, stress_permeability_p_300[:, stress_p_300_time_index_0_25], color=colour_map(0.25))
+ax9.plot(x_stress_p_300, stress_permeability_p_300[:, stress_p_300_time_index_0_5], color=colour_map(0.5))
+ax9.plot(x_stress_p_300, stress_permeability_p_300[:, stress_p_300_time_index_0_75], color=colour_map(0.75))
+ax9.plot(x_stress_p_300, stress_permeability_p_300[:, end], color=colour_map(1.0))
 ax9.set_yscale("log")
 ax9.set_xlim(-25, 25)
 ax9.set_xlabel(L"$x$ (mm)")
@@ -302,4 +309,4 @@ fig.subplots_adjust(top=0.945)
 fig.legend(loc=9, ncol=5, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
 
 # Save it
-plt.savefig(figure_filename)
+#plt.savefig(figure_filename)

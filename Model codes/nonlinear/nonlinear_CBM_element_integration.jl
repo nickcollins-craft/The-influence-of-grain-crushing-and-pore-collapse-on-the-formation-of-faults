@@ -6,7 +6,7 @@ using JLD2
 
 
 # Import the necessary functions and parameters
-include("nonlinear_CBM_material_parameters_2.jl")
+include("nonlinear_CBM_material_parameters.jl")
 include("nonlinear_CBM_model_functions.jl")
 
 # Print what we're doing

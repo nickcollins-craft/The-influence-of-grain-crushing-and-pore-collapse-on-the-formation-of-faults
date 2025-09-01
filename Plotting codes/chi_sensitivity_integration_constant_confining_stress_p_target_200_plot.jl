@@ -69,7 +69,7 @@ ax0.plot(mech_result_original_45["γ_t_accumulated_res"][1, 2, :], mech_result_o
 ax0.plot(mech_result_original_0["γ_t_accumulated_res"][1, 2, :], mech_result_original_0["τres"][1, 2, :], color=colour_map(colour_vec[6]), linestyle=line_split[2],label=L"$\bar{\omega}=0.0^\circ$")
 ax0.set_xlim(0.0, 0.20)
 ax0.set_xlabel(L"$\Delta\gamma_{12}$")
-ax0.set_ylim(0, 210)
+ax0.set_ylim(0, 235)
 ax0.set_ylabel(L"$\tau_{12}$ (MPa)")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
@@ -99,7 +99,7 @@ ax2.plot(mech_result_original_45["γ_t_accumulated_res"][1, 2, :], mech_result_o
 ax2.plot(mech_result_original_0["γ_t_accumulated_res"][1, 2, :], mech_result_original_0["qres"], color=colour_map(colour_vec[6]), linestyle=line_split[2])
 ax2.set_xlim(0.0, 0.2)
 ax2.set_xlabel(L"$\Delta\gamma_{12}$")
-ax2.set_ylim(0, 360)
+ax2.set_ylim(0, 400)
 ax2.set_ylabel(L"$q$ (MPa)")
 ax2.minorticks_on()
 ax2.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax2.transAxes, fontsize=10)
@@ -114,7 +114,7 @@ ax3.plot(mech_result_original_45["pres"], mech_result_original_45["qres"], color
 ax3.plot(mech_result_original_0["pres"], mech_result_original_0["qres"], color=colour_map(colour_vec[6]), linestyle=line_split[2])
 ax3.set_xlim(0.0, 210)
 ax3.set_xlabel(L"$p$ (MPa)")
-ax3.set_ylim(0, 360)
+ax3.set_ylim(0, 400)
 ax3.set_ylabel(L"$q$ (MPa)")
 ax3.minorticks_on()
 ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10)
@@ -177,8 +177,8 @@ ax7.text(text_x_pos, text_y_pos, L"$(h)$", transform=ax7.transAxes, fontsize=10)
 plt.tight_layout()
 
 # Add a legend
-fig.subplots_adjust(top=0.965)
-fig.legend(loc=9, ncol=6, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
+fig.subplots_adjust(top=0.91)
+fig.legend(loc=9, ncol=2, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=1.5, borderpad=0.5, frameon=false, title=L"\textrm{New model}\qquad\textrm{Original model}", title_fontsize=10, alignment="left")
 
 # Save it
 plt.savefig(figure_filename)

@@ -8,14 +8,12 @@ using NLopt
 
 
 # Set where the data will be saved
-save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/yield_surface/zeta_sensitivity/"
-# Set the filename for the saved data
-save_filename = save_directory * "zeta_varying_yield_surface_points.jld2"
+save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/yield_surface/"
 # Set the vectors we want to investigate
 ρ_nought = 2.01*(10^(-3))
-χ_vec = [0.5]#[0.0; 0.25; 0.5; 0.75; 1.0]#
-B_nought_vec = [0.0]#[0.0; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9]#
-ζ_vec = [0.0; 0.2; 0.4; 0.6; 0.8; 1.0]#[0.0; 0.5; 1.0]
+χ_vec = [0.0; 0.25; 0.5; 0.75; 1.0]
+B_nought_vec = [0.0; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9]
+ζ_vec = [0.0; 0.2; 0.4; 0.6; 0.8; 1.0]
 # Set the number of points we want to investigate
 n_points = 1200
 
@@ -25,7 +23,7 @@ n_points = 1200
 u_index = 0.12
 l_index = 0.16
 ρ_s_star = 2.01*(10^(-3))/0.76
-n = 3.0
+n_index = 3.0
 dmin = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
 α = 2.6
 dmax = 0.5
@@ -526,35 +524,99 @@ function pq_val_strain_finder(ε_v_e, ρ_nought, φ_nought, B_nought, ζ, dΨ_va
 end
 
 
-# Now run the loops to get the yield surface points
-yield_surface_points = zeros(Float64, (length(ζ_vec), length(χ_vec), length(B_nought_vec), n_points, 2))
+# Now run the loops to get the yield surface points, starting with the ζ variation
+yield_surface_points_zeta_variation = zeros(Float64, (length(ζ_vec), 1, 1, n_points, 2))
 for (i, ζ) in ProgressBar(enumerate(ζ_vec))
-    for (j, χ_nought) in enumerate(χ_vec)
-        for (k, B_nought) in enumerate(B_nought_vec)
-            # Get the initiail solid fraction given by B and χ
-            φmin_nought = 1 - α_lower*((1 - B_nought)^l_index)*exp(-l_index*B_nought)
-            φmax_nought = 1 - α_upper*((1 - B_nought)^u_index)*exp(-u_index*B_nought)
-            φ_nought = χ_nought*(φmax_nought - φmin_nought) + φmin_nought
-            # Get the maximal value of the volumetric strain
-            state_variables_crushing = p_crushing_strain_finder(ρ_nought, φ_nought, B_nought, ζ, dΨ_val, kinetic_variables)
-            ε_v_e_max = ε_v_e(state_variables_crushing)
-            # Create a vector ranging from slightly negative (so we can ideally hit the yield surface points close to zero) to the maximal value of the volumetric strain
-            ε_v_e_vec = LinRange(0.0, ε_v_e_max, n_points)
-            # Get the state variables
-            state_variables = zeros(Float64, 21)
-            # Now loop through all the volumetric strains to get the yield surface points
-            for (l, ε_v_e) in enumerate(ε_v_e_vec)
-                # Insert the γ_e values into the 11, 22 and 33 entries
-                state_variables = pq_val_strain_finder(ε_v_e, ρ_nought, φ_nought, B_nought, ζ, dΨ_val, kinetic_variables)
-                # Update the kinetic variables
-                dΨ!(dΨ_val, state_variables)
-                update_kinetic_variables!(kinetic_variables, dΨ_val, state_variables, ζ)
-                # Insert the values into the yield surface points
-                yield_surface_points[i, j, k, l, 1] = kinetic_variables[31]
-                yield_surface_points[i, j, k, l, 2] = kinetic_variables[52]
-            end
-        end
+    χ_nought_local = 0.5
+    B_nought_local = 0.0
+    # Get the initiail solid fraction given by B and χ
+    φmin_nought = 1 - α_lower*((1 - B_nought_local)^l_index)*exp(-l_index*B_nought_local)
+    φmax_nought = 1 - α_upper*((1 - B_nought_local)^u_index)*exp(-u_index*B_nought_local)
+    φ_nought = χ_nought_local*(φmax_nought - φmin_nought) + φmin_nought
+    # Get the maximal value of the volumetric strain
+    state_variables_crushing = p_crushing_strain_finder(ρ_nought, φ_nought, B_nought_local, ζ, dΨ_val, kinetic_variables)
+    ε_v_e_max = ε_v_e(state_variables_crushing)
+    # Create a vector ranging from slightly negative (so we can ideally hit the yield surface points close to zero) to the maximal value of the volumetric strain
+    ε_v_e_vec = LinRange(0.0, ε_v_e_max, n_points)
+    # Get the state variables
+    state_variables = zeros(Float64, 21)
+    # Now loop through all the volumetric strains to get the yield surface points
+    for (l, ε_v_e) in enumerate(ε_v_e_vec)
+        # Insert the γ_e values into the 11, 22 and 33 entries
+        state_variables = pq_val_strain_finder(ε_v_e, ρ_nought, φ_nought, B_nought_local, ζ, dΨ_val, kinetic_variables)
+        # Update the kinetic variables
+        dΨ!(dΨ_val, state_variables)
+        update_kinetic_variables!(kinetic_variables, dΨ_val, state_variables, ζ)
+        # Insert the values into the yield surface points
+        yield_surface_points_zeta_variation[i, 1, 1, l, 1] = kinetic_variables[31]
+        yield_surface_points_zeta_variation[i, 1, 1, l, 2] = kinetic_variables[52]
     end
 end
-                
-save(save_filename, "yield_surface_points", yield_surface_points)
+
+println("Finished ζ variation")
+save(save_directory * "/zeta_sensitivity/zeta_varying_yield_surface_points.jld2", "yield_surface_points", yield_surface_points_zeta_variation)
+
+
+# Now get the χ variation
+yield_surface_points_chi_variation = zeros(Float64, (1, length(χ_vec), 1, n_points, 2))
+for (i, χ_nought_local) in ProgressBar(enumerate(χ_vec))
+    ζ = 0.5
+    B_nought_local = 0.0
+    # Get the initiail solid fraction given by B and χ
+    φmin_nought = 1 - α_lower*((1 - B_nought_local)^l_index)*exp(-l_index*B_nought_local)
+    φmax_nought = 1 - α_upper*((1 - B_nought_local)^u_index)*exp(-u_index*B_nought_local)
+    φ_nought = χ_nought_local*(φmax_nought - φmin_nought) + φmin_nought
+    # Get the maximal value of the volumetric strain
+    state_variables_crushing = p_crushing_strain_finder(ρ_nought, φ_nought, B_nought_local, ζ, dΨ_val, kinetic_variables)
+    ε_v_e_max = ε_v_e(state_variables_crushing)
+    # Create a vector ranging from slightly negative (so we can ideally hit the yield surface points close to zero) to the maximal value of the volumetric strain
+    ε_v_e_vec = LinRange(0.0, ε_v_e_max, n_points)
+    # Get the state variables
+    state_variables = zeros(Float64, 21)
+    # Now loop through all the volumetric strains to get the yield surface points
+    for (l, ε_v_e) in enumerate(ε_v_e_vec)
+        # Insert the γ_e values into the 11, 22 and 33 entries
+        state_variables = pq_val_strain_finder(ε_v_e, ρ_nought, φ_nought, B_nought_local, ζ, dΨ_val, kinetic_variables)
+        # Update the kinetic variables
+        dΨ!(dΨ_val, state_variables)
+        update_kinetic_variables!(kinetic_variables, dΨ_val, state_variables, ζ)
+        # Insert the values into the yield surface points
+        yield_surface_points_chi_variation[1, i, 1, l, 1] = kinetic_variables[31]
+        yield_surface_points_chi_variation[1, i, 1, l, 2] = kinetic_variables[52]
+    end
+end
+
+println("Finished χ variation")
+save(save_directory * "/calibrated_values/chi_varying_yield_surface_points.jld2", "yield_surface_points", yield_surface_points_chi_variation)
+
+# Then the B variation
+yield_surface_points_B_variation = zeros(Float64, (1, 1, length(B_nought_vec), n_points, 2))
+for (i, B_nought_local) in ProgressBar(enumerate(B_nought_vec))
+    ζ = 0.5
+    χ_nought_local = 0.5
+    # Get the initiail solid fraction given by B and χ
+    φmin_nought = 1 - α_lower*((1 - B_nought_local)^l_index)*exp(-l_index*B_nought_local)
+    φmax_nought = 1 - α_upper*((1 - B_nought_local)^u_index)*exp(-u_index*B_nought_local)
+    φ_nought = χ_nought_local*(φmax_nought - φmin_nought) + φmin_nought
+    # Get the maximal value of the volumetric strain
+    state_variables_crushing = p_crushing_strain_finder(ρ_nought, φ_nought, B_nought_local, ζ, dΨ_val, kinetic_variables)
+    ε_v_e_max = ε_v_e(state_variables_crushing)
+    # Create a vector ranging from slightly negative (so we can ideally hit the yield surface points close to zero) to the maximal value of the volumetric strain
+    ε_v_e_vec = LinRange(0.0, ε_v_e_max, n_points)
+    # Get the state variables
+    state_variables = zeros(Float64, 21)
+    # Now loop through all the volumetric strains to get the yield surface points
+    for (l, ε_v_e) in enumerate(ε_v_e_vec)
+        # Insert the γ_e values into the 11, 22 and 33 entries
+        state_variables = pq_val_strain_finder(ε_v_e, ρ_nought, φ_nought, B_nought_local, ζ, dΨ_val, kinetic_variables)
+        # Update the kinetic variables
+        dΨ!(dΨ_val, state_variables)
+        update_kinetic_variables!(kinetic_variables, dΨ_val, state_variables, ζ)
+        # Insert the values into the yield surface points
+        yield_surface_points_B_variation[1, 1, i, l, 1] = kinetic_variables[31]
+        yield_surface_points_B_variation[1, 1, i, l, 2] = kinetic_variables[52]
+    end
+end
+
+println("Finished B variation")
+save(save_directory * "/calibrated_values/B_varying_yield_surface_points.jld2", "yield_surface_points", yield_surface_points_B_variation)

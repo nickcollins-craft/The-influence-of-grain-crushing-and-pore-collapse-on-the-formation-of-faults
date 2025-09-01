@@ -11,7 +11,7 @@ using ProgressBars
 
 
 # Import the material parameters and the bifurcation matrix
-include("../nonlinear/nonlinear_CBM_material_parameters_2.jl")
+include("../nonlinear/nonlinear_CBM_material_parameters.jl")
 #include("../original/original_CBM_material_parameters.jl")
 include("bifurcation_matrix.jl")
 

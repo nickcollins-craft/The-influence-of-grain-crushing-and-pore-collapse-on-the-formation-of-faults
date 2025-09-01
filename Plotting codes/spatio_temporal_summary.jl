@@ -8,7 +8,7 @@ using LaTeXStrings
 load_folders = [
     "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_1_0_p_200/",
     "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_0_5_chi_0_0_p_200/",
-    "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_1_0_chi_0_5_p_200/"
+    "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_0_0_p_200/"
 ]
 shared_posttag = "processed_file.jld2"
 
@@ -178,4 +178,4 @@ plt.tight_layout()
 plt.show()
 
 # Save it
-plt.savefig(figure_filename, dpi=300, bbox_inches="tight")
+#plt.savefig(figure_filename, dpi=300, bbox_inches="tight")

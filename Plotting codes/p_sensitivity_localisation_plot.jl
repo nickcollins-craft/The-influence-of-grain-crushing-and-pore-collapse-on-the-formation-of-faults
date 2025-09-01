@@ -91,7 +91,7 @@ eigenvector_product_original_constant_confining_stress_90 = loc_result_original_
 
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)
-fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(width_in_inches, 0.6*width_in_inches))
+fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(width_in_inches, 0.65*width_in_inches))
 colour_map = get_cmap("viridis")
 colour_vec = LinRange(0, 1, 6)
 line_split = ["-", "--", "-.", ":"]
@@ -105,12 +105,12 @@ text_y_pos = 0.915
 
 # Plot Λ vs γ12 for constant volume
 ax0 = plt.subplot(221)
-ax0.plot(mech_result_nonlinear_constant_volume_100["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_constant_volume_100], Λ_nonlinear_constant_volume_100[loc_truths_nonlinear_constant_volume_100]./2, color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$\textrm{New model }p_{0}=100.0$")
-ax0.plot(mech_result_nonlinear_constant_volume_200["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_constant_volume_200], Λ_nonlinear_constant_volume_200[loc_truths_nonlinear_constant_volume_200]./2, color=colour_map(colour_vec[2]), linestyle=line_split[1], label=L"$\textrm{New model }p_{0}=200.0$")
-ax0.plot(mech_result_nonlinear_constant_volume_300["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_constant_volume_300], Λ_nonlinear_constant_volume_300[loc_truths_nonlinear_constant_volume_300]./2, color=colour_map(colour_vec[3]), linestyle=line_split[1], label=L"$\textrm{New model }p_{0}=300.0$")
-ax0.plot(mech_result_original_constant_volume_90["γ_t_accumulated_res"][1, 2, loc_truths_original_constant_volume_90], Λ_original_constant_volume_90[loc_truths_original_constant_volume_90]./2, color=colour_map(colour_vec[4]), linestyle=line_split[2], label=L"$\textrm{Old model }p_{0}=100.0$")
-ax0.plot(mech_result_original_constant_volume_200["γ_t_accumulated_res"][1, 2, loc_truths_original_constant_volume_200], Λ_original_constant_volume_200[loc_truths_original_constant_volume_200]./2, color=colour_map(colour_vec[5]), linestyle=line_split[2], label=L"$\textrm{Old model }p_{0}=200.0$")
-ax0.plot(mech_result_original_constant_volume_0["γ_t_accumulated_res"][1, 2, loc_truths_original_constant_volume_0], Λ_original_constant_volume_0[loc_truths_original_constant_volume_0]./2, color=colour_map(colour_vec[6]), linestyle=line_split[2], label=L"$\textrm{Old model }p_{0}=300.0$")
+ax0.plot(mech_result_nonlinear_constant_volume_100["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_constant_volume_100], Λ_nonlinear_constant_volume_100[loc_truths_nonlinear_constant_volume_100]./2, color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$p_{0}=100.0$")
+ax0.plot(mech_result_nonlinear_constant_volume_200["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_constant_volume_200], Λ_nonlinear_constant_volume_200[loc_truths_nonlinear_constant_volume_200]./2, color=colour_map(colour_vec[2]), linestyle=line_split[1], label=L"$p_{0}=200.0$")
+ax0.plot(mech_result_nonlinear_constant_volume_300["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_constant_volume_300], Λ_nonlinear_constant_volume_300[loc_truths_nonlinear_constant_volume_300]./2, color=colour_map(colour_vec[3]), linestyle=line_split[1], label=L"$p_{0}=300.0$")
+ax0.plot(mech_result_original_constant_volume_90["γ_t_accumulated_res"][1, 2, loc_truths_original_constant_volume_90], Λ_original_constant_volume_90[loc_truths_original_constant_volume_90]./2, color=colour_map(colour_vec[4]), linestyle=line_split[2], label=L"$p_{0}=100.0$")
+ax0.plot(mech_result_original_constant_volume_200["γ_t_accumulated_res"][1, 2, loc_truths_original_constant_volume_200], Λ_original_constant_volume_200[loc_truths_original_constant_volume_200]./2, color=colour_map(colour_vec[5]), linestyle=line_split[2], label=L"$p_{0}=200.0$")
+ax0.plot(mech_result_original_constant_volume_0["γ_t_accumulated_res"][1, 2, loc_truths_original_constant_volume_0], Λ_original_constant_volume_0[loc_truths_original_constant_volume_0]./2, color=colour_map(colour_vec[6]), linestyle=line_split[2], label=L"$p_{0}=300.0$")
 ax0.set_xlim(0.0, 0.05)
 ax0.set_xlabel(L"$\Delta\gamma_{12}$")
 ax0.set_ylim(0, 32)
@@ -128,7 +128,7 @@ ax1.plot(mech_result_original_constant_volume_200["γ_t_accumulated_res"][1, 2, 
 ax1.plot(mech_result_original_constant_volume_0["γ_t_accumulated_res"][1, 2, loc_truths_original_constant_volume_0], eigenvector_product_original_constant_volume_0[loc_truths_original_constant_volume_0], color=colour_map(colour_vec[6]), linestyle=line_split[2])
 ax1.set_xlim(0.0, 0.05)
 ax1.set_xlabel(L"$\Delta\gamma_{12}$")
-ax1.set_ylim(0, 0.75)
+ax1.set_ylim(0, 0.70)
 ax1.set_ylabel(L"$n_{i}g_{i}$")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)
@@ -158,7 +158,7 @@ ax3.plot(mech_result_original_constant_confining_stress_200["γ_t_accumulated_re
 ax3.plot(mech_result_original_constant_confining_stress_0["γ_t_accumulated_res"][1, 2, loc_truths_original_constant_confining_stress_0], eigenvector_product_original_constant_confining_stress_0[loc_truths_original_constant_confining_stress_0], color=colour_map(colour_vec[6]), linestyle=line_split[2])
 ax3.set_xlim(0.0, 0.1)
 ax3.set_xlabel(L"$\Delta\gamma_{12}$")
-ax3.set_ylim(0, 0.8)
+ax3.set_ylim(0, 0.85)
 ax3.set_ylabel(L"$n_{i}g_{i}$")
 ax3.minorticks_on()
 ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10)
@@ -167,8 +167,8 @@ ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10)
 plt.tight_layout()
 
 # Add a legend
-fig.subplots_adjust(top=0.90)
-fig.legend(loc=9, ncol=3, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
+fig.subplots_adjust(top=0.825)
+fig.legend(loc=9, ncol=2, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=1.5, borderpad=0.5, frameon=false, title=L"$\textrm{New model}\qquad\,\,\,\,\textrm{Original model}$", title_fontsize=10, alignment="left")
 
 # Save it
-#plt.savefig(figure_filename)
+plt.savefig(figure_filename)

@@ -144,19 +144,19 @@ end
 
 
 # Plastic strain rate flow rule
-function dyΦdτ!(kinetic_variables, state_variables)
+function ∂yΦ∂τ!(kinetic_variables, state_variables)
     kinetic_variables[43:51] = (2*kinetic_variables[19]*((1 - state_variables[19])^2)*(sind(ω)^2))/(3*kinetic_variables[20]*Ec)*vectorised_I() + (2/((M*kinetic_variables[20])^2))*(h1*kinetic_variables[21:29] + h2*kinetic_variables[21:29][transpose_9x1])
 end
 
 
 # Plastic curvature rate flow rule
-function dyΦdμ!(kinetic_variables)
+function ∂yΦ∂μ!(kinetic_variables)
     kinetic_variables[52:60] = (2/((kinetic_variables[40]*(M*kinetic_variables[20]))^2))*(h3*kinetic_variables[31:39] + h4*kinetic_variables[31:39][transpose_9x1])
 end
 
 
 # Breakage rate flow rule
-function dyΦdEB!(kinetic_variables, state_variables)
+function ∂yΦ∂EB!(kinetic_variables, state_variables)
     kinetic_variables[61] = 2*(((1 - state_variables[19])*cosd(ω))^2)/Ec
 end
 
@@ -181,9 +181,9 @@ function kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
     # Then y is 42
     y!(kinetic_variables, state_variables)
     # Finally, the plastic flow rules are updated, with γ_p_dot in entries 43:51, κ_p_dot in entries 52:60 and B_dot in entry 61.
-    dyΦdτ!(kinetic_variables, state_variables)
-    dyΦdμ!(kinetic_variables)
-    dyΦdEB!(kinetic_variables, state_variables)
+    ∂yΦ∂τ!(kinetic_variables, state_variables)
+    ∂yΦ∂μ!(kinetic_variables)
+    ∂yΦ∂EB!(kinetic_variables, state_variables)
 end
 
 
@@ -488,4 +488,192 @@ function σ_analytical(t, load_type, σ_dot, σ_initial)
         ErrorException("Invalid loading type, please choose from: constant_volume_shear, constant_confining_stress_shear, biaxial, drained_triaxial, undrained_triaxial, oedometric, volumetric")
     end
     return σ
+end
+
+
+# ----------------------------------------------------------------------------------------------- #
+# ---------------------- Get the incremental matrices required for the LSA ---------------------- #
+# ----------------------------------------------------------------------------------------------- #
+
+
+# Pre-allocating version for computing the Jacobian of τ
+function dτ!(dτ, state_variables) 
+    # Create a function that works with ForwardDiff
+    function τ_for_diff(x)
+        # Create arrays with the same element type as x (dual numbers)
+        dΨ_local = similar(x, 20)
+        kinetic_local = similar(x, 61)
+        result_local = similar(x, 9)
+        
+        # Update gradient and kinetic variables
+        dΨ!(dΨ_local, x)
+        kinetic_variables!(kinetic_local, dΨ_local, x)
+
+        # Extract the total stress (entries 1:9 in kinetic_variables)
+        result_local[:] = kinetic_local[1:9]
+        return result_local
+    end
+    
+    # Compute the Jacobian
+    ForwardDiff.jacobian!(dτ, τ_for_diff, state_variables)
+end
+
+
+# Compute the Jacobian of μ
+function dμ!(dμ, state_variables)
+    # Create a function that works with ForwardDiff
+    function μ_for_diff(x)
+        # Create arrays with the same element type as x (dual numbers)
+        dΨ_local = similar(x, 20)
+        kinetic_local = similar(x, 61)
+
+        # Update gradient and kinetic variables
+        dΨ!(dΨ_local, x)
+        kinetic_variables!(kinetic_local, dΨ_local, x)
+        
+        # Return the couple-stress (entries 10:18 in kinetic_variables)
+        return kinetic_local[10:18]
+    end
+    
+    # Compute the Jacobian
+    ForwardDiff.jacobian!(dμ, μ_for_diff, state_variables)
+end
+
+
+# Create a pre-allocating wrapper function for y
+function yfunc_preallocated!(y_val, kinetic_variables, dΨ_val, state_variables)
+    # Update gradient and kinetic variables using pre-allocated arrays
+    dΨ!(dΨ_val, state_variables)
+    kinetic_variables!(kinetic_variables, dΨ_val, state_variables)
+    
+    # Return the yield surface value
+    y_val[1] = kinetic_variables[42]
+end
+
+
+# Wrapper for ForwardDiff
+function yfunc(state_variables)
+    # Create arrays with correct sizes
+    dΨ_val = similar(state_variables, 20)
+    kinetic_variables = similar(state_variables, 61)
+    y_temp = similar(state_variables, 1)
+    
+    yfunc_preallocated!(y_temp, kinetic_variables, dΨ_val, state_variables)
+    return y_temp[1]
+end
+
+
+# Get the gradient
+function dy!(dy, state_variables)
+    ForwardDiff.gradient!(dy, yfunc, state_variables)
+end
+
+
+function λ_den_γ_part!(λ_variables, kinetic_variables, dy)
+    # (∂y∂γ)*∂y/∂τ
+    λ_variables[1] = transpose(dy[1:9])*kinetic_variables[43:51]
+end
+
+
+function λ_den_κ_part!(λ_variables, kinetic_variables, dy)
+    # (∂y∂κ)*∂y/∂μ
+    λ_variables[2] = transpose(dy[10:18])*kinetic_variables[52:60]
+end
+
+
+function λ_den_B_part!(λ_variables, kinetic_variables, dy)
+    # (∂y∂B)*∂y/∂EB
+    λ_variables[3] = dy[19]*kinetic_variables[61]
+end
+
+
+function λ_den!(λ_variables)
+    # Sum of the denominator parts (negative for the breakage)
+    λ_variables[4] = λ_variables[1] + λ_variables[2] - λ_variables[3]
+end
+
+
+function λ_γ_numerator!(λ_variables, dy)
+    # ∂y∂γ. This term will be multiplied with γ̇_dot when forming λ
+    λ_variables[5:13] = dy[1:9]
+end
+
+
+function λ_κ_numerator!(λ_variables, dy)
+    λ_variables[14:22] = dy[10:18]
+end
+
+
+function λ_γ!(λ_variables)
+    λ_variables[23:31] = λ_variables[5:13]/λ_variables[4]
+end
+
+
+function λ_κ!(λ_variables)
+    λ_variables[32:40] = λ_variables[14:22]/λ_variables[4]
+end
+
+
+# Get λ for the sake of completeness
+function λfunc!(λ_variables, γ_t_dot, κ_t_dot)
+    λ_variables[41] = transpose(λ_variables[23:31])*γ_t_dot + transpose(λ_variables[32:40])*κ_t_dot
+end
+
+
+# Get a function that updates all of the λs
+function λ_variables!(λ_variables, kinetic_variables, dy, γ_t_dot, κ_t_dot)
+    λ_den_γ_part!(λ_variables, kinetic_variables, dy)
+    λ_den_κ_part!(λ_variables, kinetic_variables, dy)
+    λ_den_B_part!(λ_variables, kinetic_variables, dy)
+    λ_den!(λ_variables)
+    λ_γ_numerator!(λ_variables, dy)
+    λ_κ_numerator!(λ_variables, dy)
+    λ_γ!(λ_variables)
+    λ_κ!(λ_variables)
+    λfunc!(λ_variables, γ_t_dot, κ_t_dot)
+end
+
+
+# Elastoplastic tangent components
+function Eepfunc!(Eep_val, dτ, kinetic_variables, λ_variables, state_variables)
+    # If the plastic multiplier is positive, plasticity is active and we have to take that into account
+    if state_variables[20] > 0.0
+        # ∂τ∂γ - (∂τ∂γ*∂yΦ∂τ + ∂τ∂κ*∂yΦ∂μ - ∂τ∂B*∂yΦ∂EB)*λ_γ^T
+        Eep_val[:, :] = dτ[:, 1:9] - (dτ[:, 1:9]*kinetic_variables[43:51] + dτ[:, 10:18]*kinetic_variables[52:60] - dτ[:, 19]*kinetic_variables[61])*transpose(λ_variables[23:31])
+    else
+        Eep_val[:, :] = dτ[:, 1:9]
+    end
+end
+
+
+function Fepfunc!(Fep_val, dτ, kinetic_variables, λ_variables, state_variables)
+    # If the plastic multiplier is positive, plasticity is active and we have to take that into account
+    if state_variables[20] > 0.0
+        # ∂τ∂κ - (∂τ∂γ*∂yΦ∂τ + ∂τ∂κ*∂yΦ∂μ - ∂τ∂B*∂yΦ∂EB)*λ_κ^T
+        Fep_val[:, :] = dτ[:, 10:18] - (dτ[:, 1:9]*kinetic_variables[43:51] + dτ[:, 10:18]*kinetic_variables[52:60] - dτ[:, 19]*kinetic_variables[61])*transpose(λ_variables[32:40])
+    else
+        Fep_val[:, :] = dτ[:, 10:18]
+    end
+end
+
+
+function Kepfunc!(Kep_val, dμ, kinetic_variables, λ_variables, state_variables)
+    # If the plastic multiplier is positive, plasticity is active and we have to take that into account
+    if state_variables[20] > 0.0
+        # ∂μ∂γ - (∂μ∂γ*∂yΦ∂τ + ∂μ∂κ*∂yΦ∂μ - ∂μ∂B*∂yΦ∂EB)*λ_γ^T
+        Kep_val[:, :] = dμ[:, 1:9] - (dμ[:, 1:9]*kinetic_variables[43:51] + dμ[:, 10:18]*kinetic_variables[52:60] - dμ[:, 19]*kinetic_variables[61])*transpose(λ_variables[23:31])
+    else
+        Kep_val[:, :] = dμ[:, 1:9]
+    end
+end
+
+
+function Mepfunc!(Mep_val, dμ, kinetic_variables, λ_variables, state_variables)
+    # If the plastic multiplier is positive, plasticity is active and we have to take that into account
+    if state_variables[20] > 0.0
+        # ∂μ∂κ - (∂μ∂γ*∂yΦ∂τ + ∂μ∂κ*∂yΦ∂μ - ∂μ∂B*∂yΦ∂EB)*λ_κ^T
+        Mep_val[:, :] = dμ[:, 10:18] - (dμ[:, 1:9]*kinetic_variables[43:51] + dμ[:, 10:18]*kinetic_variables[52:60] - dμ[:, 19]*kinetic_variables[61])*transpose(λ_variables[32:40])
+    else
+        Mep_val[:, :] = dμ[:, 10:18]
+    end
 end
