@@ -1,6 +1,5 @@
 #= This is a code to plot a representative comparison of the fitted cosine curve with the actual results of the finite element simulation =#
 using FileIO
-using JLD2
 using PyPlot
 using LaTeXStrings
 
@@ -60,7 +59,6 @@ ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10,
 ax1.minorticks_on()
 
 plt.tight_layout()
-plt.show()
 
 # Save it#
 plt.savefig(figure_filename)

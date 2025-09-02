@@ -133,13 +133,14 @@ ax0.set_ylim(0.00001, 10)
 ax0.set_ylabel(L"$\mathcal{R}$")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10, color="black")
-ax0.set_title(L"$\zeta=0.5,\,\chi_{0}=0.5$", fontsize=10)
-axins0 = ax0.inset_axes([12.5, 0.0002, 10.0, 0.4], xlim=(5, 20), ylim=(0.9, 1.15), transform=ax0.transData)
+ax0.set_title(L"$p_{0}=200\textrm{ MPa},\,\chi_{0}=0.5$", fontsize=10)
+axins0 = ax0.inset_axes([12.5, 0.0002, 10.0, 0.4], xlim=(5, 20), ylim=(0.85, 1.125), transform=ax0.transData)
 axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, 1], color=colour_map(0.0))
 axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_p_300_time_index_0_25], color=colour_map(0.25))
 axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_p_300_time_index_0_5], color=colour_map(0.5))
 axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_p_300_time_index_0_75], color=colour_map(0.75))
 axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, end], color=colour_map(1.0))
+axins0.tick_params(labelsize=6)
 ax0.indicate_inset_zoom(axins0, edgecolor="black")
 
 # Constant confining stress p 200 χ 0.5
@@ -156,7 +157,7 @@ ax1.set_ylim(0.00001, 10)
 ax1.set_ylabel(L"$\mathcal{R}$")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10, color="black")
-ax1.set_title(L"$\zeta=0.5,\,\chi_{0}=0.5$", fontsize=10)
+ax1.set_title(L"$p_{0}=200\textrm{ MPa},\,\chi_{0}=0.5$", fontsize=10)
 
 # Constant volume p 200 χ 0.0
 ax2 = plt.subplot(523)
@@ -172,7 +173,7 @@ ax2.set_ylim(0.00001, 10)
 ax2.set_ylabel(L"$\mathcal{R}$")
 ax2.minorticks_on()
 ax2.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax2.transAxes, fontsize=10, color="black")
-ax2.set_title(L"$\zeta=0.5,\,\chi_{0}=0.0$", fontsize=10)
+ax2.set_title(L"$p_{0}=200\textrm{ MPa},\,\chi_{0}=0.0$", fontsize=10)
 
 # Constant confining stress p 200 χ 0.0
 ax3 = plt.subplot(524)
@@ -188,7 +189,7 @@ ax3.set_ylim(0.00001, 10)
 ax3.set_ylabel(L"$\mathcal{R}$")
 ax3.minorticks_on()
 ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10, color="black")
-ax3.set_title(L"$\zeta=0.5,\,\chi_{0}=0.0$", fontsize=10)
+ax3.set_title(L"$p_{0}=200\textrm{ MPa},\,\chi_{0}=0.0$", fontsize=10)
 
 # Constant volume p 200 χ 1.0
 ax4 = plt.subplot(525)
@@ -204,7 +205,7 @@ ax4.set_ylim(0.00001, 10)
 ax4.set_ylabel(L"$\mathcal{R}$")
 ax4.minorticks_on()
 ax4.text(text_x_pos, text_y_pos, L"$(e)$", transform=ax4.transAxes, fontsize=10, color="black")
-ax4.set_title(L"$\zeta=0.5,\,\chi_{0}=1.0$", fontsize=10)
+ax4.set_title(L"$p_{0}=200\textrm{ MPa},\,\chi_{0}=1.0$", fontsize=10)
 
 # Constant confining stress p 200 χ 1.0
 ax5 = plt.subplot(526)
@@ -220,7 +221,7 @@ ax5.set_ylim(0.00001, 10)
 ax5.set_ylabel(L"$\mathcal{R}$")
 ax5.minorticks_on()
 ax5.text(text_x_pos, text_y_pos, L"$(f)$", transform=ax5.transAxes, fontsize=10, color="black")
-ax5.set_title(L"$\zeta=0.5,\,\chi_{0}=1.0$", fontsize=10)
+ax5.set_title(L"$p_{0}=200\textrm{ MPa},\,\chi_{0}=1.0$", fontsize=10)
 
 # Constant volume p 100 χ 0.5
 ax6 = plt.subplot(527)
@@ -236,13 +237,14 @@ ax6.set_ylim(0.00001, 10)
 ax6.set_ylabel(L"$\mathcal{R}$")
 ax6.minorticks_on()
 ax6.text(text_x_pos, text_y_pos, L"$(g)$", transform=ax6.transAxes, fontsize=10, color="black")
-ax6.set_title(L"$\zeta=0.0,\,\chi_{0}=0.5$", fontsize=10)
-axins6 = ax6.inset_axes([12.5, 0.0002, 10.0, 0.4], xlim=(5, 20), ylim=(0.9, 1.4), transform=ax6.transData)
+ax6.set_title(L"$p_{0}=100\textrm{ MPa},\,\chi_{0}=0.5$", fontsize=10)
+axins6 = ax6.inset_axes([12.5, 0.0002, 10.0, 0.4], xlim=(7.5, 20), ylim=(0.9, 1.06), transform=ax6.transData)
 axins6.plot(x_volume_p_100, volume_permeability_p_100[:, 1], color=colour_map(0.0))
 axins6.plot(x_volume_p_100, volume_permeability_p_100[:, volume_p_300_time_index_0_25], color=colour_map(0.25))
 axins6.plot(x_volume_p_100, volume_permeability_p_100[:, volume_p_300_time_index_0_5], color=colour_map(0.5))
 axins6.plot(x_volume_p_100, volume_permeability_p_100[:, volume_p_300_time_index_0_75], color=colour_map(0.75))
 axins6.plot(x_volume_p_100, volume_permeability_p_100[:, end], color=colour_map(1.0))
+axins6.tick_params(labelsize=6)
 ax6.indicate_inset_zoom(axins6, edgecolor="black")
 
 # Constant confining stress p 100 χ 0.5
@@ -259,7 +261,7 @@ ax7.set_ylim(0.00001, 10)
 ax7.set_ylabel(L"$\mathcal{R}$")
 ax7.minorticks_on()
 ax7.text(text_x_pos, text_y_pos, L"$(h)$", transform=ax7.transAxes, fontsize=10, color="black")
-ax7.set_title(L"$\zeta=0.0,\,\chi_{0}=0.5$", fontsize=10)
+ax7.set_title(L"$p_{0}=100\textrm{ MPa},\,\chi_{0}=0.5$", fontsize=10)
 
 # Constant volume p 300 χ 0.5
 ax8 = plt.subplot(529)
@@ -275,13 +277,14 @@ ax8.set_ylim(0.00001, 10)
 ax8.set_ylabel(L"$\mathcal{R}$")
 ax8.minorticks_on()
 ax8.text(text_x_pos, text_y_pos, L"$(i)$", transform=ax8.transAxes, fontsize=10, color="black")
-ax8.set_title(L"$\zeta=1.0,\,\chi_{0}=0.5$", fontsize=10)
-axins8 = ax8.inset_axes([12.5, 0.0002, 10.0, 0.4], xlim=(5, 20), ylim=(0.9, 1.4), transform=ax8.transData)
+ax8.set_title(L"$p_{0}=300\textrm{ MPa},\,\chi_{0}=0.5$", fontsize=10)
+axins8 = ax8.inset_axes([12.5, 0.0001, 10.0, 0.4], xlim=(7.5, 22.5), ylim=(0.35, 1.1), transform=ax8.transData)
 axins8.plot(x_volume_p_300, volume_permeability_p_300[:, 1], color=colour_map(0.0))
 axins8.plot(x_volume_p_300, volume_permeability_p_300[:, volume_p_300_time_index_0_25], color=colour_map(0.25))
 axins8.plot(x_volume_p_300, volume_permeability_p_300[:, volume_p_300_time_index_0_5], color=colour_map(0.5))
 axins8.plot(x_volume_p_300, volume_permeability_p_300[:, volume_p_300_time_index_0_75], color=colour_map(0.75))
 axins8.plot(x_volume_p_300, volume_permeability_p_300[:, end], color=colour_map(1.0))
+axins8.tick_params(labelsize=6)
 ax8.indicate_inset_zoom(axins8, edgecolor="black")
 
 # Constant confining stress p 300 χ 0.5
@@ -298,15 +301,15 @@ ax9.set_ylim(0.00001, 10)
 ax9.set_ylabel(L"$\mathcal{R}$")
 ax9.minorticks_on()
 ax9.text(text_x_pos, text_y_pos, L"$(j)$", transform=ax9.transAxes, fontsize=10, color="black")
-ax9.set_title(L"$\zeta=1.0,\,\chi_{0}=0.5$", fontsize=10)
+ax9.set_title(L"$p_{0}=300\textrm{ MPa},\,\chi_{0}=0.5$", fontsize=10)
 
 # Tighten the layout
 plt.tight_layout()
 plt.show()
 
 # Add a legend
-fig.subplots_adjust(top=0.945)
+fig.subplots_adjust(top=0.95)
 fig.legend(loc=9, ncol=5, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
 
 # Save it
-#plt.savefig(figure_filename)
+plt.savefig(figure_filename)
