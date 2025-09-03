@@ -1,0 +1,131 @@
+#!/bin/bash
+# filepath: original_CBM.sh
+
+# Set the Julia executable to be multithreaded
+N_THREADS=6
+JULIA_EXEC="julia -t $N_THREADS"
+
+# Function to update parameters in the material_parameters.jl file
+backup_and_update_parameters() {
+    local load_type=$1
+    local p_target=$2
+    local omega=$3
+    
+    local param_file="./model_codes/original/original_CBM_material_parameters.jl"
+    local backup_file="./model_codes/original/original_CBM_material_parameters_backup.jl"
+
+    # Create backup if it doesn't exist
+    if [ ! -f "$backup_file" ]; then
+        cp "$param_file" "$backup_file"
+        echo "Created backup of original parameters file"
+    fi
+    
+    # Restore from backup
+    cp "$backup_file" "$param_file"
+    
+    # Now apply our specific changes
+    sed -i "s/^load_type::String = .*/load_type::String = \"$load_type\"/" "$param_file" 2>/dev/null
+    sed -i "s/^p_target::Float64 = .*/p_target::Float64 = $p_target/" "$param_file"
+    sed -i "s/^ω::Float64 = .*/ω::Float64 = $omega/" "$param_file"
+}
+
+# Function to run a single simulation
+run_simulation() {
+    local load_type=$1
+    local p_target=$2
+    local omega=$3
+
+    echo "Running simulation: load_type=$load_type, p_target=$p_target, omega=$omega"
+
+    # Update parameters
+    backup_and_update_parameters "$load_type" "$p_target" "$omega"
+    
+    # Run the element integration
+    echo "Running element integration"
+    $JULIA_EXEC ./model_codes/original/original_CBM_element_integration.jl
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Element integration failed for load_type=$load_type, p_target=$p_target, omega=$omega"
+        return 1
+    fi
+    
+    # Run the incremental matrices calculation
+    echo "Running incremental matrices calculation"
+    $JULIA_EXEC ./model_codes/original/original_CBM_incremental_matrices.jl
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Incremental matrices calculation failed for load_type=$load_type, p_target=$p_target, omega=$omega"
+        return 1
+    fi
+
+    # Run the linear stability analysis
+    echo "Running linear stability analysis"
+    $JULIA_EXEC ./model_codes/bifurcation/original_horizontal_band_time_bifurcation.jl
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Linear stability analysis failed for load_type=$load_type, p_target=$p_target, omega=$omega"
+        return 1
+    fi
+
+    echo "Completed simulation: load_type=$load_type, p_target=$p_target, omega=$omega"
+    echo "----------------------------------------"
+}
+
+# Add cleanup function to restore original parameters at the end
+cleanup() {
+    local param_file="./model_codes/original/original_CBM_material_parameters.jl"
+    local backup_file="./model_codes/original/original_CBM_material_parameters_backup.jl"
+
+    if [ -f "$backup_file" ]; then
+        cp "$backup_file" "$param_file"
+        echo "Restored original parameters file, deleting backup file"
+        rm "$backup_file"
+    fi
+}
+
+# Set trap to ensure cleanup happens even if script is interrupted
+trap cleanup EXIT
+
+# Start by calculating the yield surface points corresponding to calibration data
+echo "Calculating yield surface points calibrated directly against data"
+$JULIA_EXEC ./model_codes/original/original_CBM_yield_surface_pq_calculation.jl
+if [ $? -ne 0 ]; then
+    echo "ERROR: Yield surface calculation for calibration data failed"
+    exit 1
+fi
+
+# Main execution
+echo "Starting CBM parameter study simulations..."
+echo "=========================================="
+
+# Define the load types to run
+LOAD_TYPES=("constant_volume_shear" "constant_confining_stress_shear")
+
+# Loop through each load type
+for load_type in "${LOAD_TYPES[@]}"; do
+    echo "Processing load type: $load_type"
+    
+    # First set: varying p_target with ω = 45
+    echo "Running p_target variation (omega = 45)..."
+    OMEGA_FIXED=45
+    P_TARGET_VALUES=(100 150 200 250 300)
+    
+    for p_target in "${P_TARGET_VALUES[@]}"; do
+        run_simulation "$load_type" "$p_target" "$OMEGA_FIXED"
+        if [ $? -ne 0 ]; then
+            echo "Simulation failed, continuing with next parameter set..."
+        fi
+    done
+    
+    # Second set: varying ω with p_target = 200
+    echo "Running omega variation (p_target = 200)..."
+    P_TARGET_FIXED=200
+    OMEGA_VALUES=(0.0 45.0 90.0)
+    
+    for OMEGA in "${OMEGA_VALUES[@]}"; do
+        run_simulation "$load_type" "$P_TARGET_FIXED" "$OMEGA"
+        if [ $? -ne 0 ]; then
+            echo "Simulation failed, continuing with next parameter set..."
+        fi
+    done
+done
+
+echo "=========================================="
+echo "All simulations completed!"
