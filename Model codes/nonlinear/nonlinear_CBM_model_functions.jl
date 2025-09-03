@@ -884,7 +884,11 @@ function libplast_initial_values(kinetic_variables, state_variables)
     svarsGP_t[211] = permeability_ratio(state_variables)
     # Now write to a .csv file
     save_folder_libplast = "./FEM/"
-    filename = joinpath(save_folder_libplast, "libplast_initial_values_zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * ".csv")
+    if χ_nought == 0.0 || χ_nought == 0.5 || χ_nought == 1.0
+        filename = joinpath(save_folder_libplast, "libplast_initial_values_zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * ".csv")
+    else
+        filename = joinpath(save_folder_libplast, "libplast_initial_values_zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.2f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * ".csv")
+    end
     open(filename, "w") do file
         # Write the header
         write(file, "svarsGP_t,\n")

@@ -33,7 +33,7 @@ const c::Float64 = 21.5  # Cohesion (MPa). This is back-calibrated from the data
 # Set the initial values that we care about
 p_target::Float64 = 200.0  # Initial confining pressure
 B_nought::Float64 = 0.0  # Initial breakage value
-χ_nought::Float64 = 0.5  # Initial relative solid fraction value
+χ_nought::Float64 = 0.75  # Initial relative solid fraction value
 
 # ----------------- Set the material parameters that are derived ----------------- #
 
@@ -124,10 +124,14 @@ const optimisation_iterations::Int = 25  # Number of iterations for the optimisa
 const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation solver in the x direction (Λ)
 
 # Choose whether to write the initial svarsGP_t values to a file for the finite element code to use
-write_initial_svarsGP_t::Bool = false  # Whether to write the initial svars
+write_initial_svarsGP_t::Bool = true  # Whether to write the initial svars
 
 # Set the save file for the data in julia's version of pickling
-subfolder = "/zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
+if χ_nought == 0.0 || χ_nought == 0.5 || χ_nought == 1.0
+    subfolder = "/zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
+else
+    subfolder = "/zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.2f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
+end
 save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/" * load_type * subfolder
 # Make the folder if it doesn't exist
 if !isdir(save_folder)
