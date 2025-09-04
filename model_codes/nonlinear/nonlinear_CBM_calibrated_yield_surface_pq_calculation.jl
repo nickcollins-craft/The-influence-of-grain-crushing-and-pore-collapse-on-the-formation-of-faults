@@ -2,7 +2,7 @@
 using LinearAlgebra
 using ForwardDiff
 using NaNMath
-using ProgressBars
+using ProgressMeter
 using JLD2
 using NLopt
 
@@ -509,7 +509,8 @@ end
 
 # Now run the loops to get the yield surface points
 yield_surface_points = zeros(Float64, (length(ζ_vec), length(χ_vec_Baud), length(B_nought_vec), n_points, 2))
-for (i, ζ) in ProgressBar(enumerate(ζ_vec))
+progress = Progress(length(ζ_vec)*length(χ_vec_Baud)*length(B_nought_vec), color=:white)
+for (i, ζ) in enumerate(ζ_vec)
     for (j, χ_nought) in enumerate(χ_vec_Baud)
         for (k, B_nought) in enumerate(B_nought_vec)
             # Get the initiail solid fraction given by B and χ
@@ -534,6 +535,7 @@ for (i, ζ) in ProgressBar(enumerate(ζ_vec))
                 yield_surface_points[i, j, k, l, 1] = (1/3)*(kinetic_variables[22] + kinetic_variables[26] + kinetic_variables[30])
                 yield_surface_points[i, j, k, l, 2] = kinetic_variables[52]
             end
+            next!(progress)
         end
     end
 end

@@ -1,7 +1,7 @@
 #= This file instantiates a particular loading protocol and solves the model equations for the given loading protocol and saves the results =#
 using FileIO
 using LinearAlgebra
-using ProgressBars
+using ProgressMeters
 using JLD2
 
 
@@ -119,7 +119,8 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
     permeability_ratio_vec[1] = permeability_ratio(current_state_variables)
 
     # Now iterate through the time steps
-    for time_step in ProgressBar(1:n_timesteps)
+    progress = Progress(n_timesteps, color=:white)
+    for time_step in 1:n_timesteps
         # Get the (generalised) stresses at the previous time step
         σ_at_previous_time_step = σ_analytical((time_step - 1)*h_step, load_type, σ_dot, σ_original)
         # Apply the predictor-corrector method to find the new state variables
@@ -194,6 +195,9 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
         ε_v_p_vals[time_step + 1] = ε_v(γ_p_acc_vals)
         ε_v_t_vals[time_step + 1] = ε_v(γ_t_acc_vals)
         permeability_ratio_vec[time_step  + 1] = permeability_ratio(current_state_variables)
+
+        # Update the progress bar
+        next!(progress)
     end
     return γ_e_vals, κ_e_vals, ρ_vals, φ_vals, B_vals, λ_vals, τ_e_vals, μ_vals, η_vals, p_t_vals, EB_vals, τ_vals, p_e_vals, q_e_vals, χ_vals, F_vals, β_Lode_vals, M0_vals, M_vals, y_vals, ω_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, ε_v_p_dot_vals, γ_s_p_dot_vals, ρ_dot_vals, φ_dot_vals, B_dot_vals, p_vals, I_vals, ε_v_e_vals, ε_v_p_vals, ε_v_t_vals, permeability_ratio_vec
 end

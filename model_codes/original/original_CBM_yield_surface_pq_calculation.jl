@@ -2,7 +2,7 @@
 using LinearAlgebra
 using ForwardDiff
 using NaNMath
-using ProgressBars
+using ProgressMeters
 using JLD2
 using NLopt
 
@@ -294,6 +294,7 @@ end
 
 # Now run the loops to get the yield surface points
 yield_surface_points = zeros(Float64, (length(B_nought_vec), n_points, 2))
+progress = Progress(length(B_nought_vec))
 for (i, B_nought) in enumerate(B_nought_vec)
     # Get the maximal value of the volumetric strain
     state_variables_crushing = p_crushing_strain_finder(B_nought, dΨ_val, kinetic_variables)
@@ -313,6 +314,7 @@ for (i, B_nought) in enumerate(B_nought_vec)
         yield_surface_points[i, j, 1] = kinetic_variables[20]
         yield_surface_points[i, j, 2] = kinetic_variables[41]
     end
+    next!(progress)
 end
 
 # Save the data and make the directory if it doesn't exist

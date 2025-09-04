@@ -29,6 +29,15 @@ echo "export PYTHONPATH=\"$PARENT_DIR/numerical_geolab/Numerical_Geolab:\$PYTHON
 echo "export PYTHONPATH=\"$PARENT_DIR/numerical_geolab/geolab_materials:\$PYTHONPATH\"" >> ~/.bashrc
 # Source .bashrc to apply the PATH change immediately
 source ~/.bashrc
+
+# Instantiate the Julia environment
+JULIA_EXEC="julia"
+$JULIA_EXEC -e '
+    using Pkg
+    Pkg.activate(".")
+    Pkg.instantiate()
+'
+
 # Now make the conda environment
 conda create --name CBM_env --file spec-file.txt
 eval "$(conda shell.bash hook)"

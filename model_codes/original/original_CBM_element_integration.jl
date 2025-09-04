@@ -2,7 +2,7 @@
 
 # Import the necessary packages
 using FileIO
-using ProgressBars
+using ProgressMeters
 using JLD2
 
 
@@ -89,7 +89,8 @@ function loading_protocol(γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot,
     γ_t_acc_vals[:, 1] = current_state_variables[1:9]
      
     # Now iterate through the time steps
-    for time_step in ProgressBar(1:n_timesteps)
+    progress = Progress(length(1:n_timesteps))
+    for time_step in 1:n_timesteps
         # Get the (generalised) stresses at the previous time step
         σ_at_previous_time_step = σ_analytical((time_step - 1)*h_step, load_type, σ_dot, σ_original)
         # Apply the predictor-corrector method to find the new state variables
@@ -148,6 +149,9 @@ function loading_protocol(γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot,
         ε_v_e_vals[time_step + 1] = ε_v(current_state_variables)
         ε_v_p_vals[time_step + 1] = ε_v(γ_p_acc_vals)
         ε_v_t_vals[time_step + 1] = ε_v(γ_t_acc_vals)
+
+        # Update the progress bar
+        next!(progress)
     end
     return γ_e_vals, κ_e_vals, B_vals, λ_vals, τ_vals, μ_vals, EB_vals, p_vals, q_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, ε_v_p_dot_vals, γ_s_p_dot_vals, B_dot_vals, ρ_vals, I_vals, ε_v_e_vals, ε_v_p_vals, ε_v_t_vals
 end

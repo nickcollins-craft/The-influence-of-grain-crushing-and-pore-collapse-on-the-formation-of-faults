@@ -2,7 +2,7 @@
 using LinearAlgebra
 using ForwardDiff
 using NaNMath
-using ProgressBars
+using ProgressMeters
 using JLD2
 using NLopt
 
@@ -526,7 +526,8 @@ end
 
 # Now run the loops to get the yield surface points, starting with the ζ variation
 yield_surface_points_zeta_variation = zeros(Float64, (length(ζ_vec), 1, 1, n_points, 2))
-for (i, ζ) in ProgressBar(enumerate(ζ_vec))
+progress = Progress(length(ζ_vec))
+for (i, ζ) in enumerate(ζ_vec)
     χ_nought_local = 0.5
     B_nought_local = 0.0
     # Get the initiail solid fraction given by B and χ
@@ -551,6 +552,7 @@ for (i, ζ) in ProgressBar(enumerate(ζ_vec))
         yield_surface_points_zeta_variation[i, 1, 1, l, 1] = kinetic_variables[31]
         yield_surface_points_zeta_variation[i, 1, 1, l, 2] = kinetic_variables[52]
     end
+    next!(progress)
 end
 
 println("Finished ζ variation")
@@ -566,7 +568,8 @@ save(save_directory * "/zeta_sensitivity/zeta_varying_yield_surface_points.jld2"
 
 # Now get the χ variation
 yield_surface_points_chi_variation = zeros(Float64, (1, length(χ_vec), 1, n_points, 2))
-for (i, χ_nought_local) in ProgressBar(enumerate(χ_vec))
+progress = Progress(length(χ_vec))
+for (i, χ_nought_local) in enumerate(χ_vec)
     ζ = 0.5
     B_nought_local = 0.0
     # Get the initiail solid fraction given by B and χ
@@ -591,6 +594,7 @@ for (i, χ_nought_local) in ProgressBar(enumerate(χ_vec))
         yield_surface_points_chi_variation[1, i, 1, l, 1] = kinetic_variables[31]
         yield_surface_points_chi_variation[1, i, 1, l, 2] = kinetic_variables[52]
     end
+    next!(progress)
 end
 
 println("Finished χ variation")
@@ -602,7 +606,8 @@ save(save_directory * "/calibrated_values/chi_varying_yield_surface_points.jld2"
 
 # Then the B variation
 yield_surface_points_B_variation = zeros(Float64, (1, 1, length(B_nought_vec), n_points, 2))
-for (i, B_nought_local) in ProgressBar(enumerate(B_nought_vec))
+progress = Progress(length(B_nought_vec))
+for (i, B_nought_local) in enumerate(B_nought_vec)
     ζ = 0.5
     χ_nought_local = 0.5
     # Get the initiail solid fraction given by B and χ
@@ -627,6 +632,7 @@ for (i, B_nought_local) in ProgressBar(enumerate(B_nought_vec))
         yield_surface_points_B_variation[1, 1, i, l, 1] = kinetic_variables[31]
         yield_surface_points_B_variation[1, 1, i, l, 2] = kinetic_variables[52]
     end
+    next!(progress)
 end
 
 println("Finished B variation")

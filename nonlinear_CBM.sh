@@ -1,9 +1,9 @@
 #!/bin/bash
 # filepath: nonlinear_CBM.sh
 
-# Set the Julia executable to be multithreaded
+# Set the Julia executable to be multithreaded and to use the local project
 N_THREADS=6
-JULIA_EXEC="julia -t $N_THREADS"
+JULIA_EXEC="julia -t $N_THREADS --project=."
 
 # Function to update parameters in the material_parameters.jl file
 backup_and_update_parameters() {
@@ -82,6 +82,12 @@ cleanup() {
 
 # Set trap to ensure cleanup happens even if script is interrupted
 trap cleanup EXIT
+
+# Make sure the Julia environment is instantiated
+$JULIA_EXEC -e '
+    using Pkg
+    Pkg.instantiate()
+'
 
 # Start by calculating the yield surface points corresponding to calibration data
 echo "Calculating yield surface points calibrated directly against data"

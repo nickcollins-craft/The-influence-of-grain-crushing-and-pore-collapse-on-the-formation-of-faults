@@ -7,11 +7,13 @@ using NLopt
 using FileIO
 using Einsum
 using LinearAlgebra
-using ProgressBars
+using ProgressMeter
+using Base.Threads
 
 
 # Import the material parameters and the bifurcation matrix
-include("nonlinear_material_parameters.jl")
+include("../nonlinear/nonlinear_CBM_material_parameters.jl")
+#include("../original/original_CBM_material_parameters.jl")
 include("bifurcation_matrix.jl")
 
 # Import the results of the original integration
@@ -34,21 +36,28 @@ for i in 1:6
     end
 end
 println("Constructing the numerical bifurcation matrix:")
-for t in ProgressBar(1:n_timesteps + 1)
-    b_m_s[:, :, t] = coefficient_matrix_with_n_rules
-    for i in 1:3
-        for j in 1:3
-            for k in 1:3
-                for l in 1:3
-                    for bm_index1 in 1:6
-                        for bm_index2 in 1:6
-                            b_m_s[bm_index1, bm_index2, t] = subs(b_m_s[bm_index1, bm_index2, t], Eepsym[i, j, k, l]=>Eep_res[i, j, k, l, t], Fepsym[i, j, k, l]=>Fep_res[i, j, k, l, t], Kepsym[i, j, k, l]=>Kep_res[i, j, k, l, t], Mepsym[i, j, k, l]=>Mep_res[i, j, k, l, t], ρ=>ρ_res[t], Irot[i, j]=>I_res[i, j, t])
-                        end
-                    end
-                end
-            end
-        end
+# Pre-allocate working arrays for each thread
+working_arrays_per_thread = [similar(b_m_s[:, :, 1]) for _ in 1:Threads.nthreads()]
+# Create a thread-safe progress meter
+progress = Progress(n_timesteps, color=:white)
+Threads.@threads for t in 1:n_timesteps + 1
+    thread_id = Threads.threadid()
+    working_matrix = working_arrays_per_thread[thread_id]
+    
+    working_matrix .= coefficient_matrix_with_n_rules
+    for i in 1:3, j in 1:3, k in 1:3, l in 1:3, bm_index1 in 1:6, bm_index2 in 1:6
+        working_matrix[bm_index1, bm_index2] = subs(
+            working_matrix[bm_index1, bm_index2], 
+            Eepsym[i, j, k, l]=>Eep_res[i, j, k, l, t], 
+            Fepsym[i, j, k, l]=>Fep_res[i, j, k, l, t], 
+            Kepsym[i, j, k, l]=>Kep_res[i, j, k, l, t], 
+            Mepsym[i, j, k, l]=>Mep_res[i, j, k, l, t], 
+            ρ=>ρ_res[t], 
+            Irot[i, j]=>I_res[i, j, t]
+        )
     end
+    b_m_s[:, :, t] .= working_matrix
+    next!(progress)
 end
 println("Finished constructing the numerical bifurcation matrix, calculating the characteristic polynomial:")
 
@@ -78,8 +87,8 @@ row_4 = [symbols("rw_$i") for i in 1:6]
 row_5 = [symbols("rw_$i") for i in 1:6]
 row_6 = [symbols("rw_$i") for i in 1:6]
 polycoeff = [symbols("pc$i") for i in 1:7]
-function polyΛs_bar(t)
-    fully_subbed = b_m_s[:, :, t]
+function polyΛs_bar(t, b_m_s_slice, order_6_LC_local)
+    fully_subbed = b_m_s_slice
     # We use the Levi-Civita tensor formulation of the Leibniz formula to get the determinant, but we help it out first by creating some auxiliaries
     row_1 = fully_subbed[1, :]
     row_2 = fully_subbed[2, :]
@@ -87,22 +96,23 @@ function polyΛs_bar(t)
     row_4 = fully_subbed[4, :]
     row_5 = fully_subbed[5, :]
     row_6 = fully_subbed[6, :]
-    @einsum r1_product[j, k, l, m, o] := order_6_LC[i, j , k, l, m, o]*row_1[i]
+    @einsum r1_product[j, k, l, m, o] := order_6_LC_local[i, j , k, l, m, o]*row_1[i]
     @einsum r2_product[k, l, m, o] := r1_product[j, k, l, m, o]*row_2[j]
     @einsum r3_product[l, m, o] := r2_product[k, l, m, o]*row_3[k]
     @einsum r4_product[m, o] := r3_product[l, m, o]*row_4[l]
     @einsum r5_product[o] := r4_product[m, o]*row_5[m]
     @einsum n_m_t := r5_product[o]*row_6[o]
-    # Expand it so it's in the form of a + b*s + c*s² + ...
-    expanded_n_m_t = expand(n_m_t)
-    return expanded_n_m_t
+    # Expand it so it's in the form of a + b*s + c*s² + ... and return it
+    return expand(n_m_t)
 end
 
 
 # Run a loop to get all the values of n_m_t
 n_m_t = [symbols("nm_$t") for t in 1:n_timesteps + 1]
-for t in ProgressBar(1:n_timesteps + 1)
-    n_m_t[t] = polyΛs_bar(t)
+progress = Progress(n_timesteps, color=:white)
+Threads.@threads for t in 1:n_timesteps + 1
+    n_m_t[t] = polyΛs_bar(t, b_m_s[:, :, t], order_6_LC)
+    next!(progress)
 end
 println("Finished calculating the characteristic polynomial, now finding the fastest growing wavelength:")
 
@@ -183,13 +193,14 @@ end
 function maximisation_run(Λmax)
     # Declare a vector that stores the wavelength and the normal vector at each time step
     Λ_n_max_vec = zeros(Float64, (4, n_timesteps + 1))
-    for t in ProgressBar(1:n_timesteps + 1)
+    progress = Progress(n_timesteps, color=:white)
+    for t in 1:n_timesteps + 1
         # If it's the first time step take the largest wavelength and the (0.33,0.33,0.33) vector as the initial guess
         if t == 1
-            Λ_n_max_vec[1, t] = smaxfunc(t, Λmax, [Λmax, 0.33, 0.33])
+            Λ_n_max_vec[1:3, t] = smaxfunc(t, Λmax, [Λmax, 0.33, 0.33])
         else
             # Otherwise, take the previous value as the initial guess
-            Λ_n_max_vec[1, t] = smaxfunc(t, Λmax, Λ_n_max_vec[1:3, t - 1])
+            Λ_n_max_vec[1:3, t] = smaxfunc(t, Λmax, Λ_n_max_vec[1:3, t - 1])
         end
         # Fill in the values of the normal vector
         if 1 - Λ_n_max_vec[2, t]^2 - Λ_n_max_vec[3, t]^2 < 0
@@ -200,7 +211,7 @@ function maximisation_run(Λmax)
         else
             Λ_n_max_vec[4, t] = sqrt(1 - Λ_n_max_vec[2, t]^2 - Λ_n_max_vec[3, t]^2)
         end
-        
+        next!(progress)
     end
     return Λ_n_max_vec
 end
@@ -214,11 +225,13 @@ end
 function localisation_truth_func(Λ_n_vec)
     truth_result = falses(n_timesteps + 1)
     println("Checking whether localisation has occurred:")
-    for t in ProgressBar(1:n_timesteps + 1)
+    progress = Progress(n_timesteps, color=:white)
+    for t in 1:n_timesteps + 1
         # Invert the sense because of how our optimisation works
         if srootmax(t, Λ_n_vec[1:3, t]) < 0.0
             truth_result[t] = true
         end
+        next!(progress)
     end
     return truth_result
 end
@@ -250,8 +263,10 @@ function srootmax_real_imag_all(Λ_n_vec)
     real_part_vec = zeros(Float64, n_timesteps + 1)
     imaginary_part_vec = zeros(Float64, n_timesteps + 1)
     println("Localisation check finished, now getting the real and imaginary parts of the largest root:")
-    for t in ProgressBar(1:n_timesteps + 1)
+    progress = Progress(n_timesteps, color=:white)
+    for t in 1:n_timesteps + 1
         real_part_vec[t], imaginary_part_vec[t] = srootmax_real_imag(t, Λ_n_vec[1:3, t])
+        next!(progress)
     end
     return real_part_vec, imaginary_part_vec
 end
@@ -264,34 +279,42 @@ real_part_vec, imaginary_part_vec = srootmax_real_imag_all(Λ_n_vec)
 println("Calculating the acoustic tensor:")
 n_res = Λ_n_vec[2:end, :]
 acoustic_tensor = zeros(3, 3, n_timesteps + 1)
-for t in ProgressBar(1:n_timesteps + 1)
+progress = Progress(n_timesteps, color=:white)
+Threads.@threads for t in 1:n_timesteps + 1
     # Calculate the acoustic tensor
     @einsum acoustic_tensor[i, k, t] = n_res[j, t]*Eep_res[i, j, k, l, t]*n_res[l, t]
+    next!(progress)
 end
 
 # Run a loop that calculates the eigenvectors and eigenvalues of the acoustic tensor
 println("Calculating the eigenvectors and eigenvalues of the acoustic tensor:")
 eigenvalues = zeros(ComplexF64, 3, n_timesteps + 1)
 eigenvectors = zeros(ComplexF64, 3, 3, n_timesteps + 1)
-for t in ProgressBar(1:n_timesteps + 1)
+progress = Progress(n_timesteps, color=:white)
+Threads.@threads for t in 1:n_timesteps + 1
     # Calculate the eigenvectors and eigenvalues
     eigenvalues[:, t], eigenvectors[:, :, t] = eigen(acoustic_tensor[:, :, t])
+    next!(progress)
 end
 
 # Get the eigenvector associated with the zero (or closest to zero) eigenvalue
 println("Calculating the eigenvector associated with the zero eigenvalue:")
 zero_eigenvalue_eigenvector = zeros(ComplexF64, 3, n_timesteps + 1)
-for t in ProgressBar(1:n_timesteps + 1)
+progress = Progress(n_timesteps, color=:white)
+Threads.@threads for t in 1:n_timesteps + 1
     # Find the eigenvector associated with the zero eigenvalue
     zero_eigenvalue_eigenvector[:, t] = eigenvectors[:, findmin(abs.(real.(eigenvalues[:, t])))[2], t]
+    next!(progress)
 end
 
 # Get the product of the eigenvector with the band orientation
 println("Calculating the product of the eigenvector with the band orientation:")
 product_eigenvector_band_orientation = zeros(n_timesteps + 1)
-for t in ProgressBar(1:n_timesteps + 1)
+progress = Progress(n_timesteps, color=:white)
+Threads.@threads for t in 1:n_timesteps + 1
     # Calculate the product of the eigenvector with the band orientation
-    product_eigenvector_band_orientation[t] = dot(zero_eigenvalue_eigenvector[:, t], n_res[:, t])
+    product_eigenvector_band_orientation[t] = real(dot(zero_eigenvalue_eigenvector[:, t], n_res[:, t]))
+    next!(progress)
 end
 
 
