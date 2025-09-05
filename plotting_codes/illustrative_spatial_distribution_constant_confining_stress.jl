@@ -9,7 +9,7 @@ folder_name = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_conf
 fem_result = load(folder_name * "processed_file.jld2")
 
 # Specify where the figure is saved
-figure_folder = "../Images/discussion/"
+figure_folder = "../images/discussion/"
 figure_filename = figure_folder * "illustrative_spatial_distribution_constant_confining_stress.pdf"
 
 # Make it easier to work with the data

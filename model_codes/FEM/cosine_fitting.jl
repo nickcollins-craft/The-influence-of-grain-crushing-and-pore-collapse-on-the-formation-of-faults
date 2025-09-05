@@ -2,7 +2,7 @@
 using FileIO
 using JLD2
 using NLopt
-using ProgressMeters
+using ProgressMeter
 using LinearAlgebra
 
 
@@ -53,7 +53,8 @@ function fitting_function(γ_p_21, B, y, x)
     fitted_params_γ = zeros(2, size(γ_p_21, 2))
 
     # Loop through the time steps
-    for t in ProgressBar(axes(γ_p_21, 2)[1:end])
+    progress = Progress(size(γ_p_21, 2), color=:white)
+    for t in axes(γ_p_21, 2)[1:end]
         # Initialise the parameter guesses for the fitting
         params_B = [maximum(B[:, t]), 5.0]
         params_γ = [maximum(γ_p_21[:, t]), 5.0]
@@ -66,6 +67,7 @@ function fitting_function(γ_p_21, B, y, x)
             fitted_params_γ[:, t], minf_γ = fit_cosine(x, γ_p_21[:, t], params_γ)
             γ_p_fitted[:, t] = cosine_func(fitted_params_γ[:, t], x, γ_p_21[end, t])
         end
+        next!(progress)
     end
     return B_fitted, γ_p_fitted, fitted_params_B, fitted_params_γ
 end

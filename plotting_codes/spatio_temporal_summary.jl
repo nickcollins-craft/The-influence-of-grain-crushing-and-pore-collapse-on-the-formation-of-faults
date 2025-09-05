@@ -13,7 +13,7 @@ load_folders = [
 shared_posttag = "processed_file.jld2"
 
 # Give the name of the file to save the figure as
-figure_folder = "../Images/FEM/"
+figure_folder = "../images/FEM/"
 figure_filename = figure_folder * "spatio_temporal_summary.png"
 
 # Load the results from all simulations

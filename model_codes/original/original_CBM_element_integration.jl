@@ -2,7 +2,7 @@
 
 # Import the necessary packages
 using FileIO
-using ProgressMeters
+using ProgressMeter
 using JLD2
 
 
@@ -89,7 +89,7 @@ function loading_protocol(γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot,
     γ_t_acc_vals[:, 1] = current_state_variables[1:9]
      
     # Now iterate through the time steps
-    progress = Progress(length(1:n_timesteps))
+    progress = Progress(length(1:n_timesteps), color=:white)
     for time_step in 1:n_timesteps
         # Get the (generalised) stresses at the previous time step
         σ_at_previous_time_step = σ_analytical((time_step - 1)*h_step, load_type, σ_dot, σ_original)

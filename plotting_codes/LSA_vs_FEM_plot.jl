@@ -5,17 +5,17 @@ using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-figure_folder = "../Images/discussion/"
+figure_folder = "../images/discussion/"
 figure_filename = figure_folder * "LSA_vs_FEM_comparison.pdf"
 
 # Specify where the constant volume data is loaded from
-load_folder_chi_cv = "../Data/constant_volume_shear/zeta_0.5_chi_"
+load_folder_chi_cv = "../data/constant_volume_shear/zeta_0.5_chi_"
 shared_posttag_integration_chi_cv = "_p_initial_200.0/integration_results.jld2"
 shared_posttag_localisation_chi_cv = "_p_initial_200.0/Lambda_n_results.jld2"
 load_folder_FEM_chi_cv = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_"
 shared_posttag_FEM_chi_cv = "_p_200/"
 
-load_folder_p_cv = "../Data/constant_volume_shear/zeta_0.5_chi_0.5_p_initial_"
+load_folder_p_cv = "../data/constant_volume_shear/zeta_0.5_chi_0.5_p_initial_"
 shared_posttag_integration_p_cv = "/integration_results.jld2"
 shared_posttag_localisation_p_cv = "/Lambda_n_results.jld2"
 load_folder_FEM_p_cv = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_0_5_p_"
@@ -138,13 +138,13 @@ end
 
 
 # Specify where the constant confining stress data is loaded from
-load_folder_chi_ccs = "../Data/constant_confining_stress_shear/zeta_0.5_chi_"
+load_folder_chi_ccs = "../data/constant_confining_stress_shear/zeta_0.5_chi_"
 shared_posttag_integration_chi_ccs = "_p_initial_200.0/integration_results.jld2"
 shared_posttag_localisation_chi_ccs = "_p_initial_200.0/Lambda_n_results.jld2"
 load_folder_FEM_chi_ccs = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_0_5_chi_"
 shared_posttag_FEM_chi_ccs = "_p_200/"
 
-load_folder_p_ccs = "../Data/constant_confining_stress_shear/zeta_0.5_chi_0.5_p_initial_"
+load_folder_p_ccs = "../data/constant_confining_stress_shear/zeta_0.5_chi_0.5_p_initial_"
 shared_posttag_integration_p_ccs = "/integration_results.jld2"
 shared_posttag_localisation_p_ccs = "/Lambda_n_results.jld2"
 load_folder_FEM_p_ccs = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_0_5_chi_0_5_p_"

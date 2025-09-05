@@ -81,6 +81,3 @@ jl.seval('using Pkg; Pkg.status()')
 "
 
 echo "Installation complete!"
-echo "To use this environment in the future:"
-echo "  conda activate CBM_env"
-echo "  python -c 'import juliacall; jl = juliacall.Main'"

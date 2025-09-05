@@ -2,13 +2,13 @@
 using LinearAlgebra
 using ForwardDiff
 using NaNMath
-using ProgressMeters
+using ProgressMeter
 using JLD2
 using NLopt
 
 
 # Set where the data will be saved
-save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/auto/yield_surface/"
+save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/data/auto/yield_surface/"
 # Set the vectors we want to investigate
 ρ_nought = 2.01*(10^(-3))
 χ_vec = [0.0; 0.25; 0.5; 0.75; 1.0]

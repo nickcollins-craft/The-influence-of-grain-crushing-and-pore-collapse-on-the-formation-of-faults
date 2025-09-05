@@ -9,7 +9,7 @@ fitting_data = load(folder_name * "fitting_results.jld2")
 fem_result = load(folder_name * "processed_file.jld2")
 
 # Specify where the figure is saved
-figure_folder = "../Images/FEM/"
+figure_folder = "../images/FEM/"
 figure_filename = figure_folder * "representative_cosine_fitting.pdf"
 
 # Make it easier to work with the data

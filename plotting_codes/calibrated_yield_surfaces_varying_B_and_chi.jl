@@ -6,11 +6,11 @@ using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-figure_folder = "../Images/sensitivity_analysis/"
+figure_folder = "../images/sensitivity_analysis/"
 figure_filename = figure_folder * "calibrated_yield_surface_varying_B_and_chi.pdf"
 
 # Specify where the data is loaded from
-load_folder = "../Data/yield_surface/calibrated_values/"
+load_folder = "../data/yield_surface/calibrated_values/"
 B_posttag = "B_varying_yield_surface_points.jld2"
 chi_posttag = "chi_varying_yield_surface_points.jld2"
 

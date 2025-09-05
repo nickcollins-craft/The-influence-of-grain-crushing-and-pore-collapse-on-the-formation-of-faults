@@ -1,7 +1,7 @@
 #= This file instantiates a particular loading protocol and solves the model equations for the given loading protocol and saves the results =#
 using FileIO
 using LinearAlgebra
-using ProgressMeters
+using ProgressMeter
 using JLD2
 
 

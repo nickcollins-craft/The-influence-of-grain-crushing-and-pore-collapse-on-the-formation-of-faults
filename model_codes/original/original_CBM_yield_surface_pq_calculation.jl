@@ -2,13 +2,13 @@
 using LinearAlgebra
 using ForwardDiff
 using NaNMath
-using ProgressMeters
+using ProgressMeter
 using JLD2
 using NLopt
 
 
 # Set where the data will be saved
-save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/auto/concepts/original_calibration_yield_surface/"
+save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/data/auto/concepts/original_calibration_yield_surface/"
 
 # Set the values we want to investigate
 B_nought_vec = [0.0]

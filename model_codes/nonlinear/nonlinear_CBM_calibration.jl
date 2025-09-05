@@ -529,7 +529,7 @@ end
 
 
 # Load the data from Klein et al. (2001) and process it
-data = CSV.read("/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/experimental/Klein_et_al_Fig_5_C_dash_and_C_star_and_P_star.csv", DataFrame)
+data = CSV.read("/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/data/experimental/Klein_et_al_Fig_5_C_dash_and_C_star_and_P_star.csv", DataFrame)
 p_data_Klein_et_al = collect(data[:, 1])
 q_data_Klein_et_al = collect(data[:, 2])
 

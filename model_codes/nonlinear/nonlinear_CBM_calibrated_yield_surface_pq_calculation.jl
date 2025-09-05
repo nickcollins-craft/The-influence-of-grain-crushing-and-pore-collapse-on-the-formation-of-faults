@@ -8,7 +8,7 @@ using NLopt
 
 
 # Set where the data will be saved
-save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/auto/concepts/calibration_yield_surface/"
+save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/data/auto/concepts/calibration_yield_surface/"
 # Set the vectors we want to investigate
 ρ_nought = 2.01*(10^(-3))
 φ_nought_Baud = 1 - 0.228

@@ -6,11 +6,11 @@ using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-figure_folder = "../Images/sensitivity_analysis/"
+figure_folder = "../images/sensitivity_analysis/"
 figure_filename = figure_folder * "zeta_sensitivity_constant_volume_shear_p_initial_200.0.pdf"
 
 # Specify where the data is loaded from
-load_folder_nonlinear = "../Data/constant_volume_shear/zeta_"
+load_folder_nonlinear = "../data/constant_volume_shear/zeta_"
 shared_posttag_integration = "_chi_0.5_p_initial_200.0/integration_results.jld2"
 
 # Load the results of the new model

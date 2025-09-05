@@ -18,7 +18,7 @@ end
 
 
 # Set the save file name
-figure_folder = "../Images/concept/"
+figure_folder = "../images/concept/"
 save_file = figure_folder * "breakage_definition.pdf"
 # Set material parameters
 dmin = 0.001

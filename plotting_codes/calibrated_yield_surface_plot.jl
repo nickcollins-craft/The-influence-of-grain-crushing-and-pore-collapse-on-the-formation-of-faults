@@ -8,15 +8,15 @@ using DataFrames
 
 
 # Determine what we want to save the figure as
-figure_folder = "../Images/concept/"
+figure_folder = "../images/concept/"
 figure_filename = figure_folder * "calibrated_yield_surface.pdf"
 # Get the yield surface data
-load_data_file = "../Data/concepts/calibration_yield_surface/yield_surface_points.jld2"
+load_data_file = "../data/concepts/calibration_yield_surface/yield_surface_points.jld2"
 yield_surface_points = load(load_data_file)
 p_vals = yield_surface_points["yield_surface_points"][1, 1, 1, :, 1]
 q_vals = yield_surface_points["yield_surface_points"][1, 1, 1, :, 2]
 # Get the yield surface data for the original calibration
-load_data_file_original = "../Data/concepts/original_calibration_yield_surface/yield_surface_points.jld2"
+load_data_file_original = "../data/concepts/original_calibration_yield_surface/yield_surface_points.jld2"
 yield_surface_points_original = load(load_data_file_original)
 p_vals_original = yield_surface_points_original["yield_surface_points"][1, :, 1]
 q_vals_original = yield_surface_points_original["yield_surface_points"][1, :, 2]
@@ -31,7 +31,7 @@ p_Klein = (σ_1_vec + 2*σ_3_vec)/3
 q_Klein = σ_1_vec - σ_3_vec
 
 # Load the data from Klein et al. (2001) and process it
-data = CSV.read("/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/experimental/Klein_et_al_Fig_5_C_dash_and_C_star_and_P_star.csv", DataFrame)
+data = CSV.read("/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/data/experimental/Klein_et_al_Fig_5_C_dash_and_C_star_and_P_star.csv", DataFrame)
 p_data = collect(data[:, 1])
 q_data = collect(data[:, 2])
 

@@ -6,11 +6,11 @@ using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-figure_folder = "../Images/sensitivity_analysis/"
+figure_folder = "../images/sensitivity_analysis/"
 figure_filename = figure_folder * "zeta_sensitivity_localisation.pdf"
 
 # Specify where the constant volume data is loaded from
-load_folder_constant_volume = "../Data/constant_volume_shear/zeta_"
+load_folder_constant_volume = "../data/constant_volume_shear/zeta_"
 shared_posttag_integration = "_chi_0.5_p_initial_200.0/integration_results.jld2"
 shared_posttag_localisation = "_chi_0.5_p_initial_200.0/Lambda_n_results.jld2"
 
@@ -33,7 +33,7 @@ eigenvector_product_constant_volume_1_0 = loc_result_constant_volume_1_0["eigenv
 
 
 # Specify where the constant confining stress data is loaded from
-load_folder_constant_confining_stress = "../Data/constant_confining_stress_shear/zeta_"
+load_folder_constant_confining_stress = "../data/constant_confining_stress_shear/zeta_"
 shared_posttag_integration = "_chi_0.5_p_initial_200.0/integration_results.jld2"
 shared_posttag_localisation = "_chi_0.5_p_initial_200.0/Lambda_n_results.jld2"
 

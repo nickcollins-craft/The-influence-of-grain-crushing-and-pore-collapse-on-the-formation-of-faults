@@ -126,15 +126,21 @@ const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation sol
 # Choose whether to write the initial svarsGP_t values to a file for the finite element code to use
 write_initial_svarsGP_t::Bool = false  # Whether to write the initial svars
 
+# Get the directory where this script file is located and build the absolute path
+script_dir = @__DIR__
+project_root = dirname(dirname(script_dir))  # Go up two levels
+data_dir = joinpath(project_root, "data", "auto")
+
 # Set the save file for the data in julia's version of pickling
 if χ_nought == 0.0 || χ_nought == 0.5 || χ_nought == 1.0
     subfolder = "/zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
 else
     subfolder = "/zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.2f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
 end
-save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/auto/" * load_type * subfolder
+save_folder = save_folder = joinpath(data_dir, load_type, subfolder)
+
 # Make the folder if it doesn't exist
 if !isdir(save_folder)
     mkpath(save_folder)
 end
-integration_save_filename = save_folder * "integration_results.jld2"
+integration_save_filename = joinpath(save_folder, "integration_results.jld2")

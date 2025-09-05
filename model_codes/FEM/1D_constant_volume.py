@@ -408,7 +408,13 @@ def format_χ_str(χ_value):
         return f"{χ_value:.2f}".replace('.', '_')
     
 
-save_data_path_base = "/scratch/ncc/data/CBM/FEM/auto_test/constant_volume/"
+# Get the directory where this script file is located and build absolute path
+script_dir = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.dirname(os.path.dirname(script_dir))  # Go up two levels from model_codes/FEM
+save_data_path_base = os.path.join(project_root, "data", "FEM", "auto_test", "constant_confining_stress", "")
+
+# Ensure the directory exists
+os.makedirs(save_data_path_base, exist_ok=True)
 notfirsttime = True
 
 # First loop: varying p_target with χ_nought = 0.5

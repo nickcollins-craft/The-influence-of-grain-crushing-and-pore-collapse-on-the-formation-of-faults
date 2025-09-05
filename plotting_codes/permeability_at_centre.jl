@@ -11,7 +11,7 @@ load_folder_constant_confining_stress = "/scratch/ncc/data/CBM/FEM/constant_conf
 shared_posttag = "/processed_file.jld2"
 
 # Give the name of the file to save the figure as
-figure_folder = "../Images/discussion/"
+figure_folder = "../images/discussion/"
 figure_filename = figure_folder * "permeability_at_centre.pdf"
 
 # Constant volume p 200 χ 0.5

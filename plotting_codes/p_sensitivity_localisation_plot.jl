@@ -6,12 +6,12 @@ using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-figure_folder = "../Images/sensitivity_analysis/"
+figure_folder = "../images/sensitivity_analysis/"
 figure_filename = figure_folder * "p_sensitivity_localisation.pdf"
 
 # Specify where the constant volume data is loaded from
-load_folder_nonlinear_constant_volume = "../Data/constant_volume_shear/zeta_0.5_chi_0.5_p_initial_"
-load_folder_original_constant_volume = "../Data/constant_volume_shear/original/omega_45.0_p_initial_"
+load_folder_nonlinear_constant_volume = "../data/constant_volume_shear/zeta_0.5_chi_0.5_p_initial_"
+load_folder_original_constant_volume = "../data/constant_volume_shear/original/omega_45.0_p_initial_"
 shared_posttag_integration = "/integration_results.jld2"
 shared_posttag_localisation = "/Lambda_n_results.jld2"
 
@@ -50,8 +50,8 @@ eigenvector_product_original_constant_volume_90 = loc_result_original_constant_v
 
 
 # Specify where the constant confining stress data is loaded from
-load_folder_nonlinear_constant_confining_stress = "../Data/constant_confining_stress_shear/zeta_0.5_chi_0.5_p_initial_"
-load_folder_original_constant_confining_stress = "../Data/constant_confining_stress_shear/original/omega_45.0_p_initial_"
+load_folder_nonlinear_constant_confining_stress = "../data/constant_confining_stress_shear/zeta_0.5_chi_0.5_p_initial_"
+load_folder_original_constant_confining_stress = "../data/constant_confining_stress_shear/original/omega_45.0_p_initial_"
 shared_posttag_integration = "/integration_results.jld2"
 shared_posttag_localisation = "/Lambda_n_results.jld2"
 

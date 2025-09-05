@@ -20,7 +20,7 @@
 	\addFileDependency{#1.aux}%
 } %end helper code
 \externaldocument[supp-]{supporting_information}
-\graphicspath{{Images/}}
+\graphicspath{{images/}}
 \DeclareMathOperator*{\argmax}{arg\,max}
 \newcommand\notencc[1]{\todo[author=NCC, fancyline, backgroundcolor=blue!20!white]{#1}}
 \newcommand\tb[1]{{\textcolor{blue}{#1}}}
@@ -59,7 +59,7 @@
 	In a previous work \citep{Collins-Craft2020}, we combined Breakage Mechanics with the Cosserat continuum, to develop a model describing shear bands in crushable granular media. This model features an evolving internal length scale that takes into account the entire GSD, thus rectifying the problem of an unrealistic fixed grain size that was otherwise a feature of Cosserat continuum models in geomechanics. In this paper we further refine this approach by augmenting the capacity to represent volumetric effects that occur due to comminution-driven pore collapse, dilatancy during shearing and density-dependent elasticity. In addition, we add a cohesion to the model that makes it much more suitable to modelling granular rocks by enabling an accurate description of the strength at low confining stresses. The description allows us to capture dilation without particle breakage in the case of low confining stresses, while also ensuring that under higher confining stresses the model demonstrates pore collapse accompanied by grain breakage. These two qualitatively different behaviours are illustrated in \figref{fig:evolution_concept}.
 	\begin{figure}[H]
 		\centering
-		\includegraphics[scale=1.0]{./Images/concept/grain_dilation_crushing_concept.pdf}
+		\includegraphics[scale=1.0]{./images/concept/grain_dilation_crushing_concept.pdf}
 		\caption{A conceptual illustration of the two evolution paths captured by the model. The system can dilate and decrease the solid fraction in a representative elementary volume, in which case the grains will not crush, or it can compact and increase the solid fraction, which will be accompanied by significant grain crushing.}
 		\label{fig:evolution_concept}
 	\end{figure}

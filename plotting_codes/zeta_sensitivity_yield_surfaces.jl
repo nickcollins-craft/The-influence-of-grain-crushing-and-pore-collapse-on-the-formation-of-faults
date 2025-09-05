@@ -6,11 +6,11 @@ using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-figure_folder = "../Images/sensitivity_analysis/"
+figure_folder = "../images/sensitivity_analysis/"
 figure_filename = figure_folder * "zeta_sensitivity_yield_surface.pdf"
 
 # Specify where the data is loaded from
-load_data = "../Data/yield_surface/zeta_sensitivity/zeta_varying_yield_surface_points.jld2"
+load_data = "../data/yield_surface/zeta_sensitivity/zeta_varying_yield_surface_points.jld2"
 
 # Load the points
 yield_surface = load(load_data)

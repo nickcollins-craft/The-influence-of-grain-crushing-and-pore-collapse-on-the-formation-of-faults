@@ -6,7 +6,7 @@ using Images, ImageFiltering
 
 
 # Specify the save location
-figure_folder = "../Images/concept/"
+figure_folder = "../images/concept/"
 figure_filename = figure_folder * "grain_dilation_crushing_concept.pdf"
 
 

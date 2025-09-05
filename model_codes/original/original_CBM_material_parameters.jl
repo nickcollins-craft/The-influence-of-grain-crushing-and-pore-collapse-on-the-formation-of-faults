@@ -107,12 +107,16 @@ const Λmax_limit::Float64 = 200.0  # Largest wavelength to consider for localis
 const optimisation_iterations::Int = 20  # Number of iterations for the optimisation solver
 const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation solver in the x direction (Λ)
 
+# Get the directory where this script file is located and build the absolute path
+script_dir = @__DIR__
+project_root = dirname(dirname(script_dir))  # Go up two levels
+data_dir = joinpath(project_root, "data", "auto")
+
 # Set the save file for the data in Julia's version of pickling
 subfolder = "omega_" * @sprintf("%.1f", ω) * "_p_initial_" * @sprintf("%.1f", p_target)
-#end
-save_folder = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/Data/auto/" * load_type * "/original/" * subfolder * "/"
+save_folder = joinpath(data_dir, load_type, "original", subfolder)
 # Make the folder if it doesn't exist
 if !isdir(save_folder)
     mkpath(save_folder)
 end
-integration_save_filename = save_folder * "integration_results.jld2"
+integration_save_filename = joinpath(save_folder, "integration_results.jld2")

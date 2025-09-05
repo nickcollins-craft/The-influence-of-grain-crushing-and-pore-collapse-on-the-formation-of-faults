@@ -6,12 +6,12 @@ using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-figure_folder = "../Images/sensitivity_analysis/"
+figure_folder = "../images/sensitivity_analysis/"
 figure_filename = figure_folder * "chi_sensitivity_constant_confining_stress_shear_p_initial_200.0.pdf"
 
 # Specify where the data is loaded from
-load_folder_nonlinear = "../Data/constant_confining_stress_shear/zeta_0.5_chi_"
-load_folder_original = "../Data/constant_confining_stress_shear/original/omega_"
+load_folder_nonlinear = "../data/constant_confining_stress_shear/zeta_0.5_chi_"
+load_folder_original = "../data/constant_confining_stress_shear/original/omega_"
 shared_posttag_integration = "_p_initial_200.0/integration_results.jld2"
 
 # Load the results of the new model

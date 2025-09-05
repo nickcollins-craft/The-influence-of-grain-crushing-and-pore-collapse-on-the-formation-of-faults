@@ -5,7 +5,7 @@ using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-figure_folder = "../Images/discussion/"
+figure_folder = "../images/discussion/"
 figure_filename = figure_folder * "FEM_material_comparison.pdf"
 
 # Specify where the data is loaded from
