@@ -42,3 +42,45 @@ $JULIA_EXEC -e '
 conda create --name CBM_env --file spec-file.txt
 eval "$(conda shell.bash hook)"
 conda activate CBM_env
+# Install JuliaCall via pip
+pip install juliacall
+
+# Set up Julia environment for JuliaCall using juliapkg.json
+echo "Setting up Julia environment for JuliaCall..."
+
+# Configure JuliaCall to use the conda environment's Julia depot
+export JULIA_DEPOT_PATH="$CONDA_PREFIX/share/julia"
+
+# Initialize JuliaCall with the juliapkg.json configuration
+python -c "
+import juliacall
+import os
+
+# Set the Julia depot path to be within the conda environment
+os.environ['JULIA_DEPOT_PATH'] = os.path.join(os.environ['CONDA_PREFIX'], 'share', 'julia')
+
+# Initialize JuliaCall - this will read juliapkg.json and install packages
+print('Initializing JuliaCall and installing Julia packages from juliapkg.json...')
+jl = juliacall.Main
+
+# Force installation of packages specified in juliapkg.json
+import juliapkg
+juliapkg.resolve()
+
+print('Julia environment setup complete!')
+"
+
+# Verify the Julia environment is working
+echo "Verifying Julia environment..."
+python -c "
+import juliacall
+jl = juliacall.Main
+print('Julia version:', jl.VERSION)
+print('Available packages:')
+jl.seval('using Pkg; Pkg.status()')
+"
+
+echo "Installation complete!"
+echo "To use this environment in the future:"
+echo "  conda activate CBM_env"
+echo "  python -c 'import juliacall; jl = juliacall.Main'"
