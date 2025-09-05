@@ -8,7 +8,10 @@ using NLopt
 
 
 # Set where the data will be saved
-save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/data/auto/concepts/calibration_yield_surface/"
+script_dir = @__DIR__
+project_root = dirname(dirname(script_dir))  # Go up two levels
+data_dir = joinpath(project_root, "data", "auto", "concepts")
+save_directory = joinpath(data_dir, "calibration_yield_surface")
 # Set the vectors we want to investigate
 ρ_nought = 2.01*(10^(-3))
 φ_nought_Baud = 1 - 0.228
@@ -544,4 +547,4 @@ end
 if !isdir(save_directory)
     mkpath(save_directory)
 end
-save(save_directory * "yield_surface_points.jld2", "yield_surface_points", yield_surface_points)
+save(joinpath(save_directory, "yield_surface_points.jld2"), "yield_surface_points", yield_surface_points)

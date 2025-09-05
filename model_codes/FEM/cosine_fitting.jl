@@ -81,7 +81,7 @@ bc_list = ["constant_volume", "constant_confining_stress"]
 p_folder_posttag = "/"
 p_folder_centre = "zeta_0_5_chi_0_5_p_"
 p_list = ["100", "150", "200", "250", "300"]
-progress = Progress(len(bc_list)*(len(χ_list) + len(p_list)), color=:white)
+progress = Progress(length(bc_list)*(length(χ_list) + length(p_list)), color=:white)
 for bc_type in bc_list
     println("bc_type = ", bc_type)
     # Construct the folder pretag depending on the boundary conditions
@@ -92,8 +92,8 @@ for bc_type in bc_list
         println("χ = ", χ)
         # Construct the folder name appropriately
         folder_centre = χ_folder_centre * χ
-        folder_name = folder_pretag * folder_centre * χ_folder_posttag
-        file_name = folder_name * "processed_file.jld2"
+        folder_name = joinpath(folder_pretag, folder_centre, χ_folder_posttag)
+        file_name = joinpath(folder_name, "processed_file.jld2")
 
         # Load the data
         data = load(file_name)
@@ -113,8 +113,7 @@ for bc_type in bc_list
         B_fitted, γ_p_fitted, fitted_params_B, fitted_params_γ = fitting_function(γ_p_21, B, y, x)
 
         # Save the values to a JLD2 file, using a dictionary to store the results
-        save_file_name = folder_name * "fitting_results.jld2"
-        save(save_file_name, Dict("x"=>x, "B_fitted"=>B_fitted, "γ_p_fitted"=>γ_p_fitted, "fitted_params_B"=>fitted_params_B, "fitted_params_γ"=>fitted_params_γ))
+        save(joinpath(folder_name, "fitting_results.jld2"), Dict("x"=>x, "B_fitted"=>B_fitted, "γ_p_fitted"=>γ_p_fitted, "fitted_params_B"=>fitted_params_B, "fitted_params_γ"=>fitted_params_γ))
         next!(progress)
     end
 
@@ -123,8 +122,8 @@ for bc_type in bc_list
         println("p = ", p)
         # Construct the folder name appropriately
         folder_centre = p_folder_centre * p
-        folder_name = folder_pretag * folder_centre * p_folder_posttag
-        file_name = folder_name * "processed_file.jld2"
+        folder_name = joinpath(folder_pretag, folder_centre, p_folder_posttag)
+        file_name = joinpath(folder_name, "processed_file.jld2")
 
         # Load the data
         data = load(file_name)
@@ -144,8 +143,7 @@ for bc_type in bc_list
         B_fitted, γ_p_fitted, fitted_params_B, fitted_params_γ = fitting_function(γ_p_21, B, y, x)
 
         # Save the values to a JLD2 file, using a dictionary to store the results
-        save_file_name = folder_name * "fitting_results.jld2"
-        save(save_file_name, Dict("x"=>x, "B_fitted"=>B_fitted, "γ_p_fitted"=>γ_p_fitted, "fitted_params_B"=>fitted_params_B, "fitted_params_γ"=>fitted_params_γ))
+        save(joinpath(folder_name, "fitting_results.jld2"), Dict("x"=>x, "B_fitted"=>B_fitted, "γ_p_fitted"=>γ_p_fitted, "fitted_params_B"=>fitted_params_B, "fitted_params_γ"=>fitted_params_γ))
         next!(progress)
     end
 end

@@ -31,7 +31,7 @@ const c::Float64 = 21.5  # Cohesion (MPa). This is back-calibrated from the data
 
 ζ::Float64 = 0.5  # Dilaton parameter. This is free to fit or vary for us.
 # Set the initial values that we care about
-p_target::Float64 = 100
+p_target::Float64 = 200
 B_nought::Float64 = 0.0  # Initial breakage value
 χ_nought::Float64 = 0.5
 
@@ -133,11 +133,11 @@ data_dir = joinpath(project_root, "data", "auto")
 
 # Set the save file for the data in julia's version of pickling
 if χ_nought == 0.0 || χ_nought == 0.5 || χ_nought == 1.0
-    subfolder = "/zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
+    subfolder = "zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
 else
-    subfolder = "/zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.2f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
+    subfolder = "zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.2f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
 end
-save_folder = save_folder = joinpath(data_dir, load_type, subfolder)
+save_folder = joinpath(data_dir, load_type, subfolder)
 
 # Make the folder if it doesn't exist
 if !isdir(save_folder)

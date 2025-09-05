@@ -69,8 +69,8 @@ for bc_type in bc_list
         println("χ = ", χ)
         # Construct the folder name appropriately
         folder_centre = χ_centre * χ
-        folder_name = folder_pretag * folder_centre * χ_posttag * "/"
-        file_name = folder_name * bc_type * "_" * χ_centre * χ * χ_posttag * ".xdmf"
+        folder_name = joinpath(folder_pretag, folder_centre, χ_posttag)
+        file_name = joinpath(folder_name, bc_type * "_" * χ_centre * χ * χ_posttag * ".xdmf")
 
         # Load the data
         data3d, time_vec = read_xdmf_time_series(file_name)
@@ -129,8 +129,7 @@ for bc_type in bc_list
         permeability = data3d[211, :, :]
 
         # Save the data, using a dictionary to preserve the ease of access
-        save_path = folder_name * "processed_file.jld2"
-        save(save_path, Dict(
+        save(joinpath(folder_name, "processed_file.jld2"), Dict(
             "τ_e"=>τ_e, "μ"=>μ, "η"=>η, "p_t"=>p_t, "EB"=>EB, "τ"=>τ, "p_e"=>p_e, "s_e"=>s_e, "μ_p"=>μ_p, "m"=>m, "l_e"=>l_e, "q"=>q, "φmin"=>φmin, "φmax"=>φmax, "χ"=>χ, "F"=>F, "β_Lode"=>β_Lode, "M_0"=>M_0, "M"=>M, "y"=>y, "ω"=>ω, "e_p_bar"=>e_p_bar, "κ_p_bar"=>κ_p_bar, "φ_p_bar"=>φ_p_bar, "B_bar"=>B_bar, "γ_p_bar"=>γ_p_bar, "γ_e"=>γ_e, "κ_e"=>κ_e, "ρ"=>ρ, "φ"=>φ, "B"=>B, "λ"=>λ, "γ_t"=>γ_t, "κ_t"=>κ_t, "γ_p"=>γ_p, "κ_p"=>κ_p, "ε_v_e"=>ε_v_e, "e_e"=>e_e, "z_e"=>z_e, "γ_s"=>γ_s, "ε_v_t"=>ε_v_t, "e_t"=>e_t, "z_t"=>z_t, "γ_s_t"=>γ_s_t, "ε_v_p"=>ε_v_p, "e_p"=>e_p, "z_p"=>z_p, "γ_s_p"=>γ_s_p, "tortuosity"=>tortuosity, "d_H"=>d_H, "permeability"=>permeability, "time_vec"=>time_vec
             ))
     end
@@ -140,8 +139,8 @@ for bc_type in bc_list
         println("p = ", p)
         # Construct the folder name appropriately
         folder_centre = p_centre * p
-        folder_name = folder_pretag * folder_centre * "/"
-        file_name = folder_name * bc_type * "_" * p_centre * p * ".xdmf"
+        folder_name = joinpath(folder_pretag, folder_centre, p_folder_posttag)
+        file_name = joinpath(folder_name, bc_type * "_" * p_centre * p * ".xdmf")
 
         # Load the data
         data3d, time_vec = read_xdmf_time_series(file_name)
@@ -200,8 +199,7 @@ for bc_type in bc_list
         permeability = data3d[211, :, :]
 
         # Save the data, using a dictionary to preserve the ease of access
-        save_path = folder_name * "processed_file.jld2"
-        save(save_path, Dict(
+        save(joinpath(folder_name, "processed_file.jld2"), Dict(
             "τ_e"=>τ_e, "μ"=>μ, "η"=>η, "p_t"=>p_t, "EB"=>EB, "τ"=>τ, "p_e"=>p_e, "s_e"=>s_e, "μ_p"=>μ_p, "m"=>m, "l_e"=>l_e, "q"=>q, "φmin"=>φmin, "φmax"=>φmax, "χ"=>χ, "F"=>F, "β_Lode"=>β_Lode, "M_0"=>M_0, "M"=>M, "y"=>y, "ω"=>ω, "e_p_bar"=>e_p_bar, "κ_p_bar"=>κ_p_bar, "φ_p_bar"=>φ_p_bar, "B_bar"=>B_bar, "γ_p_bar"=>γ_p_bar, "γ_e"=>γ_e, "κ_e"=>κ_e, "ρ"=>ρ, "φ"=>φ, "B"=>B, "λ"=>λ, "γ_t"=>γ_t, "κ_t"=>κ_t, "γ_p"=>γ_p, "κ_p"=>κ_p, "ε_v_e"=>ε_v_e, "e_e"=>e_e, "z_e"=>z_e, "γ_s"=>γ_s, "ε_v_t"=>ε_v_t, "e_t"=>e_t, "z_t"=>z_t, "γ_s_t"=>γ_s_t, "ε_v_p"=>ε_v_p, "e_p"=>e_p, "z_p"=>z_p, "γ_s_p"=>γ_s_p, "tortuosity"=>tortuosity, "d_H"=>d_H, "permeability"=>permeability, "time_vec"=>time_vec
             ))
     end

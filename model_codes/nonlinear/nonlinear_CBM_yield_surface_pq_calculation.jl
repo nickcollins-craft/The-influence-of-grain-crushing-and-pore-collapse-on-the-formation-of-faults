@@ -8,7 +8,10 @@ using NLopt
 
 
 # Set where the data will be saved
-save_directory = "/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/data/auto/yield_surface/"
+script_dir = @__DIR__
+project_root = dirname(dirname(script_dir))  # Go up two levels
+data_dir = joinpath(project_root, "data", "auto")
+save_directory = joinpath(data_dir, "yield_surface")
 # Set the vectors we want to investigate
 ρ_nought = 2.01*(10^(-3))
 χ_vec = [0.0; 0.25; 0.5; 0.75; 1.0]
@@ -526,7 +529,7 @@ end
 
 # Now run the loops to get the yield surface points, starting with the ζ variation
 yield_surface_points_zeta_variation = zeros(Float64, (length(ζ_vec), 1, 1, n_points, 2))
-progress = Progress(length(ζ_vec))
+progress = Progress(length(ζ_vec), color = :white)
 for (i, ζ) in enumerate(ζ_vec)
     χ_nought_local = 0.5
     B_nought_local = 0.0
@@ -560,15 +563,15 @@ println("Finished ζ variation")
 if !isdir(save_directory)
     mkpath(save_directory)
 end
-if !isdir(save_directory * "/zeta_sensitivity")
-    mkpath(save_directory * "/zeta_sensitivity")
+if !isdir(joinpath(save_directory, "zeta_sensitivity"))
+    mkpath(joinpath(save_directory, "zeta_sensitivity"))
 end
-save(save_directory * "/zeta_sensitivity/zeta_varying_yield_surface_points.jld2", "yield_surface_points", yield_surface_points_zeta_variation)
+save(joinpath(save_directory, "zeta_sensitivity", "zeta_varying_yield_surface_points.jld2"), "yield_surface_points", yield_surface_points_zeta_variation)
 
 
 # Now get the χ variation
 yield_surface_points_chi_variation = zeros(Float64, (1, length(χ_vec), 1, n_points, 2))
-progress = Progress(length(χ_vec))
+progress = Progress(length(χ_vec), color = :white)
 for (i, χ_nought_local) in enumerate(χ_vec)
     ζ = 0.5
     B_nought_local = 0.0
@@ -599,14 +602,14 @@ end
 
 println("Finished χ variation")
 # Save the data and make the directory if it doesn't exist
-if !isdir(save_directory * "/calibrated_values")
-    mkpath(save_directory * "/calibrated_values")
+if !isdir(joinpath(save_directory, "calibrated_values"))
+    mkpath(joinpath(save_directory, "calibrated_values"))
 end
-save(save_directory * "/calibrated_values/chi_varying_yield_surface_points.jld2", "yield_surface_points", yield_surface_points_chi_variation)
+save(joinpath(save_directory, "calibrated_values", "chi_varying_yield_surface_points.jld2"), "yield_surface_points", yield_surface_points_chi_variation)
 
 # Then the B variation
 yield_surface_points_B_variation = zeros(Float64, (1, 1, length(B_nought_vec), n_points, 2))
-progress = Progress(length(B_nought_vec))
+progress = Progress(length(B_nought_vec), color = :white)
 for (i, B_nought_local) in enumerate(B_nought_vec)
     ζ = 0.5
     χ_nought_local = 0.5
@@ -637,4 +640,4 @@ end
 
 println("Finished B variation")
 # Save the data
-save(save_directory * "/calibrated_values/B_varying_yield_surface_points.jld2", "yield_surface_points", yield_surface_points_B_variation)
+save(joinpath(save_directory, "calibrated_values", "B_varying_yield_surface_points.jld2"), "yield_surface_points", yield_surface_points_B_variation)

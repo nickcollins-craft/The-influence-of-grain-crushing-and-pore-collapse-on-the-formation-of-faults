@@ -17,12 +17,12 @@ include("../nonlinear/nonlinear_CBM_material_parameters.jl")
 include("bifurcation_matrix.jl")
 
 # Import the results of the original integration
-stiffness_tensors = load(save_folder * "incremental_stiffness_tensors.jld2")
+stiffness_tensors = load(joinpath(save_folder, "incremental_stiffness_tensors.jld2"))
 Eep_res = stiffness_tensors["Eepres"]
 Fep_res = stiffness_tensors["Fepres"]
 Kep_res = stiffness_tensors["Kepres"]
 Mep_res = stiffness_tensors["Mepres"]
-integration_results = load(save_folder * "integration_results.jld2")
+integration_results = load(joinpath(save_folder, "integration_results.jld2"))
 ρ_res = integration_results["ρres"]
 I_res = integration_results["I_res"]
 
@@ -297,6 +297,5 @@ end
 
 
 # Save what we have calculated
-save_filename_Λ = save_folder * "Lambda_n_results.jld2"
-save(save_filename_Λ, Dict("Λ_n_res"=>Λ_n_vec, "loc_truth_res"=>localisation_truth_vec, "real_part_res"=>real_part_vec, "imaginary_part_res"=>imaginary_part_vec, "zero_eigenvector"=>zero_eigenvalue_eigenvector, "eigenvector_orientation_product"=>product_eigenvector_band_orientation))
+save(joinpath(save_folder, "Lambda_n_results.jld2"), Dict("Λ_n_res"=>Λ_n_vec, "loc_truth_res"=>localisation_truth_vec, "real_part_res"=>real_part_vec, "imaginary_part_res"=>imaginary_part_vec, "zero_eigenvector"=>zero_eigenvalue_eigenvector, "eigenvector_orientation_product"=>product_eigenvector_band_orientation))
 println("Analysis finished, results saved")

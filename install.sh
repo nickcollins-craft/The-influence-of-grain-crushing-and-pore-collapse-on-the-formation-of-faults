@@ -41,6 +41,8 @@ $JULIA_EXEC -e '
 # Now make the conda environment
 conda create --name CBM_env --file spec-file.txt
 eval "$(conda shell.bash hook)"
+conda init bash
+# Activate the environment
 conda activate CBM_env
 # Install JuliaCall via pip
 pip install juliacall

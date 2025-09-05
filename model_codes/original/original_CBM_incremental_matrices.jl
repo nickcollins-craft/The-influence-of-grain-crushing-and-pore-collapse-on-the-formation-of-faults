@@ -7,7 +7,7 @@ include("original_CBM_model_functions.jl")
 
 
 # Load the integration results that we need to calculate the incremental elastoplastic stiffnesses
-load_results = load(save_folder * "integration_results.jld2")
+load_results = load(joinpath(save_folder, "integration_results.jld2"))
 γ_e = reshape(load_results["γ_e_res"], (9, n_timesteps + 1))
 κ_e = reshape(load_results["κ_e_res"], (9, n_timesteps + 1))
 B = load_results["Bres"]
