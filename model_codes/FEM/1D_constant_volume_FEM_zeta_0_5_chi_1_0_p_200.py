@@ -402,8 +402,7 @@ class Cosserat1DFEproblem(UserFEproblem):
 
 
 save_data_path = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_1_0_p_200/"
-if not os.path.exists(save_data_path):
-    os.makedirs(save_data_path)
+os.makedirs(save_data_path, exist_ok=True)
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1  # Imperfection size in mm

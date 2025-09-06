@@ -401,6 +401,7 @@ class Cosserat1DFEproblem(UserFEproblem):
 
 
 save_data_path = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_1_0_chi_0_5_p_200/"
+os.makedirs(save_data_path, exist_ok=True)
 notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1.0  # Imperfection size in mm

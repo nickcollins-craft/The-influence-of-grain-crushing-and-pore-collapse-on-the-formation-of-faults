@@ -400,8 +400,9 @@ class Cosserat1DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_0_5_chi_0_5_p_150/"
-notfirsttime = True
+save_data_path = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_0_5_chi_0_5_p_150"
+os.makedirs(save_data_path, exist_ok=True)
+notfirsttime = True = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1.0  # Imperfection size in mm
 my_FEproblem = Cosserat1DFEproblem(my_FEformulation, imperfection_size)
