@@ -92,7 +92,7 @@ for bc_type in bc_list
         println("χ = ", χ)
         # Construct the folder name appropriately
         folder_centre = χ_folder_centre * χ
-        folder_name = joinpath(folder_pretag, folder_centre, χ_folder_posttag)
+        folder_name = folder_pretag * folder_centre * χ_folder_posttag
         file_name = joinpath(folder_name, "processed_file.jld2")
 
         # Load the data
@@ -122,7 +122,7 @@ for bc_type in bc_list
         println("p = ", p)
         # Construct the folder name appropriately
         folder_centre = p_folder_centre * p
-        folder_name = joinpath(folder_pretag, folder_centre, p_folder_posttag)
+        folder_name = folder_pretag * folder_centre * "/"
         file_name = joinpath(folder_name, "processed_file.jld2")
 
         # Load the data

@@ -165,10 +165,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         """
         # Read in the initial values of the svarsGP_t vector from a file. These will be ever so slightly wrong for the imperfection (the value of F and y will be slightly off), but otherwise they will be correct.
         tmp = np.zeros(self.genprops.p_nsvars)
-        script_dir = os.path.dirname(os.path.abspath(__file__))
-        project_root = os.path.dirname(os.path.dirname(script_dir))
-        csv_filename = os.path.join(project_root, f"libplast_initial_values_zeta_0.5_chi_{Cosserat1DFEformulation().χ_nought}_p_initial_{Cosserat1DFEformulation().p_target}.csv")
-        with open(csv_filename, 'r') as csvfile:
+        filename = f"libplast_initial_values_zeta_0.5_chi_{Cosserat1DFEformulation().χ_nought}_p_initial_{Cosserat1DFEformulation().p_target}.csv"
+        with open(filename, 'r') as csvfile:
             # Read in the file, skipping the first row
             reader = csv.reader(csvfile, delimiter=',')
             # Skip the header row
@@ -208,14 +206,11 @@ class Cosserat1DFEproblem(UserFEproblem):
         Create material objects and set material parameters
         """
         mats = []
-        # Set the library name and parameters path to use the script directory
-        script_dir = os.path.dirname(os.path.abspath(__file__))
         # load material #1
         env_lib = ngeo_parameters.env_lib
-        umat_lib_path = ngeo_parameters.umat_lib_path
         # First the normal material
-        umat_lib = os.path.join(script_dir, "libplast_Cosserat3D-nonlinear-Breakage")
-        umat_parameters = os.path.join(script_dir, "libplast_Cosserat3D-nonlinear-Breakage_material-parameters")
+        umat_lib = "libplast_Cosserat3D-nonlinear-Breakage"
+        umat_parameters = "libplast_Cosserat3D-nonlinear-Breakage_material-parameters"
         umat_id = 1
         self.set_material_1_properties()
         mat1 = UserJuliaMaterial(env_lib, umat_lib, 1, umat_parameters, umat_id)
@@ -297,11 +292,7 @@ class Cosserat1DFEproblem(UserFEproblem):
 
         # Now, we write the material parameters that the integration model needs (which is not all of them) to a file that the Julia material model can read
         material_properties = """const dmax::Float64 = """ + str(dmax) + """\nconst α_upper::Float64 = """ + str(α_upper) + """\nconst α_lower::Float64 = """ + str(α_lower) + """\nconst u_index::Float64 = """ + str(u_index) + """\nconst l_index::Float64 = """ + str(l_index) + """\nconst K_bar::Float64 = """ + str(K_bar) + """\nconst G_bar::Float64 = """ + str(G_bar) + """\nconst Gc_bar::Float64 = """ + str(Gc_bar) + """\nconst L_bar::Float64 = """ + str(L_bar) + """\nconst H_bar::Float64 = """ + str(H_bar) + """\nconst Hc_bar::Float64 = """ + str(Hc_bar) + """\nconst θ_γ::Float64 = """ + str(θ_γ) + """\nconst θ_κ::Float64 = """ + str(θ_κ) + """\nconst g1::Float64 = """ + str(g1) + """\nconst g2::Float64 = """ + str(g2) + """\nconst g3::Float64 = """ + str(g3) + """\nconst g4::Float64 = """ + str(g4) + """\nconst h1::Float64 = """ + str(h1) + """\nconst h2::Float64 = """ + str(h2) + """\nconst h3::Float64 = """ + str(h3) + """\nconst h4::Float64 = """ + str(h4) + """\nconst ρ_s_star::Float64 = """ + str(ρ_s_star) + """\nconst n_index::Float64 = """ + str(n_index) + """\nconst Ec::Float64 = """ + str(Ec) + """\nconst varφ::Float64 = """ + str(varφ) + """\nconst c::Float64 = """ + str(c) + """\nconst ζ::Float64 = """ + str(ζ) + """\nconst d_Hu::Float64 = """ + str(d_Hu) + """\nconst φ_nought::Float64 = """ + str(φ_nought) + """\nconst T_nought::Float64 = """ + str(T_nought) + """\nconst ABSTOL = """ + str(ABSTOL) + """\nconst RELTOL = """ + str(RELTOL) + """\nconst MAXITERS = """ + str(MAXITERS) + """\nconst elasticity::Bool = """ + elasticity + """\nconst elasticity_factor::Float64 = """ + str(elasticity_factor)
-        # Get the directory where this script file is located and build absolute path
-        script_dir = os.path.dirname(os.path.abspath(__file__))
-        filepath = os.path.join(script_dir, 'libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl')
-        # Write the material properties to the file
-        with open(filepath, 'w', encoding="utf-8") as f:
+        with open('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_1.jl', 'w', encoding="utf-8") as f:
             f.write(material_properties)
         return
     
@@ -374,11 +365,7 @@ class Cosserat1DFEproblem(UserFEproblem):
 
         # Now, we write the material parameters that the integration model needs (which is not all of them) to a file that the Julia material model can read
         material_properties = """const dmax::Float64 = """ + str(dmax) + """\nconst α_upper::Float64 = """ + str(α_upper) + """\nconst α_lower::Float64 = """ + str(α_lower) + """\nconst u_index::Float64 = """ + str(u_index) + """\nconst l_index::Float64 = """ + str(l_index) + """\nconst K_bar::Float64 = """ + str(K_bar) + """\nconst G_bar::Float64 = """ + str(G_bar) + """\nconst Gc_bar::Float64 = """ + str(Gc_bar) + """\nconst L_bar::Float64 = """ + str(L_bar) + """\nconst H_bar::Float64 = """ + str(H_bar) + """\nconst Hc_bar::Float64 = """ + str(Hc_bar) + """\nconst θ_γ::Float64 = """ + str(θ_γ) + """\nconst θ_κ::Float64 = """ + str(θ_κ) + """\nconst g1::Float64 = """ + str(g1) + """\nconst g2::Float64 = """ + str(g2) + """\nconst g3::Float64 = """ + str(g3) + """\nconst g4::Float64 = """ + str(g4) + """\nconst h1::Float64 = """ + str(h1) + """\nconst h2::Float64 = """ + str(h2) + """\nconst h3::Float64 = """ + str(h3) + """\nconst h4::Float64 = """ + str(h4) + """\nconst ρ_s_star::Float64 = """ + str(ρ_s_star) + """\nconst n_index::Float64 = """ + str(n_index) + """\nconst Ec::Float64 = """ + str(Ec) + """\nconst varφ::Float64 = """ + str(varφ) + """\nconst c::Float64 = """ + str(c) + """\nconst ζ::Float64 = """ + str(ζ) + """\nconst d_Hu::Float64 = """ + str(d_Hu) + """\nconst φ_nought::Float64 = """ + str(φ_nought) + """\nconst T_nought::Float64 = """ + str(T_nought) + """\nconst ABSTOL = """ + str(ABSTOL) + """\nconst RELTOL = """ + str(RELTOL) + """\nconst MAXITERS = """ + str(MAXITERS) + """\nconst elasticity::Bool = """ + elasticity + """\nconst elasticity_factor::Float64 = """ + str(elasticity_factor)
-        # Get the directory where this script file is located and build absolute path
-        script_dir = os.path.dirname(os.path.abspath(__file__))
-        filepath = os.path.join(script_dir, 'libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl')
-        # Write the material properties to the file
-        with open(filepath, 'w', encoding="utf-8") as f:
+        with open('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl', 'w', encoding="utf-8") as f:
             f.write(material_properties)
         return
 
@@ -426,7 +413,7 @@ save_data_path_base = os.path.join(project_root, "data", "FEM", "auto_test", "co
 
 # Ensure the directory exists
 os.makedirs(save_data_path_base, exist_ok=True)
-notfirsttime = True
+#notfirsttime = True
 
 # First loop: varying p_target with χ_nought = 0.5
 χ_nought_fixed = 0.5

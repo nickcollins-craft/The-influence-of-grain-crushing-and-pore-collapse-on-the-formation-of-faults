@@ -209,7 +209,6 @@ class Cosserat1DFEproblem(UserFEproblem):
         mats = []
         # load material #1
         env_lib = ngeo_parameters.env_lib
-        umat_lib_path = ngeo_parameters.umat_lib_path
         # First the normal material
         umat_lib = "libplast_Cosserat3D-nonlinear-Breakage"
         umat_parameters = "libplast_Cosserat3D-nonlinear-Breakage_material-parameters"
