@@ -84,8 +84,11 @@ p_list = ["100", "150", "200", "250", "300"]
 progress = Progress(length(bc_list)*(length(χ_list) + length(p_list)), color=:white)
 for bc_type in bc_list
     println("bc_type = ", bc_type)
+    script_dir = @__DIR__
+    project_root = dirname(dirname(script_dir))  # Go up two levels
+    data_dir = joinpath(project_root, "data", "auto")
     # Construct the folder pretag depending on the boundary conditions
-    folder_pretag = "/scratch/ncc/data/CBM/FEM/" * bc_type * "/" * bc_type * "_"
+    folder_pretag = data_dir * bc_type * "/" * bc_type * "_"
 
     # Loop through the different χ values
     for χ in χ_list

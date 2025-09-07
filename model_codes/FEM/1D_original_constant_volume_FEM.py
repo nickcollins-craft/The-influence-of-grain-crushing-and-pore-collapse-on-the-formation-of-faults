@@ -354,7 +354,7 @@ class Cosserat1DFEproblem(UserFEproblem):
 
 
 save_data_path = "./reference_data/original_"#"/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_volume_calibrated_200_elements_1m/"#"/scratch/ncc/data/CBM/FEM/constant_volume/calibrated_200_elements_with_imperfection/"#
-notfirsttime = True
+#notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1  # Imperfection size in mm
 my_FEproblem = Cosserat1DFEproblem(my_FEformulation, imperfection_size)

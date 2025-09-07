@@ -15,19 +15,74 @@ cd model_codes/FEM
 eval "$(conda shell.bash hook)"
 conda init
 
-# Activate the virtual environment in conda
-conda activate $VENV_NAME
+# Run the simulations in the background so that they can be monitored
+{   # Activate the virtual environment in conda
+    conda activate $VENV_NAME
+    # Constant volume varying chi
+    nohup $MPI_PYTHON_EXEC 1D_constant_volume_FEM_zeta_0_5_chi_0_0_p_200.py > volume_chi_0_0.out 2> volume_chi_0_0_error.out
+    # Deactivate and reactivate to avoid any memory issues
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_volume_FEM_zeta_0_5_chi_0_25_p_200.py > volume_chi_0_25.out 2> volume_chi_0_25_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_volume_FEM_zeta_0_5_chi_0_5_p_200.py > volume_chi_0_5.out 2> volume_chi_0_5_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_volume_FEM_zeta_0_5_chi_0_75_p_200.py > volume_chi_0_75.out 2> volume_chi_0_75_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_volume_FEM_zeta_0_5_chi_1_0_p_200.py > volume_chi_1_0.out 2> volume_chi_1_0_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    # Constant volume varying p
+    nohup $MPI_PYTHON_EXEC 1D_constant_volume_FEM_zeta_0_5_chi_0_5_p_100.py > volume_p_100.out 2> volume_p_100_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_volume_FEM_zeta_0_5_chi_0_5_p_150.py > volume_p_150.out 2> volume_p_150_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_volume_FEM_zeta_0_5_chi_0_5_p_250.py > volume_p_250.out 2> volume_p_250_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_volume_FEM_zeta_0_5_chi_0_5_p_300.py > volume_p_300.out 2> volume_p_300_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    # Constant confining stress varying chi
+    nohup $MPI_PYTHON_EXEC 1D_constant_confining_stress_zeta_0_5_chi_0_0_p_200.py > stress_chi_0_0.out 2> stress_chi_0_0_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_confining_stress_zeta_0_5_chi_0_25_p_200.py > stress_chi_0_25.out 2> stress_chi_0_25_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_confining_stress_zeta_0_5_chi_0_5_p_200.py > stress_chi_0_5.out 2> stress_chi_0_5_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_confining_stress_zeta_0_5_chi_0_75_p_200.py > stress_chi_0_75.out 2> stress_chi_0_75_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_confining_stress_zeta_0_5_chi_1_0_p_200.py > stress_chi_1_0.out 2> stress_chi_1_0_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    # Constant confining stress varying p
+    nohup $MPI_PYTHON_EXEC 1D_constant_confining_stress_zeta_0_5_chi_0_5_p_100.py > stress_p_100.out 2> stress_p_100_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_confining_stress_zeta_0_5_chi_0_5_p_150.py > stress_p_150.out 2> stress_p_150_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_confining_stress_zeta_0_5_chi_0_5_p_250.py > stress_p_250.out 2> stress_p_250_error.out
+    conda deactivate
+    conda activate $VENV_NAME
+    nohup $MPI_PYTHON_EXEC 1D_constant_confining_stress_zeta_0_5_chi_0_5_p_300.py > stress_p_300.out 2> stress_p_300_error.out
+    conda deactivate
+    
+    # Now run the xdmf extractor Julia code to get the data in a more workable format
+    julia xdmf_extractor.jl
+    
+    # Now run the cosine fitting Julia code to get the wavelength of the instability
+    julia cosine_fitting.jl
+} &
 
-# Run the FEM simulations using nohup and writing to specified out and error files, and set to background mode, starting with the constant volume simulation
-nohup $MPI_PYTHON_EXEC 1D_constant_volume.py > volume.out 2> volume_error.out &
-# Once this simulation is complete, we can run the constant confining stress simulation
-nohup $MPI_PYTHON_EXEC 1D_constant_confining_stress.py > stress.out 2> stress_error.out &
-
-# Deactivate the virtual environment
-conda deactivate
-
-# Now run the xdmf extractor Julia code to get the data in a more workable format
-julia xdmf_extractor.jl
-
-# Now run the cosine fitting Julia code to get the wavelength of the instability
-julia cosine_fitting.jl
+# Change back to the original directory
+cd ../../

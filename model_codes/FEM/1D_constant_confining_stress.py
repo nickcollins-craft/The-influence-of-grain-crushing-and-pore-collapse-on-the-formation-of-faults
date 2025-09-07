@@ -413,7 +413,7 @@ save_data_path_base = os.path.join(project_root, "data", "FEM", "auto_test", "co
 
 # Ensure the directory exists
 os.makedirs(save_data_path_base, exist_ok=True)
-#notfirsttime = True
+##notfirsttime = True
 
 # First loop: varying p_target with χ_nought = 0.5
 χ_nought_fixed = 0.5

@@ -401,9 +401,12 @@ class Cosserat1DFEproblem(UserFEproblem):
         return converged
 
 
-save_data_path = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_1_0_p_200/"
+script_dir = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.dirname(os.path.dirname(script_dir))  # Go up two levels from model_codes/FEM
+save_data_path = os.path.join(project_root, "data", "FEM", "auto_test", "constant_volume", "constant_volume_zeta_0_5_chi_1_0_p_200")
+#save_data_path = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_1_0_p_200/"
 os.makedirs(save_data_path, exist_ok=True)
-notfirsttime = True
+#notfirsttime = True
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1  # Imperfection size in mm
 my_FEproblem = Cosserat1DFEproblem(my_FEformulation, imperfection_size)
