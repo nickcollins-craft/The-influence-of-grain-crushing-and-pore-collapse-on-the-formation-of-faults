@@ -3,14 +3,22 @@ using FileIO
 using PyPlot
 using LaTeXStrings
 
-# Load the data from the JLD2 file
-folder_name = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_0_5_p_200/"
-fitting_data = load(folder_name * "fitting_results.jld2")
-fem_result = load(folder_name * "processed_file.jld2")
 
+# Give the name of the file to save the figure as
+script_dir = @__DIR__
+project_root = dirname(script_dir)  # Go up one level
+figure_dir = joinpath(project_root, "images", "FEM")
+if !isdir(figure_dir)
+    mkpath(figure_dir)
+end
 # Specify where the figure is saved
-figure_folder = "../images/FEM/"
-figure_filename = figure_folder * "representative_cosine_fitting.pdf"
+figure_filename = joinpath(figure_dir, "representative_cosine_fitting.pdf")
+
+# Load the data from the JLD2 file
+data_folder = joinpath(project_root, "data", "FEM", "constant_volume", "constant_volume_zeta_0_5_chi_0_5_p_200")
+fitting_data = load(joinpath(data_folder, "fitting_results.jld2"))
+fem_result = load(joinpath(data_folder, "processed_file.jld2"))
+
 
 # Make it easier to work with the data
 x = fitting_data["x"]
@@ -60,8 +68,5 @@ ax1.minorticks_on()
 
 plt.tight_layout()
 
-# Save it
-if !isdir(figure_folder)
-    mkpath(figure_folder)
-end
+# Save the figure
 plt.savefig(figure_filename)

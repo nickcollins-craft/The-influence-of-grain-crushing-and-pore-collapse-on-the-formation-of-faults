@@ -7,7 +7,6 @@ from dolfin import *
 import numpy as np
 from _operator import itemgetter
 import warnings
-import time
 import os
 import csv
 from mpi4py import MPI
@@ -18,7 +17,6 @@ from ngeoFE.fedefinitions import FEformulation
 from ngeoFE.materials import UserJuliaMaterial
 from ngeoFE import ngeo_parameters
 
-start_time = time.time()
 
 warnings.simplefilter("ignore", QuadratureRepresentationDeprecationWarning)
 
@@ -166,26 +164,6 @@ class Cosserat2DFEproblem(UserFEproblem):
             tol = DOLFIN_EPS
             return on_boundary and near(x[self.xyz], self.param)
 
-
-    class Gauss_point_Query(SubDomain):
-        def __init__(self, w, nw):
-            self.w = w
-            self.nw = nw
-            super().__init__()
-            
-        def inside(self, x, on_boundary):
-            return between(x[0], (-self.w/(self.nw), self.w/(self.nw)))
-
-
-    def create_Gauss_point_query_domain(self, mesh):
-        """
-        Create subdomains by marking regions
-        """
-        GaussDomain = MeshFunction("size_t", mesh, mesh.topology().dim())
-        GaussDomain.set_all(0)  # Assigns material/props number 0 everywhere
-        GaussDomainQuery = self.Gauss_point_Query(self.w, self.nw)
-        GaussDomainQuery.mark(GaussDomain, 1)
-        return GaussDomain
     
     def mark_boundaries(self, boundaries):
         """
@@ -249,7 +227,6 @@ class Cosserat2DFEproblem(UserFEproblem):
         mats = []
         # load material #1
         env_lib = ngeo_parameters.env_lib
-        umat_lib_path = ngeo_parameters.umat_lib_path
         umat_lib = "libplast_Cosserat3D-nonlinear-Breakage"
         umat_parameters = "libplast_Cosserat3D-nonlinear-Breakage_material-parameters"
         umat_id = 2
@@ -320,7 +297,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         elasticity = "true"  # This is a string, so it can be "true" or "false"
         elasticity_factor = 0.1
 
-        # Get the parameters that are calculated from the gsd parameters
+        # Get the parameters that are calculated from the GSD parameters
         θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)**(5 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the strains
         θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)**(7 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the curvatures
         d_Hu = (((3 - α)/(2 - α))*((dmax**(2 - α) - dmin**(2 - α))/(dmax**(3 - α) - dmin**(3 - α))))**(-1)  # Harmonic mean grain size of the ultimate distribution
@@ -394,7 +371,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         elasticity = "true"  # This is a string, so it can be "true" or "false"
         elasticity_factor = 0.1
 
-        # Get the parameters that are calculated from the gsd parameters
+        # Get the parameters that are calculated from the GSD parameters
         θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)**(5 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the strains
         θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)**(7 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the curvatures
         d_Hu = (((3 - α)/(2 - α))*((dmax**(2 - α) - dmin**(2 - α))/(dmax**(3 - α) - dmin**(3 - α))))**(-1)  # Harmonic mean grain size of the ultimate distribution
@@ -419,7 +396,7 @@ class Cosserat2DFEproblem(UserFEproblem):
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 5000
         self.slv.nitermax = 200
-        self.slv.convergence_tol = 0.01  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
+        self.slv.convergence_tol = 0.01
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
@@ -439,7 +416,6 @@ class Cosserat2DFEproblem(UserFEproblem):
 
 save_data_path = "./reference_data/"#"/scratch/ncc/data/CBM/FEM/constant_confining_stress"
 os.makedirs(save_data_path, exist_ok=True)
-#notfirsttime = True = True
 my_FEformulation = Cosserat2DFEformulation()
 imperfection_size = 2.0  # Imperfection size in mm
 my_FEproblem = Cosserat2DFEproblem(my_FEformulation, imperfection_size)
@@ -461,5 +437,4 @@ if rank == 0:
         os.remove('libplast_Cosserat3D-nonlinear-Breakage_material-parameters_2.jl')
 
 comm.Barrier()  # Ensure all processes have finished before exiting
-end_time = time.time()
-print("Elapsed time: ", end_time - start_time, " seconds")
+print("Finished the analysis")

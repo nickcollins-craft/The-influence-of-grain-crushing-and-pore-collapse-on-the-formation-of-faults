@@ -1,6 +1,4 @@
 #= This is a code to conduct the bifurcation analysis of a small-strain Cosserat material with all n fixed, n1 to 1, and n2 and n3 to 0. This represents localisation into a horizontal band. =#
-
-# Import the necessary packages
 using SymEngine
 using PolynomialRoots
 using NLopt
@@ -25,6 +23,7 @@ integration_results = load(joinpath(save_folder, "integration_results.jld2"))
 ρ_res = integration_results["ρres"]
 I_res = integration_results["I_res"]
 
+
 # We start by simplifying and numericising the bifurcation matrix, and applying the rules constraining the normal vector
 b_m_s = [symbols("b_ms_s$i$j$t") for i in 1:6, j in 1:6, t in 1:n_timesteps + 1]
 n_rules = [1, 0, 0]
@@ -42,7 +41,6 @@ progress = Progress(n_timesteps, color=:white)
 Threads.@threads for t in 1:n_timesteps + 1
     thread_id = Threads.threadid()
     working_matrix = working_arrays_per_thread[thread_id]
-    
     working_matrix .= coefficient_matrix_with_n_rules
     for i in 1:3, j in 1:3, k in 1:3, l in 1:3, bm_index1 in 1:6, bm_index2 in 1:6
         working_matrix[bm_index1, bm_index2] = subs(
@@ -61,7 +59,7 @@ end
 println("Finished constructing the numerical bifurcation matrix, calculating the characteristic polynomial:")
 
 
-# Define a general Levi-Civita function
+# Define a generalised Levi-Civita function
 function generalised_LC(index_vector)::Int64
     value = 1
     for index1 in 1:(length(index_vector) - 1)
@@ -120,7 +118,7 @@ println("Finished calculating the characteristic polynomial, now finding the fas
 function srootfunc(t, Λres)
     # Get the polynomial in clean powers of s_bar
     subbed_poly = expand(subs(n_m_t[t], Λ=>Λres))
-    # Get the polynomial coefficients, using an extremelly inelegant method
+    # Get the polynomial coefficients, using an extremely inelegant method
     for i in 1:7
         if i == 1
             # Get the s_bar^0 entry
@@ -164,15 +162,15 @@ end
 # Now find the value of Λ that maximises s_bar (we need to phrase as a minimisation problem because that's how NLopt works)
 function smaxfunc(t, Λmax, Λguess)
     # Optimise and get the result (returning just the first entry in the minimiser, which is returned as a vector)
-    local_opt = Opt(:LN_NELDERMEAD, 1)
-    local_opt.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
-    local_opt.ftol_abs = 1e-11
-    local_opt.xtol_abs = optimisation_x_tol
-    local_opt.maxeval = optimisation_iterations
-    local_opt.lower_bounds = [dmin]
-    local_opt.upper_bounds = [Λmax]
-    (minf_local, local_algorithm_minimiser, ret) = optimize(local_opt, [Λguess])
-    return local_algorithm_minimiser[1]
+    opt = Opt(:LN_NELDERMEAD, 1)
+    opt.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
+    opt.ftol_abs = 1e-11
+    opt.xtol_abs = optimisation_x_tol
+    opt.maxeval = optimisation_iterations
+    opt.lower_bounds = [dmin]
+    opt.upper_bounds = [Λmax]
+    (minf_local, algorithm_minimiser, ret) = optimize(opt, [Λguess])
+    return algorithm_minimiser[1]
 end
 
 
@@ -182,7 +180,7 @@ function maximisation_run(Λmax)
     Λ_n_max_vec = zeros(Float64, (4, n_timesteps + 1))
     progress = Progress(n_timesteps, color=:white)
     for t in 1:n_timesteps + 1
-        # If it's the first time step take the largest wavelength as the initial guess
+        # If it's the first time step take half the largest wavelength as the initial guess
         if t == 1
             Λ_n_max_vec[1, t] = smaxfunc(t, Λmax, Λmax/2)
         else

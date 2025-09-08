@@ -1,17 +1,21 @@
-#= This is a code to compare the mechanical behaviour of the new and old model using the calibrated values and varying p =#
-
+#= This is a code to compare the mechanical behaviour of the new and old model varying p =#
 using FileIO
 using PyPlot
 using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-figure_folder = "../images/sensitivity_analysis/"
-figure_filename = figure_folder * "p_sensitivity_constant_volume_shear.pdf"
+script_dir = @__DIR__
+project_root = dirname(script_dir)  # Go up one level
+figure_dir = joinpath(project_root, "images", "sensitivity_analysis")
+if !isdir(figure_dir)
+    mkpath(figure_dir)
+end
+figure_filename = joinpath(figure_dir, "p_sensitivity_constant_volume_shear.pdf")
 
 # Specify where the data is loaded from
-load_folder_nonlinear = "../data/constant_volume_shear/zeta_0.5_chi_0.5_p_initial_"
-load_folder_original = "../data/constant_volume_shear/original/omega_45.0_p_initial_"
+load_folder_nonlinear = joinpath(project_root, "data", "constant_volume_shear", "zeta_0.5_chi_0.5_p_initial_")
+load_folder_original = joinpath(project_root, "data", "constant_volume_shear", "original", "omega_45.0_p_initial_")
 shared_posttag_integration = "/integration_results.jld2"
 
 # Load the results of the new model for different p values
@@ -178,12 +182,8 @@ ax7.text(text_x_pos, text_y_pos, L"$(h)$", transform=ax7.transAxes, fontsize=10)
 plt.tight_layout()
 
 # Add a legend
-fig.subplots_adjust(top=0.95)
 fig.subplots_adjust(top=0.91)
 fig.legend(loc=9, ncol=2, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=1.5, borderpad=0.5, frameon=false, title=L"$\textrm{New model}\qquad\qquad\,\,\textrm{Original model}$", title_fontsize=10, alignment="left")
 
-# Save it
-if !isdir(figure_folder)
-    mkpath(figure_folder)
-end
+# Save the figure
 plt.savefig(figure_filename)

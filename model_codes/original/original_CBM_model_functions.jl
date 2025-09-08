@@ -1,9 +1,7 @@
 #= This file holds the model functions from the paper "A Cosserat Breakage Mechanics model for brittle granular media",
  by N.A. Collins-Craft, I. Stefanou, J. Sulem & I. Einav, in the Journal of the Mechanics and Phyics of Solids (2020). 
- Publsihed version: https://www.sciencedirect.com/science/article/pii/S0022509620302106
+ Published version: https://www.sciencedirect.com/science/article/pii/S0022509620302106
  Open access version: https://hal.science/hal-03120686v1 =#
-
-# Import the necessary packages
 using LinearAlgebra
 using ForwardDiff
 using NonlinearSolve
@@ -17,7 +15,7 @@ include("original_CBM_material_parameters.jl")
 # ----------------------------------------------------------------------------------------------- #
 
 
-# Kronecker delta function
+# Kronecker δ function
 function Kronecker_δ(i::Int, j::Int)::Int
     if i == j
         kron = 1
@@ -28,7 +26,7 @@ function Kronecker_δ(i::Int, j::Int)::Int
 end
 
 
-# Create the vectorised Kronecker delta function for multiplication purposes
+# Create the vectorised Kronecker δ function for multiplication purposes
 function vectorised_I()
     return [1; 0; 0; 0; 1; 0; 0; 0; 1]
 end
@@ -80,19 +78,19 @@ end
 # ----------------------------------------------------------------------------------------------- #
 
 
-# Get τ from the energy potential
+# Get stress from the energy potential
 function τ!(kinetic_variables, dΨ_val)
     kinetic_variables[1:9] = dΨ_val[1:9]
 end
 
 
-# Get μ from the energy potential
+# Couple-stress from the energy potential
 function μ!(kinetic_variables, dΨ_val)
     kinetic_variables[10:18] = dΨ_val[10:18]
 end
 
 
-# Get the breakage energy from the energy potential
+# Breakage energy from the energy potential
 function EB!(kinetic_variables, dΨ_val)
     kinetic_variables[19] = -1*dΨ_val[19]
     # Put protection against nonsensical values
@@ -104,34 +102,37 @@ function EB!(kinetic_variables, dΨ_val)
 end
 
 
-# Get the mean stress
+# Mean stress
 function p!(kinetic_variables)
     kinetic_variables[20] = (1/3)*(kinetic_variables[1] + kinetic_variables[5] + kinetic_variables[9])
 end
 
 
-# Get the deviatoric stress
+# Deviatoric stress
 function s!(kinetic_variables)
     kinetic_variables[21:29] = kinetic_variables[1:9] - kinetic_variables[20]*vectorised_I()
 end
 
 
+# Mean couple-stress
 function μ_p!(kinetic_variables)
     kinetic_variables[30] = (1/3)*(kinetic_variables[10] + kinetic_variables[15] + kinetic_variables[18])
 end
 
 
+# Deviatoric couple-stress
 function m!(kinetic_variables)
     kinetic_variables[31:39] = kinetic_variables[10:18] - kinetic_variables[30]*vectorised_I()
 end
 
 
-# Internal length scale function
+# Internal length scale
 function l_e!(kinetic_variables, state_variables)
     kinetic_variables[40] = dmax*NaNMath.sqrt(1 - θ_κ*state_variables[19])
 end
 
 
+# Second deviatoric stress invariant
 function q!(kinetic_variables)
     kinetic_variables[41] = NaNMath.sqrt(h1*dot(kinetic_variables[21:29], kinetic_variables[21:29]) + h2*dot(kinetic_variables[21:29], kinetic_variables[21:29][transpose_9x1]) + (1/kinetic_variables[40]^2)*(h3*dot(kinetic_variables[31:39], kinetic_variables[31:39]) + h4*dot(kinetic_variables[31:39], kinetic_variables[31:39][transpose_9x1])))
 end
@@ -225,7 +226,7 @@ end
 # ----------------------------------------------------------------------------------------------- #
 
 
-# Write a function that makes the elastic prediction when all elements are under strain control
+# Write a function that makes the elastic prediction when all entries are under strain control
 function elastic_prediction_strain_control!(trial_state_variables, kinetic_variables, current_state_variables, ε_t_dot)
     # Set the initial state to the current state and set λ = 0
     trial_state_variables[1:19] = current_state_variables[1:19]
@@ -235,7 +236,7 @@ function elastic_prediction_strain_control!(trial_state_variables, kinetic_varia
 end
 
 
-# Write a function that evaluates the residual of the fully implicit problem in-place when all elements are under strain control
+# Write a function that evaluates the residual of the fully implicit problem in-place when all entries are under strain control
 function inplace_implicit_return_map_residual_strain_control!(residual, new_state_variables, (dΨ_val, kinetic_variables, trial_state_variables))
     # Protect against NaN values breaking the system
     new_state_variables[isnan.(new_state_variables)] = trial_state_variables[isnan.(new_state_variables)]
@@ -257,7 +258,7 @@ function inplace_implicit_return_map_residual_strain_control!(residual, new_stat
 end
 
 
-# Write a function that returns the solution from the fully implicit problem when all elements are under strain control
+# Write a function that returns the solution from the fully implicit problem when all entries are under strain control
 function implicit_return_map_strain_control(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables)
     # Set the initial state to the trial state, but with λ = 1
     new_state_variables[1:19] = trial_state_variables[1:19]
@@ -268,7 +269,7 @@ function implicit_return_map_strain_control(new_state_variables, dΨ_val, kineti
 end
 
 
-# Write the one-step predictor-corrector algorithm when all elements are under strain control
+# Write the one-step predictor-corrector algorithm when all entries are under strain control
 function one_step_predictor_corrector_strain_control(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
     # First, predict the elastic evolution
     elastic_prediction_strain_control!(trial_state_variables, kinetic_variables, current_state_variables, ε_t_dot)
@@ -470,6 +471,7 @@ function initialise_system(p_target, B_nought, load_type, γ_t_dot_applied)
 end
 
 
+# Write a function that calculates the analytical stress evolution for a given loading type
 function σ_analytical(t, load_type, σ_dot, σ_initial)
     σ = zeros(Float64, (18))
     if load_type == "constant_volume_shear" || load_type == "undrained_triaxial" || load_type == "volumetric" || load_type == "oedometric"
@@ -569,20 +571,21 @@ function dy!(dy, state_variables)
 end
 
 
+# Get a sequence of helper functions on the way to λ
 function λ_den_γ_part!(λ_variables, kinetic_variables, dy)
-    # (∂y∂γ)*∂y/∂τ
+    # ∂y∂γ*∂y∂τ
     λ_variables[1] = transpose(dy[1:9])*kinetic_variables[43:51]
 end
 
 
 function λ_den_κ_part!(λ_variables, kinetic_variables, dy)
-    # (∂y∂κ)*∂y/∂μ
+    # ∂y∂κ*∂y∂μ
     λ_variables[2] = transpose(dy[10:18])*kinetic_variables[52:60]
 end
 
 
 function λ_den_B_part!(λ_variables, kinetic_variables, dy)
-    # (∂y∂B)*∂y/∂EB
+    # ∂y∂B*∂y∂EB
     λ_variables[3] = dy[19]*kinetic_variables[61]
 end
 

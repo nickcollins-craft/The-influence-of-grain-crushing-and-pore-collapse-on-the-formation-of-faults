@@ -1,16 +1,20 @@
-#= This is a code to compare the mechanical and localisation behaviours of the original CBM model and the new model over their yield surfacees, when the new model is set up to best match the old one, and considering the "positive" orientation of n2 =#
-
+#= This is a code to show how the shape of the yield surface of the new model changes with varying ζ =#
 using FileIO
 using PyPlot
 using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-figure_folder = "../images/sensitivity_analysis/"
-figure_filename = figure_folder * "zeta_sensitivity_yield_surface.pdf"
+script_dir = @__DIR__
+project_root = dirname(script_dir)  # Go up one level
+figure_dir = joinpath(project_root, "images", "sensitivity_analysis")
+if !isdir(figure_dir)
+    mkpath(figure_dir)
+end
+figure_filename = joinpath(figure_dir, "zeta_sensitivity_yield_surface.pdf")
 
 # Specify where the data is loaded from
-load_data = "../data/yield_surface/zeta_sensitivity/zeta_varying_yield_surface_points.jld2"
+load_data = joinpath(project_root, "data", "yield_surface", "zeta_sensitivity", "zeta_varying_yield_surface_points.jld2")
 
 # Load the points
 yield_surface = load(load_data)
@@ -47,8 +51,5 @@ ax0.legend(loc="upper left", fontsize=10, ncols=2, frameon=false, handlelength=1
 # Tighten the layout
 plt.tight_layout()
 
-# Save it
-if !isdir(figure_folder)
-    mkpath(figure_folder)
-end
+# Save the figure
 plt.savefig(figure_filename)

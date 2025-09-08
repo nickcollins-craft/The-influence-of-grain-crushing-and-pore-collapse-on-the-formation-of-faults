@@ -1,22 +1,26 @@
 #= This is a code to display how the yield surface changes as we vary B and χ, when using the calibrated values of the system =#
-
 using FileIO
 using PyPlot
 using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-figure_folder = "../images/sensitivity_analysis/"
-figure_filename = figure_folder * "calibrated_yield_surface_varying_B_and_chi.pdf"
+script_dir = @__DIR__
+project_root = dirname(script_dir)  # Go up one level
+figure_dir = joinpath(project_root, "images", "sensitivity_analysis")
+if !isdir(figure_dir)
+    mkpath(figure_dir)
+end
+figure_filename = joinpath(figure_dir, "calibrated_yield_surface_varying_B_and_chi.pdf")
 
 # Specify where the data is loaded from
-load_folder = "../data/yield_surface/calibrated_values/"
+load_folder = joinpath(project_root, "data", "yield_surface", "calibrated_values")
 B_posttag = "B_varying_yield_surface_points.jld2"
 chi_posttag = "chi_varying_yield_surface_points.jld2"
 
 # Load the points
-yield_surface_B = load(load_folder * B_posttag)
-yield_surface_chi = load(load_folder * chi_posttag)
+yield_surface_B = load(joinpath(load_folder, B_posttag))
+yield_surface_chi = load(joinpath(load_folder, chi_posttag))
 
 # Extract the points
 yield_surface_B_points = yield_surface_B["yield_surface_points"]
@@ -73,8 +77,5 @@ ax1.legend(loc="upper right", fontsize=10, ncols=3, frameon=false, handlelength=
 # Tighten the layout
 plt.tight_layout()
 
-# Save it
-if !isdir(figure_folder)
-    mkpath(figure_folder)
-end
+# Save the figure
 plt.savefig(figure_filename)

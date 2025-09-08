@@ -126,7 +126,7 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
         # Apply the predictor-corrector method to find the new state variables
         new_state_variables = one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
         
-        # Make sure that dΨ and kinetic variables are updated (should be anyway, this is insurance)
+        # Make sure that dΨ and kinetic variables are updated (they should be anyway, this is insurance)
         dΨ!(dΨ_val, new_state_variables)
         kinetic_variables!(kinetic_variables, dΨ_val, new_state_variables)
         
@@ -177,7 +177,7 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
         γ_e_dot_vals[:, time_step + 1] = γ_e_dot
         γ_p_dot_vals[:, time_step + 1] = γ_p_dot
         γ_t_dot_vals[:, time_step + 1] = γ_t_dot
-        γ_p_acc_vals[:, time_step + 1] =  γ_p_acc_vals[:, time_step] + h_step*γ_p_dot
+        γ_p_acc_vals[:, time_step + 1] = γ_p_acc_vals[:, time_step] + h_step*γ_p_dot
         γ_t_acc_vals[:, time_step + 1] = γ_t_acc_vals[:, time_step] + h_step*γ_t_dot
         κ_e_dot_vals[:, time_step + 1] = κ_e_dot
         κ_p_dot_vals[:, time_step + 1] = κ_p_dot

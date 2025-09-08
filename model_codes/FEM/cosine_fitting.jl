@@ -83,16 +83,14 @@ p_folder_centre = "zeta_0_5_chi_0_5_p_"
 p_list = ["100", "150", "200", "250", "300"]
 progress = Progress(length(bc_list)*(length(χ_list) + length(p_list)), color=:white)
 for bc_type in bc_list
-    println("bc_type = ", bc_type)
     script_dir = @__DIR__
     project_root = dirname(dirname(script_dir))  # Go up two levels
-    data_dir = joinpath(project_root, "data", "auto")
+    data_dir = joinpath(project_root, "data", "FEM")
     # Construct the folder pretag depending on the boundary conditions
-    folder_pretag = data_dir * bc_type * "/" * bc_type * "_"
+    folder_pretag = data_dir * "/" * bc_type * "/" * bc_type * "_"
 
     # Loop through the different χ values
     for χ in χ_list
-        println("χ = ", χ)
         # Construct the folder name appropriately
         folder_centre = χ_folder_centre * χ
         folder_name = folder_pretag * folder_centre * χ_folder_posttag
@@ -122,7 +120,6 @@ for bc_type in bc_list
 
     # Loop through the different p values
     for p in p_list
-        println("p = ", p)
         # Construct the folder name appropriately
         folder_centre = p_folder_centre * p
         folder_name = folder_pretag * folder_centre * "/"

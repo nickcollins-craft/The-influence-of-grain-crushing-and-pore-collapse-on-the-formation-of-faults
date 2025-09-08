@@ -1,6 +1,4 @@
 #= This is a code to conduct the bifurcation analysis of a small-strain Cosserat material with all n fixed, n1 to 1, and n2 and n3 to 0. This represents localisation into a horizontal band. =#
-
-# Import the necessary packages
 using SymEngine
 using PolynomialRoots
 using NLopt
@@ -121,7 +119,7 @@ println("Finished calculating the characteristic polynomial, now finding the fas
 function srootfunc(t, Λres)
     # Get the polynomial in clean powers of s_bar
     subbed_poly = expand(subs(n_m_t[t], Λ=>Λres))
-    # Get the polynomial coefficients, using an extremelly inelegant method
+    # Get the polynomial coefficients, using an extremely inelegant method
     for i in 1:7
         if i == 1
             # Get the s_bar^0 entry

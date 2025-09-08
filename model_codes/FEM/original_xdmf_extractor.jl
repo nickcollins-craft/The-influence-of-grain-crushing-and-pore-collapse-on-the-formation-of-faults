@@ -13,7 +13,7 @@ array of shape (n_state_vars, n_points, n_time_steps).
 """
 function read_xdmf_time_series(xdmf_file::String)
     # 1) parse XML
-    doc  = EzXML.readxml(xdmf_file)
+    doc = EzXML.readxml(xdmf_file)
     root = EzXML.root(doc)
 
     # 2) find all DataItem nodes under Attribute Name="State_Variables"

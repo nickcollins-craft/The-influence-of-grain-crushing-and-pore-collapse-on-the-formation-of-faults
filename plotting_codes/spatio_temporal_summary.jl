@@ -1,25 +1,31 @@
 #= This is a code to plot some of the shear bands generated using the finite element method simulations as spatio-temporal plots =#
-
 using FileIO
 using PyPlot
 using LaTeXStrings
 
+
+# Give the name of the file to save the figure as
+script_dir = @__DIR__
+project_root = dirname(script_dir)  # Go up one level
+figure_dir = joinpath(project_root, "images", "FEM")
+if !isdir(figure_dir)
+    mkpath(figure_dir)
+end
+figure_filename = joinpath(figure_dir, "spatio_temporal_summary.png")
+
 # Specify where the data is loaded from for each simulation
 load_folders = [
-    "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_1_0_p_200/",
-    "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_0_5_chi_0_0_p_200/",
-    "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_0_5_p_100/"
+    joinpath(project_root, "data", "FEM", "constant_volume", "constant_volume_zeta_0_5_chi_1_0_p_200"),
+    joinpath(project_root, "data", "FEM", "constant_confining_stress", "constant_confining_stress_zeta_0_5_chi_0_0_p_200"),
+    joinpath(project_root, "data", "FEM", "constant_volume", "constant_volume_zeta_0_5_chi_0_5_p_100")
 ]
 shared_posttag = "processed_file.jld2"
 
-# Give the name of the file to save the figure as
-figure_folder = "../images/FEM/"
-figure_filename = figure_folder * "spatio_temporal_summary.png"
 
 # Load the results from all simulations
 fem_results = []
 for folder in load_folders
-    push!(fem_results, load(folder * shared_posttag))
+    push!(fem_results, load(joinpath(folder, shared_posttag)))
 end
 
 # Process data for each simulation
@@ -74,10 +80,10 @@ text_y_pos = 0.915
 # Column titles
 col_titles = [L"$B$", L"$\phi$", L"$\dot{\gamma}_{21}$"]
 
-# First row - constant volume zeta_0_5_chi_0_5
+# First row - constant volume χ = 1.0, p = 200
 data1 = processed_data[1]
 
-# Plot B (row 1, col 1)
+# Plot B
 ax0 = plt.subplot(331)
 p0 = ax0.pcolormesh(data1.xx, data1.yy, data1.B, vmin=0.0, vmax=maximum(data1.B), cmap=colour_map, shading="auto")
 ax0.set_xlim(0, maximum(data1.time_vec))
@@ -88,7 +94,7 @@ ax0.set_ylabel(L"$x$ (mm)")
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10, color="white")
 fig.colorbar(p0, ax=ax0)
 
-# Plot φ (row 1, col 2)
+# Plot φ
 ax1 = plt.subplot(332)
 p1 = ax1.pcolormesh(data1.xx, data1.yy, data1.φ, vmin=minimum(data1.φ), vmax=maximum(data1.φ), cmap=colour_map, shading="auto")
 ax1.set_xlim(0, maximum(data1.time_vec))
@@ -98,7 +104,7 @@ ax1.set_title(col_titles[2], fontsize=10)
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10, color="white")
 fig.colorbar(p1, ax=ax1)
 
-# Plot γ_t_dot (row 1, col 3)
+# Plot γ_t_dot
 ax2 = plt.subplot(333)
 p2 = ax2.pcolormesh(data1.xx, data1.yy, data1.γ_t_dot[4, :, :], vmin=0.0, vmax=maximum(data1.γ_t_dot[4, :, :]), cmap=colour_map, shading="auto")
 ax2.set_xlim(0, maximum(data1.time_vec))
@@ -108,10 +114,10 @@ ax2.set_title(col_titles[3], fontsize=10)
 ax2.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax2.transAxes, fontsize=10, color="white")
 fig.colorbar(p2, ax=ax2)
 
-# Second row - constant confining stress zeta_0_5_chi_0_0
+# Second row - constant confining stress χ = 0.0, p = 200
 data2 = processed_data[2]
 
-# Plot B (row 2, col 1)
+# Plot B
 ax3 = plt.subplot(334)
 p3 = ax3.pcolormesh(data2.xx, data2.yy, data2.B, vmin=0.0, vmax=maximum(data2.B), cmap=colour_map, shading="auto")
 ax3.set_xlim(0, maximum(data2.time_vec))
@@ -121,7 +127,7 @@ ax3.set_ylabel(L"$x$ (mm)")
 ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10, color="white")
 fig.colorbar(p3, ax=ax3)
 
-# Plot φ (row 2, col 2)
+# Plot φ
 ax4 = plt.subplot(335)
 p4 = ax4.pcolormesh(data2.xx, data2.yy, data2.φ, vmin=minimum(data2.φ), vmax=maximum(data2.φ), cmap=colour_map, shading="auto")
 ax4.set_xlim(0, maximum(data2.time_vec))
@@ -130,7 +136,7 @@ ax4.minorticks_on()
 ax4.text(text_x_pos, text_y_pos, L"$(e)$", transform=ax4.transAxes, fontsize=10, color="white")
 fig.colorbar(p4, ax=ax4)
 
-# Plot γ_t_dot (row 2, col 3)
+# Plot γ_t_dot
 ax5 = plt.subplot(336)
 p5 = ax5.pcolormesh(data2.xx, data2.yy, data2.γ_t_dot[4, :, :], vmin=0.0, vmax=maximum(data2.γ_t_dot[4, :, :]), cmap=colour_map, shading="auto")
 ax5.set_xlim(0, maximum(data2.time_vec))
@@ -139,10 +145,10 @@ ax5.minorticks_on()
 ax5.text(text_x_pos, text_y_pos, L"$(f)$", transform=ax5.transAxes, fontsize=10, color="white")
 fig.colorbar(p5, ax=ax5)
 
-# Third row - constant volume zeta_1_0_chi_0_5
+# Third row - constant volume χ = 0.5, p = 100
 data3 = processed_data[3]
 
-# Plot B (row 3, col 1)
+# Plot B
 ax6 = plt.subplot(337)
 p6 = ax6.pcolormesh(data3.xx, data3.yy, data3.B, vmin=0.0, vmax=maximum(data3.B), cmap=colour_map, shading="auto")
 ax6.set_xlim(0, maximum(data3.time_vec))
@@ -153,7 +159,7 @@ ax6.set_ylabel(L"$x$ (mm)")
 ax6.text(text_x_pos, text_y_pos, L"$(g)$", transform=ax6.transAxes, fontsize=10, color="white")
 fig.colorbar(p6, ax=ax6)
 
-# Plot φ (row 3, col 2)
+# Plot φ
 ax7 = plt.subplot(338)
 p7 = ax7.pcolormesh(data3.xx, data3.yy, data3.φ, vmin=minimum(data3.φ), vmax=maximum(data3.φ), cmap=colour_map, shading="auto")
 ax7.set_xlim(0, maximum(data3.time_vec))
@@ -163,7 +169,7 @@ ax7.set_xlabel(L"$t$ (s)")
 ax7.text(text_x_pos, text_y_pos, L"$(h)$", transform=ax7.transAxes, fontsize=10, color="white")
 fig.colorbar(p7, ax=ax7)
 
-# Plot γ_t_dot (row 3, col 3)
+# Plot γ_t_dot
 ax8 = plt.subplot(339)
 p8 = ax8.pcolormesh(data3.xx, data3.yy, data3.γ_t_dot[4, :, :], vmin=0.0, vmax=maximum(data3.γ_t_dot[4, :, :]), cmap=colour_map, shading="auto")
 ax8.set_xlim(0, maximum(data3.time_vec))
@@ -176,8 +182,5 @@ fig.colorbar(p8, ax=ax8)
 # Tighten the layout
 plt.tight_layout()
 
-# Save it
-if !isdir(figure_folder)
-    mkpath(figure_folder)
-end
+# Save the figure
 plt.savefig(figure_filename, dpi=300, bbox_inches="tight")

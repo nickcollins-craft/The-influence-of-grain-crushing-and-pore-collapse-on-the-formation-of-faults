@@ -3,7 +3,7 @@
 
 # Set the Julia executable to be multithreaded and to use the local project
 N_THREADS=6
-JULIA_EXEC="julia -t $N_THREADS --project=."
+JULIA_EXEC="julia -t $N_THREADS --project=CBMProject"
 
 # Function to update parameters in the material_parameters.jl file
 backup_and_update_parameters() {
@@ -70,8 +70,8 @@ run_simulation() {
 
 # Add cleanup function to restore original parameters at the end
 cleanup() {
-    local param_file="./nonlinear/nonlinear_CBM_material_parameters.jl"
-    local backup_file="./nonlinear/nonlinear_CBM_material_parameters_backup.jl"
+    local param_file="./model_codes/nonlinear/nonlinear_CBM_material_parameters.jl"
+    local backup_file="./model_codes/nonlinear/nonlinear_CBM_material_parameters_backup.jl"
 
     if [ -f "$backup_file" ]; then
         cp "$backup_file" "$param_file"
@@ -89,7 +89,15 @@ $JULIA_EXEC -e '
     Pkg.instantiate()
 '
 
-# Start by calculating the yield surface points corresponding to calibration data
+# Start by displaying the calibration values we are using
+echo "Recalculating the calibrated values of Ec, varphi and c:"
+$JULIA_EXEC ./model_codes/nonlinear/nonlinear_CBM_calibration.jl
+if [ $? -ne 0 ]; then
+    echo "ERROR: Calibration failed"
+    exit 1
+fi
+
+# Then start the data output by calculating the yield surface points corresponding to calibration data
 echo "Calculating yield surface points calibrated directly against data"
 $JULIA_EXEC ./model_codes/nonlinear/nonlinear_CBM_calibrated_yield_surface_pq_calculation.jl
 if [ $? -ne 0 ]; then
@@ -131,7 +139,7 @@ for load_type in "${LOAD_TYPES[@]}"; do
     # Second set: varying χ_nought with p_target = 200
     echo "Running chi_nought variation (p_target = 200)..."
     P_TARGET_FIXED=200
-    CHI_VALUES=(0.0 0.25 0.5 0.75 1.0)
+    CHI_VALUES=(0.0 0.25 0.75 1.0)
     
     for CHI_NOUGHT in "${CHI_VALUES[@]}"; do
         run_simulation "$load_type" "$P_TARGET_FIXED" "$CHI_NOUGHT"

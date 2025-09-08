@@ -23,7 +23,7 @@ const K_bar::Float64 = 8.5E3/(0.76^n_index)  # Nonlinear bulk stiffness (MPa). T
 const G_bar::Float64 = 6.9E3/(0.76^n_index)  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2021) based on the s-wave velocity measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the shear tangent stiffness.
 const model_dimension::Int = 3  # The dimension of the model (2D or 3D). This is used to set the stress invariant factors.
 const model_type::String = "kinematic"  # The type of model (kinematic or static). This is used to set the stress invariant factors.
-const Ec::Float64 = 3.32  # Critical breakage energy (MPa). This is back-calibrated from the data in Baud et al. (2006)
+const Ec::Float64 = 3.32  # Critical breakage energy (MPa). This is back-calibrated from the data in Klein et al. (2001)
 const varφ::Float64 = 0.583  # Angle of internal friction (radians). This is back-calibrated from the data in Klein et al. (2001), Klein & Reuschlé (2003) and Baud et al. (2006), 
 const c::Float64 = 21.5  # Cohesion (MPa). This is back-calibrated from the data in Klein et al. (2001), Klein & Reuschlé (2003) and  Baud et al. (2006)
 
@@ -31,9 +31,9 @@ const c::Float64 = 21.5  # Cohesion (MPa). This is back-calibrated from the data
 
 ζ::Float64 = 0.5  # Dilaton parameter. This is free to fit or vary for us.
 # Set the initial values that we care about
-p_target::Float64 = 200
-B_nought::Float64 = 0.0  # Initial breakage value
-χ_nought::Float64 = 0.5
+p_target::Float64 = 200  # Initial confining pressure (MPa). This is the initial pressure we want to apply to the sample.
+B_nought::Float64 = 0.0  # Initial breakage (between 0 and 1). This is set to zero to represent an unbroken material.
+χ_nought::Float64 = 0.5  # Initial value of the parameter that sets the initial solid fraction between its minimum and maximum values (between 0 and 1).
 
 # ----------------- Set the material parameters that are derived ----------------- #
 
@@ -46,7 +46,7 @@ if model_dimension == 2
         const h1::Float64 = 9/4.  # First 2D Cosserat static model parameter
         const h2::Float64 = -3/4.  # Second 2D Cosserat static model parameter
         const h3::Float64 = 3.  # Third 2D Cosserat static model parameter
-        const h4::Float64 = 0.
+        const h4::Float64 = 0.  # Fourth 2D Cosserat static model parameter
         # Then the g factors follow as
         const g1::Float64 = 1/2.
         const g2::Float64 = 1/6.
@@ -129,7 +129,7 @@ write_initial_svarsGP_t::Bool = false  # Whether to write the initial svars
 # Get the directory where this script file is located and build the absolute path
 script_dir = @__DIR__
 project_root = dirname(dirname(script_dir))  # Go up two levels
-data_dir = joinpath(project_root, "data", "auto")
+data_dir = joinpath(project_root, "data")
 
 # Set the save file for the data in julia's version of pickling
 if χ_nought == 0.0 || χ_nought == 0.5 || χ_nought == 1.0

@@ -39,7 +39,7 @@ Hc_bar = 3*G_bar/(2*(h3 - h4))
 transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]
 
 
-# Kronecker delta function
+# Kronecker δ function
 function Kronecker_δ(i::Int, j::Int)::Int
     if i == j
         kron = 1
@@ -50,7 +50,7 @@ function Kronecker_δ(i::Int, j::Int)::Int
 end
 
 
-# Create the vectorised Kronecker delta function for multiplication purposes
+# Create the vectorised Kronecker δ function for multiplication purposes
 function vectorised_I()
     return [1; 0; 0; 0; 1; 0; 0; 0; 1]
 end
@@ -123,30 +123,30 @@ end
 # ----------------------------------------------------------------------------------------------- #
 
 
-# Get τ from the energy potential
+# Stress from the energy potential
 function τ_e!(kinetic_variables, dΨ_val)
     kinetic_variables[1:9] = dΨ_val[1:9]
 end
 
 
-# Get μ from the energy potential
+# Couple-stress from the energy potential
 function μ!(kinetic_variables, dΨ_val)
     kinetic_variables[10:18] = dΨ_val[10:18]
 end
 
 
-# Get η from the energy potential
+# Chemical potential from the energy potential
 function η!(kinetic_variables, dΨ_val)
     kinetic_variables[19] = dΨ_val[19]
 end
 
-# Get the thermodynamic pressure from the energy potential
+# Thermodynamic pressure from the energy potential
 function p_t!(kinetic_variables, state_variables)
     kinetic_variables[20] = state_variables[19]*kinetic_variables[19] - Ψ(state_variables)
 end
 
 
-# Get the breakage energy from the energy potential
+# Breakage energy from the energy potential
 function EB!(kinetic_variables, dΨ_val)
     kinetic_variables[21] = -1*dΨ_val[21]
     # Put protection against nonsensical values
@@ -158,43 +158,43 @@ function EB!(kinetic_variables, dΨ_val)
 end
 
 
-# Get the total stress
+# Total stress
 function τ!(kinetic_variables)
     kinetic_variables[22:30] = kinetic_variables[1:9] + kinetic_variables[20]*vectorised_I()
 end
 
 
-# Get the elastic mean stress
+# Elastic mean stress
 function p_e!(kinetic_variables)
     kinetic_variables[31] = (1/3)*(kinetic_variables[1] + kinetic_variables[5] + kinetic_variables[9])
 end
 
 
-# Get the elastic deviatoric stress
+# Elastic deviatoric stress
 function s_e!(kinetic_variables)
     kinetic_variables[32:40] = kinetic_variables[1:9] - kinetic_variables[31]*vectorised_I()
 end
 
 
-# Get the mean couple stress
+# Mean couple stress
 function μ_p!(kinetic_variables)
     kinetic_variables[41] = (1/3)*(kinetic_variables[10] + kinetic_variables[14] + kinetic_variables[18])
 end
 
 
-# Get the deviatoric couple-stress
+# Deviatoric couple-stress
 function m!(kinetic_variables)
     kinetic_variables[42:50] = kinetic_variables[10:18] - kinetic_variables[41]*vectorised_I()
 end
 
 
-# Internal length scale function
+# Internal length scale
 function l_e!(kinetic_variables, state_variables)
     kinetic_variables[51] = dmax*NaNMath.sqrt(1 - θ_κ*state_variables[21])
 end
 
 
-# Second deviatoric stress invariant function
+# Second deviatoric stress invariant
 function q_e!(kinetic_variables)
     kinetic_variables[52] = NaNMath.sqrt(h1*dot(kinetic_variables[32:40], kinetic_variables[32:40]) + h2*dot(kinetic_variables[32:40], kinetic_variables[32:40][transpose_9x1]) + (1/kinetic_variables[51]^2)*(h3*dot(kinetic_variables[42:50], kinetic_variables[42:50]) + h4*dot(kinetic_variables[42:50], kinetic_variables[42:50][transpose_9x1])))
 end
@@ -258,7 +258,7 @@ function F!(kinetic_variables, state_variables)
 end
 
 
-# Lode angle function
+# Lode angle
 function β_Lode!(kinetic_variables)
     # We need to protect against the case where q is (very close to) zero, in which case we set the Lode angle to zero
     if kinetic_variables[52] <= 1E-10
@@ -335,6 +335,7 @@ function p_val_optimisation_function(γ_e, gradient, (p_target, ρ_nought, φ_no
 end
 
 
+# Write the function that calls the function to be optimised and returns the state variables associated with the point on the yield surface
 function p_val_strain_finder(p_val, ρ_nought, φ_nought, B_nought, dΨ_val, kinetic_variables)
     # Initialise the state variables
     state_variables = zeros(Float64, 21)
@@ -427,6 +428,7 @@ function pq_val_optimisation_function(γ_e, gradient, (p_target, q_target, ρ_no
 end
 
 
+# Write the function that calls the function to be optimised and returns the state variables associated with the point on the yield surface
 function pq_val_strain_finder(p_val, q_val, ρ_nought, φ_nought, B_nought, dΨ_val, kinetic_variables)
     # Initialise the state variables
     state_variables = zeros(Float64, 21)
@@ -508,7 +510,7 @@ function varφ_c_optimisation_function(parameter_vec, gradient, (state_variables
 end
 
 
-# Write the function that finds the values of M and c
+# Write the function that finds the values of varφ and c
 function varφ_c_finder(state_variables_vec, dΨ_val, kinetic_variables)
     # Set up the optimisation problem
     opt = Opt(:LN_NELDERMEAD, 2)

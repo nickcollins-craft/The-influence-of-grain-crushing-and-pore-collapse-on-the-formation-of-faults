@@ -1,4 +1,4 @@
-#= This file holds the nonlinear model functions. The state variables are defined by [γ_e, κ_e, ρ, φ, B] i.e. the first 9 entries are the elastic strains, the second nine are the elastic curvatures, followed by the density, the solid fraction and the breakage index =#
+#= This file holds the nonlinear model functions. The state variables are defined by [γ_e, κ_e, ρ, φ, B, λ] i.e. the first 9 entries are the elastic strains, the second nine are the elastic curvatures, followed by the density, the solid fraction and the breakage index. The plastic multiplier is treated like a state variable for numerical reasons, even though it is not formally one =#
 using LinearAlgebra
 using ForwardDiff
 using NonlinearSolve
@@ -12,7 +12,7 @@ include("nonlinear_CBM_material_parameters.jl")
 # ----------------------------------------------------------------------------------------------- #
 
 
-# Kronecker delta function
+# Kronecker δ function
 function Kronecker_δ(i::Int, j::Int)::Int
     if i == j
         kron = 1
@@ -23,7 +23,7 @@ function Kronecker_δ(i::Int, j::Int)::Int
 end
 
 
-# Create the vectorised Kronecker delta function for multiplication purposes
+# Create the vectorised Kronecker δ function for multiplication purposes
 function vectorised_I()
     return [1; 0; 0; 0; 1; 0; 0; 0; 1]
 end
@@ -95,30 +95,30 @@ end
 # ----------------------------------------------------------------------------------------------- #
 
 
-# Get τ from the energy potential
+# Stress from the energy potential
 function τ_e!(kinetic_variables, dΨ_val)
     kinetic_variables[1:9] = dΨ_val[1:9]
 end
 
 
-# Get μ from the energy potential
+# Couple-stress from the energy potential
 function μ!(kinetic_variables, dΨ_val)
     kinetic_variables[10:18] = dΨ_val[10:18]
 end
 
 
-# Get η from the energy potential
+# Chemical potential from the energy potential
 function η!(kinetic_variables, dΨ_val)
     kinetic_variables[19] = dΨ_val[19]
 end
 
-# Get the thermodynamic pressure from the energy potential
+# Thermodynamic pressure from the energy potential
 function p_t!(kinetic_variables, state_variables)
     kinetic_variables[20] = state_variables[19]*kinetic_variables[19] - Ψ(state_variables)
 end
 
 
-# Get the breakage energy from the energy potential
+# Breakage energy from the energy potential
 function EB!(kinetic_variables, dΨ_val)
     kinetic_variables[21] = -1*dΨ_val[21]
     # Put protection against nonsensical values
@@ -130,42 +130,43 @@ function EB!(kinetic_variables, dΨ_val)
 end
 
 
-# Get the total stress
+# Total stress
 function τ!(kinetic_variables)
     kinetic_variables[22:30] = kinetic_variables[1:9] + kinetic_variables[20]*vectorised_I()
 end
 
 
-# Get the elastic mean stress
+# Elastic mean stress
 function p_e!(kinetic_variables)
     kinetic_variables[31] = (1/3)*(kinetic_variables[1] + kinetic_variables[5] + kinetic_variables[9])
 end
 
 
-# Get the elastic deviatoric stress
+# Elastic deviatoric stress
 function s_e!(kinetic_variables)
     kinetic_variables[32:40] = kinetic_variables[1:9] - kinetic_variables[31]*vectorised_I()
 end
 
 
-# Get the mean couple stress
+# Mean couple stress
 function μ_p!(kinetic_variables)
     kinetic_variables[41] = (1/3)*(kinetic_variables[10] + kinetic_variables[14] + kinetic_variables[18])
 end
 
 
-# Get the deviatoric couple-stress
+# Deviatoric couple-stress
 function m!(kinetic_variables)
     kinetic_variables[42:50] = kinetic_variables[10:18] - kinetic_variables[41]*vectorised_I()
 end
 
 
-# Internal length scale function
+# Internal length scale
 function l_e!(kinetic_variables, state_variables)
     kinetic_variables[51] = dmax*NaNMath.sqrt(1 - θ_κ*state_variables[21])
 end
 
 
+# Elastic deviatoric stress invariant
 function q_e!(kinetic_variables)
     kinetic_variables[52] = NaNMath.sqrt(h1*dot(kinetic_variables[32:40], kinetic_variables[32:40]) + h2*dot(kinetic_variables[32:40], kinetic_variables[32:40][transpose_9x1]) + (1/kinetic_variables[51]^2)*(h3*dot(kinetic_variables[42:50], kinetic_variables[42:50]) + h4*dot(kinetic_variables[42:50], kinetic_variables[42:50][transpose_9x1])))
 end
@@ -229,7 +230,7 @@ function F!(kinetic_variables, state_variables)
 end
 
 
-# Lode angle function
+# Lode angle
 function β_Lode!(kinetic_variables)
     # We need to protect against the case where q is (very close to) zero, in which case we set the Lode angle to zero
     if kinetic_variables[52] <= 1E-10
@@ -406,7 +407,7 @@ end
 # ----------------------------------------------------------------------------------------------- #
 
 
-# Write a function that makes the elastic prediction when all elements are under strain control
+# Write a function that makes the elastic prediction when all entries are under strain control
 function elastic_prediction_strain_control!(trial_state_variables, kinetic_variables, current_state_variables, ε_t_dot)
     # Set the initial state to the current state and set λ = 0
     trial_state_variables[1:21] = current_state_variables[1:21]
@@ -419,7 +420,7 @@ function elastic_prediction_strain_control!(trial_state_variables, kinetic_varia
     if abs(ε_t_dot[1] + ε_t_dot[5] + ε_t_dot[9]) <= 1e-12
         trial_state_variables[20] = current_state_variables[20]
     else
-        # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution of the Bernoulli differntial equation
+        # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution of the Bernoulli differential equation
         A_helper = -1/(kinetic_variables[54] - kinetic_variables[53])
         B_helper = (1 + kinetic_variables[53]/(kinetic_variables[54] - kinetic_variables[53]))
         C_helper = current_state_variables[20]/(A_helper*current_state_variables[20] + B_helper)
@@ -436,7 +437,7 @@ function elastic_prediction_strain_control!(trial_state_variables, kinetic_varia
 end
 
 
-# Write a function that evaluates the residual of the fully implicit problem in-place when all elements are under strain control
+# Write a function that evaluates the residual of the fully implicit problem in-place when all entries are under strain control
 function inplace_implicit_return_map_residual_strain_control!(residual, new_state_variables, (dΨ_val, kinetic_variables, trial_state_variables))
     # Protect against NaN values breaking the system
     new_state_variables[isnan.(new_state_variables)] = trial_state_variables[isnan.(new_state_variables)]
@@ -452,7 +453,7 @@ function inplace_implicit_return_map_residual_strain_control!(residual, new_stat
     residual[10:18] = new_state_variables[10:18] - trial_state_variables[10:18] + h_step*new_state_variables[22]*kinetic_variables_from_preallocation[71:79]
     # Residual 19 is the density which a priori doesn't need to be varied implicity, however we impose equality with the trial value just to keep a consistent system
     residual[19] = new_state_variables[19] - trial_state_variables[19]
-    # We then get the solid fraction, noting that the sign of the plastic flow rules is negative
+    # We then get the solid fraction, noting that the sign of the plastic flow rule is negative
     residual[20] = new_state_variables[20] - trial_state_variables[20] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[55]*kinetic_variables_from_preallocation[80]
     # Residual 21 is the breakage index, once again with a negative sign in front of the plastic flow rule
     residual[21] = new_state_variables[21] - trial_state_variables[21] - h_step*new_state_variables[22]*kinetic_variables_from_preallocation[81]
@@ -462,7 +463,7 @@ function inplace_implicit_return_map_residual_strain_control!(residual, new_stat
 end
 
 
-# Write a function that returns the solution from the fully implicit problem when all elements are under strain control
+# Write a function that returns the solution from the fully implicit problem when all entries are under strain control
 function implicit_return_map_strain_control(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables)
     # Set the initial state to the trial state, but with λ = 1
     new_state_variables[1:21] = trial_state_variables[1:21]
@@ -473,7 +474,7 @@ function implicit_return_map_strain_control(new_state_variables, dΨ_val, kineti
 end
 
 
-# Write the one-step predictor-corrector algorithm when all elements are under strain control
+# Write the one-step predictor-corrector algorithm when all entries are under strain control
 function one_step_predictor_corrector_strain_control(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
     # First, predict the elastic evolution
     elastic_prediction_strain_control!(trial_state_variables, kinetic_variables, current_state_variables, ε_t_dot)
@@ -555,7 +556,7 @@ function elastic_prediction_stress_control!(trial_state_variables, dΨ_val, kine
     if abs(Δε_v) <= 1e-12
         trial_state_variables[20] = current_state_variables[20]
     else
-        # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution of the Bernoulli differntial equation
+        # If the increment of volumetric strain is non-zero, we can update the solid fraction using an analytical solution of the Bernoulli differential equation
         A_helper = -1/(kinetic_variables[54] - kinetic_variables[53])
         B_helper = (1 + kinetic_variables[53]/(kinetic_variables[54] - kinetic_variables[53]))
         C_helper = current_state_variables[20]/(A_helper*current_state_variables[20] + B_helper)
@@ -614,9 +615,9 @@ function elastic_prediction_stress_control!(trial_state_variables, dΨ_val, kine
 end
 
 
-# Write a function that evaluates the residual of the fully implicit problem in-place
+# Write a function that evaluates the residual of the fully implicit problem in-place under stress control
 function inplace_implicit_return_map_stress_control_residual!(residual, new_state_variables, (dΨ_val, kinetic_variables, trial_state_variables, current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector))
-    # Try using preallocation tools to get the right types
+    # Using preallocation tools to get the right types
     dΨ_from_preallocation = get_tmp(dΨ_val, new_state_variables)
     kinetic_variables_from_preallocation = get_tmp(kinetic_variables, new_state_variables)
     # Update the gradient of Ψ with the new state variables
@@ -861,7 +862,7 @@ end
 
 # Write a function that outputs the initial values of all of the variables saved in the equivalenet libplast. The kinetic variables are assumed to already be properly initialised
 function libplast_initial_values(kinetic_variables, state_variables)
-    # Initialise the libplast equivalent of the kinetic variables, which are larger because they store additional information about the strains
+    # Initialise the libplast equivalent of the kinetic variables vector, which is larger because it stores additional information about the strains and curvatures
     svarsGP_t = zeros(Float64, 211)
     # Read in the kinetic variables to svarsGP_t
     svarsGP_t[1:90] = kinetic_variables
@@ -978,6 +979,7 @@ function dy!(dy, state_variables)
 end
 
 
+# Get a sequence of helper functions on the way to λ
 function λ_den_γ_part!(λ_variables, kinetic_variables, dy)
     # ∂y∂γ*γ_p_bar
     λ_variables[1] = transpose(dy[1:9])*kinetic_variables[82:90]

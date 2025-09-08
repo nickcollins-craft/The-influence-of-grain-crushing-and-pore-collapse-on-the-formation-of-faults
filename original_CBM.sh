@@ -3,7 +3,7 @@
 
 # Set the Julia executable to be multithreaded and to use the local project
 N_THREADS=6
-JULIA_EXEC="julia -t $N_THREADS --project=."
+JULIA_EXEC="julia -t $N_THREADS --project=CBMProject"
 
 # Function to update parameters in the material_parameters.jl file
 backup_and_update_parameters() {
@@ -89,6 +89,14 @@ $JULIA_EXEC -e '
     Pkg.instantiate()
 '
 
+# Start by displaying the calibration values we are using
+echo "Recalculating the calibrated values of M and Ec:"
+$JULIA_EXEC ./model_codes/original/original_CBM_calibration.jl
+if [ $? -ne 0 ]; then
+    echo "ERROR: Calibration failed"
+    exit 1
+fi
+
 # Start by calculating the yield surface points corresponding to calibration data
 echo "Calculating yield surface points calibrated directly against data"
 $JULIA_EXEC ./model_codes/original/original_CBM_yield_surface_pq_calculation.jl
@@ -111,8 +119,7 @@ for load_type in "${LOAD_TYPES[@]}"; do
     # First set: varying p_target with ω = 45
     echo "Running p_target variation (omega = 45)..."
     OMEGA_FIXED=45
-    P_TARGET_VALUES=(100 150 200 250 300)
-    
+    P_TARGET_VALUES=(100 200 300)
     for p_target in "${P_TARGET_VALUES[@]}"; do
         run_simulation "$load_type" "$p_target" "$OMEGA_FIXED"
         if [ $? -ne 0 ]; then
@@ -123,8 +130,7 @@ for load_type in "${LOAD_TYPES[@]}"; do
     # Second set: varying ω with p_target = 200
     echo "Running omega variation (p_target = 200)..."
     P_TARGET_FIXED=200
-    OMEGA_VALUES=(0.0 45.0 90.0)
-    
+    OMEGA_VALUES=(0.0 90.0)
     for OMEGA in "${OMEGA_VALUES[@]}"; do
         run_simulation "$load_type" "$P_TARGET_FIXED" "$OMEGA"
         if [ $? -ne 0 ]; then

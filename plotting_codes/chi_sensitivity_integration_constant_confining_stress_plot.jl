@@ -1,17 +1,21 @@
-#= This is a code to compare the mechanical behaviour of the new and old model using the calibrated values and varying χ =#
-
+#= This is a code to compare the mechanical behaviour of the new and old model varying χ and ω under constant confining stress =#
 using FileIO
 using PyPlot
 using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-figure_folder = "../images/sensitivity_analysis/"
-figure_filename = figure_folder * "chi_sensitivity_constant_confining_stress_shear_p_initial_200.0.pdf"
+script_dir = @__DIR__
+project_root = dirname(script_dir)  # Go up one level
+figure_dir = joinpath(project_root, "images", "sensitivity_analysis")
+if !isdir(figure_dir)
+    mkpath(figure_dir)
+end
+figure_filename = joinpath(figure_dir, "chi_sensitivity_constant_confining_stress_shear_p_initial_200.0.pdf")
 
 # Specify where the data is loaded from
-load_folder_nonlinear = "../data/constant_confining_stress_shear/zeta_0.5_chi_"
-load_folder_original = "../data/constant_confining_stress_shear/original/omega_"
+load_folder_nonlinear = joinpath(project_root, "data", "constant_confining_stress_shear", "zeta_0.5_chi_")
+load_folder_original = joinpath(project_root, "data", "constant_confining_stress_shear", "original", "omega_")
 shared_posttag_integration = "_p_initial_200.0/integration_results.jld2"
 
 # Load the results of the new model
@@ -25,23 +29,23 @@ mech_result_original_90 = load(load_folder_original * "90.0" * shared_posttag_in
 
 # Work out the apparent dilation coefficient
 γ_s_p_dot_nonlinear_0_5 = mech_result_nonlinear_0_5["γ_s_p_dot_res"]
-ε_v_p_dot_nonlinear_0_5 =  mech_result_nonlinear_0_5["ε_v_p_dot_res"]
+ε_v_p_dot_nonlinear_0_5 = mech_result_nonlinear_0_5["ε_v_p_dot_res"]
 apparent_dilation_coefficient_nonlinear_0_5 = ε_v_p_dot_nonlinear_0_5./γ_s_p_dot_nonlinear_0_5
 γ_s_p_dot_nonlinear_0_0 = mech_result_nonlinear_0_0["γ_s_p_dot_res"]
-ε_v_p_dot_nonlinear_0_0 =  mech_result_nonlinear_0_0["ε_v_p_dot_res"]
+ε_v_p_dot_nonlinear_0_0 = mech_result_nonlinear_0_0["ε_v_p_dot_res"]
 apparent_dilation_coefficient_nonlinear_0_0 = ε_v_p_dot_nonlinear_0_0./γ_s_p_dot_nonlinear_0_0
 γ_s_p_dot_nonlinear_1_0 = mech_result_nonlinear_1_0["γ_s_p_dot_res"]
-ε_v_p_dot_nonlinear_1_0 =  mech_result_nonlinear_1_0["ε_v_p_dot_res"]
+ε_v_p_dot_nonlinear_1_0 = mech_result_nonlinear_1_0["ε_v_p_dot_res"]
 apparent_dilation_coefficient_nonlinear_1_0 = ε_v_p_dot_nonlinear_1_0./γ_s_p_dot_nonlinear_1_0
 # Work out the apparent dilation coefficient for the original model
 γ_s_p_dot_original_45 = mech_result_original_45["γ_s_p_dot_res"]
-ε_v_p_dot_original_45 =  mech_result_original_45["ε_v_p_dot_res"]
+ε_v_p_dot_original_45 = mech_result_original_45["ε_v_p_dot_res"]
 apparent_dilation_coefficient_original_45 = ε_v_p_dot_original_45./γ_s_p_dot_original_45
 γ_s_p_dot_original_0 = mech_result_original_0["γ_s_p_dot_res"]
-ε_v_p_dot_original_0 =  mech_result_original_0["ε_v_p_dot_res"]
+ε_v_p_dot_original_0 = mech_result_original_0["ε_v_p_dot_res"]
 apparent_dilation_coefficient_original_0 = ε_v_p_dot_original_0./γ_s_p_dot_original_0
 γ_s_p_dot_original_90 = mech_result_original_90["γ_s_p_dot_res"]
-ε_v_p_dot_original_90 =  mech_result_original_90["ε_v_p_dot_res"]
+ε_v_p_dot_original_90 = mech_result_original_90["ε_v_p_dot_res"]
 apparent_dilation_coefficient_original_90 = ε_v_p_dot_original_90./γ_s_p_dot_original_90
 
 
@@ -180,8 +184,5 @@ plt.tight_layout()
 fig.subplots_adjust(top=0.91)
 fig.legend(loc=9, ncol=2, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=1.5, borderpad=0.5, frameon=false, title=L"\textrm{New model}\qquad\textrm{Original model}", title_fontsize=10, alignment="left")
 
-# Save it
-if !isdir(figure_folder)
-    mkpath(figure_folder)
-end
+# Save the figure
 plt.savefig(figure_filename)

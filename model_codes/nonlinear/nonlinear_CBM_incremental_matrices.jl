@@ -1,4 +1,4 @@
-#= This file takes integration results and passes them to the LSA function code to generate the incremental constitutive matrices and then saves them =#
+#= This file takes integration results and generates the incremental constitutive matrices and then saves them =#
 using JLD2
 using ProgressMeter
 using Base.Threads
@@ -16,7 +16,7 @@ B = load_results["Bres"]
 λ = load_results["λres"]
 γ_t_dot = reshape(load_results["γ_t_dot_res"], (9, n_timesteps + 1))
 κ_t_dot = reshape(load_results["κ_t_dot_res"], (9, n_timesteps + 1))
-# Combine the state variables into a single matrix
+# Combine the state variables into a single vector
 state_variables = vcat(γ_e[:, 1], κ_e[:, 1], ρ[1], φ[1], B[1], λ[1])
 
 # Declare the matrices that will store the incremental elastoplastic stiffnesses and initialise them
@@ -70,7 +70,7 @@ Threads.@threads for time_step in 1:n_timesteps + 1
     state_variables_local[20] = φ[time_step]
     state_variables_local[21] = B[time_step]
     state_variables_local[22] = λ[time_step]
-    # Make all of the updates required to calculate the intermediate variable
+    # Make all of the updates required to calculate the intermediate variables
     dΨ!(dΨ_local, state_variables_local)
     kinetic_variables!(kinetic_variables_local, dΨ_local, state_variables_local)
     dτ!(dτ_local, state_variables_local)
@@ -99,5 +99,4 @@ Kepres = reshape(Kep_vals, (3, 3, 3, 3, n_timesteps + 1))
 Mepres = reshape(Mep_vals, (3, 3, 3, 3, n_timesteps + 1))
 
 # Save the incremental elastoplastic stiffnesses
-incremental_save_filename = save_folder * "incremental_stiffness_tensors.jld2"
-save(incremental_save_filename, Dict("Eepres" => Eepres, "Fepres" => Fepres, "Kepres" => Kepres, "Mepres" => Mepres))
+save(joinpath(save_folder, "incremental_stiffness_tensors.jld2"), Dict("Eepres" => Eepres, "Fepres" => Fepres, "Kepres" => Kepres, "Mepres" => Mepres))

@@ -1,10 +1,7 @@
-#= This is a code to calculate the "bifurcation matrix" of a small-strain Cosserat material. It uses the notation of equations 66, 74--84 of the paper "A Cosserat Breakage Mechanics model for brittle granular media",
- by N.A. Collins-Craft, I. Stefanou, J. Sulem & I. Einav, in the Journal of the Mechanics and Phyics of Solids (2020). 
- Publsihed version: https://www.sciencedirect.com/science/article/pii/S0022509620302106
- Open access version: https://hal.science/hal-03120686v1 
- However, this code retains a more general form of the equations, which can be used for any Cosserat material, without any of the simplifications that are made in the paper. =#
-
- # Import the necessary packages
+#= This is a code to calculate the "bifurcation matrix" of a small-strain Cosserat material. It uses the notation of equations 66, 74--84 of the paper "A Cosserat Breakage Mechanics model for brittle granular media", by N.A. Collins-Craft, I. Stefanou, J. Sulem & I. Einav, in the Journal of the Mechanics and Phyics of Solids (2020).
+Published version: https://www.sciencedirect.com/science/article/pii/S0022509620302106
+Open access version: https://hal.science/hal-03120686v1
+However, this code retains a more general form of the equations, which can be used for any Cosserat material, without any of the simplifications that are made in the paper. =#
  using Einsum
  using SymEngine
  

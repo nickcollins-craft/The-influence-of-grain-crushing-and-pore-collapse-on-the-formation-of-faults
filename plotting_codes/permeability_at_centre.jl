@@ -1,66 +1,71 @@
-#= This is a code to plot the evolution of the permeability ratio for all systems at key points =#
-
+#= This is a code to plot the evolution of the permeability ratio for all systems at the centre of the system =#
 using FileIO
 using PyPlot
 using LaTeXStrings
 
 
+# Give the name of the file to save the figure as
+script_dir = @__DIR__
+project_root = dirname(script_dir)  # Go up one level
+figure_dir = joinpath(project_root, "images", "discussion")
+if !isdir(figure_dir)
+    mkpath(figure_dir)
+end
+figure_filename = joinpath(figure_dir, "permeability_at_centre.pdf")
+
 # Specify where the data is loaded from
-load_folder_constant_volume = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_"
-load_folder_constant_confining_stress = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_0_5_chi_"
+load_folder_cv = joinpath(project_root, "data", "FEM", "constant_volume", "constant_volume_zeta_0_5_chi_")
+load_folder_ccs = joinpath(project_root, "data", "FEM", "constant_confining_stress", "constant_confining_stress_zeta_0_5_chi_")
 shared_posttag = "/processed_file.jld2"
 
-# Give the name of the file to save the figure as
-figure_folder = "../images/discussion/"
-figure_filename = figure_folder * "permeability_at_centre.pdf"
 
 # Constant volume p 200 χ 0.5
-volume_chi_0_5 = load(load_folder_constant_volume * "0_5_p_200" * shared_posttag)
+volume_chi_0_5 = load(load_folder_cv * "0_5_p_200" * shared_posttag)
 volume_permeability_chi_0_5 = minimum(volume_chi_0_5["permeability"], dims=1)[1, :]
 volume_strain_vec_chi_0_5 = 0.2*volume_chi_0_5["time_vec"]
 
 # Constant confining stress p 200 χ 0.5
-stress_chi_0_5 = load(load_folder_constant_confining_stress * "0_5_p_200" * shared_posttag)
+stress_chi_0_5 = load(load_folder_ccs * "0_5_p_200" * shared_posttag)
 stress_permeability_chi_0_5 = minimum(stress_chi_0_5["permeability"], dims=1)[1, :]
 stress_strain_vec_chi_0_5 = 0.2*stress_chi_0_5["time_vec"]
 
 # Constant volume p 200 χ 0.0
-volume_chi_0_0 = load(load_folder_constant_volume * "0_0_p_200" * shared_posttag)
+volume_chi_0_0 = load(load_folder_cv * "0_0_p_200" * shared_posttag)
 volume_permeability_chi_0_0 = minimum(volume_chi_0_0["permeability"], dims=1)[1, :]
 volume_strain_vec_chi_0_0 = 0.2*volume_chi_0_0["time_vec"]
 
 # Constant confining stress p 200 χ 0.5
-stress_chi_0_0 = load(load_folder_constant_confining_stress * "0_0_p_200" * shared_posttag)
+stress_chi_0_0 = load(load_folder_ccs * "0_0_p_200" * shared_posttag)
 stress_permeability_chi_0_0 = minimum(stress_chi_0_0["permeability"], dims=1)[1, :]
 stress_strain_vec_chi_0_0 = 0.2*stress_chi_0_0["time_vec"]
 
 # Constant volume p 200 χ 1.0
-volume_chi_1_0 = load(load_folder_constant_volume * "1_0_p_200" * shared_posttag)
+volume_chi_1_0 = load(load_folder_cv * "1_0_p_200" * shared_posttag)
 volume_permeability_chi_1_0 = minimum(volume_chi_1_0["permeability"], dims=1)[1, :]
 volume_strain_vec_chi_1_0 = 0.2*volume_chi_1_0["time_vec"]
 
 # Constant confining stress p 200 χ 1.0
-stress_chi_1_0 = load(load_folder_constant_confining_stress * "1_0_p_200" * shared_posttag)
+stress_chi_1_0 = load(load_folder_ccs * "1_0_p_200" * shared_posttag)
 stress_permeability_chi_1_0 = minimum(stress_chi_1_0["permeability"], dims=1)[1, :]
 stress_strain_vec_chi_1_0 = 0.2*stress_chi_1_0["time_vec"]
 
 # Constant volume p 100 χ 0.5
-volume_p_100 = load(load_folder_constant_volume * "0_5_p_100" * shared_posttag)
+volume_p_100 = load(load_folder_cv * "0_5_p_100" * shared_posttag)
 volume_permeability_p_100 = minimum(volume_p_100["permeability"], dims=1)[1, :]
 volume_strain_vec_p_100 = 0.2*volume_p_100["time_vec"]
 
 # Constant confining stress p 100 χ 0.5
-stress_p_100 = load(load_folder_constant_confining_stress * "0_5_p_100" * shared_posttag)
+stress_p_100 = load(load_folder_ccs * "0_5_p_100" * shared_posttag)
 stress_permeability_p_100 = minimum(stress_p_100["permeability"], dims=1)[1, :]
 stress_strain_vec_p_100 = 0.2*stress_p_100["time_vec"]
 
 # Constant volume p 300 χ 0.5
-volume_p_300 = load(load_folder_constant_volume * "0_5_p_300" * shared_posttag)
+volume_p_300 = load(load_folder_cv * "0_5_p_300" * shared_posttag)
 volume_permeability_p_300 = minimum(volume_p_300["permeability"], dims=1)[1, :]
 volume_strain_vec_p_300 = 0.2*volume_p_300["time_vec"]
 
 # Constant confining stress p 300 χ 0.5
-stress_p_300 = load(load_folder_constant_confining_stress * "0_5_p_300" * shared_posttag)
+stress_p_300 = load(load_folder_ccs * "0_5_p_300" * shared_posttag)
 stress_permeability_p_300 = minimum(stress_p_300["permeability"], dims=1)[1, :]
 stress_strain_vec_p_300 = 0.2*stress_p_300["time_vec"]
 
@@ -117,8 +122,5 @@ plt.tight_layout()
 fig.subplots_adjust(top=0.825)
 fig.legend(loc=9, ncol=3, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
 
-# Save it
-if !isdir(figure_folder)
-    mkpath(figure_folder)
-end
+# Save the figure
 plt.savefig(figure_filename)

@@ -34,7 +34,7 @@ source ~/.bashrc
 JULIA_EXEC="julia"
 $JULIA_EXEC -e '
     using Pkg
-    Pkg.activate(".")
+    Pkg.activate("CBMProject")
     Pkg.instantiate()
 '
 

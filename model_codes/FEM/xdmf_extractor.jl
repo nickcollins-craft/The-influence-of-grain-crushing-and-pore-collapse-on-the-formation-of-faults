@@ -2,38 +2,33 @@
 using EzXML, HDF5
 using FileIO
 using JLD2
+using ProgressMeter
 
 
-"""
-    read_xdmf_time_series(xdmf_file::String)
-
-Parse the XDMF file, find all <DataItem> for the Attribute
-Name="State_Variables" (one per time‐step), and return a 3D
-array of shape (n_state_vars, n_points, n_time_steps).
-"""
+# Define a function that reads an xdmf file representing a time series
 function read_xdmf_time_series(xdmf_file::String)
-    # 1) parse XML
-    doc  = EzXML.readxml(xdmf_file)
+    # Parse the XML
+    doc = EzXML.readxml(xdmf_file)
     root = EzXML.root(doc)
 
-    # 2) find all DataItem nodes under Attribute Name="State_Variables"
+    # Find all DataItem nodes under Attribute Name="State_Variables"
     nodes = EzXML.findall("//Attribute[@Name='State_Variables']/DataItem", root)
     if isempty(nodes)
         error("no <Attribute Name='State_Variables'> found in $xdmf_file")
     end
 
-    # 3) read each slice into a 2D array
+    # Read each slice into a 2D array
     slices = Vector{Any}(undef, length(nodes))
     for (i, di) in enumerate(nodes)
-        txt = strip(EzXML.nodecontent(di))
-        parts = split(txt, ":", limit=2)
+        text = strip(EzXML.nodecontent(di))
+        parts = split(text, ":", limit=2)
         h5file = parts[1]
         dataset = length(parts)>1 ? parts[2] : "/State_Variables"
         h5path = joinpath(dirname(xdmf_file), h5file)
         slices[i] = h5read(h5path, dataset)
     end
 
-    # 4) stack into a 3D array
+    # Stack into a 3D array along the time dimension
     A1 = slices[1]
     (n1, n2) = size(A1)
     nt = length(slices)
@@ -59,17 +54,16 @@ bc_list = ["constant_volume", "constant_confining_stress"]
 χ_list = ["0_0", "0_25", "0_5", "0_75", "1_0"]
 p_centre = "zeta_0_5_chi_0_5_p_"
 p_list = ["100", "150", "200", "250", "300"]
+progress = Progress(length(bc_list)*(length(χ_list) + length(p_list)), color=:white)
 for bc_type in bc_list
-    println("bc_type = ", bc_type)
     script_dir = @__DIR__
     project_root = dirname(dirname(script_dir))  # Go up two levels
-    data_dir = joinpath(project_root, "data", "auto")
+    data_dir = joinpath(project_root, "data", "FEM")
     # Construct the folder pretag depending on the boundary conditions
-    folder_pretag = data_dir * bc_type * "/" * bc_type * "_"
+    folder_pretag = data_dir * "/" * bc_type * "/" * bc_type * "_"
 
     # Loop through the different χ values
     for χ in χ_list
-        println("χ = ", χ)
         # Construct the folder name appropriately
         folder_centre = χ_centre * χ
         folder_name = folder_pretag * folder_centre * χ_posttag
@@ -135,11 +129,13 @@ for bc_type in bc_list
         save(joinpath(folder_name, "processed_file.jld2"), Dict(
             "τ_e"=>τ_e, "μ"=>μ, "η"=>η, "p_t"=>p_t, "EB"=>EB, "τ"=>τ, "p_e"=>p_e, "s_e"=>s_e, "μ_p"=>μ_p, "m"=>m, "l_e"=>l_e, "q"=>q, "φmin"=>φmin, "φmax"=>φmax, "χ"=>χ, "F"=>F, "β_Lode"=>β_Lode, "M_0"=>M_0, "M"=>M, "y"=>y, "ω"=>ω, "e_p_bar"=>e_p_bar, "κ_p_bar"=>κ_p_bar, "φ_p_bar"=>φ_p_bar, "B_bar"=>B_bar, "γ_p_bar"=>γ_p_bar, "γ_e"=>γ_e, "κ_e"=>κ_e, "ρ"=>ρ, "φ"=>φ, "B"=>B, "λ"=>λ, "γ_t"=>γ_t, "κ_t"=>κ_t, "γ_p"=>γ_p, "κ_p"=>κ_p, "ε_v_e"=>ε_v_e, "e_e"=>e_e, "z_e"=>z_e, "γ_s"=>γ_s, "ε_v_t"=>ε_v_t, "e_t"=>e_t, "z_t"=>z_t, "γ_s_t"=>γ_s_t, "ε_v_p"=>ε_v_p, "e_p"=>e_p, "z_p"=>z_p, "γ_s_p"=>γ_s_p, "tortuosity"=>tortuosity, "d_H"=>d_H, "permeability"=>permeability, "time_vec"=>time_vec
             ))
+
+        # Update the progress meter
+        next!(progress)
     end
 
     # Loop through the different p values
     for p in p_list
-        println("p = ", p)
         # Construct the folder name appropriately
         folder_centre = p_centre * p
         folder_name = folder_pretag * folder_centre * "/"
@@ -205,5 +201,8 @@ for bc_type in bc_list
         save(joinpath(folder_name, "processed_file.jld2"), Dict(
             "τ_e"=>τ_e, "μ"=>μ, "η"=>η, "p_t"=>p_t, "EB"=>EB, "τ"=>τ, "p_e"=>p_e, "s_e"=>s_e, "μ_p"=>μ_p, "m"=>m, "l_e"=>l_e, "q"=>q, "φmin"=>φmin, "φmax"=>φmax, "χ"=>χ, "F"=>F, "β_Lode"=>β_Lode, "M_0"=>M_0, "M"=>M, "y"=>y, "ω"=>ω, "e_p_bar"=>e_p_bar, "κ_p_bar"=>κ_p_bar, "φ_p_bar"=>φ_p_bar, "B_bar"=>B_bar, "γ_p_bar"=>γ_p_bar, "γ_e"=>γ_e, "κ_e"=>κ_e, "ρ"=>ρ, "φ"=>φ, "B"=>B, "λ"=>λ, "γ_t"=>γ_t, "κ_t"=>κ_t, "γ_p"=>γ_p, "κ_p"=>κ_p, "ε_v_e"=>ε_v_e, "e_e"=>e_e, "z_e"=>z_e, "γ_s"=>γ_s, "ε_v_t"=>ε_v_t, "e_t"=>e_t, "z_t"=>z_t, "γ_s_t"=>γ_s_t, "ε_v_p"=>ε_v_p, "e_p"=>e_p, "z_p"=>z_p, "γ_s_p"=>γ_s_p, "tortuosity"=>tortuosity, "d_H"=>d_H, "permeability"=>permeability, "time_vec"=>time_vec
             ))
+        
+        # Update the progress meter
+        next!(progress)
     end
 end

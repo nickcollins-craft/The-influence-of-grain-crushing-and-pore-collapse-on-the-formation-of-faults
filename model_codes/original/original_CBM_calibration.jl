@@ -1,4 +1,4 @@
-#= This is a code to calibrate the original Cosserat Breakage Mechanics model for given values of critical grain crushing pressure and p-q pairs that lie on the yield surface. It returns M and Ec =#
+#= This is a code to calculate the points that belong to the yield surface on which the original model calibration is performed =#
 using LinearAlgebra
 using ForwardDiff
 using NaNMath
@@ -30,7 +30,7 @@ Hc = 3*G/(2*(h3 - h4))
 transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]
 
 
-# Kronecker delta function
+# Kronecker δ function
 function Kronecker_δ(i::Int, j::Int)::Int
     if i == j
         kron = 1
@@ -41,7 +41,7 @@ function Kronecker_δ(i::Int, j::Int)::Int
 end
 
 
-# Create the vectorised Kronecker delta function for multiplication purposes
+# Create the vectorised Kronecker δ function for multiplication purposes
 function vectorised_I()
     return [1; 0; 0; 0; 1; 0; 0; 0; 1]
 end
@@ -93,19 +93,19 @@ end
 # ----------------------------------------------------------------------------------------------- #
 
 
-# Get τ from the energy potential
+# Get stress from the energy potential
 function τ!(kinetic_variables, dΨ_val)
     kinetic_variables[1:9] = dΨ_val[1:9]
 end
 
 
-# Get μ from the energy potential
+# Couple-stress from the energy potential
 function μ!(kinetic_variables, dΨ_val)
     kinetic_variables[10:18] = dΨ_val[10:18]
 end
 
 
-# Get the breakage energy from the energy potential
+# Breakage energy from the energy potential
 function EB!(kinetic_variables, dΨ_val)
     kinetic_variables[19] = -1*dΨ_val[19]
     # Put protection against nonsensical values
@@ -117,37 +117,37 @@ function EB!(kinetic_variables, dΨ_val)
 end
 
 
-# Get the elastic mean stress
+# Elastic mean stress
 function p!(kinetic_variables)
     kinetic_variables[20] = (1/3)*(kinetic_variables[1] + kinetic_variables[5] + kinetic_variables[9])
 end
 
 
-# Get the elastic deviatoric stress
+# Elastic deviatoric stress
 function s!(kinetic_variables)
     kinetic_variables[21:29] = kinetic_variables[1:9] - kinetic_variables[20]*vectorised_I()
 end
 
 
-# Get the mean couple stress
+# Mean couple stress
 function μ_p!(kinetic_variables)
     kinetic_variables[30] = (1/3)*(kinetic_variables[10] + kinetic_variables[14] + kinetic_variables[18])
 end
 
 
-# Get the deviatoric couple-stress
+# Deviatoric couple-stress
 function m!(kinetic_variables)
     kinetic_variables[31:39] = kinetic_variables[10:18] - kinetic_variables[30]*vectorised_I()
 end
 
 
-# Internal length scale function
+# Internal length scale
 function l_e!(kinetic_variables, state_variables)
     kinetic_variables[40] = dmax*NaNMath.sqrt(1 - θ_κ*state_variables[19])
 end
 
 
-# Second deviatoric stress invariant function
+# Second deviatoric stress invariant
 function q!(kinetic_variables)
     kinetic_variables[41] = NaNMath.sqrt(h1*dot(kinetic_variables[21:29], kinetic_variables[21:29]) + h2*dot(kinetic_variables[21:29], kinetic_variables[21:29][transpose_9x1]) + (1/kinetic_variables[40]^2)*(h3*dot(kinetic_variables[31:39], kinetic_variables[31:39]) + h4*dot(kinetic_variables[31:39], kinetic_variables[31:39][transpose_9x1])))
 end

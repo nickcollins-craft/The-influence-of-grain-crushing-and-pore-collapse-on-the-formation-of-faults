@@ -21,6 +21,7 @@ from ngeoFE import ngeo_parameters
 warnings.simplefilter("ignore", QuadratureRepresentationDeprecationWarning)
 
 
+# Define the one-dimensional Cosserat FE formulation
 class Cosserat1DFEformulation(FEformulation):
     '''
     Defines a user FE formulation
@@ -128,26 +129,6 @@ class Cosserat1DFEproblem(UserFEproblem):
             tol = DOLFIN_EPS
             return on_boundary and near(x[self.xyz], self.param)
 
-
-    class Gauss_point_Query(SubDomain):
-        def __init__(self, w, nw):
-            self.w = w
-            self.nw = nw
-            super().__init__()
-            
-        def inside(self, x, on_boundary):
-            return between(x[0], (-self.w/(self.nw), self.w/(self.nw)))
-
-
-    def create_Gauss_point_query_domain(self, mesh):
-        """
-        Create subdomains by marking regions
-        """
-        GaussDomain = MeshFunction("size_t", mesh, mesh.topology().dim())
-        GaussDomain.set_all(0)  # Assigns material/props number 0 everywhere
-        GaussDomainQuery = self.Gauss_point_Query(self.w, self.nw)
-        GaussDomainQuery.mark(GaussDomain, 1)
-        return GaussDomain
     
     def mark_boundaries(self, boundaries):
         """
@@ -279,7 +260,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         elasticity = "true"  # This is a string, so it can be "true" or "false"
         elasticity_factor = 0.1
 
-        # Get the parameters that are calculated from the gsd parameters
+        # Get the parameters that are calculated from the GSD parameters
         θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)**(5 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the strains
         θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)**(7 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the curvatures
         d_Hu = (((3 - α)/(2 - α))*((dmax**(2 - α) - dmin**(2 - α))/(dmax**(3 - α) - dmin**(3 - α))))**(-1)  # Harmonic mean grain size of the ultimate distribution
@@ -352,7 +333,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         elasticity = "true"  # This is a string, so it can be "true" or "false"
         elasticity_factor = 0.1
 
-        # Get the parameters that are calculated from the gsd parameters
+        # Get the parameters that are calculated from the GSD parameters
         θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)**(5 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the strains
         θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)**(7 - α))/(1 - (dmin/dmax)**(3 - α)))  # Grain size parameter for the curvatures
         d_Hu = (((3 - α)/(2 - α))*((dmax**(2 - α) - dmin**(2 - α))/(dmax**(3 - α) - dmin**(3 - α))))**(-1)  # Harmonic mean grain size of the ultimate distribution
@@ -377,7 +358,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.tmax = 1.*scale_t
         self.slv.nincmax = 50000
         self.slv.nitermax = 200
-        self.slv.convergence_tol = 0.01  # 10**-6 is the default value, we scale it with the number of elements because as far as I can tell, there is no scaling in the Numerical Geolab code that would do this (or similar) automatically
+        self.slv.convergence_tol = 0.01
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
@@ -410,7 +391,7 @@ def format_χ_str(χ_value):
 # Get the directory where this script file is located and build absolute path
 script_dir = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.dirname(os.path.dirname(script_dir))  # Go up two levels from model_codes/FEM
-save_data_path_base = os.path.join(project_root, "data", "FEM", "auto_test", "constant_confining_stress", "")
+save_data_path_base = os.path.join(project_root, "data", "FEM", "constant_confining_stress", "")
 
 # Ensure the directory exists
 os.makedirs(save_data_path_base, exist_ok=True)

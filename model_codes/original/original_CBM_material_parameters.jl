@@ -38,7 +38,7 @@ if model_dimension == 2
         const h1::Float64 = 9/4.  # First 2D Cosserat static model parameter
         const h2::Float64 = -3/4.  # Second 2D Cosserat static model parameter
         const h3::Float64 = 3.  # Third 2D Cosserat static model parameter
-        const h4::Float64 = 0.
+        const h4::Float64 = 0.  # Fourth 2D Cosserat static model parameter
         # Then the g factors follow as
         const g1::Float64 = 1/2.
         const g2::Float64 = 1/6.
@@ -92,7 +92,7 @@ const Hc::Float64 = 3*G/(2*(h3 - h4))  # Third Cosserat shear stiffness (MPa)
 
 # Get other important values
 γ_t_dot_applied::Float64 = 0.002  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_volume_shear"  # The type of loading that is being applied (constant volume or constant confining stress shearing, oedometric or biaxial compression, drained or undrained triaxial loading). Generic loadings are possible, this is just for the purpose of a helper function that makes things convenient
+load_type::String = "constant_volume_shear"
 
 # Set the time integration parameters
 tmax::Float64 = 100.0  # Maximum integration time
@@ -110,7 +110,7 @@ const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation sol
 # Get the directory where this script file is located and build the absolute path
 script_dir = @__DIR__
 project_root = dirname(dirname(script_dir))  # Go up two levels
-data_dir = joinpath(project_root, "data", "auto")
+data_dir = joinpath(project_root, "data")
 
 # Set the save file for the data in Julia's version of pickling
 subfolder = "omega_" * @sprintf("%.1f", ω) * "_p_initial_" * @sprintf("%.1f", p_target)

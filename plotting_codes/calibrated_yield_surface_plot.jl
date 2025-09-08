@@ -1,4 +1,4 @@
-#= This is a code to compare the localisation wavelengths of the constant volume integrations comparing between the original model, the linear model and the nonlinear model =#
+#= This is a code to plot the calibrated yield surfaces of the new and original Cosserat Breakage Mechanics models =#
 using FileIO
 using PyPlot
 using LaTeXStrings
@@ -8,15 +8,17 @@ using DataFrames
 
 
 # Determine what we want to save the figure as
-figure_folder = "../images/concept/"
-figure_filename = figure_folder * "calibrated_yield_surface.pdf"
+script_dir = @__DIR__
+project_root = dirname(script_dir)  # Go up one level
+figure_dir = joinpath(project_root, "images", "concept")
+figure_filename = joinpath(figure_dir, "calibrated_yield_surface.pdf")
 # Get the yield surface data
-load_data_file = "../data/concepts/calibration_yield_surface/yield_surface_points.jld2"
+load_data_file = joinpath(project_root, "data", "concepts", "calibration_yield_surface", "yield_surface_points.jld2")
 yield_surface_points = load(load_data_file)
 p_vals = yield_surface_points["yield_surface_points"][1, 1, 1, :, 1]
 q_vals = yield_surface_points["yield_surface_points"][1, 1, 1, :, 2]
 # Get the yield surface data for the original calibration
-load_data_file_original = "../data/concepts/original_calibration_yield_surface/yield_surface_points.jld2"
+load_data_file_original = joinpath(project_root, "data", "concepts", "original_calibration_yield_surface", "yield_surface_points.jld2")
 yield_surface_points_original = load(load_data_file_original)
 p_vals_original = yield_surface_points_original["yield_surface_points"][1, :, 1]
 q_vals_original = yield_surface_points_original["yield_surface_points"][1, :, 2]
@@ -31,7 +33,7 @@ p_Klein = (σ_1_vec + 2*σ_3_vec)/3
 q_Klein = σ_1_vec - σ_3_vec
 
 # Load the data from Klein et al. (2001) and process it
-data = CSV.read("/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/data/experimental/Klein_et_al_Fig_5_C_dash_and_C_star_and_P_star.csv", DataFrame)
+data = CSV.read(joinpath(project_root, "data", "experimental", "Klein_et_al_Fig_5_C_dash_and_C_star_and_P_star.csv"), DataFrame)
 p_data = collect(data[:, 1])
 q_data = collect(data[:, 2])
 
@@ -46,9 +48,6 @@ line_split = ["-", "--", "-.", ":"]
 plt.rc("text", usetex=true)
 plt.rc("font", family="serif")
 
-# Set the text position
-text_x_pos = 0.0075
-text_y_pos = 0.92
 
 # Plot the data points and the yield surface
 ax0 = plt.subplot(111)
@@ -70,8 +69,5 @@ plt.tight_layout()
 fig.subplots_adjust(top=0.78)
 fig.legend(loc=9, ncol=2, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
 
-# Save it
-if !isdir(figure_folder)
-    mkpath(figure_folder)
-end
+# Save the figure
 plt.savefig(figure_filename)

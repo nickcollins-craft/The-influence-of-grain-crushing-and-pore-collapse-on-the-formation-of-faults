@@ -10,8 +10,11 @@ using NLopt
 # Set where the data will be saved
 script_dir = @__DIR__
 project_root = dirname(dirname(script_dir))  # Go up two levels
-data_dir = joinpath(project_root, "data", "auto")
+data_dir = joinpath(project_root, "data")
 save_directory = joinpath(data_dir, "yield_surface")
+if !isdir(save_directory)
+    mkpath(save_directory)
+end
 # Set the vectors we want to investigate
 ρ_nought = 2.01*(10^(-3))
 χ_vec = [0.0; 0.25; 0.5; 0.75; 1.0]
@@ -27,7 +30,7 @@ u_index = 0.12
 l_index = 0.16
 ρ_s_star = 2.01*(10^(-3))/0.76
 n_index = 3.0
-dmin = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
+dmin = 0.001
 α = 2.6
 dmax = 0.5
 K_bar = 8.5E3/(0.76^n_index)
@@ -49,6 +52,7 @@ c = 21.5
 # Create the transposition vector
 transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]
 
+# Initialise the dΨ and kinetic variables vectors
 dΨ_val = zeros(Float64, 21)
 kinetic_variables = zeros(Float64, 60)
 
@@ -58,7 +62,7 @@ kinetic_variables = zeros(Float64, 60)
 # ----------------------------------------------------------------------------------------------- #
 
 
-# Kronecker delta function
+# Kronecker δ function
 function Kronecker_δ(i::Int, j::Int)::Int
     if i == j
         kron = 1
@@ -69,7 +73,7 @@ function Kronecker_δ(i::Int, j::Int)::Int
 end
 
 
-# Create the vectorised Kronecker delta function for multiplication purposes
+# Create the vectorised Kronecker δ function for multiplication purposes
 function vectorised_I()
     return [1; 0; 0; 0; 1; 0; 0; 0; 1]
 end
@@ -148,30 +152,30 @@ end
 # ----------------------------------------------------------------------------------------------- #
 
 
-# Get τ from the energy potential
+# Stress from the energy potential
 function τ_e!(kinetic_variables, dΨ_val)
     kinetic_variables[1:9] = dΨ_val[1:9]
 end
 
 
-# Get μ from the energy potential
+# Couple-stress from the energy potential
 function μ!(kinetic_variables, dΨ_val)
     kinetic_variables[10:18] = dΨ_val[10:18]
 end
 
 
-# Get η from the energy potential
+# Chemical potential from the energy potential
 function η!(kinetic_variables, dΨ_val)
     kinetic_variables[19] = dΨ_val[19]
 end
 
-# Get the thermodynamic pressure from the energy potential
+# Thermodynamic pressure from the energy potential
 function p_t!(kinetic_variables, state_variables)
     kinetic_variables[20] = state_variables[19]*kinetic_variables[19] - Ψ(state_variables)
 end
 
 
-# Get the breakage energy from the energy potential
+# Breakage energy from the energy potential
 function EB!(kinetic_variables, dΨ_val)
     kinetic_variables[21] = -1*dΨ_val[21]
     # Put protection against nonsensical values
@@ -183,42 +187,43 @@ function EB!(kinetic_variables, dΨ_val)
 end
 
 
-# Get the total stress
+# Total stress
 function τ!(kinetic_variables)
     kinetic_variables[22:30] = kinetic_variables[1:9] + kinetic_variables[20]*vectorised_I()
 end
 
 
-# Get the elastic mean stress
+# Elastic mean stress
 function p_e!(kinetic_variables)
     kinetic_variables[31] = (1/3)*(kinetic_variables[1] + kinetic_variables[5] + kinetic_variables[9])
 end
 
 
-# Get the elastic deviatoric stress
+# Elastic deviatoric stress
 function s_e!(kinetic_variables)
     kinetic_variables[32:40] = kinetic_variables[1:9] - kinetic_variables[31]*vectorised_I()
 end
 
 
-# Get the mean couple stress
+# Mean couple stress
 function μ_p!(kinetic_variables)
     kinetic_variables[41] = (1/3)*(kinetic_variables[10] + kinetic_variables[14] + kinetic_variables[18])
 end
 
 
-# Get the deviatoric couple-stress
+# Deviatoric couple-stress
 function m!(kinetic_variables)
     kinetic_variables[42:50] = kinetic_variables[10:18] - kinetic_variables[41]*vectorised_I()
 end
 
 
-# Internal length scale function
+# Internal length scale
 function l_e!(kinetic_variables, state_variables)
     kinetic_variables[51] = dmax*NaNMath.sqrt(1 - θ_κ*state_variables[21])
 end
 
 
+# Elastic deviatoric stress invariant
 function q_e!(kinetic_variables)
     kinetic_variables[52] = NaNMath.sqrt(h1*dot(kinetic_variables[32:40], kinetic_variables[32:40]) + h2*dot(kinetic_variables[32:40], kinetic_variables[32:40][transpose_9x1]) + (1/kinetic_variables[51]^2)*(h3*dot(kinetic_variables[42:50], kinetic_variables[42:50]) + h4*dot(kinetic_variables[42:50], kinetic_variables[42:50][transpose_9x1])))
 end
@@ -282,7 +287,7 @@ function F!(kinetic_variables, state_variables, ζ)
 end
 
 
-# Lode angle function
+# Lode angle
 function β_Lode!(kinetic_variables)
     # We need to protect against the case where q is (very close to) zero, in which case we set the Lode angle to zero
     if kinetic_variables[52] <= 1E-10
@@ -382,6 +387,7 @@ function p_val_optimisation_function(γ_e, gradient, (ρ_nought, φ_nought, B_no
 end
 
 
+# Write the function that finds the isotropic crushing strain given ρ_nought, φ_nought, B_nought and ζ
 function p_crushing_strain_finder(ρ_nought, φ_nought, B_nought, ζ, dΨ_val, kinetic_variables)
     # Initialise the state variables
     state_variables = zeros(Float64, 21)
@@ -438,7 +444,7 @@ function p_crushing_strain_finder(ρ_nought, φ_nought, B_nought, ζ, dΨ_val, k
 end
 
 
-# Write the function that is optimised in order to find the axial strain that produces a q on the yield surface, given the radial strain
+# Write the function that is optimised in order to find the axial strain that produces a q on the yield surface, given the volumetric strain
 function pq_val_optimisation_function(γ_e, gradient, (ε_v_e, ρ_nought, φ_nought, B_nought, ζ, state_variables, dΨ_val, kinetic_variables))
     # Apply gradient-free method so set the grad vector to zero
     if length(gradient) > 0
@@ -477,6 +483,7 @@ function pq_val_optimisation_function(γ_e, gradient, (ε_v_e, ρ_nought, φ_nou
 end
 
 
+# Write the function that finds the axial strain that lies on the yield surface given a volumetric strain, ρ_nought, φ_nought, B_nought and ζ
 function pq_val_strain_finder(ε_v_e, ρ_nought, φ_nought, B_nought, ζ, dΨ_val, kinetic_variables)
     # Initialise the state variables
     state_variables = zeros(Float64, 21)
@@ -533,7 +540,7 @@ progress = Progress(length(ζ_vec), color = :white)
 for (i, ζ) in enumerate(ζ_vec)
     χ_nought_local = 0.5
     B_nought_local = 0.0
-    # Get the initiail solid fraction given by B and χ
+    # Get the initial solid fraction given by B and χ
     φmin_nought = 1 - α_lower*((1 - B_nought_local)^l_index)*exp(-l_index*B_nought_local)
     φmax_nought = 1 - α_upper*((1 - B_nought_local)^u_index)*exp(-u_index*B_nought_local)
     φ_nought = χ_nought_local*(φmax_nought - φmin_nought) + φmin_nought
@@ -560,9 +567,6 @@ end
 
 println("Finished ζ variation")
 # Save the data and make the directory if it doesn't exist
-if !isdir(save_directory)
-    mkpath(save_directory)
-end
 if !isdir(joinpath(save_directory, "zeta_sensitivity"))
     mkpath(joinpath(save_directory, "zeta_sensitivity"))
 end
@@ -575,7 +579,7 @@ progress = Progress(length(χ_vec), color = :white)
 for (i, χ_nought_local) in enumerate(χ_vec)
     ζ = 0.5
     B_nought_local = 0.0
-    # Get the initiail solid fraction given by B and χ
+    # Get the initial solid fraction given by B and χ
     φmin_nought = 1 - α_lower*((1 - B_nought_local)^l_index)*exp(-l_index*B_nought_local)
     φmax_nought = 1 - α_upper*((1 - B_nought_local)^u_index)*exp(-u_index*B_nought_local)
     φ_nought = χ_nought_local*(φmax_nought - φmin_nought) + φmin_nought
@@ -613,7 +617,7 @@ progress = Progress(length(B_nought_vec), color = :white)
 for (i, B_nought_local) in enumerate(B_nought_vec)
     ζ = 0.5
     χ_nought_local = 0.5
-    # Get the initiail solid fraction given by B and χ
+    # Get the initial solid fraction given by B and χ
     φmin_nought = 1 - α_lower*((1 - B_nought_local)^l_index)*exp(-l_index*B_nought_local)
     φmax_nought = 1 - α_upper*((1 - B_nought_local)^u_index)*exp(-u_index*B_nought_local)
     φ_nought = χ_nought_local*(φmax_nought - φmin_nought) + φmin_nought

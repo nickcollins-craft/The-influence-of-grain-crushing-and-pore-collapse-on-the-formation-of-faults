@@ -4,13 +4,18 @@ using JLD2
 using PyPlot
 using LaTeXStrings
 
-# Load the data from the JLD2 file
-folder_name = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_0_5_chi_0_0_p_200/"
-fem_result = load(folder_name * "processed_file.jld2")
+script_dir = @__DIR__
+project_root = dirname(script_dir)  # Go up one level
+figure_dir = joinpath(project_root, "images", "discussion")
+if !isdir(figure_dir)
+    mkpath(figure_dir)
+end
+figure_filename = joinpath(figure_dir, "illustrative_spatial_distribution_constant_confining_stress.pdf")
 
-# Specify where the figure is saved
-figure_folder = "../images/discussion/"
-figure_filename = figure_folder * "illustrative_spatial_distribution_constant_confining_stress.pdf"
+# Load the data from the JLD2 file
+load_folder = joinpath(project_root, "data", "FEM", "constant_confining_stress", "constant_confining_stress_zeta_0_5_chi_0_0_p_200")
+fem_result = load(joinpath(load_folder, "processed_file.jld2"))
+
 
 # Make it easier to work with the data
 B = fem_result["B"]
@@ -73,8 +78,5 @@ ax2.minorticks_on()
 
 plt.tight_layout()
 
-# Save it
-if !isdir(figure_folder)
-    mkpath(figure_folder)
-end
+# Save the figure
 plt.savefig(figure_filename)

@@ -1,24 +1,28 @@
-#= This is a code to compare the localisation predictions of the LSA and the inferred values from the FEM when varying χ under constant volume =#
+#= This is a code to compare the localisation predictions of the LSA and the inferred values from the FEM =#
 using FileIO
 using PyPlot
 using LaTeXStrings
 
 
 # Give the name of the file to save the figure as
-figure_folder = "../images/discussion/"
-figure_filename = figure_folder * "LSA_vs_FEM_comparison.pdf"
+script_dir = @__DIR__
+project_root = dirname(script_dir)  # Go up one level
+figure_dir = joinpath(project_root, "images", "discussion")
+if !isdir(figure_dir)
+    mkpath(figure_dir)
+end
+figure_filename = joinpath(figure_dir, "LSA_vs_FEM_comparison.pdf")
 
 # Specify where the constant volume data is loaded from
-load_folder_χ_cv = "../data/constant_volume_shear/zeta_0.5_chi_"
+load_folder_χ_cv = joinpath(project_root, "data", "constant_volume_shear", "zeta_0.5_chi_")
 shared_posttag_integration_χ_cv = "_p_initial_200.0/integration_results.jld2"
 shared_posttag_localisation_χ_cv = "_p_initial_200.0/Lambda_n_results.jld2"
-load_folder_FEM_χ_cv = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_"
+load_folder_FEM_χ_cv = joinpath(project_root, "data", "FEM", "constant_volume", "constant_volume_zeta_0_5_chi_")
 shared_posttag_FEM_χ_cv = "_p_200/"
-
-load_folder_p_cv = "../data/constant_volume_shear/zeta_0.5_chi_0.5_p_initial_"
+load_folder_p_cv = joinpath(project_root, "data", "constant_volume_shear", "zeta_0.5_chi_0.5_p_initial_")
 shared_posttag_integration_p_cv = "/integration_results.jld2"
 shared_posttag_localisation_p_cv = "/Lambda_n_results.jld2"
-load_folder_FEM_p_cv = "/scratch/ncc/data/CBM/FEM/constant_volume/constant_volume_zeta_0_5_chi_0_5_p_"
+load_folder_FEM_p_cv = joinpath(project_root, "data", "FEM", "constant_volume", "constant_volume_zeta_0_5_chi_0_5_p_")
 
 # Load the results of the LSA for χ
 mech_result_0_0_χ_cv = load(load_folder_χ_cv * "0.0" * shared_posttag_integration_χ_cv)
@@ -206,16 +210,15 @@ end
 
 
 # Specify where the constant confining stress data is loaded from
-load_folder_χ_ccs = "../data/constant_confining_stress_shear/zeta_0.5_chi_"
+load_folder_χ_ccs = joinpath(project_root, "data", "constant_confining_stress_shear", "zeta_0.5_chi_")
 shared_posttag_integration_χ_ccs = "_p_initial_200.0/integration_results.jld2"
 shared_posttag_localisation_χ_ccs = "_p_initial_200.0/Lambda_n_results.jld2"
-load_folder_FEM_χ_ccs = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_0_5_chi_"
+load_folder_FEM_χ_ccs = joinpath(project_root, "data", "FEM", "constant_confining_stress", "constant_confining_stress_zeta_0_5_chi_")
 shared_posttag_FEM_χ_ccs = "_p_200/"
-
-load_folder_p_ccs = "../data/constant_confining_stress_shear/zeta_0.5_chi_0.5_p_initial_"
+load_folder_p_ccs = joinpath(project_root, "data", "constant_confining_stress_shear", "zeta_0.5_chi_0.5_p_initial_")
 shared_posttag_integration_p_ccs = "/integration_results.jld2"
 shared_posttag_localisation_p_ccs = "/Lambda_n_results.jld2"
-load_folder_FEM_p_ccs = "/scratch/ncc/data/CBM/FEM/constant_confining_stress/constant_confining_stress_zeta_0_5_chi_0_5_p_"
+load_folder_FEM_p_ccs = joinpath(project_root, "data", "FEM", "constant_confining_stress", "constant_confining_stress_zeta_0_5_chi_0_5_p_")
 
 # Load the results of the LSA for χ
 mech_result_0_0_χ_ccs = load(load_folder_χ_ccs * "0.0" * shared_posttag_integration_χ_ccs)
@@ -448,6 +451,7 @@ ax1.set_ylim(0.0, 17.0)
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"(b)", transform=ax1.transAxes, fontsize=10)
 
+# Plot constant volume p variation
 ax2 = plt.subplot(223)
 ax2.plot([100.0, 150.0, 200.0, 250.0, 300.0], [Λ_100_p_cv[loc_100_instant_p_cv]/2, Λ_150_p_cv[loc_150_instant_p_cv]/2, Λ_200_p_cv[loc_200_instant_p_cv]/2, Λ_250_p_cv[loc_250_instant_p_cv]/2, Λ_300_p_cv[loc_300_instant_p_cv]/2], color=colour_map(colour_vec[1]), linestyle="", marker="o")
 ax2.plot([100.0, 150.0, 200.0, 250.0, 300.0], [initial_thickness_p_100_B_cv, initial_thickness_p_150_B_cv, initial_thickness_p_200_B_cv, initial_thickness_p_250_B_cv, initial_thickness_p_300_B_cv], color=colour_map(colour_vec[3]), linestyle="", marker="^")
@@ -459,6 +463,7 @@ ax2.set_ylim(0.0, 31.0)
 ax2.minorticks_on()
 ax2.text(text_x_pos, text_y_pos, L"(c)", transform=ax2.transAxes, fontsize=10)
 
+# Plot constant confining stress p variation
 ax3 = plt.subplot(224)
 ax3.plot([100.0, 150.0, 200.0, 250.0, 300.0], [Λ_100_p_ccs[loc_100_instant_p_ccs]/2, Λ_150_p_ccs[loc_150_instant_p_ccs]/2, Λ_200_p_ccs[loc_200_instant_p_ccs]/2, Λ_250_p_ccs[loc_250_instant_p_ccs]/2, Λ_300_p_ccs[loc_300_instant_p_ccs]/2], color=colour_map(colour_vec[1]), linestyle="", marker="o")
 ax3.plot([100.0, 150.0, 200.0, 250.0, 300.0], [initial_thickness_p_100_B_ccs, initial_thickness_p_150_B_ccs, initial_thickness_p_200_B_ccs, initial_thickness_p_250_B_ccs, initial_thickness_p_300_B_ccs], color=colour_map(colour_vec[3]), linestyle="", marker="^")
@@ -477,8 +482,5 @@ plt.tight_layout()
 fig.subplots_adjust(top=0.94)
 fig.legend(loc=9, ncol=3, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=1.5, borderpad=0.5, frameon=false)
 
-# Save it
-if !isdir(figure_folder)
-    mkpath(figure_folder)
-end
+# Save the figure
 plt.savefig(figure_filename)
