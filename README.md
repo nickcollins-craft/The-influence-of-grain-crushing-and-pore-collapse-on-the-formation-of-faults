@@ -88,7 +88,7 @@ This completes the installation of the Python and Julia packages necessary to re
 Automatic installation can be achieved by typing the following commands:  
 
 `chmod +x install.sh`  
-`/.install.sh`  
+`./install.sh`  
 
 ## Replication
 
@@ -117,12 +117,12 @@ once again replacing `X` and `CBMProject` as required or desired. This will perf
 The user should first modify the files `original_CBM.sh` and `nonlinear_CBM.sh` to change the line `N_THREADS=6` that is present in both, to either decrease or increase the number of threads (_N.B._ if more threads are requested than are available, the code will not run). Then, completely automated parametric studies of the old model can be performed by typing:  
 
 `chmod +x original_CBM.sh`  
-`/.original_CBM.sh`  
+`./original_CBM.sh`  
 
 and the new model by typing:  
 
 `chmod +x nonlinear_CBM.sh`  
-`/.nonlinear_CBM.sh`  
+`./nonlinear_CBM.sh`  
 
 _N.B._ that the `chmod` commands only need to be run once, and do not need to be typed again if the shell scripts are run a second time. Each shell script will take some time (on the order of one to a few hours, depending on the user's CPU clock speed, the number of threads _etc._) to complete, but will provide a complete set of the sensitivity analyses conducted in the paper.
 
@@ -137,12 +137,12 @@ where `X` should be replaced with the desired number of threads (_N.B._ this mus
 
 `tail -f name_of_log_file.out`  
 
-to show the outputs of the system as this will be automatically updated as they begin to be produced. If nothing occurs after a short period (of perhaps two minutes), the user is recommended to check the contents of the error file, using `tail`, `nano` or similar, to determine what (if any) is the source of the problem. In general the installation shell script should have pre-compiled the Julia environment that is called within the finite element codes, but juliacall is not always completely reliable, and so there may be some compilation of the relevant Julia packages that occurs on the first thread. This can disrupt the simulation, and so if this occurs, it is recommended to allow the compilation to complete, then kill the simulation, remove the log and error files so that they are not contaminated with information from the previous simulation, and then start it again.  
+to show the outputs of the system as this will be automatically updated as they begin to be produced. If nothing occurs after a short period (of perhaps two minutes), the user is recommended to check the contents of the error file, using `tail`, `nano` or similar, to determine what (if any) is the source of the problem. In general the installation shell script should have pre-compiled the Julia environment that is called within the finite element codes, but juliacall is not always completely reliable, and so there may be some compilation of the relevant Julia packages that occurs on the first thread. This can disrupt the simulation, and so if the simulation appears to be stuck, it is recommended to allow any ongoing compilation to complete, then kill the simulation, remove the log and error files so that they are not contaminated with information from the previous simulation, and then start it again.  
 
 After either the user has compled the replication of all finite element simulations, or has downloaded the data deposit from Zenodo and copied it into the relevant folders, the simulations can be post-processed. This can be achieved by typing  
 
 `chmod +x FEM_postprocessing.sh`  
-`/.FEM_postprocessing.sh`  
+`./FEM_postprocessing.sh`  
 
 or running the Julia codes individually by  
 
@@ -162,7 +162,7 @@ We also include the codes and images necessary to plot all of the figures presen
 where `name_of_code.jl` is replaced with the code of particular concern. _N.B._ that very often within the REPL, the first figure produced will not include the LaTeX elements correctly. As long as the REPL environment is maintained, simply re-running the code should produce a correct figure, and then each subsequent figure produced within the same REPL should be correct. In order to automatically produce the figures, the user should type  
 
 `chmod +x plotting.sh`  
-`/.plotting.sh`  
+`./plotting.sh`  
 
 Once again, if the script is re-run, there is no need to call `chmod` a second time.
 
