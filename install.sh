@@ -1,6 +1,13 @@
 #!/bin/bash
 # filepath: install.sh
 
+# Copyright (C) 2025 Nicholas Anton Collins-Craft
+#
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>."""
 
 # Get the directory where this script is located
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -36,16 +43,15 @@ $JULIA_EXEC -e '
     using Pkg
     Pkg.activate("CBMProject")
     Pkg.instantiate()
+    Pkg.precompile()
 '
 
 # Now make the conda environment
 conda create --name CBM_env --file spec-file.txt
 eval "$(conda shell.bash hook)"
 conda init bash
-# Activate the environment
-conda activate CBM_env
-# Install JuliaCall via pip
-pip install juliacall
+# Activate the environment and install JuliaCall
+conda run -n CBM_env pip install juliacall==0.9.25
 
 # Set up Julia environment for JuliaCall using juliapkg.json
 echo "Setting up Julia environment for JuliaCall..."
@@ -54,7 +60,7 @@ echo "Setting up Julia environment for JuliaCall..."
 export JULIA_DEPOT_PATH="$CONDA_PREFIX/share/julia"
 
 # Initialize JuliaCall with the juliapkg.json configuration
-python -c "
+conda run -n CBM_env python -c "
 import juliacall
 import os
 
@@ -69,12 +75,16 @@ jl = juliacall.Main
 import juliapkg
 juliapkg.resolve()
 
+# Precompile all packages in the JuliaCall environment
+print('Precompiling Julia packages for JuliaCall...')
+jl.seval('using Pkg; Pkg.precompile()')
+
 print('Julia environment setup complete!')
 "
 
 # Verify the Julia environment is working
 echo "Verifying Julia environment..."
-python -c "
+conda run -n CBM_env python -c "
 import juliacall
 jl = juliacall.Main
 print('Julia version:', jl.VERSION)

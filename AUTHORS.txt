@@ -1,0 +1,4 @@
+Nicholas Anton Collins-Craft: Design, Architecture, Coding, Testing, Debugging, Documentation, Maintenance, Support
+Ioannis Stefanou: Design, Architecture, Coding, Support, Management
+Jean Sulem: Management
+Itai Einav: Management

@@ -1,3 +1,11 @@
+""" Copyright (C) 2025 Nicholas Anton Collins-Craft
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>."""
+
 '''
 This code conducts a one dimensional finite element analysis of shearing in the x_2 direction under constant τ_11, with χ_0 = 0.5 and p_0 = 300 MPa.
 '''
