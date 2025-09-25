@@ -62,6 +62,7 @@ ax0.plot(yield_surface_B_points[1, 1, 7, :, 1], yield_surface_B_points[1, 1, 7, 
 # Add an arrow to show the direction of increasing B
 ax0.annotate("", xy=(500, 350), xytext=(150, 75), arrowprops=Dict("arrowstyle"=>"->", "lw"=>1.5))
 ax0.text(170, 45, L"Increasing $B$", fontsize=10)
+ax0.set_xlim(0.0, 600.0)
 ax0.set_xlabel(L"$p$ (MPa)")
 ax0.set_ylim(0.0, 525.0)
 ax0.set_ylabel(L"$q$ (MPa)")
