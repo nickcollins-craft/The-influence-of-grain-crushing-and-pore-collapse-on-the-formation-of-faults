@@ -59,7 +59,9 @@ ax0.plot(yield_surface_B_points[1, 1, 4, :, 1], yield_surface_B_points[1, 1, 4, 
 ax0.plot(yield_surface_B_points[1, 1, 5, :, 1], yield_surface_B_points[1, 1, 5, :, 2], color=colour_map(colour_vec_B[5]), linestyle=line_split[1], label=L"$B=0.4$")
 ax0.plot(yield_surface_B_points[1, 1, 6, :, 1], yield_surface_B_points[1, 1, 6, :, 2], color=colour_map(colour_vec_B[6]), linestyle=line_split[1], label=L"$B=0.5$")
 ax0.plot(yield_surface_B_points[1, 1, 7, :, 1], yield_surface_B_points[1, 1, 7, :, 2], color=colour_map(colour_vec_B[7]), linestyle=line_split[1], label=L"$B=0.6$")
-ax0.set_xlim(0.0, 600.0)
+# Add an arrow to show the direction of increasing B
+ax0.annotate("", xy=(500, 350), xytext=(150, 75), arrowprops=Dict("arrowstyle"=>"->", "lw"=>1.5))
+ax0.text(170, 45, L"Increasing $B$", fontsize=10)
 ax0.set_xlabel(L"$p$ (MPa)")
 ax0.set_ylim(0.0, 525.0)
 ax0.set_ylabel(L"$q$ (MPa)")
@@ -74,6 +76,9 @@ ax1.plot(yield_surface_chi_points[1, 2, 1, :, 1], yield_surface_chi_points[1, 2,
 ax1.plot(yield_surface_chi_points[1, 3, 1, :, 1], yield_surface_chi_points[1, 3, 1, :, 2], color=colour_map(colour_vec_χ[3]), linestyle=line_split[1], label=L"$\chi=0.5$")
 ax1.plot(yield_surface_chi_points[1, 4, 1, :, 1], yield_surface_chi_points[1, 4, 1, :, 2], color=colour_map(colour_vec_χ[4]), linestyle=line_split[1], label=L"$\chi=0.75$")
 ax1.plot(yield_surface_chi_points[1, 5, 1, :, 1], yield_surface_chi_points[1, 5, 1, :, 2], color=colour_map(colour_vec_χ[5]), linestyle=line_split[1], label=L"$\chi=1.0$")
+# Add an arrow to show the direction of increasing χ
+ax1.annotate("", xy=(380, 300), xytext=(150, 75), arrowprops=Dict("arrowstyle"=>"->", "lw"=>1.5))
+ax1.text(170, 45, L"Increasing $\chi$", fontsize=10)
 ax1.set_xlim(0.0, 440.0)
 ax1.set_xlabel(L"$p$ (MPa)")
 ax1.set_ylim(0.0, 420.0)

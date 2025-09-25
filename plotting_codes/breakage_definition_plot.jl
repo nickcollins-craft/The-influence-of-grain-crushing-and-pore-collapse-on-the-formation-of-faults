@@ -29,6 +29,9 @@ end
 script_dir = @__DIR__
 project_root = dirname(script_dir)  # Go up one level
 figure_dir = joinpath(project_root, "images", "concept")
+if !isdir(figure_dir)
+    mkpath(figure_dir)
+end
 save_file = joinpath(figure_dir, "breakage_definition.pdf")
 # Set material parameters
 dmin = 0.001

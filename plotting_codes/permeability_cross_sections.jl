@@ -6,7 +6,7 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 
 You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.=#
 
-#= This is a code to plot cross-sections of the permeability ratio for the extreme and central systems at several time intervals =#
+#= This is a code to plot cross-sections of the permeability ratio for the extreme and central systems at several strain increments =#
 using FileIO
 using PyPlot
 using LaTeXStrings
@@ -134,11 +134,11 @@ text_y_pos = 0.885
 
 # Constant volume p 200 χ 0.5
 ax0 = plt.subplot(521)
-ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, 1], color=colour_map(0.0), label=L"t=0.0")
-ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_25], color=colour_map(0.25), label=L"$t=0.25$")
-ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_5], color=colour_map(0.5), label=L"$t=0.5$")
-ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_75], color=colour_map(0.75), label=L"$t=0.75$")
-ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, end], color=colour_map(1.0), label=L"$t=1.0$")
+ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, 1], color=colour_map(0.0), label=L"\Delta\gamma_{21}=0.0")
+ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_25], color=colour_map(0.25), label=L"$\Delta\gamma_{21}=0.05$")
+ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_5], color=colour_map(0.5), label=L"$\Delta\gamma_{21}=0.1$")
+ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_75], color=colour_map(0.75), label=L"$\Delta\gamma_{21}=0.15$")
+ax0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, end], color=colour_map(1.0), label=L"$\Delta\gamma_{21}=0.2$")
 ax0.set_yscale("log")
 ax0.set_xlim(-25, 25)
 ax0.set_xlabel(L"$x$ (mm)")

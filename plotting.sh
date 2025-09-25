@@ -10,7 +10,7 @@
 # You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>."""
 
 # Set Julia executable
-JULIA_EXEC="julia"
+JULIA_EXEC="julia --project=CBMProject"
 
 # Change the directory
 cd plotting_codes
@@ -30,8 +30,7 @@ $JULIA_EXEC -e '
     end
     
     # Call the first code twice because, often the LaTeX fails to load correctly the first time
-    safe_include("grain_dilation_crushing_concept.jl")
-    safe_include("grain_dilation_crushing_concept.jl")
+    safe_include("breakage_definition_plot.jl")
     safe_include("breakage_definition_plot.jl")
     safe_include("calibrated_yield_surface_plot.jl")
     safe_include("calibrated_yield_surfaces_varying_B_and_chi.jl")
@@ -47,6 +46,7 @@ $JULIA_EXEC -e '
     safe_include("illustrative_spatial_distribution_constant_confining_stress.jl")
     safe_include("FEM_material_comparison.jl")
     safe_include("permeability_cross_sections.jl")
+    safe_include("high_zeta_permeability.jl")
     safe_include("permeability_at_centre.jl")
     safe_include("representative_cosine_fitting.jl")
 

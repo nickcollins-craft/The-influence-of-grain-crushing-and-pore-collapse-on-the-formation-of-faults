@@ -93,8 +93,8 @@ data1 = processed_data[1]
 
 # Plot B
 ax0 = plt.subplot(331)
-p0 = ax0.pcolormesh(data1.xx, data1.yy, data1.B, vmin=0.0, vmax=maximum(data1.B), cmap=colour_map, shading="auto")
-ax0.set_xlim(0, maximum(data1.time_vec))
+p0 = ax0.pcolormesh(0.2*data1.xx, data1.yy, data1.B, vmin=0.0, vmax=maximum(data1.B), cmap=colour_map, shading="auto")
+ax0.set_xlim(0, 0.2*maximum(data1.time_vec))
 ax0.set_ylim(-25, 25)
 ax0.minorticks_on()
 ax0.set_title(col_titles[1], fontsize=10)
@@ -104,8 +104,8 @@ fig.colorbar(p0, ax=ax0)
 
 # Plot φ
 ax1 = plt.subplot(332)
-p1 = ax1.pcolormesh(data1.xx, data1.yy, data1.φ, vmin=minimum(data1.φ), vmax=maximum(data1.φ), cmap=colour_map, shading="auto")
-ax1.set_xlim(0, maximum(data1.time_vec))
+p1 = ax1.pcolormesh(0.2*data1.xx, data1.yy, data1.φ, vmin=minimum(data1.φ), vmax=maximum(data1.φ), cmap=colour_map, shading="auto")
+ax1.set_xlim(0, 0.2*maximum(data1.time_vec))
 ax1.set_ylim(-25, 25)
 ax1.minorticks_on()
 ax1.set_title(col_titles[2], fontsize=10)
@@ -114,8 +114,8 @@ fig.colorbar(p1, ax=ax1)
 
 # Plot γ_t_dot
 ax2 = plt.subplot(333)
-p2 = ax2.pcolormesh(data1.xx, data1.yy, data1.γ_t_dot[4, :, :], vmin=0.0, vmax=maximum(data1.γ_t_dot[4, :, :]), cmap=colour_map, shading="auto")
-ax2.set_xlim(0, maximum(data1.time_vec))
+p2 = ax2.pcolormesh(0.2*data1.xx, data1.yy, data1.γ_t_dot[4, :, :], vmin=0.0, vmax=maximum(data1.γ_t_dot[4, :, :]), cmap=colour_map, shading="auto")
+ax2.set_xlim(0, 0.2*maximum(data1.time_vec))
 ax2.set_ylim(-25, 25)
 ax2.minorticks_on()
 ax2.set_title(col_titles[3], fontsize=10)
@@ -127,8 +127,8 @@ data2 = processed_data[2]
 
 # Plot B
 ax3 = plt.subplot(334)
-p3 = ax3.pcolormesh(data2.xx, data2.yy, data2.B, vmin=0.0, vmax=maximum(data2.B), cmap=colour_map, shading="auto")
-ax3.set_xlim(0, maximum(data2.time_vec))
+p3 = ax3.pcolormesh(0.2*data2.xx, data2.yy, data2.B, vmin=0.0, vmax=maximum(data2.B), cmap=colour_map, shading="auto")
+ax3.set_xlim(0, 0.2*maximum(data2.time_vec))
 ax3.set_ylim(-25, 25)
 ax3.minorticks_on()
 ax3.set_ylabel(L"$x$ (mm)")
@@ -137,8 +137,8 @@ fig.colorbar(p3, ax=ax3)
 
 # Plot φ
 ax4 = plt.subplot(335)
-p4 = ax4.pcolormesh(data2.xx, data2.yy, data2.φ, vmin=minimum(data2.φ), vmax=maximum(data2.φ), cmap=colour_map, shading="auto")
-ax4.set_xlim(0, maximum(data2.time_vec))
+p4 = ax4.pcolormesh(0.2*data2.xx, data2.yy, data2.φ, vmin=minimum(data2.φ), vmax=maximum(data2.φ), cmap=colour_map, shading="auto")
+ax4.set_xlim(0, 0.2*maximum(data2.time_vec))
 ax4.set_ylim(-25, 25)
 ax4.minorticks_on()
 ax4.text(text_x_pos, text_y_pos, L"$(e)$", transform=ax4.transAxes, fontsize=10, color="white")
@@ -146,8 +146,8 @@ fig.colorbar(p4, ax=ax4)
 
 # Plot γ_t_dot
 ax5 = plt.subplot(336)
-p5 = ax5.pcolormesh(data2.xx, data2.yy, data2.γ_t_dot[4, :, :], vmin=0.0, vmax=maximum(data2.γ_t_dot[4, :, :]), cmap=colour_map, shading="auto")
-ax5.set_xlim(0, maximum(data2.time_vec))
+p5 = ax5.pcolormesh(0.2*data2.xx, data2.yy, data2.γ_t_dot[4, :, :], vmin=0.0, vmax=maximum(data2.γ_t_dot[4, :, :]), cmap=colour_map, shading="auto")
+ax5.set_xlim(0, 0.2*maximum(data2.time_vec))
 ax5.set_ylim(-25, 25)
 ax5.minorticks_on()
 ax5.text(text_x_pos, text_y_pos, L"$(f)$", transform=ax5.transAxes, fontsize=10, color="white")
@@ -158,32 +158,32 @@ data3 = processed_data[3]
 
 # Plot B
 ax6 = plt.subplot(337)
-p6 = ax6.pcolormesh(data3.xx, data3.yy, data3.B, vmin=0.0, vmax=maximum(data3.B), cmap=colour_map, shading="auto")
-ax6.set_xlim(0, maximum(data3.time_vec))
+p6 = ax6.pcolormesh(0.2*data3.xx, data3.yy, data3.B, vmin=0.0, vmax=maximum(data3.B), cmap=colour_map, shading="auto")
+ax6.set_xlim(0, 0.2*maximum(data3.time_vec))
 ax6.set_ylim(-25, 25)
 ax6.minorticks_on()
-ax6.set_xlabel(L"$t$ (s)")
+ax6.set_xlabel(L"$\Delta\gamma_{21}$")
 ax6.set_ylabel(L"$x$ (mm)")
 ax6.text(text_x_pos, text_y_pos, L"$(g)$", transform=ax6.transAxes, fontsize=10, color="white")
 fig.colorbar(p6, ax=ax6)
 
 # Plot φ
 ax7 = plt.subplot(338)
-p7 = ax7.pcolormesh(data3.xx, data3.yy, data3.φ, vmin=minimum(data3.φ), vmax=maximum(data3.φ), cmap=colour_map, shading="auto")
-ax7.set_xlim(0, maximum(data3.time_vec))
+p7 = ax7.pcolormesh(0.2*data3.xx, data3.yy, data3.φ, vmin=minimum(data3.φ), vmax=maximum(data3.φ), cmap=colour_map, shading="auto")
+ax7.set_xlim(0, 0.2*maximum(data3.time_vec))
 ax7.set_ylim(-25, 25)
 ax7.minorticks_on()
-ax7.set_xlabel(L"$t$ (s)")
+ax7.set_xlabel(L"$\Delta\gamma_{21}$")
 ax7.text(text_x_pos, text_y_pos, L"$(h)$", transform=ax7.transAxes, fontsize=10, color="white")
 fig.colorbar(p7, ax=ax7)
 
 # Plot γ_t_dot
 ax8 = plt.subplot(339)
-p8 = ax8.pcolormesh(data3.xx, data3.yy, data3.γ_t_dot[4, :, :], vmin=0.0, vmax=maximum(data3.γ_t_dot[4, :, :]), cmap=colour_map, shading="auto")
-ax8.set_xlim(0, maximum(data3.time_vec))
+p8 = ax8.pcolormesh(0.2*data3.xx, data3.yy, data3.γ_t_dot[4, :, :], vmin=0.0, vmax=maximum(data3.γ_t_dot[4, :, :]), cmap=colour_map, shading="auto")
+ax8.set_xlim(0, 0.2*maximum(data3.time_vec))
 ax8.set_ylim(-25, 25)
 ax8.minorticks_on()
-ax8.set_xlabel(L"$t$ (s)")
+ax8.set_xlabel(L"$\Delta\gamma_{21}$")
 ax8.text(text_x_pos, text_y_pos, L"$(i)$", transform=ax8.transAxes, fontsize=10, color="white")
 fig.colorbar(p8, ax=ax8)
 

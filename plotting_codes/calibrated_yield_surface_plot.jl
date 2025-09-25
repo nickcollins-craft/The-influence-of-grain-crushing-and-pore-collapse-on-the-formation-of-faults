@@ -19,6 +19,9 @@ using DataFrames
 script_dir = @__DIR__
 project_root = dirname(script_dir)  # Go up one level
 figure_dir = joinpath(project_root, "images", "concept")
+if !isdir(figure_dir)
+    mkpath(figure_dir)
+end
 figure_filename = joinpath(figure_dir, "calibrated_yield_surface.pdf")
 # Get the yield surface data
 load_data_file = joinpath(project_root, "data", "concepts", "calibration_yield_surface", "yield_surface_points.jld2")

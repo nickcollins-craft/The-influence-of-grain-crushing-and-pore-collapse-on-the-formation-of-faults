@@ -1,8 +1,8 @@
 # The influence of grain crushing and pore collapse on the formation of faults
 
-This software suite supports the paper "The influence of grain crushing and pore collapse on the formation of faults", by N.A. Collins-Craft, I. Stefanou, J. Sulem & I. Einav. An open access version is available on HAL: [XXX](XXX).
+This software suite supports the paper "The influence of grain crushing and pore collapse on the formation of faults", by N.A. Collins-Craft, I. Stefanou, J. Sulem & I. Einav. An open access version is available on [HAL](https://hal.science/hal-05282559).
 
-While this repository is the preferred method of obtaining the codes, they are also available as a [deposit](XXX) on Zenodo, as well as the [data](XXX) that was generated when we ran the simulations.
+While this repository is the preferred method of obtaining the codes, they are also available as a [deposit](https://doi.org/10.5281/zenodo.17199356) on Zenodo, as well as the [data](https://doi.org/10.5281/zenodo.17199464) that was generated when we ran the simulations.
 
 The codes in this repository were run on the Ubuntu 24.04 operating system and using the bash terminal, but they should run without difficulty on any Linux-based operating system. They may require some small modifications to run on Mac or with other terminals. Windows users are strongly encouraged to run the codes in a Windows Subsystem for Linux environment, as all commands and filepaths assume a Unix-like system.
 

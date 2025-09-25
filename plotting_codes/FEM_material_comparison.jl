@@ -101,40 +101,40 @@ plt.rc("font", family="serif")
 text_x_pos = 0.0075
 text_y_pos = 0.915
 
-# Plot τ12 vs γ12
+# Plot τ21 vs γ21
 ax0 = plt.subplot(421)
 ax0.plot(Δγ_FEM_cv, abs.(processed_file_FEM_cv["τ"][4, index_outside_band, :]), color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$\textrm{Constant volume outside the band}$")
 ax0.plot(Δγ_FEM_ccs, abs.(processed_file_FEM_ccs["τ"][4, index_outside_band, :]), color=colour_map(colour_vec[2]), linestyle=line_split[1], label=L"$\textrm{Constant confining stress outside the band}$")
 ax0.plot(Δγ_FEM_cv, abs.(processed_file_FEM_cv["τ"][4, index_max_B_cv, :]), color=colour_map(colour_vec[4]), linestyle=line_split[2],label=L"$\textrm{Constant volume at band centre}$")
 ax0.plot(Δγ_FEM_ccs, abs.(processed_file_FEM_ccs["τ"][4, index_max_B_ccs, :]), color=colour_map(colour_vec[5]), linestyle=line_split[2],label=L"$\textrm{Constant confining stress at the band centre}$")
 ax0.set_xlim(0.0, 0.20)
-ax0.set_xlabel(L"$\Delta\gamma_{12}$")
+ax0.set_xlabel(L"$\Delta\gamma_{21}$")
 ax0.set_ylim(0, 125)
-ax0.set_ylabel(L"$\tau_{12}$ (MPa)")
+ax0.set_ylabel(L"$\tau_{21}$ (MPa)")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
 
-# Plot p vs γ12
+# Plot p vs γ21
 ax1 = plt.subplot(422)
 ax1.plot(Δγ_FEM_cv, constant_volume_FEM_p_outside, color=colour_map(colour_vec[1]), linestyle=line_split[1])
 ax1.plot(Δγ_FEM_ccs, constant_confining_stress_FEM_p_outside, color=colour_map(colour_vec[2]), linestyle=line_split[1])
 ax1.plot(Δγ_FEM_cv, constant_volume_FEM_p, color=colour_map(colour_vec[4]), linestyle=line_split[2])
 ax1.plot(Δγ_FEM_ccs, constant_confining_stress_FEM_p, color=colour_map(colour_vec[5]), linestyle=line_split[2])
 ax1.set_xlim(0.0, 0.2)
-ax1.set_xlabel(L"$\Delta\gamma_{12}$")
+ax1.set_xlabel(L"$\Delta\gamma_{21}$")
 ax1.set_ylim(0, 230)
 ax1.set_ylabel(L"$p$ (MPa)")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)
 
-# Plot q vs γ12
+# Plot q vs γ21
 ax2 = plt.subplot(423)
 ax2.plot(Δγ_FEM_cv, processed_file_FEM_cv["q"][index_outside_band, :], color=colour_map(colour_vec[1]), linestyle=line_split[1])
 ax2.plot(Δγ_FEM_ccs, processed_file_FEM_ccs["q"][index_outside_band, :], color=colour_map(colour_vec[2]), linestyle=line_split[1])
 ax2.plot(Δγ_FEM_cv, processed_file_FEM_cv["q"][index_max_B_cv, :], color=colour_map(colour_vec[4]), linestyle=line_split[2])
 ax2.plot(Δγ_FEM_ccs, processed_file_FEM_ccs["q"][index_max_B_ccs, :], color=colour_map(colour_vec[5]), linestyle=line_split[2])
 ax2.set_xlim(0.0, 0.2)
-ax2.set_xlabel(L"$\Delta\gamma_{12}$")
+ax2.set_xlabel(L"$\Delta\gamma_{21}$")
 ax2.set_ylim(0, 220)
 ax2.set_ylabel(L"$q$ (MPa)")
 ax2.minorticks_on()
@@ -153,53 +153,53 @@ ax3.set_ylabel(L"$q$ (MPa)")
 ax3.minorticks_on()
 ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10)
 
-# Plot B vs γ12
+# Plot B vs γ21
 ax4 = plt.subplot(425)
 ax4.plot(Δγ_FEM_cv, processed_file_FEM_cv["B"][index_outside_band, :], color=colour_map(colour_vec[1]), linestyle=line_split[1])
 ax4.plot(Δγ_FEM_ccs, processed_file_FEM_ccs["B"][index_outside_band, :], color=colour_map(colour_vec[2]), linestyle=line_split[1])
 ax4.plot(Δγ_FEM_cv, processed_file_FEM_cv["B"][index_max_B_cv, :], color=colour_map(colour_vec[4]), linestyle=line_split[2])
 ax4.plot(Δγ_FEM_ccs, processed_file_FEM_ccs["B"][index_max_B_ccs, :], color=colour_map(colour_vec[5]), linestyle=line_split[2])
 ax4.set_xlim(0.0, 0.2)
-ax4.set_xlabel(L"$\Delta\gamma_{12}$")
+ax4.set_xlabel(L"$\Delta\gamma_{21}$")
 ax4.set_ylim(-0.005, 0.7)
 ax4.set_ylabel(L"$B$")
 ax4.minorticks_on()
 ax4.text(text_x_pos, text_y_pos, L"$(e)$", transform=ax4.transAxes, fontsize=10)
 
-# Plot φ vs γ12
+# Plot φ vs γ21
 ax5 = plt.subplot(426)
 ax5.plot(Δγ_FEM_cv, processed_file_FEM_cv["φ"][index_outside_band, :], color=colour_map(colour_vec[1]), linestyle=line_split[1])
 ax5.plot(Δγ_FEM_ccs, processed_file_FEM_ccs["φ"][index_outside_band, :], color=colour_map(colour_vec[2]), linestyle=line_split[1])
 ax5.plot(Δγ_FEM_cv, processed_file_FEM_cv["φ"][index_max_B_cv, :], color=colour_map(colour_vec[4]), linestyle=line_split[2])
 ax5.plot(Δγ_FEM_ccs, processed_file_FEM_ccs["φ"][index_max_B_ccs, :], color=colour_map(colour_vec[5]), linestyle=line_split[2])
 ax5.set_xlim(0.0, 0.2)
-ax5.set_xlabel(L"$\Delta\gamma_{12}$")
+ax5.set_xlabel(L"$\Delta\gamma_{21}$")
 ax5.set_ylim(0.745, 0.82)
 ax5.set_ylabel(L"$\phi$")
 ax5.minorticks_on()
 ax5.text(text_x_pos, text_y_pos, L"$(f)$", transform=ax5.transAxes, fontsize=10)
 
-# Plot χ vs γ12
+# Plot χ vs γ21
 ax6 = plt.subplot(427)
 ax6.plot(Δγ_FEM_cv, processed_file_FEM_cv["χ"][index_outside_band, :], color=colour_map(colour_vec[1]), linestyle=line_split[1])
 ax6.plot(Δγ_FEM_ccs, processed_file_FEM_ccs["χ"][index_outside_band, :], color=colour_map(colour_vec[2]), linestyle=line_split[1])
 ax6.plot(Δγ_FEM_cv, processed_file_FEM_cv["χ"][index_max_B_cv, :], color=colour_map(colour_vec[4]), linestyle=line_split[2])
 ax6.plot(Δγ_FEM_ccs, processed_file_FEM_ccs["χ"][index_max_B_ccs, :], color=colour_map(colour_vec[5]), linestyle=line_split[2])
 ax6.set_xlim(0.0, 0.2)
-ax6.set_xlabel(L"$\Delta\gamma_{12}$")
+ax6.set_xlabel(L"$\Delta\gamma_{21}$")
 ax6.set_ylim(0.0, 0.575)
 ax6.set_ylabel(L"$\chi$")
 ax6.minorticks_on()
 ax6.text(text_x_pos, text_y_pos, L"$(g)$", transform=ax6.transAxes, fontsize=10)
 
-# Plot apparent dilation coefficient vs γ12
+# Plot apparent dilation coefficient vs γ21
 ax7 = plt.subplot(428)
 ax7.plot(Δγ_FEM_cv[2:end], apparent_dilation_coefficient_cv_outside, color=colour_map(colour_vec[1]), linestyle=line_split[1])
 ax7.plot(Δγ_FEM_ccs[2:end], apparent_dilation_coefficient_ccs_outside, color=colour_map(colour_vec[2]), linestyle=line_split[1])
 ax7.plot(Δγ_FEM_cv, apparent_dilation_coefficient_FEM_cv, color=colour_map(colour_vec[4]), linestyle=line_split[2])
 ax7.plot(Δγ_FEM_ccs, apparent_dilation_coefficient_FEM_ccs, color=colour_map(colour_vec[5]), linestyle=line_split[2])
 ax7.set_xlim(0.0, 0.2)
-ax7.set_xlabel(L"$\Delta\gamma_{12}$")
+ax7.set_xlabel(L"$\Delta\gamma_{21}$")
 ax7.set_ylim(0.0, 0.22)
 ax7.set_ylabel(L"$\dot{\varepsilon}_{v}^{p}/\dot{\gamma}_{s}^{p}$")
 ax7.minorticks_on()

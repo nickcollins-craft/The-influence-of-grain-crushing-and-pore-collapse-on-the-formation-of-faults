@@ -117,12 +117,12 @@ text_y_pos = 0.915
 
 # Plot Λ vs γ12 for constant volume
 ax0 = plt.subplot(221)
-ax0.plot(mech_result_nonlinear_cv_100["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_cv_100], Λ_nonlinear_cv_100[loc_truths_nonlinear_cv_100]./2, color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$p_{0}=100.0$")
-ax0.plot(mech_result_nonlinear_cv_200["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_cv_200], Λ_nonlinear_cv_200[loc_truths_nonlinear_cv_200]./2, color=colour_map(colour_vec[2]), linestyle=line_split[1], label=L"$p_{0}=200.0$")
-ax0.plot(mech_result_nonlinear_cv_300["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_cv_300], Λ_nonlinear_cv_300[loc_truths_nonlinear_cv_300]./2, color=colour_map(colour_vec[3]), linestyle=line_split[1], label=L"$p_{0}=300.0$")
-ax0.plot(mech_result_original_cv_90["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_90], Λ_original_cv_90[loc_truths_original_cv_90]./2, color=colour_map(colour_vec[4]), linestyle=line_split[2], label=L"$p_{0}=100.0$")
-ax0.plot(mech_result_original_cv_200["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_200], Λ_original_cv_200[loc_truths_original_cv_200]./2, color=colour_map(colour_vec[5]), linestyle=line_split[2], label=L"$p_{0}=200.0$")
-ax0.plot(mech_result_original_cv_0["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_0], Λ_original_cv_0[loc_truths_original_cv_0]./2, color=colour_map(colour_vec[6]), linestyle=line_split[2], label=L"$p_{0}=300.0$")
+ax0.plot(mech_result_nonlinear_cv_100["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_cv_100], Λ_nonlinear_cv_100[loc_truths_nonlinear_cv_100]./2, color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$p_{0}=100$ MPa")
+ax0.plot(mech_result_nonlinear_cv_200["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_cv_200], Λ_nonlinear_cv_200[loc_truths_nonlinear_cv_200]./2, color=colour_map(colour_vec[2]), linestyle=line_split[1], label=L"$p_{0}=200$ MPa")
+ax0.plot(mech_result_nonlinear_cv_300["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_cv_300], Λ_nonlinear_cv_300[loc_truths_nonlinear_cv_300]./2, color=colour_map(colour_vec[3]), linestyle=line_split[1], label=L"$p_{0}=300$ MPa")
+ax0.plot(mech_result_original_cv_90["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_90], Λ_original_cv_90[loc_truths_original_cv_90]./2, color=colour_map(colour_vec[4]), linestyle=line_split[2], label=L"$p_{0}=100$ MPa")
+ax0.plot(mech_result_original_cv_200["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_200], Λ_original_cv_200[loc_truths_original_cv_200]./2, color=colour_map(colour_vec[5]), linestyle=line_split[2], label=L"$p_{0}=200$ MPa")
+ax0.plot(mech_result_original_cv_0["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_0], Λ_original_cv_0[loc_truths_original_cv_0]./2, color=colour_map(colour_vec[6]), linestyle=line_split[2], label=L"$p_{0}=300$ MPa")
 ax0.set_xlim(0.0, 0.05)
 ax0.set_xlabel(L"$\Delta\gamma_{12}$")
 ax0.set_ylim(0, 32)
