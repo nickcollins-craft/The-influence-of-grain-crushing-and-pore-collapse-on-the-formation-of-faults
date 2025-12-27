@@ -10,7 +10,7 @@
 # You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>."""
 
 # Set Julia executable
-JULIA_EXEC="julia --project=CBMProject"
+JULIA_EXEC="julia +1.11.6 --project=CBMProject"
 
 # Change the directory
 cd plotting_codes
@@ -35,6 +35,7 @@ $JULIA_EXEC -e '
     safe_include("calibrated_yield_surface_plot.jl")
     safe_include("calibrated_yield_surfaces_varying_B_and_chi.jl")
     safe_include("zeta_sensitivity_yield_surfaces.jl")
+    safe_include("drained_triaxial_comparison_with_experiments_plot.jl")
     safe_include("chi_sensitivity_integration_constant_volume_plot.jl")
     safe_include("chi_sensitivity_integration_constant_confining_stress_plot.jl")
     safe_include("chi_sensitivity_localisation_plot.jl")
@@ -43,12 +44,17 @@ $JULIA_EXEC -e '
     safe_include("p_sensitivity_localisation_plot.jl")
     safe_include("spatio_temporal_summary.jl")
     safe_include("LSA_vs_FEM_plot.jl")
+    safe_include("permeability_cross_sections.jl")
+    safe_include("permeability_at_centre.jl")
+    safe_include("high_zeta_permeability.jl")
     safe_include("illustrative_spatial_distribution_constant_confining_stress.jl")
     safe_include("FEM_material_comparison.jl")
-    safe_include("permeability_cross_sections.jl")
-    safe_include("high_zeta_permeability.jl")
-    safe_include("permeability_at_centre.jl")
     safe_include("representative_cosine_fitting.jl")
+    safe_include("chi_sensitivity_integration_constant_volume_supplemental_plot.jl")
+    safe_include("p_sensitivity_integration_constant_volume_supplemental_plot.jl")
+    safe_include("chi_sensitivity_integration_constant_confining_stress_supplemental_plot.jl")
+    safe_include("p_sensitivity_integration_constant_confining_stress_supplemental_plot.jl")
+    safe_include("FEM_material_comparison_supplemental_plot.jl")
 
     println("Finished plotting figures")
 '

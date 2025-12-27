@@ -15,6 +15,7 @@ using NonlinearSolve
 using PreallocationTools
 using NaNMath
 using NLopt
+using FiniteDiff
 include("original_CBM_material_parameters.jl")
 
 # ----------------------------------------------------------------------------------------------- #
@@ -341,7 +342,7 @@ function elastic_prediction_stress_control!(trial_state_variables, dΨ_val, kine
     # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLopt syntax)
     opt.min_objective = (ε_u, grad) -> elastic_prediction_stress_control_residual!(ε_u, grad, (trial_state_variables, residual_vec, dΨ_val, kinetic_variables, current_state_variables, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector))
     opt.ftol_abs = 1e-12
-    # Optimise and get the result (returning just the first entry in the minimiser, which is returned as a vector)
+    # Optimise and get the result
     (minf, minimiser, ret) = optimize(opt, ε_u)
     if ret == :XTOL_REACHED || ret == :FTOL_REACHED || ret == :SUCCESS || ret == :STOPVAL_REACHED
         # We have a successful minimiser, so update the trial state variables
@@ -413,12 +414,162 @@ function one_step_predictor_corrector_stress_control(new_state_variables, curren
 end
 
 
+# Write a function that returns the elastic residual when the system is under drained triaxial loading condtions
+function elastic_prediction_drained_triaxial_residual!(reduced_variable_vec, gradient, (trial_state_variables, residual_vec, dΨ_val, kinetic_variables, current_state_variables, σ_at_previous_time_step, σ_dot))
+    # Apply gradient-free method so set the grad vector to zero
+    if length(gradient) > 0
+        gradient[:] .= 0.0
+    end
+    # Protect against NaN values breaking the system
+    if any(isnan.(reduced_variable_vec))
+        residual_norm = Inf
+    else
+        # Read the unknown generalised strain guess into the trial state variables
+        trial_state_variables[5] = reduced_variable_vec[1]
+        trial_state_variables[9] = reduced_variable_vec[1]
+        # Update the gradient of Ψ with the trial state variables
+        dΨ!(dΨ_val, trial_state_variables)
+        # Update the kinetic variables with the trial state variables
+        kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
+        # Get the residual of the stress-controlled entries
+        residual_vec[1] = kinetic_variables[5] .- σ_at_previous_time_step[5] .- h_step*σ_dot[5]
+        residual_norm = norm(residual_vec)
+    end
+    return residual_norm
+end
+
+
+# Write a function that returns the solution from the fully implicit problem when some elements are under stress control
+function elastic_prediction_drained_triaxial!(trial_state_variables, dΨ_val, kinetic_variables, current_state_variables, ε_t_dot, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector)
+    # Initialise the trial state variables and make an initial guess of the unknown new elastic strains and curvatures
+    trial_state_variables[1:18] = current_state_variables[1:18] + h_step*ε_t_dot
+    # The breakage doesn't change
+    trial_state_variables[19] = current_state_variables[19]
+    # Initialise the reduced state variable vector that holds the unknown strain, and initialise it with the first guesses
+    reduced_variable_vec = zeros(Float64, 1)
+    reduced_variable_vec[1] = trial_state_variables[5]
+    # Establish the residual vector
+    residual_vec = zeros(Float64, 1)
+    # Establish the optimisation problem, starting with the choice of algorithm
+    opt = Opt(:LN_NELDERMEAD, 1)
+    # Establish upper and lower bounds on the values of the unknown strains.
+    lower_bounds = zeros(Float64, size(reduced_variable_vec)[1])
+    upper_bounds = zeros(Float64, size(reduced_variable_vec)[1])
+    # The lower strain bounds are given by the incompressible limit where the axial strain is perfectly balanced by the lateral strains
+    lower_bounds[1] = current_state_variables[5] .- ((trial_state_variables[1] - current_state_variables[1])/2)
+    # The upper strain bounds are given by the incompressible limit where the axial strain is perfectly transferred to the lateral strains
+    upper_bounds[1] = current_state_variables[5] .+ ((trial_state_variables[1] - current_state_variables[1])/2)
+    # Ensure that the bounds are the right way round, and that the initial guess is within them
+    for i in 1:length(lower_bounds)
+        if lower_bounds[i] > upper_bounds[i]
+            temp = lower_bounds[i]
+            lower_bounds[i] = upper_bounds[i]
+            upper_bounds[i] = temp
+        end
+        if reduced_variable_vec[i] < lower_bounds[i]
+            reduced_variable_vec[i] = lower_bounds[i] + 1e-6
+        elseif reduced_variable_vec[i] > upper_bounds[i]
+            reduced_variable_vec[i] = upper_bounds[i] - 1e-6
+        end
+    end
+    opt.lower_bounds = lower_bounds
+    opt.upper_bounds = upper_bounds
+    # Declare the function to optimise, using an anonymous function to turn it into a function of one vector (grad is dummy to match NLopt syntax)
+    opt.min_objective = (reduced_variable_vec, grad) -> elastic_prediction_drained_triaxial_residual!(reduced_variable_vec, grad, (trial_state_variables, residual_vec, dΨ_val, kinetic_variables, current_state_variables, σ_at_previous_time_step, σ_dot))
+    opt.ftol_abs = 1e-12
+    opt.xtol_abs = 1e-12
+    # Optimise and get the result (returning just the first entry in the minimiser, which is returned as a vector)
+    (minf, minimiser, ret) = optimize(opt, reduced_variable_vec)
+    if ret == :XTOL_REACHED || ret == :FTOL_REACHED || ret == :SUCCESS || ret == :STOPVAL_REACHED
+        # We have a successful minimiser, so update the trial state variables with the minimiser, then update the solid fraction
+        trial_state_variables[5] = minimiser[1]
+        trial_state_variables[9] = minimiser[1]
+    else
+        # We have not found a successful minimiser, so throw an error
+        ErrorException("ret is not Success, terminating")
+    end
+end
+
+
+# Write a function that evaluates the residual of the fully implicit problem in-place under drained triaxial conditions
+function inplace_implicit_return_map_drained_triaxial_residual!(residual_vec, reduced_new_state_variables, (dΨ_val, kinetic_variables, new_state_variables, trial_state_variables, current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot))
+    # Using preallocation tools to get the right types.
+    dΨ_from_preallocation = get_tmp(dΨ_val, reduced_new_state_variables)
+    kinetic_variables_from_preallocation = get_tmp(kinetic_variables, reduced_new_state_variables)
+    new_state_variables_from_preallocation = get_tmp(new_state_variables, reduced_new_state_variables)
+    # Now read our reduced new state variables into the new state variables array
+    new_state_variables_from_preallocation[1] = reduced_new_state_variables[1]
+    new_state_variables_from_preallocation[5] = reduced_new_state_variables[2]
+    new_state_variables_from_preallocation[9] = reduced_new_state_variables[2]
+    new_state_variables_from_preallocation[19:20] = reduced_new_state_variables[3:4]
+    # Update the gradient of Ψ with the new state variables
+    dΨ!(dΨ_from_preallocation, new_state_variables_from_preallocation)
+    # Update the kinetic variables with the new state variables
+    kinetic_variables!(kinetic_variables_from_preallocation, dΨ_from_preallocation, new_state_variables_from_preallocation)
+    # Calculate the residual of the fully implicit problem using the trial state and the current state, starting with strains (curvatures can be ignored in this condition).
+    residual_vec[1] = reduced_new_state_variables[1] - trial_state_variables[1] + h_step*reduced_new_state_variables[4]*kinetic_variables_from_preallocation[43]
+    # Now we write the residual_vec for the stress-controlled entries and insert the stress residuals
+    residual_vec[2] = kinetic_variables_from_preallocation[5] .- σ_at_previous_time_step[5] .- h_step*σ_dot[5]
+    # The breakage index proceeds normally
+    residual_vec[3] = reduced_new_state_variables[3] - trial_state_variables[19] - h_step*reduced_new_state_variables[4]*kinetic_variables_from_preallocation[61]
+    # residual_vec 4 is the yield surface.
+    residual_vec[4] = kinetic_variables_from_preallocation[42]
+end
+
+
+# Write a function that solves the return map under stress control
+function implicit_return_map_drained_triaxial(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables, current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
+    # Set the initial state to the trial state, but with λ = 1
+    new_state_variables[1:19] = trial_state_variables[1:19]
+    new_state_variables[20] = 1.0
+    # Establish the optimisation problem on a reduced set of state variables, γ_e_11/22, ρ, φ, B and λ
+    reduced_new_state_variables = zeros(Float64, 4)
+    residual_vec = zeros(Float64, 4)
+    reduced_new_state_variables[1] = new_state_variables[1]
+    reduced_new_state_variables[2] = new_state_variables[5]
+    reduced_new_state_variables[3:4] = new_state_variables[19:20]
+    prob = NonlinearProblem(inplace_implicit_return_map_drained_triaxial_residual!, reduced_new_state_variables, (DiffCache(dΨ_val), DiffCache(kinetic_variables), DiffCache(new_state_variables), trial_state_variables, current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector))
+    sol = solve(prob, NewtonRaphson(; autodiff = AutoFiniteDiff()), reltol = 1e-12, abstol = 1e-12)
+    return sol
+end
+
+
+# Write the one-step predictor-corrector algorithm when some entries are under stress control
+function one_step_predictor_corrector_drained_triaxial(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
+    # First, predict the elastic evolution
+    elastic_prediction_drained_triaxial!(trial_state_variables, dΨ_val, kinetic_variables, current_state_variables, ε_t_dot, σ_at_previous_time_step, σ_dot, stress_control_vector, extended_stress_control_vector)
+    # Update the gradient of Ψ with the trial state variables
+    dΨ!(dΨ_val, trial_state_variables)
+    # Update the kinetic variables with the trial state variables
+    kinetic_variables!(kinetic_variables, dΨ_val, trial_state_variables)
+    # Check the yield surface
+    if kinetic_variables[42] < 0.0
+        # If the yield surface is negative, we can return the trial state as the new state
+        new_state_variables[:] = trial_state_variables[:]
+    else
+        # If the yield surface is positive, we need to run the fully implicit return map
+        plastic_solution = implicit_return_map_drained_triaxial(new_state_variables, dΨ_val, kinetic_variables, trial_state_variables, current_state_variables, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
+        new_state_variables[1] = plastic_solution[1]
+        new_state_variables[5] = plastic_solution[2]
+        new_state_variables[9] = plastic_solution[2]
+        new_state_variables[19:20] = plastic_solution[3:4]
+        # Update dΨ and kinetic variables one last time
+        dΨ!(dΨ_val, new_state_variables)
+        kinetic_variables!(kinetic_variables, dΨ_val, new_state_variables)
+    end
+    return new_state_variables
+end
+
+
 # Write the predictor-corrector algorithm for the fully implicit return map, regardless of loading condition
 function one_step_predictor_corrector(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
     # Determine which loading condition we are under, and hence which algorithm to use
     if sum(stress_control_vector) == 0
         # If we are under strain control, use the strain control algorithm
         new_state_variables = one_step_predictor_corrector_strain_control(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot)
+    elseif load_type == "drained_triaxial"
+        # If we are under drained triaxial conditions, use the drained triaxial algorithm
+        new_state_variables = one_step_predictor_corrector_drained_triaxial(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
     else
         # If we are under stress control, use the stress control algorithm
         new_state_variables = one_step_predictor_corrector_stress_control(new_state_variables, current_state_variables, trial_state_variables, dΨ_val, kinetic_variables, ε_t_dot, stress_control_vector, σ_at_previous_time_step, σ_dot, extended_stress_control_vector)
@@ -575,6 +726,20 @@ end
 # Get the gradient
 function dy!(dy, state_variables)
     ForwardDiff.gradient!(dy, yfunc, state_variables)
+    problem_found = false
+    # Now check dy for NaNs or Infs
+    for i in 1:length(dy)
+        if isnan(dy[i]) || isinf(dy[i])
+            # There is a problem with the gradient, so break the loop
+            problem_found = true
+            break
+        end
+    end
+    # Now, if there is a problem, we use finite differences to get the gradient
+    if problem_found
+        cache = FiniteDiff.GradientCache(dy, state_variables)
+        FiniteDiff.finite_difference_gradient!(dy, yfunc, state_variables, cache)
+    end
 end
 
 

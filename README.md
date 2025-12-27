@@ -2,13 +2,13 @@
 
 This software suite supports the paper "The influence of grain crushing and pore collapse on the formation of faults", by N.A. Collins-Craft, I. Stefanou, J. Sulem & I. Einav. An open access version is available on [HAL](https://hal.science/hal-05282559).
 
-While this repository is the preferred method of obtaining the codes, they are also available as a [deposit](https://doi.org/10.5281/zenodo.17199356) on Zenodo, as well as the [data](https://doi.org/10.5281/zenodo.17199464) that was generated when we ran the simulations.
+While this repository is the preferred method of obtaining the codes, they are also available as a [deposit](https://doi.org/10.5281/zenodo.17199355) on Zenodo, as well as the [data](https://doi.org/10.5281/zenodo.17199463) that was generated when we ran the simulations.
 
 The codes in this repository were run on the Ubuntu 24.04 operating system and using the bash terminal, but they should run without difficulty on any Linux-based operating system. They may require some small modifications to run on Mac or with other terminals. Windows users are strongly encouraged to run the codes in a Windows Subsystem for Linux environment, as all commands and filepaths assume a Unix-like system.
 
 ## Installation
 
-In order to run the codes in this repository, the user requires working installations of Python 3 and Julia. We recommend obtaining Python using a package manager such as [Conda](https://www.anaconda.com/download), [Mamba](https://mamba.readthedocs.io/en/latest/installation/mamba-installation.html) or [uv](https://docs.astral.sh/uv/guides/install-python/). For the purposes of the provided scripts we have assumed the usage of Conda, but these can be easily adapted if neeed be. We recommend obtaining Julia using [juliaup](https://julialang.org/install/).
+In order to run the codes in this repository, the user requires working installations of Python 3 and Julia 1.11.6. We recommend obtaining Python using a package manager such as [Conda](https://www.anaconda.com/download), [Mamba](https://mamba.readthedocs.io/en/latest/installation/mamba-installation.html) or [uv](https://docs.astral.sh/uv/guides/install-python/). For the purposes of the provided scripts we have assumed the usage of Conda, but these can be easily adapted if neeed be. We recommend obtaining Julia using [juliaup](https://julialang.org/install/). If possible, we recommend installing only Julia 1.11.6, and not installing any more recent versions of Julia.
 
 Once Python and Julia are installed, and this repository is present on the user's computer (either by git clone or by downloading the Zenodo deposit), the codes within can be installed either manually or automatically. While we _strongly_ recommend automatic installation, the user is encouraged to read the documentation of the manual installation as well to ensure that they properly understand what has been installed and where.
 
@@ -37,13 +37,13 @@ in an already open terminal.
 
 The next step is to install the Julia environment. We ran the codes using Julia 1.11.6. The recommended installation method which will equip the environment with the exact package versions that we used is to start Julia's REPL and activate the CBMProject present in this folder by typing  
 
-`julia`  
+`julia +1.11.6`  
 `]`  
 `activate("CBMProject")`  
 `instantiate()`  
 `precompile()`  
 
-This should download, install and precompile the exact packages that we used. However, the user can also install the packages listed in `./CBMProject/Project.toml` without enforcing the specific versions by  
+This should download, install and precompile the exact packages that we used. However, the user can also install the packages listed in `./CBMProject/Project.toml` without enforcing the specific versions (of either Julia or the packages) by  
 
 `julia`  
 `]`  
@@ -71,7 +71,7 @@ Now the user must install a Julia environment within the Python environment (thi
 `export JULIA_DEPOT_PATH="$CONDA_PREFIX/share/julia"`  
 `conda run -n CBM_env python -c "`  
 `import juliacall`  
-`import os`
+`import os`  
 `os.environ['JULIA_DEPOT_PATH'] = os.path.join(os.environ['CONDA_PREFIX'], 'share', 'julia')`  
 `jl = juliacall.Main`  
 `import juliapkg`  
@@ -98,28 +98,28 @@ In order to replicate the simulations that we have conducted, the user can eithe
 
 In order to replicate the single element simulations of the original model, the user can manually modify the parameters found in the file `./model_codes/original/original_CBM_material_parameters.jl` to reflect the desired set, and then run the following codes:  
 
-`julia -t X --project=CBMProject ./model_codes/original_codes/original_CBM_element_integration.jl`  
-`julia -t X --project=CBMProject ./model_codes/original_codes/original_CBM_element_incremental_matrices.jl`  
-`julia -t X --project=CBMProject ./model_codes/bifurcation/original_horizontal_band_time_bifurcation.jl`  
+`julia +1.11.6 -t X --project=CBMProject ./model_codes/original_codes/original_CBM_element_integration.jl`  
+`julia +1.11.6 -t X --project=CBMProject ./model_codes/original_codes/original_CBM_element_incremental_matrices.jl`  
+`julia +1.11.6 -t X --project=CBMProject ./model_codes/bifurcation/original_horizontal_band_time_bifurcation.jl`  
 
 where `X` should be replaced with the desired number of threads, and `CBMProject` with the desired project name (if a different project is used, or `--project=CBMProject` can be removed entirely if running in the base Julia). The user can also manually edit the codes to change the assumed save location, which is otherwise within the folder `/data` present in this repository. This will conduct an integration of one set of material parameters, calculate the corresponding incremental matrices, then perform a linear stability analysis and obtain the acoustic tensor of the system.  
 
 Then, to replicate the single element simulations of the new model, the user can manually modify the parameters found in the file `./model_codes/nonlinear/nonlinear_CBM_material_parameters.jl` to reflect the desired set, and then run the following codes:  
 
-`julia -t X --project=CBMProject ./model_codes/nonlinear/nonlinear_CBM_element_integration.jl`  
-`julia -t X --project=CBMProject ./model_codes/nonlinear_codes/nonlinear_CBM_element_incremental_matrices.jl`  
-`julia -t X --project=CBMProject ./model_codes/bifurcation/nonlinear_horizontal_band_time_bifurcation.jl`  
+`julia +1.11.6 -t X --project=CBMProject ./model_codes/nonlinear/nonlinear_CBM_element_integration.jl`  
+`julia +1.11.6 -t X --project=CBMProject ./model_codes/nonlinear_codes/nonlinear_CBM_element_incremental_matrices.jl`  
+`julia +1.11.6 -t X --project=CBMProject ./model_codes/bifurcation/nonlinear_horizontal_band_time_bifurcation.jl`  
 
 once again replacing `X` and `CBMProject` as required or desired. This will perform the same actions as for the original model, but using the new model presented in the paper that this code repository supports.
 
 ### Automatic simulations
 
-The user should first modify the files `original_CBM.sh` and `nonlinear_CBM.sh` to change the line `N_THREADS=6` that is present in both, to either decrease or increase the number of threads (_N.B._ if more threads are requested than are available, the code will not run). Then, completely automated parametric studies of the old model can be performed by typing:  
+The user should first modify the files `original_CBM.sh` and `nonlinear_CBM.sh` to change the line `N_THREADS=6` that is present in both, to either decrease or increase the number of threads (_N.B._ if more threads are requested than are available, the code will not run). Then, completely automated parametric studies of the old model and its comparison with experimental data can be performed by typing:  
 
 `chmod +x original_CBM.sh`  
 `./original_CBM.sh`  
 
-and the new model by typing:  
+and for the new model by typing:  
 
 `chmod +x nonlinear_CBM.sh`  
 `./nonlinear_CBM.sh`  
@@ -146,18 +146,17 @@ After either the user has compled the replication of all finite element simulati
 
 or running the Julia codes individually by  
 
-`julia --project=CBMProject ./model_codes/FEM/xdmf_extractor.jl`  
-`julia --project=CBMProject ./model_codes/FEM/cosine_fitting.jl`
+`julia +1.11.6 --project=CBMProject ./model_codes/FEM/xdmf_extractor.jl`  
+`julia +1.11.6 --project=CBMProject ./model_codes/FEM/cosine_fitting.jl`
 
 modifying the save and load paths to point to different directories, if required.
 
 ## Plotting
 
-We also include the codes and images necessary to plot all of the figures present in the paper. These codes assume the presence of the complete data set in the `/data/` folder, so if the data is stored elsewhere the files will have to be modified in order to point to the correct locations. Once again, the plotting codes can be run manually and individually, or automatically using a shell script, which is the recommend approach. If the codes are run manually, it is strongly recommended to do so from within Julia's REPL, which can be done by typing:  
-
-`cd plotting_codes`  
-`julia`  
-`include("name_of_code.jl")`  
+We also include the codes and images necessary to plot all of the figures present in the paper. These codes assume the presence of the complete data set in the `/data/` folder, so if the data is stored elsewhere the files will have to be modified in order to point to the correct locations. Once again, the plotting codes can be run manually and individually, or automatically using a shell script, which is the recommended approach. If the codes are run manually, it is strongly recommended to do so from within Julia's REPL, which can be done by typing:  
+  
+`julia +1.11.6 --project=CBMProject`  
+`include("plotting_codes/name_of_code.jl")`  
 
 where `name_of_code.jl` is replaced with the code of particular concern. _N.B._ that very often within the REPL, the first figure produced will not include the LaTeX elements correctly. As long as the REPL environment is maintained, simply re-running the code should produce a correct figure, and then each subsequent figure produced within the same REPL should be correct. In order to automatically produce the figures, the user should type  
 

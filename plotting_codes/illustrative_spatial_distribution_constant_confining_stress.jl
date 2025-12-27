@@ -21,7 +21,7 @@ end
 figure_filename = joinpath(figure_dir, "illustrative_spatial_distribution_constant_confining_stress.pdf")
 
 # Load the data from the JLD2 file
-load_folder = joinpath(project_root, "data", "FEM", "constant_confining_stress", "constant_confining_stress_zeta_0_5_chi_0_0_p_200")
+load_folder = joinpath(project_root, "data", "FEM", "constant_confining_stress", "constant_confining_stress_zeta_0_5_chi_0_5_p_200")
 fem_result = load(joinpath(load_folder, "processed_file.jld2"))
 
 
@@ -52,7 +52,7 @@ plt.rc("font", family="serif")
 text_x_pos = 0.0075
 text_y_pos = 0.915
 
-time_index = 25  # The time index to plot, can be changed
+time_index = 50  # The time index to plot, can be changed
 
 # Plot B
 ax0 = plt.subplot(131)
@@ -60,7 +60,7 @@ ax0.plot(x, B[:, time_index], color=colour_map(colour_vec[1]), linestyle=line_sp
 ax0.set_xlim(-25, 25)
 ax0.set_xlabel(L"$x$ (mm)")
 ax0.set_ylabel(L"$B$")
-ax0.set_ylim(-0.005, 0.0525)
+ax0.set_ylim(-0.005, 0.6)
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10, color="black")
 ax0.minorticks_on()
 
@@ -70,7 +70,7 @@ ax1.plot(x, γ_p[:, time_index], color=colour_map(colour_vec[1]), linestyle=line
 ax1.set_xlim(-25, 25)
 ax1.set_xlabel(L"$x$ (mm)")
 ax1.set_ylabel(L"$\gamma_{21}^{p}$")
-ax1.set_ylim(-0.005, 0.042)
+ax1.set_ylim(-0.005, 0.11)
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10, color="black")
 ax1.minorticks_on()
 
@@ -80,7 +80,7 @@ ax2.plot(x, γ_t_dot[:, time_index], color=colour_map(colour_vec[1]), linestyle=
 ax2.set_xlim(-25, 25)
 ax2.set_xlabel(L"$x$ (mm)")
 ax2.set_ylabel(L"$\dot{\gamma}_{21}$ (s)$^{-1}$")
-ax2.set_ylim(-0.005, 0.42)
+ax2.set_ylim(-0.005, 1.0)
 ax2.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax2.transAxes, fontsize=10, color="black")
 ax2.minorticks_on()
 

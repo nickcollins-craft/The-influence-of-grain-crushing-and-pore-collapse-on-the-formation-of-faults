@@ -70,14 +70,14 @@
     ],
     "codeRepository": "https://github.com/nickcollins-craft/The-influence-of-grain-crushing-and-pore-collapse-on-the-formation-of-faults",
     "dateCreated": "2025-09-25",
-    "dateModified": "2025-09-25",
+    "dateModified": "2025-12-27",
     "datePublished": "2025-09-25",
     "description": "This software conducts model integration and linear stability analysis, as well as finite element simulations, using a Cosserat Breakage Mechanics model.",
     "funder": {
         "type": "Organization",
         "name": "Horizon Europe"
     },
-    "identifier": "10.5281/zenodo.17199356",
+    "identifier": "10.5281/zenodo.17199355",
     "keywords": [
         "Cosserat",
         "localisation",
@@ -92,11 +92,12 @@
     ],
     "relatedLink": [
         "https://hal.science/hal-05282559",
-        "https://zenodo.org/records/17199356",
-        "https://zenodo.org/records/17199464"
+        "https://doi.org/10.5281/zenodo.17199463",
+        "https://github.com/AlexSTA1993/numerical_geolab/tree/dev"
     ],
+    "releaseNotes": "Change log: Add new material requested by JGR reviewers\nBug fixes: Correct initialisation of density and calculation of M_0",
     "softwareRequirements": "https://github.com/AlexSTA1993/numerical_geolab/tree/dev",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "developmentStatus": "concept",
     "funding": "101064805 LEMMA, 101087771 INJECT",
     "referencePublication": "https://hal.science/hal-05282559"

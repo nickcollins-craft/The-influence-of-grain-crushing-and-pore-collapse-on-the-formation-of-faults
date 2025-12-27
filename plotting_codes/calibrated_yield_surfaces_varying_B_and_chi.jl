@@ -15,7 +15,7 @@ using LaTeXStrings
 # Give the name of the file to save the figure as
 script_dir = @__DIR__
 project_root = dirname(script_dir)  # Go up one level
-figure_dir = joinpath(project_root, "images", "sensitivity_analysis")
+figure_dir = joinpath(project_root, "images", "results")
 if !isdir(figure_dir)
     mkpath(figure_dir)
 end
@@ -39,7 +39,7 @@ yield_surface_chi_points = yield_surface_chi["yield_surface_points"]
 width_in_inches = (8.27 - 2*1.5/2.54)
 fig, axes = plt.subplots(nrows=1, ncols=2, figsize=(width_in_inches, 0.325*width_in_inches))
 colour_map = get_cmap("viridis")
-colour_vec_B = LinRange(0, 1, 7)
+colour_vec_B = LinRange(0, 1, 6)
 colour_vec_χ = LinRange(0, 1, 5)
 line_split = ["-", "--", "-.", ":"]
 # TeX the written elements so that it looks good
@@ -58,13 +58,12 @@ ax0.plot(yield_surface_B_points[1, 1, 3, :, 1], yield_surface_B_points[1, 1, 3, 
 ax0.plot(yield_surface_B_points[1, 1, 4, :, 1], yield_surface_B_points[1, 1, 4, :, 2], color=colour_map(colour_vec_B[4]), linestyle=line_split[1], label=L"$B=0.3$")
 ax0.plot(yield_surface_B_points[1, 1, 5, :, 1], yield_surface_B_points[1, 1, 5, :, 2], color=colour_map(colour_vec_B[5]), linestyle=line_split[1], label=L"$B=0.4$")
 ax0.plot(yield_surface_B_points[1, 1, 6, :, 1], yield_surface_B_points[1, 1, 6, :, 2], color=colour_map(colour_vec_B[6]), linestyle=line_split[1], label=L"$B=0.5$")
-ax0.plot(yield_surface_B_points[1, 1, 7, :, 1], yield_surface_B_points[1, 1, 7, :, 2], color=colour_map(colour_vec_B[7]), linestyle=line_split[1], label=L"$B=0.6$")
 # Add an arrow to show the direction of increasing B
-ax0.annotate("", xy=(500, 350), xytext=(150, 75), arrowprops=Dict("arrowstyle"=>"->", "lw"=>1.5))
+ax0.annotate("", xy=(550, 400), xytext=(150, 75), arrowprops=Dict("arrowstyle"=>"->", "lw"=>1.5))
 ax0.text(170, 45, L"Increasing $B$", fontsize=10)
-ax0.set_xlim(0.0, 600.0)
+ax0.set_xlim(0.0, 660.0)
 ax0.set_xlabel(L"$p$ (MPa)")
-ax0.set_ylim(0.0, 525.0)
+ax0.set_ylim(0.0, 550.0)
 ax0.set_ylabel(L"$q$ (MPa)")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
@@ -78,11 +77,11 @@ ax1.plot(yield_surface_chi_points[1, 3, 1, :, 1], yield_surface_chi_points[1, 3,
 ax1.plot(yield_surface_chi_points[1, 4, 1, :, 1], yield_surface_chi_points[1, 4, 1, :, 2], color=colour_map(colour_vec_χ[4]), linestyle=line_split[1], label=L"$\chi=0.75$")
 ax1.plot(yield_surface_chi_points[1, 5, 1, :, 1], yield_surface_chi_points[1, 5, 1, :, 2], color=colour_map(colour_vec_χ[5]), linestyle=line_split[1], label=L"$\chi=1.0$")
 # Add an arrow to show the direction of increasing χ
-ax1.annotate("", xy=(380, 300), xytext=(150, 75), arrowprops=Dict("arrowstyle"=>"->", "lw"=>1.5))
+ax1.annotate("", xy=(450, 330), xytext=(150, 75), arrowprops=Dict("arrowstyle"=>"->", "lw"=>1.5))
 ax1.text(170, 45, L"Increasing $\chi$", fontsize=10)
-ax1.set_xlim(0.0, 440.0)
+ax1.set_xlim(0.0, 540.0)
 ax1.set_xlabel(L"$p$ (MPa)")
-ax1.set_ylim(0.0, 420.0)
+ax1.set_ylim(0.0, 480.0)
 ax1.set_ylabel(L"$q$ (MPa)")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)

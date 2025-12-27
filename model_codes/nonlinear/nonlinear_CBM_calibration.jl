@@ -14,17 +14,17 @@ using NLopt
 using CSV
 using DataFrames
 
-# Set the the density per the reported value in Noël et al. (2021), the initial solid fraction per the reported value in Klein et al. (2001) and Baud et al. (2006) and B to zero
-ρ_nought = 2.01*(10^(-3))
+# Set the density per the reported value in Noël et al. (2021), the initial solid fraction per the reported value in Klein et al. (2001) and Baud et al. (2006) and B to zero
+ρ_s_star = 2.01*(10^(-3))/0.76
 φ_nought_Baud = 1 - 0.228
 B_nought = 0.0
+ρ_nought = ρ_s_star*φ_nought_Baud#2.01*(10^(-3))
 
 # Set the known material parameters that we will need
 α_upper = 0.2
 α_lower = 0.25
 u_index = 0.12
 l_index = 0.16
-ρ_s_star = 2.01*(10^(-3))/0.76
 n_index = 3.0
 dmin = 0.001
 α = 2.6
@@ -105,7 +105,6 @@ end
 # Re-arrange to a matrix form
 C_matrix = reshape(Celastic_linear_part, (9, 9))
 D_matrix = reshape(Delastic_linear_part, (9, 9))
-
 
 
 # ----------------------------------------------------------------------------------------------- #
@@ -285,7 +284,7 @@ end
 
 # Now we get the stress ratio that depends on the Lode angle
 function M_0!(kinetic_variables, varφ)
-    kinetic_variables[58] = 3*sin(varφ)/(sqrt(3)*cos(varφ) - sin(kinetic_variables[57]*sin(varφ)))
+    kinetic_variables[58] = 3*sin(varφ)/(sqrt(3)*cos(kinetic_variables[57]) - sin(kinetic_variables[57])*sin(varφ))
 end
 
 
@@ -539,7 +538,10 @@ end
 
 
 # Load the data from Klein et al. (2001) and process it
-data = CSV.read("/home/ncollins/Cosserat_Breakage_Mechanics_with_porosity/data/experimental/Klein_et_al_Fig_5_C_dash_and_C_star_and_P_star.csv", DataFrame)
+script_dir = @__DIR__
+project_root = dirname(dirname(script_dir))  # Go up two levels from model_codes/nonlinear
+data_path = joinpath(project_root, "data", "experimental", "Klein_et_al_Fig_5_C_dash_and_C_star_and_P_star.csv")
+data = CSV.read(data_path, DataFrame)
 p_data_Klein_et_al = collect(data[:, 1])
 q_data_Klein_et_al = collect(data[:, 2])
 

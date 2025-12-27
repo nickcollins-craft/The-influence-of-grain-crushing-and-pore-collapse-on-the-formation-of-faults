@@ -18,18 +18,18 @@ using DataFrames
 # Determine what we want to save the figure as
 script_dir = @__DIR__
 project_root = dirname(script_dir)  # Go up one level
-figure_dir = joinpath(project_root, "images", "concept")
+figure_dir = joinpath(project_root, "images", "results")
 if !isdir(figure_dir)
     mkpath(figure_dir)
 end
 figure_filename = joinpath(figure_dir, "calibrated_yield_surface.pdf")
 # Get the yield surface data
-load_data_file = joinpath(project_root, "data", "concepts", "calibration_yield_surface", "yield_surface_points.jld2")
+load_data_file = joinpath(project_root, "data", "yield_surface", "calibration_yield_surface", "yield_surface_points.jld2")
 yield_surface_points = load(load_data_file)
 p_vals = yield_surface_points["yield_surface_points"][1, 1, 1, :, 1]
 q_vals = yield_surface_points["yield_surface_points"][1, 1, 1, :, 2]
 # Get the yield surface data for the original calibration
-load_data_file_original = joinpath(project_root, "data", "concepts", "original_calibration_yield_surface", "yield_surface_points.jld2")
+load_data_file_original = joinpath(project_root, "data", "yield_surface", "original_calibration_yield_surface", "yield_surface_points.jld2")
 yield_surface_points_original = load(load_data_file_original)
 p_vals_original = yield_surface_points_original["yield_surface_points"][1, :, 1]
 q_vals_original = yield_surface_points_original["yield_surface_points"][1, :, 2]
@@ -67,9 +67,9 @@ ax0.scatter(p_Klein, q_Klein, marker="X", color=colour_map(colour_vec[1]), label
 ax0.scatter(p_data, q_data, marker="s", color=colour_map(colour_vec[1]), label=L"\textrm{Klein et al. (2001)}")
 ax0.plot(p_vals, q_vals, color=colour_map(colour_vec[2]), linestyle=line_split[1], label=L"\textrm{New model yield surface}")
 ax0.plot(p_vals_original, q_vals_original, color=colour_map(colour_vec[4]), linestyle=line_split[2], label=L"\textrm{Original model yield surface}")
-ax0.set_xlim(0, 450)
+ax0.set_xlim(0, 410)
 ax0.set_xlabel(L"$p$ (MPa)")
-ax0.set_ylim(0, 275)
+ax0.set_ylim(0, 310)
 ax0.set_ylabel(L"$q$ (MPa)")
 ax0.minorticks_on()
 

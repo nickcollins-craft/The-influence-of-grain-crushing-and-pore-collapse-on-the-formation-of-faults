@@ -126,6 +126,7 @@ function η!(kinetic_variables, dΨ_val)
     kinetic_variables[19] = dΨ_val[19]
 end
 
+
 # Thermodynamic pressure from the energy potential
 function p_t!(kinetic_variables, state_variables)
     kinetic_variables[20] = state_variables[19]*kinetic_variables[19] - Ψ(state_variables)
@@ -250,7 +251,7 @@ function β_Lode!(kinetic_variables)
     if kinetic_variables[52] <= 1E-10
         kinetic_variables[57] = 0.0
     # We also protect against the ratio being <-1 or >1
-    elseif (27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3)) < -1
+    elseif ((27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3))) < -1
         kinetic_variables[57] = (1/3)*asin(-1)
     elseif ((27/2)*det(reshape(kinetic_variables[32:40], (3, 3)))/((kinetic_variables[52]^3))) > 1
         kinetic_variables[57] = (1/3)*asin(1)
@@ -263,7 +264,7 @@ end
 
 # Now we get the stress ratio that depends on the Lode angle
 function M_0!(kinetic_variables)
-    kinetic_variables[58] = 3*sin(varφ)/(sqrt(3)*cos(kinetic_variables[57]) - sin(kinetic_variables[57]*sin(varφ)))
+    kinetic_variables[58] = 3*sin(varφ)/(sqrt(3)*cos(kinetic_variables[57]) - sin(kinetic_variables[57])*sin(varφ))
 end
 
 
@@ -362,7 +363,7 @@ end
 
 
 # ------------------------------------------------------------------------------------------------- #
-# -Now some functions that we don't need for the integration, but produce useful information for us-#
+#  Now some functions that we don't need for the integration, but produce useful information for us #
 # ------------------------------------------------------------------------------------------------- #
 
 
@@ -608,7 +609,7 @@ function materialsolver3D(stressGP_t, deGP, svarsGP_t, dsdeGP_t, dt, GP_id, aux_
         svarsGP_t[190:198] = e(svarsGP_t[131:139])
         svarsGP_t[199:207] = z(svarsGP_t[131:148])
         svarsGP_t[208] = γ_s(kinetic_variables, svarsGP_t[131:148])
-        # We can also get the tortuosity, the harmonic mean of the grain size distribution and the solid fraction
+        # We can also get the tortuosity, the harmonic mean of the grain size distribution and the permeability ratio
         svarsGP_t[209] = tortuosity(svarsGP_t[91:112])
         svarsGP_t[210] = d_H(svarsGP_t[91:112])
         svarsGP_t[211] = permeability_ratio(svarsGP_t[91:112])

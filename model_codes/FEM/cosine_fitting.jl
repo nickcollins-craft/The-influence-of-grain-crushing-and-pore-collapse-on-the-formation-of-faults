@@ -12,6 +12,7 @@ using JLD2
 using NLopt
 using ProgressMeter
 using LinearAlgebra
+using PyPlot
 
 
 # Define the cosine function

@@ -11,13 +11,15 @@
 
 # Set the Julia executable to be multithreaded and to use the local project
 N_THREADS=6
-JULIA_EXEC="julia -t $N_THREADS --project=CBMProject"
+JULIA_EXEC="julia +1.11.6 -t $N_THREADS --project=CBMProject"
 
 # Function to update parameters in the material_parameters.jl file
 backup_and_update_parameters() {
     local load_type=$1
     local p_target=$2
     local chi_nought=$3
+    local strain_rate=$4
+    local phi_adjust=$5
 
     local param_file="./model_codes/nonlinear/nonlinear_CBM_material_parameters.jl"
     local backup_file="./model_codes/nonlinear/nonlinear_CBM_material_parameters_backup.jl"
@@ -35,18 +37,22 @@ backup_and_update_parameters() {
     sed -i "s/^load_type::String = .*/load_type::String = \"$load_type\"/" "$param_file" 2>/dev/null
     sed -i "s/^p_target::Float64 = .*/p_target::Float64 = $p_target/" "$param_file"
     sed -i "s/^χ_nought::Float64 = .*/χ_nought::Float64 = $chi_nought/" "$param_file"
+    sed -i "s/^γ_t_dot_applied::Float64 = .*/γ_t_dot_applied::Float64 = $strain_rate/" "$param_file"
+    sed -i "s/^const φ_adjust = .*/const φ_adjust = $phi_adjust/" "$param_file"
 }
 
-# Function to run a single simulation
-run_simulation() {
+# Function to run a single simulation and the accompanying LSA
+run_simulation_and_LSA() {
     local load_type=$1
     local p_target=$2
     local chi_nought=$3
+    local strain_rate=$4
+    local phi_adjust=$5
 
     echo "Running simulation: load_type=$load_type, p_target=$p_target, chi_nought=$chi_nought"
 
     # Update parameters
-    backup_and_update_parameters "$load_type" "$p_target" "$chi_nought"
+    backup_and_update_parameters "$load_type" "$p_target" "$chi_nought" "$strain_rate" "$phi_adjust"
     
     # Run the element integration
     echo "Running element integration"
@@ -69,6 +75,31 @@ run_simulation() {
     $JULIA_EXEC ./model_codes/bifurcation/nonlinear_horizontal_band_time_bifurcation.jl
     if [ $? -ne 0 ]; then
         echo "ERROR: Linear stability analysis failed for load_type=$load_type, p_target=$p_target, chi_nought=$chi_nought"
+        return 1
+    fi
+
+    echo "Completed simulation: load_type=$load_type, p_target=$p_target, chi_nought=$chi_nought"
+    echo "----------------------------------------"
+}
+
+# Function to run a single simulation without LSA
+run_simulation() {
+    local load_type=$1
+    local p_target=$2
+    local chi_nought=$3
+    local strain_rate=$4
+    local phi_adjust=$5
+
+    echo "Running simulation: load_type=$load_type, p_target=$p_target, chi_nought=$chi_nought"
+
+    # Update parameters
+    backup_and_update_parameters "$load_type" "$p_target" "$chi_nought" "$strain_rate" "$phi_adjust"
+    
+    # Run the element integration
+    echo "Running element integration"
+    $JULIA_EXEC ./model_codes/nonlinear/nonlinear_CBM_element_integration.jl
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Element integration failed for load_type=$load_type, p_target=$p_target, chi_nought=$chi_nought"
         return 1
     fi
 
@@ -132,13 +163,17 @@ LOAD_TYPES=("constant_volume_shear" "constant_confining_stress_shear")
 for load_type in "${LOAD_TYPES[@]}"; do
     echo "Processing load type: $load_type"
     
+    # Set all strain rates to 0.002
+    STRAIN_RATE=0.002
+    # Set φ_adjust to false for all simulations
+    PHI_ADJUST=false
     # First set: varying p_target with χ_nought = 0.5
     echo "Running p_target variation (chi_nought = 0.5)..."
     CHI_FIXED=0.5
     P_TARGET_VALUES=(100 150 200 250 300)
     
     for p_target in "${P_TARGET_VALUES[@]}"; do
-        run_simulation "$load_type" "$p_target" "$CHI_FIXED"
+        run_simulation_and_LSA "$load_type" "$p_target" "$CHI_FIXED" "$STRAIN_RATE" "$PHI_ADJUST"
         if [ $? -ne 0 ]; then
             echo "Simulation failed, continuing with next parameter set..."
         fi
@@ -150,11 +185,24 @@ for load_type in "${LOAD_TYPES[@]}"; do
     CHI_VALUES=(0.0 0.25 0.75 1.0)
     
     for CHI_NOUGHT in "${CHI_VALUES[@]}"; do
-        run_simulation "$load_type" "$P_TARGET_FIXED" "$CHI_NOUGHT"
+        run_simulation_and_LSA "$load_type" "$P_TARGET_FIXED" "$CHI_NOUGHT" "$STRAIN_RATE" "$PHI_ADJUST"
         if [ $? -ne 0 ]; then
             echo "Simulation failed, continuing with next parameter set..."
         fi
     done
+done
+
+# Now do the drained triaxial tests
+echo "Processing drained triaxial tests"
+CHI_FIXED=0.44
+STRAIN_RATE=0.0012
+PHI_ADJUST=true
+P_TARGET_VALUES=(120 180 250 300 350)
+for p_target in "${P_TARGET_VALUES[@]}"; do
+    run_simulation "drained_triaxial" "$p_target" "$CHI_FIXED" "$STRAIN_RATE" "$PHI_ADJUST"
+    if [ $? -ne 0 ]; then
+        echo "Simulation failed, continuing with next parameter set..."
+    fi
 done
 
 echo "=========================================="

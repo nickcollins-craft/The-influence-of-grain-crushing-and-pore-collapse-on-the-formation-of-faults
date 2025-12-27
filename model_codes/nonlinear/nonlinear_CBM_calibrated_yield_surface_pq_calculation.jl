@@ -18,14 +18,15 @@ using NLopt
 # Set where the data will be saved
 script_dir = @__DIR__
 project_root = dirname(dirname(script_dir))  # Go up two levels
-data_dir = joinpath(project_root, "data", "concepts")
+data_dir = joinpath(project_root, "data", "yield_surface")
 save_directory = joinpath(data_dir, "calibration_yield_surface")
 if !isdir(save_directory)
     mkpath(save_directory)
 end
 # Set the vectors we want to investigate
-ρ_nought = 2.01*(10^(-3))
+ρ_s_star = 2.01*(10^(-3))/0.76
 φ_nought_Baud = 1 - 0.228
+ρ_nought = ρ_s_star*φ_nought_Baud
 χ_vec_Baud = [0.44]
 B_nought_vec = [0.0]
 ζ_vec = [0.5]
@@ -37,7 +38,6 @@ n_points = 600
 α_lower = 0.25
 u_index = 0.12
 l_index = 0.16
-ρ_s_star = 2.01*(10^(-3))/0.76
 n_index = 3.0
 dmin = 0.001
 α = 2.6
@@ -54,8 +54,8 @@ H_bar = 3*G_bar/(2*(h3 + h4))
 Hc_bar = 3*G_bar/(2*(h3 - h4))
 θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
-Ec = 3.32
-varφ = 0.583
+Ec = 3.21
+varφ = 0.612
 c = 21.5
 
 # Create the transposition vector
@@ -119,7 +119,7 @@ for l in 1:3
     for k in 1:3
         for j in 1:3
             for i in 1:3
-                Celastic_linear_part[i, j, k, l] = (K_bar- 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
+                Celastic_linear_part[i, j, k, l] = (K_bar - 2*G_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (G_bar + Gc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (G_bar - Gc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
                 Delastic_linear_part[i, j, k, l] = (L_bar - 2*H_bar/3)*Kronecker_δ(i, j)*Kronecker_δ(k, l) + (H_bar + Hc_bar)*Kronecker_δ(i, k)*Kronecker_δ(j, l) + (H_bar - Hc_bar)*Kronecker_δ(i, l)*Kronecker_δ(j, k)
             end
         end
@@ -231,7 +231,7 @@ function l_e!(kinetic_variables, state_variables)
 end
 
 
-# Elastic deviatoric stress 
+# Elastic deviatoric stress invariant
 function q_e!(kinetic_variables)
     kinetic_variables[52] = NaNMath.sqrt(h1*dot(kinetic_variables[32:40], kinetic_variables[32:40]) + h2*dot(kinetic_variables[32:40], kinetic_variables[32:40][transpose_9x1]) + (1/kinetic_variables[51]^2)*(h3*dot(kinetic_variables[42:50], kinetic_variables[42:50]) + h4*dot(kinetic_variables[42:50], kinetic_variables[42:50][transpose_9x1])))
 end
@@ -314,7 +314,7 @@ end
 
 # Now we get the stress ratio that depends on the Lode angle
 function M_0!(kinetic_variables)
-    kinetic_variables[58] = 3*sin(varφ)/(sqrt(3)*cos(varφ) - sin(kinetic_variables[57]*sin(varφ)))
+    kinetic_variables[58] = 3*sin(varφ)/(sqrt(3)*cos(kinetic_variables[57]) - sin(kinetic_variables[57])*sin(varφ))
 end
 
 
@@ -332,26 +332,38 @@ end
 
 # Write a function that compactly updates the kinetic variables
 function update_kinetic_variables!(kinetic_variables, dΨ_val, state_variables, ζ)
-    # Get the stress state
+    # Entries 1:9 are the elastic stress, 10:18 the couple stress
     τ_e!(kinetic_variables, dΨ_val)
     μ!(kinetic_variables, dΨ_val)
+    # Chemical potential is entry 19
     η!(kinetic_variables, dΨ_val)
+    # The thermodynamic pressure is entry 20
     p_t!(kinetic_variables, state_variables)
+    # The breakage energy is entry 21
     EB!(kinetic_variables, dΨ_val)
+    # The total stress is entries 22:30
     τ!(kinetic_variables)
+    # Elastic mean stress is entry 31, and the elastic deviatoric stress is entries 32:40
     p_e!(kinetic_variables)
     s_e!(kinetic_variables)
+    # Similarly, the mean couple-stress is entry 41, and the deviatoric couple-stress is entries 42:50
     μ_p!(kinetic_variables)
     m!(kinetic_variables)
+    # The internal length scale is entry 51
     l_e!(kinetic_variables, state_variables)
+    # The second deviatoric stress invariant is entry 52
     q_e!(kinetic_variables)
+    # The minimum and maximum solid fractions and the relative solid fraction are entries 53, 54 and 55, respectively
     φmin!(kinetic_variables, state_variables)
     φMax!(kinetic_variables, state_variables)
     χ!(kinetic_variables, state_variables)
+    # Then, F is entry 56
     F!(kinetic_variables, state_variables, ζ)
+    # Then we get the Lode angle and the stress ratio part that depends on it, as well as the stress ratio that depends on F (entries 57, 58 and 59 respectively)
     β_Lode!(kinetic_variables)
     M_0!(kinetic_variables)
     M!(kinetic_variables, ζ)
+    # Then we get y in entry 60 
     y!(kinetic_variables, state_variables)
 end
 

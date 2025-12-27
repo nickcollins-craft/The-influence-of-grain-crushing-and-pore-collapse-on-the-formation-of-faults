@@ -6,7 +6,7 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 
 You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.=#
 
-#= This is a code to plot cross-sections of the permeability ratio for the ζ=1 systems at several strain increments =#
+#= This is a code to plot cross-sections of the permeability ratio for the ζ=1, p=100 MPa system at several strain increments =#
 using FileIO
 using PyPlot
 using LaTeXStrings
@@ -22,7 +22,7 @@ end
 figure_filename = joinpath(figure_dir, "permeability_cross_section_zeta_1_constant_volume.pdf")
 
 # Specify where the data is loaded from
-file_name = joinpath(project_root, "data", "FEM", "constant_volume", "constant_volume_zeta_1_0_chi_0_5_p_200/processed_file.jld2")
+file_name = joinpath(project_root, "data", "FEM", "constant_volume", "constant_volume_zeta_1_0_chi_0_5_p_100/processed_file.jld2")
 
 
 # Constant volume p 200 χ 0.5
@@ -63,11 +63,11 @@ ax0.set_ylim(0.00003, 3)
 ax0.set_ylabel(L"$\mathcal{R}$")
 ax0.minorticks_on()
 ax0.legend(loc=3, fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.5, frameon=false)
-axins0 = ax0.inset_axes([10.0, 0.0001, 12.5, 0.3], xlim=(5, 17.5), ylim=(0.95, 1.4), transform=ax0.transData)
+axins0 = ax0.inset_axes([10.0, 0.0001, 12.5, 0.3], xlim=(0.25, 15), ylim=(0.95, 1.3), transform=ax0.transData)
 axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, 1], color=colour_map(0.0))
-axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_p_300_time_index_0_25], color=colour_map(0.25))
-axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_p_300_time_index_0_5], color=colour_map(0.5))
-axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_p_300_time_index_0_75], color=colour_map(0.75))
+axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_25], color=colour_map(0.25))
+axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_5], color=colour_map(0.5))
+axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, volume_chi_0_5_time_index_0_75], color=colour_map(0.75))
 axins0.plot(x_volume_chi_0_5, volume_permeability_chi_0_5[:, end], color=colour_map(1.0))
 axins0.tick_params(labelsize=10)
 ax0.indicate_inset_zoom(axins0, edgecolor="black")

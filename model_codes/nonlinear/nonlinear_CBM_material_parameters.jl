@@ -11,7 +11,7 @@ using Printf
 
 # ----------------- Set the material parameters that are calibrated ----------------- #
 
-# Set the the grain size distribution parameters
+# Set the grain size distribution parameters
 const dmin::Float64 = 0.001  # Minimum grain size, following arguments from Kendall (1978) and Buscanera & Einav (2012)
 const α::Float64 = 2.6  # Power law term (between 2 and 3) for the ultimate grain size distribution. Value chosen in line with Sammis et al. (1986, 1987) and Sammis & Biegel (1989)
 const dmax::Float64 = 0.5  # Maximum grain size (mm). From Klein et al. (2001) the maximum grain size is 0.5mm
@@ -31,8 +31,8 @@ const K_bar::Float64 = 8.5E3/(0.76^n_index)  # Nonlinear bulk stiffness (MPa). T
 const G_bar::Float64 = 6.9E3/(0.76^n_index)  # Nonlinear shear stiffness (MPa). Taken from Noël et al. (2021) based on the s-wave velocity measured at room pressure, so we assume no changess in the density, therefore we divide by the solid fraction to get the shear tangent stiffness.
 const model_dimension::Int = 3  # The dimension of the model (2D or 3D). This is used to set the stress invariant factors.
 const model_type::String = "kinematic"  # The type of model (kinematic or static). This is used to set the stress invariant factors.
-const Ec::Float64 = 3.32  # Critical breakage energy (MPa). This is back-calibrated from the data in Klein et al. (2001)
-const varφ::Float64 = 0.583  # Angle of internal friction (radians). This is back-calibrated from the data in Klein et al. (2001), Klein & Reuschlé (2003) and Baud et al. (2006), 
+const Ec::Float64 = 3.21  # Critical breakage energy (MPa). This is back-calibrated from the data in Klein et al. (2001)
+const varφ::Float64 = 0.612  # Angle of internal friction (radians). This is back-calibrated from the data in Klein et al. (2001), Klein & Reuschlé (2003) and Baud et al. (2006), 
 const c::Float64 = 21.5  # Cohesion (MPa). This is back-calibrated from the data in Klein et al. (2001), Klein & Reuschlé (2003) and  Baud et al. (2006)
 
 # ------ Set the material parameters and initial conditions that are varied ----- #
@@ -42,6 +42,7 @@ const c::Float64 = 21.5  # Cohesion (MPa). This is back-calibrated from the data
 p_target::Float64 = 200  # Initial confining pressure (MPa). This is the initial pressure we want to apply to the sample.
 B_nought::Float64 = 0.0  # Initial breakage (between 0 and 1). This is set to zero to represent an unbroken material.
 χ_nought::Float64 = 0.5  # Initial value of the parameter that sets the initial solid fraction between its minimum and maximum values (between 0 and 1).
+const φ_adjust = false  # Parameter that determines whether φ_nought is to be taken as the solid fraction in the stressed or unstressed state (false and true respectively)
 
 # ----------------- Set the material parameters that are derived ----------------- #
 
@@ -111,7 +112,7 @@ const Hc_bar::Float64 = 3*G_bar/(2*(h3 - h4))  # Third Cosserat shear stiffness 
 φ_nought::Float64 = χ_nought*(φmax_nought - φmin_nought) + φmin_nought  # Initial solid fraction value
 T_nought::Float64 = (1 - φ_nought)^(-5)  # Initial value of the tortuosity (technically this can have a constant in front of it, but as we only care about the ratio, we can set this to 1)
 γ_t_dot_applied::Float64 = 0.002  # The applied straining rate along which ever directions are being strained
-load_type::String = "constant_volume_shear"
+load_type::String = "constant_volume_shear"  # The type of loading being applied
 
 # Set the time integration parameters
 tmax::Float64 = 100.0  # Maximum integration time
@@ -132,7 +133,7 @@ const optimisation_iterations::Int = 25  # Number of iterations for the optimisa
 const optimisation_x_tol::Float64 = 0.00001  # Tolerance of the optimisation solver in the x direction (Λ)
 
 # Choose whether to write the initial svarsGP_t values to a file for the finite element code to use
-write_initial_svarsGP_t::Bool = false  # Whether to write the initial svars
+write_initial_svarsGP_t::Bool = false  # Whether to write the initial svarsGP_t values to a file for the finite element code to use
 
 # Get the directory where this script file is located and build the absolute path
 script_dir = @__DIR__
@@ -142,6 +143,8 @@ data_dir = joinpath(project_root, "data")
 # Set the save file for the data in julia's version of pickling
 if χ_nought == 0.0 || χ_nought == 0.5 || χ_nought == 1.0
     subfolder = "zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.1f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
+elseif ζ == 0.25 || ζ == 0.75
+    subfolder = "zeta_" * @sprintf("%.2f", ζ) * "_chi_" * @sprintf("%.2f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
 else
     subfolder = "zeta_" * @sprintf("%.1f", ζ) * "_chi_" * @sprintf("%.2f", χ_nought) * "_p_initial_" * @sprintf("%.1f", p_target) * "/"
 end

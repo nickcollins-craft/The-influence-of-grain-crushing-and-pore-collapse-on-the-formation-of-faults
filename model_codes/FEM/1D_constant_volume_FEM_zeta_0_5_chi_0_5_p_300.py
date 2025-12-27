@@ -223,7 +223,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Set the value of the ζ material parameter that we vary
         ζ = Cosserat1DFEformulation().ζ
 
-        # Set the the grain size distribution parameters
+        # Set the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
         α = 2.6       # Power law term (between 2 and 3) for the ultimate grain size distribution
         dmax = 0.5    # Maximum grain size
@@ -255,8 +255,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         h2 = 3/10.                     # Second 3D Cosserat kinematic model parameter
         h3 = 6/5.                      # Third 3D Cosserat kinematic model parameter
         h4 = 3/10.                     # Fourth 3D Cosserat kinematic model parameter
-        Ec = 3.32                      # Grain crushing strength (MPa)
-        varφ = 0.583                   # Critical state line slope in the p-q plane
+        Ec = 3.21                      # Grain crushing strength (MPa)
+        varφ = 0.612                   # Critical state line slope in the p-q plane
         c = 21.5                       # Cohesion (MPa)
 
         # Set the numerical tolerance of the Newton-Raphson method
@@ -296,7 +296,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Set the value of the ζ material parameter
         ζ = Cosserat1DFEformulation().ζ
 
-        # Set the the grain size distribution parameters
+        # Set the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
         α = 2.6       # Power law term (between 2 and 3) for the ultimate grain size distribution
         dmax = 0.5    # Maximum grain size
@@ -328,8 +328,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         h2 = 3/10.                     # Second 3D Cosserat kinematic model parameter
         h3 = 6/5.                      # Third 3D Cosserat kinematic model parameter
         h4 = 3/10.                     # Fourth 3D Cosserat kinematic model parameter
-        Ec = 3.32*0.95                 # Grain crushing strength (MPa), with a 5% reduction to account for the imperfection
-        varφ = 0.583                   # Critical state line slope in the p-q plane
+        Ec = 3.21*0.95                 # Grain crushing strength (MPa), with a 5% reduction to account for the imperfection
+        varφ = 0.612                   # Critical state line slope in the p-q plane
         c = 21.5                       # Cohesion (MPa)
 
         # Set the numerical tolerance of the Newton-Raphson method

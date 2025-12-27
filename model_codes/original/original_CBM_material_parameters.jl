@@ -13,7 +13,7 @@ using Printf
 
 # ----------------- Set the material parameters that are calibrated ----------------- #
 
-# Set the the grain size distribution parameters
+# Set the grain size distribution parameters
 const dmin::Float64 = 0.001  # Minimum grain size
 const α::Float64 = 2.6  # Power law term (between 2 and 3)
 const dmax::Float64 = 0.5  # Maximum grain size
@@ -22,13 +22,13 @@ const dmax::Float64 = 0.5  # Maximum grain size
 const ρ_s::Float64 = 2.01*(10^(-3))  # Constant material density
 
 # Set the material values
-const K::Float64 = 19.9E3  # Bulk stiffness (MPa)
-const G::Float64 = 16.2E3  # Shear stiffness (MPa)
+const K::Float64 = 9.58E3  # Bulk stiffness (MPa)
+const G::Float64 = 7.78E3  # Shear stiffness (MPa)
 const ζ::Float64 = 1.  # Elastic-to-plastic length scale ratio
 const model_dimension::Int = 3  # The dimension of the model (2D or 3D). This is used to set the stress invariant factors.
 const model_type::String = "kinematic"  # The type of model (kinematic or static). This is used to set the stress invariant factors.
-const Ec::Float64 = 2.12  # Grain crushing strength (MPa), using the 350 MPa cut-off value
-const M::Float64 = 2.08  # Critical state line slope in the p-q plane, using the 350 MPa cut-off value
+const Ec::Float64 = 6.50  # Grain crushing strength (MPa), using the 350 MPa cut-off value
+const M::Float64 = 2.04  # Critical state line slope in the p-q plane, using the 350 MPa cut-off value
 
 # ----------------- Set the material parameters that are varied ----------------- #
 

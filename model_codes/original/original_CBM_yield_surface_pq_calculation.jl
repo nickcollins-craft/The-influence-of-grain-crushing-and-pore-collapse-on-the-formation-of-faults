@@ -20,7 +20,7 @@ script_dir = @__DIR__
 project_root = dirname(dirname(script_dir))  # Go up two levels
 data_dir = joinpath(project_root, "data")
 # Set where the data will be saved
-save_directory = joinpath(data_dir, "concepts", "original_calibration_yield_surface")
+save_directory = joinpath(data_dir, "yield_surface", "original_calibration_yield_surface")
 
 # Set the values we want to investigate
 B_nought_vec = [0.0]
@@ -31,8 +31,8 @@ n_points = 1200
 dmin = 0.001
 α = 2.6
 dmax = 0.5 
-K = 19.9E3
-G = 16.2E3
+K = 9.58E3
+G = 7.78E3
 h1 = 6/5.
 h2 = 3/10.
 h3 = 6/5.
@@ -43,8 +43,8 @@ H = 3*G/(2*(h3 + h4))
 Hc = 3*G/(2*(h3 - h4))
 θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
-Ec = 2.12  # Using the 350 MPa cut-off value
-M = 2.08  # Using the 350 MPa cut-off value
+Ec = 6.50
+M = 2.04
 
 # Create the transposition vector
 transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]

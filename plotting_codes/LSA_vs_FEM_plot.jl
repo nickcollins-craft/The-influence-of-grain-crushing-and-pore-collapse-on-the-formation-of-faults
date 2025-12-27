@@ -100,9 +100,9 @@ processed_file_p_250_cv = load(load_folder_FEM_p_cv * "250" * "/processed_file.j
 processed_file_p_300_cv = load(load_folder_FEM_p_cv * "300" * "/processed_file.jld2")
 
 
-# Post-process the localisation results to find the first point where the localisation is true
-loc_0_instant_χ_cv = findfirst(loc_truths_0_0_χ_cv .== true)
-loc_0_25_instant_χ_cv = findfirst(loc_truths_0_25_χ_cv .== true)
+# Post-process the localisation results to find the first point where the localisation is true for most of the simulations. For those with an initial wide localisation, we find the minimum instead
+loc_0_instant_χ_cv = argmin(Λ_0_0_χ_cv[loc_truths_0_0_χ_cv])
+loc_0_25_instant_χ_cv = argmin(Λ_0_25_χ_cv[loc_truths_0_25_χ_cv])
 loc_0_5_instant_χ_cv = findfirst(loc_truths_0_5_χ_cv .== true)
 loc_0_75_instant_χ_cv = findfirst(loc_truths_0_75_χ_cv .== true)
 loc_1_instant_χ_cv = findfirst(loc_truths_1_0_χ_cv .== true)
@@ -110,7 +110,7 @@ loc_100_instant_p_cv = findfirst(loc_truths_100_p_cv .== true)
 loc_150_instant_p_cv = findfirst(loc_truths_150_p_cv .== true)
 loc_200_instant_p_cv = findfirst(loc_truths_200_p_cv .== true)
 loc_250_instant_p_cv = findfirst(loc_truths_250_p_cv .== true)
-loc_300_instant_p_cv = findfirst(loc_truths_300_p_cv .== true)
+loc_300_instant_p_cv = argmin(Λ_300_p_cv[loc_truths_300_p_cv])
 
 # Post-process the FEM results for χ to find the first point where we can reasonably assume that the localisation is true
 band_thickness_χ_0_0_B_cv = fitting_results_χ_0_0_cv["fitted_params_B"][2, :]./2
@@ -123,16 +123,16 @@ band_thickness_χ_0_75_B_cv = fitting_results_χ_0_75_cv["fitted_params_B"][2, :
 band_thickness_χ_0_75_γ_cv = fitting_results_χ_0_75_cv["fitted_params_γ"][2, :]./2
 band_thickness_χ_1_0_B_cv = fitting_results_χ_1_0_cv["fitted_params_B"][2, :]./2
 band_thickness_χ_1_0_γ_cv = fitting_results_χ_1_0_cv["fitted_params_γ"][2, :]./2
-initial_thickness_χ_0_0_B_cv = band_thickness_χ_0_0_B_cv[5]
-initial_thickness_χ_0_0_γ_cv = band_thickness_χ_0_0_γ_cv[5]
-initial_thickness_χ_0_25_B_cv = band_thickness_χ_0_25_B_cv[5]
-initial_thickness_χ_0_25_γ_cv = band_thickness_χ_0_25_γ_cv[5]
-initial_thickness_χ_0_5_B_cv = band_thickness_χ_0_5_B_cv[5]
-initial_thickness_χ_0_5_γ_cv = band_thickness_χ_0_5_γ_cv[5]
-initial_thickness_χ_0_75_B_cv = band_thickness_χ_0_75_B_cv[5]
-initial_thickness_χ_0_75_γ_cv = band_thickness_χ_0_75_γ_cv[5]
-initial_thickness_χ_1_0_B_cv = band_thickness_χ_1_0_B_cv[6]
-initial_thickness_χ_1_0_γ_cv = band_thickness_χ_1_0_γ_cv[6]
+initial_thickness_χ_0_0_B_cv = band_thickness_χ_0_0_B_cv[argmax(band_thickness_χ_0_0_B_cv)]
+initial_thickness_χ_0_0_γ_cv = band_thickness_χ_0_0_γ_cv[17]
+initial_thickness_χ_0_25_B_cv = band_thickness_χ_0_25_B_cv[8]
+initial_thickness_χ_0_25_γ_cv = band_thickness_χ_0_25_γ_cv[8]
+initial_thickness_χ_0_5_B_cv = band_thickness_χ_0_5_B_cv[8]
+initial_thickness_χ_0_5_γ_cv = band_thickness_χ_0_5_γ_cv[8]
+initial_thickness_χ_0_75_B_cv = band_thickness_χ_0_75_B_cv[8]
+initial_thickness_χ_0_75_γ_cv = band_thickness_χ_0_75_γ_cv[8]
+initial_thickness_χ_1_0_B_cv = band_thickness_χ_1_0_B_cv[8]
+initial_thickness_χ_1_0_γ_cv = band_thickness_χ_1_0_γ_cv[8]
 time_vec_χ_0_0_cv = processed_file_χ_0_0_cv["time_vec"]
 time_vec_χ_0_25_cv = processed_file_χ_0_25_cv["time_vec"]
 time_vec_χ_0_5_cv = processed_file_χ_0_5_cv["time_vec"]
@@ -175,16 +175,16 @@ band_thickness_p_250_B_cv = fitting_results_p_250_cv["fitted_params_B"][2, :]./2
 band_thickness_p_250_γ_cv = fitting_results_p_250_cv["fitted_params_γ"][2, :]./2
 band_thickness_p_300_B_cv = fitting_results_p_300_cv["fitted_params_B"][2, :]./2
 band_thickness_p_300_γ_cv = fitting_results_p_300_cv["fitted_params_γ"][2, :]./2
-initial_thickness_p_100_B_cv = band_thickness_p_100_B_cv[5]
-initial_thickness_p_100_γ_cv = band_thickness_p_100_γ_cv[5]
-initial_thickness_p_150_B_cv = band_thickness_p_150_B_cv[5]
-initial_thickness_p_150_γ_cv = band_thickness_p_150_γ_cv[5]
-initial_thickness_p_200_B_cv = band_thickness_p_200_B_cv[6]
-initial_thickness_p_200_γ_cv = band_thickness_p_200_γ_cv[6]
+initial_thickness_p_100_B_cv = band_thickness_p_100_B_cv[6]
+initial_thickness_p_100_γ_cv = band_thickness_p_100_γ_cv[6]
+initial_thickness_p_150_B_cv = band_thickness_p_150_B_cv[7]
+initial_thickness_p_150_γ_cv = band_thickness_p_150_γ_cv[7]
+initial_thickness_p_200_B_cv = band_thickness_p_200_B_cv[8]
+initial_thickness_p_200_γ_cv = band_thickness_p_200_γ_cv[8]
 initial_thickness_p_250_B_cv = band_thickness_p_250_B_cv[8]
 initial_thickness_p_250_γ_cv = band_thickness_p_250_γ_cv[8]
-initial_thickness_p_300_B_cv = band_thickness_p_300_B_cv[8]
-initial_thickness_p_300_γ_cv = band_thickness_p_300_γ_cv[8]
+initial_thickness_p_300_B_cv = band_thickness_p_300_B_cv[20]
+initial_thickness_p_300_γ_cv = band_thickness_p_300_γ_cv[14]
 time_vec_p_100_cv = processed_file_p_100_cv["time_vec"]
 time_vec_p_150_cv = processed_file_p_150_cv["time_vec"]
 time_vec_p_200_cv = processed_file_p_200_cv["time_vec"]
@@ -298,7 +298,7 @@ processed_file_p_300_ccs = load(load_folder_FEM_p_ccs * "300" * "/processed_file
 
 # Post-process the localisation results to find the first point where the localisation is true
 loc_0_instant_χ_ccs = findfirst(loc_truths_0_0_χ_ccs .== true)
-loc_0_25_instant_χ_ccs = findfirst(loc_truths_0_25_χ_ccs .== true)
+loc_0_25_instant_χ_ccs = argmin(Λ_0_25_χ_ccs[loc_truths_0_25_χ_ccs])
 loc_0_5_instant_χ_ccs = findfirst(loc_truths_0_5_χ_ccs .== true)
 loc_0_75_instant_χ_ccs = findfirst(loc_truths_0_75_χ_ccs .== true)
 loc_1_instant_χ_ccs = findfirst(loc_truths_1_0_χ_ccs .== true)
@@ -320,16 +320,16 @@ band_thickness_χ_0_75_B_ccs = fitting_results_χ_0_75_ccs["fitted_params_B"][2,
 band_thickness_χ_0_75_γ_ccs = fitting_results_χ_0_75_ccs["fitted_params_γ"][2, :]./2
 band_thickness_χ_1_0_B_ccs = fitting_results_χ_1_0_ccs["fitted_params_B"][2, :]./2
 band_thickness_χ_1_0_γ_ccs = fitting_results_χ_1_0_ccs["fitted_params_γ"][2, :]./2
-initial_thickness_χ_0_0_B_ccs = band_thickness_χ_0_0_B_ccs[5]
-initial_thickness_χ_0_0_γ_ccs = band_thickness_χ_0_0_γ_ccs[5]
-initial_thickness_χ_0_25_B_ccs = band_thickness_χ_0_25_B_ccs[5]
-initial_thickness_χ_0_25_γ_ccs = band_thickness_χ_0_25_γ_ccs[5]
-initial_thickness_χ_0_5_B_ccs = band_thickness_χ_0_5_B_ccs[6]
-initial_thickness_χ_0_5_γ_ccs = band_thickness_χ_0_5_γ_ccs[6]
-initial_thickness_χ_0_75_B_ccs = band_thickness_χ_0_75_B_ccs[6]
-initial_thickness_χ_0_75_γ_ccs = band_thickness_χ_0_75_γ_ccs[6]
-initial_thickness_χ_1_0_B_ccs = band_thickness_χ_1_0_B_ccs[6]
-initial_thickness_χ_1_0_γ_ccs = band_thickness_χ_1_0_γ_ccs[6]
+initial_thickness_χ_0_0_B_ccs = band_thickness_χ_0_0_B_ccs[7]
+initial_thickness_χ_0_0_γ_ccs = band_thickness_χ_0_0_γ_ccs[6]
+initial_thickness_χ_0_25_B_ccs = band_thickness_χ_0_25_B_ccs[8]
+initial_thickness_χ_0_25_γ_ccs = band_thickness_χ_0_25_γ_ccs[8]
+initial_thickness_χ_0_5_B_ccs = band_thickness_χ_0_5_B_ccs[8]
+initial_thickness_χ_0_5_γ_ccs = band_thickness_χ_0_5_γ_ccs[8]
+initial_thickness_χ_0_75_B_ccs = band_thickness_χ_0_75_B_ccs[8]
+initial_thickness_χ_0_75_γ_ccs = band_thickness_χ_0_75_γ_ccs[8]
+initial_thickness_χ_1_0_B_ccs = band_thickness_χ_1_0_B_ccs[8]
+initial_thickness_χ_1_0_γ_ccs = band_thickness_χ_1_0_γ_ccs[8]
 time_vec_χ_0_0_ccs = processed_file_χ_0_0_ccs["time_vec"]
 time_vec_χ_0_25_ccs = processed_file_χ_0_25_ccs["time_vec"]
 time_vec_χ_0_5_ccs = processed_file_χ_0_5_ccs["time_vec"]
@@ -360,13 +360,6 @@ for t in eachindex(time_vec_χ_1_0_ccs)
     # Get the total strain increment at this time step
     Δγ_FEM_χ_1_0_ccs[t] = 0.2*time_vec_χ_1_0_ccs[t]/maximum(time_vec_χ_1_0_ccs)
 end
-# We find the points at which the boundaries are interfering in the fitting (we know for χ=1 that this does not occur)
-last_point_χ_0_0_B_ccs = findfirst(band_thickness_χ_0_0_B_ccs[2:end] .>= 50.0)
-last_point_χ_0_0_γ_ccs = findfirst(band_thickness_χ_0_0_γ_ccs[2:end] .>= 50.0)
-last_point_χ_0_25_B_ccs = findfirst(band_thickness_χ_0_25_B_ccs[2:end] .>= 50.0)
-last_point_χ_0_25_γ_ccs = findfirst(band_thickness_χ_0_25_γ_ccs[2:end] .>= 50.0)
-last_point_χ_0_5_B_ccs = findfirst(band_thickness_χ_0_5_B_ccs[2:end] .>= 50.0)
-last_point_χ_0_5_γ_ccs = findfirst(band_thickness_χ_0_5_γ_ccs[2:end] .>= 50.0)
 
 
 # Post-process the FEM results for p to find the first point where we can reasonably assume that the localisation is true
@@ -380,14 +373,14 @@ band_thickness_p_250_B_ccs = fitting_results_p_250_ccs["fitted_params_B"][2, :].
 band_thickness_p_250_γ_ccs = fitting_results_p_250_ccs["fitted_params_γ"][2, :]./2
 band_thickness_p_300_B_ccs = fitting_results_p_300_ccs["fitted_params_B"][2, :]./2
 band_thickness_p_300_γ_ccs = fitting_results_p_300_ccs["fitted_params_γ"][2, :]./2
-initial_thickness_p_100_B_ccs = band_thickness_p_100_B_ccs[4]
-initial_thickness_p_100_γ_ccs = band_thickness_p_100_γ_ccs[4]
-initial_thickness_p_150_B_ccs = band_thickness_p_150_B_ccs[6]
-initial_thickness_p_150_γ_ccs = band_thickness_p_150_γ_ccs[6]
-initial_thickness_p_200_B_ccs = band_thickness_p_200_B_ccs[6]
-initial_thickness_p_200_γ_ccs = band_thickness_p_200_γ_ccs[6]
-initial_thickness_p_250_B_ccs = band_thickness_p_250_B_ccs[7]
-initial_thickness_p_250_γ_ccs = band_thickness_p_250_γ_ccs[7]
+initial_thickness_p_100_B_ccs = band_thickness_p_100_B_ccs[6]
+initial_thickness_p_100_γ_ccs = band_thickness_p_100_γ_ccs[6]
+initial_thickness_p_150_B_ccs = band_thickness_p_150_B_ccs[7]
+initial_thickness_p_150_γ_ccs = band_thickness_p_150_γ_ccs[7]
+initial_thickness_p_200_B_ccs = band_thickness_p_200_B_ccs[8]
+initial_thickness_p_200_γ_ccs = band_thickness_p_200_γ_ccs[8]
+initial_thickness_p_250_B_ccs = band_thickness_p_250_B_ccs[8]
+initial_thickness_p_250_γ_ccs = band_thickness_p_250_γ_ccs[8]
 initial_thickness_p_300_B_ccs = band_thickness_p_300_B_ccs[7]
 initial_thickness_p_300_γ_ccs = band_thickness_p_300_γ_ccs[7]
 time_vec_p_100_ccs = processed_file_p_100_ccs["time_vec"]
@@ -437,49 +430,49 @@ text_y_pos = 0.915
 
 # Plot constant volume χ variation
 ax0 = plt.subplot(221)
-ax0.plot([0.0, 0.25, 0.5, 0.75, 1.0], [Λ_0_0_χ_cv[loc_0_instant_χ_cv]/2, Λ_0_25_χ_cv[loc_0_25_instant_χ_cv]/2, Λ_0_5_χ_cv[loc_0_5_instant_χ_cv]/2, Λ_0_75_χ_cv[loc_0_75_instant_χ_cv]/2, Λ_1_0_χ_cv[loc_1_instant_χ_cv]/2], label=L"$\textrm{LSA}$", color=colour_map(colour_vec[1]), linestyle="", marker="o")
+ax0.plot([0.0, 0.25, 0.5, 0.75, 1.0], [Λ_0_0_χ_cv[loc_truths_0_0_χ_cv][loc_0_instant_χ_cv]/2, Λ_0_25_χ_cv[loc_truths_0_25_χ_cv][loc_0_25_instant_χ_cv]/2, Λ_0_5_χ_cv[loc_0_5_instant_χ_cv]/2, Λ_0_75_χ_cv[loc_0_75_instant_χ_cv]/2, Λ_1_0_χ_cv[loc_1_instant_χ_cv]/2], label=L"$\textrm{LSA}$", color=colour_map(colour_vec[1]), linestyle="", marker="o")
 ax0.plot([0.0, 0.25, 0.5, 0.75, 1.0], [initial_thickness_χ_0_0_B_cv, initial_thickness_χ_0_25_B_cv, initial_thickness_χ_0_5_B_cv, initial_thickness_χ_0_75_B_cv, initial_thickness_χ_1_0_B_cv], label=L"$\textrm{FEM }(B)$", color=colour_map(colour_vec[3]), linestyle="", marker="^")
 ax0.plot([0.0, 0.25, 0.5, 0.75, 1.0], [initial_thickness_χ_0_0_γ_cv, initial_thickness_χ_0_25_γ_cv, initial_thickness_χ_0_5_γ_cv, initial_thickness_χ_0_75_γ_cv, initial_thickness_χ_1_0_γ_cv], label=L"$\textrm{FEM }(\gamma_{21}^{p})$", color=colour_map(colour_vec[5]), linestyle="", marker="x")
 ax0.set_xlabel(L"$\chi_{0}$")
 ax0.set_ylabel(L"$\textrm{Band thickness (mm)}$")
 ax0.set_xlim(-0.05, 1.05)
-ax0.set_ylim(0.0, 17.0)
+ax0.set_ylim(0.0, 25.0)
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"(a)", transform=ax0.transAxes, fontsize=10)
 
-# Plot constant confining stress χ variation
+# Plot constant confining stress χ variation, 0.0 removed because no localisation
 ax1 = plt.subplot(222)
-ax1.plot([0.0, 0.25, 0.5, 0.75, 1.0], [Λ_0_0_χ_ccs[loc_0_instant_χ_ccs]/2, Λ_0_25_χ_ccs[loc_0_25_instant_χ_ccs]/2, Λ_0_5_χ_ccs[loc_0_5_instant_χ_ccs]/2, Λ_0_75_χ_ccs[loc_0_75_instant_χ_ccs]/2, Λ_1_0_χ_ccs[loc_1_instant_χ_ccs]/2], color=colour_map(colour_vec[1]), linestyle="", marker="o")
-ax1.plot([0.0, 0.25, 0.5, 0.75, 1.0], [initial_thickness_χ_0_0_B_ccs, initial_thickness_χ_0_25_B_ccs, initial_thickness_χ_0_5_B_ccs, initial_thickness_χ_0_75_B_ccs, initial_thickness_χ_1_0_B_ccs], color=colour_map(colour_vec[3]), linestyle="", marker="^")
-ax1.plot([0.0, 0.25, 0.5, 0.75, 1.0], [initial_thickness_χ_0_0_γ_ccs, initial_thickness_χ_0_25_γ_ccs, initial_thickness_χ_0_5_γ_ccs, initial_thickness_χ_0_75_γ_ccs, initial_thickness_χ_1_0_γ_ccs], color=colour_map(colour_vec[5]), linestyle="", marker="x")
+ax1.plot([0.25, 0.5, 0.75, 1.0], [Λ_0_25_χ_ccs[loc_truths_0_25_χ_ccs][loc_0_25_instant_χ_ccs]/2, Λ_0_5_χ_ccs[loc_0_5_instant_χ_ccs]/2, Λ_0_75_χ_ccs[loc_0_75_instant_χ_ccs]/2, Λ_1_0_χ_ccs[loc_1_instant_χ_ccs]/2], color=colour_map(colour_vec[1]), linestyle="", marker="o")
+ax1.plot([0.25, 0.5, 0.75, 1.0], [initial_thickness_χ_0_25_B_ccs, initial_thickness_χ_0_5_B_ccs, initial_thickness_χ_0_75_B_ccs, initial_thickness_χ_1_0_B_ccs], color=colour_map(colour_vec[3]), linestyle="", marker="^")
+ax1.plot([0.25, 0.5, 0.75, 1.0], [initial_thickness_χ_0_25_γ_ccs, initial_thickness_χ_0_5_γ_ccs, initial_thickness_χ_0_75_γ_ccs, initial_thickness_χ_1_0_γ_ccs], color=colour_map(colour_vec[5]), linestyle="", marker="x")
 ax1.set_xlabel(L"$\chi_{0}$")
 ax1.set_ylabel(L"$\textrm{Band thickness (mm)}$")
 ax1.set_xlim(-0.05, 1.05)
-ax1.set_ylim(0.0, 17.0)
+ax1.set_ylim(0.0, 12.5)
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"(b)", transform=ax1.transAxes, fontsize=10)
 
 # Plot constant volume p variation
 ax2 = plt.subplot(223)
-ax2.plot([100.0, 150.0, 200.0, 250.0, 300.0], [Λ_100_p_cv[loc_100_instant_p_cv]/2, Λ_150_p_cv[loc_150_instant_p_cv]/2, Λ_200_p_cv[loc_200_instant_p_cv]/2, Λ_250_p_cv[loc_250_instant_p_cv]/2, Λ_300_p_cv[loc_300_instant_p_cv]/2], color=colour_map(colour_vec[1]), linestyle="", marker="o")
+ax2.plot([100.0, 150.0, 200.0, 250.0, 300.0], [Λ_100_p_cv[loc_100_instant_p_cv]/2, Λ_150_p_cv[loc_150_instant_p_cv]/2, Λ_200_p_cv[loc_200_instant_p_cv]/2, Λ_250_p_cv[loc_250_instant_p_cv]/2, Λ_300_p_cv[loc_truths_300_p_cv][loc_300_instant_p_cv]/2], color=colour_map(colour_vec[1]), linestyle="", marker="o")
 ax2.plot([100.0, 150.0, 200.0, 250.0, 300.0], [initial_thickness_p_100_B_cv, initial_thickness_p_150_B_cv, initial_thickness_p_200_B_cv, initial_thickness_p_250_B_cv, initial_thickness_p_300_B_cv], color=colour_map(colour_vec[3]), linestyle="", marker="^")
 ax2.plot([100.0, 150.0, 200.0, 250.0, 300.0], [initial_thickness_p_100_γ_cv, initial_thickness_p_150_γ_cv, initial_thickness_p_200_γ_cv, initial_thickness_p_250_γ_cv, initial_thickness_p_300_γ_cv], color=colour_map(colour_vec[5]), linestyle="", marker="x")
 ax2.set_xlabel(L"$p_{0}\textrm{ (MPa)}$")
 ax2.set_ylabel(L"$\textrm{Band thickness (mm)}$")
 ax2.set_xlim(95.0, 305.0)
-ax2.set_ylim(0.0, 31.0)
+ax2.set_ylim(0.0, 25.0)
 ax2.minorticks_on()
 ax2.text(text_x_pos, text_y_pos, L"(c)", transform=ax2.transAxes, fontsize=10)
 
-# Plot constant confining stress p variation
+# Plot constant confining stress p variation, 300 MPa removed because no localisation
 ax3 = plt.subplot(224)
-ax3.plot([100.0, 150.0, 200.0, 250.0, 300.0], [Λ_100_p_ccs[loc_100_instant_p_ccs]/2, Λ_150_p_ccs[loc_150_instant_p_ccs]/2, Λ_200_p_ccs[loc_200_instant_p_ccs]/2, Λ_250_p_ccs[loc_250_instant_p_ccs]/2, Λ_300_p_ccs[loc_300_instant_p_ccs]/2], color=colour_map(colour_vec[1]), linestyle="", marker="o")
-ax3.plot([100.0, 150.0, 200.0, 250.0, 300.0], [initial_thickness_p_100_B_ccs, initial_thickness_p_150_B_ccs, initial_thickness_p_200_B_ccs, initial_thickness_p_250_B_ccs, initial_thickness_p_300_B_ccs], color=colour_map(colour_vec[3]), linestyle="", marker="^")
-ax3.plot([100.0, 150.0, 200.0, 250.0, 300.0], [initial_thickness_p_100_γ_ccs, initial_thickness_p_150_γ_ccs, initial_thickness_p_200_γ_ccs, initial_thickness_p_250_γ_ccs, initial_thickness_p_300_γ_ccs], color=colour_map(colour_vec[5]), linestyle="", marker="x")
+ax3.plot([100.0, 150.0, 200.0, 250.0], [Λ_100_p_ccs[loc_100_instant_p_ccs]/2, Λ_150_p_ccs[loc_150_instant_p_ccs]/2, Λ_200_p_ccs[loc_200_instant_p_ccs]/2, Λ_250_p_ccs[loc_250_instant_p_ccs]/2], color=colour_map(colour_vec[1]), linestyle="", marker="o")
+ax3.plot([100.0, 150.0, 200.0, 250.0], [initial_thickness_p_100_B_ccs, initial_thickness_p_150_B_ccs, initial_thickness_p_200_B_ccs, initial_thickness_p_250_B_ccs], color=colour_map(colour_vec[3]), linestyle="", marker="^")
+ax3.plot([100.0, 150.0, 200.0, 250.0], [initial_thickness_p_100_γ_ccs, initial_thickness_p_150_γ_ccs, initial_thickness_p_200_γ_ccs, initial_thickness_p_250_γ_ccs], color=colour_map(colour_vec[5]), linestyle="", marker="x")
 ax3.set_xlabel(L"$p_{0}\textrm{ (MPa)}$")
 ax3.set_ylabel(L"$\textrm{Band thickness (mm)}$")
 ax3.set_xlim(95.0, 305.0)
-ax3.set_ylim(0.0, 30.0)
+ax3.set_ylim(0.0, 12.5)
 ax3.minorticks_on()
 ax3.text(text_x_pos, text_y_pos, L"(d)", transform=ax3.transAxes, fontsize=10)
 

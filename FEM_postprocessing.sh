@@ -10,7 +10,7 @@
 # You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>."""
 
 # Run the xdmf extractor Julia code to get the data in a more workable format
-julia --project=CBMProject ./model_codes/FEM/xdmf_extractor.jl
+julia +1.11.6 --project=CBMProject ./model_codes/FEM/xdmf_extractor.jl
 
 # Now run the cosine fitting Julia code to get the wavelength of the instability
-julia --project=CBMProject ./model_codes/FEM/cosine_fitting.jl
+julia +1.11.6 --project=CBMProject ./model_codes/FEM/cosine_fitting.jl

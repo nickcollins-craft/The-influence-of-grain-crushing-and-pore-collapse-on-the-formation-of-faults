@@ -219,9 +219,9 @@ end
 script_dir = @__DIR__
 project_root = dirname(dirname(script_dir))  # Go up two levels
 data_dir = joinpath(project_root, "data", "FEM")
-# Construct the folder pretag depending on the boundary conditions
-folder_name = data_dir * "/constant_volume/constant_volume_zeta_1_0_chi_0_5_p_200/"
-file_name = joinpath(folder_name, "constant_volume_zeta_1_0_chi_0_5_p_200.xdmf")
+# Construct the folder pretag depending on the parameters
+folder_name = data_dir * "/constant_volume/constant_volume_zeta_1_0_chi_0_5_p_100/"
+file_name = joinpath(folder_name, "constant_volume_zeta_1_0_chi_0_5_p_100.xdmf")
 data3d, time_vec = read_xdmf_time_series(file_name)
 
 # Extract the data into terms with clear names

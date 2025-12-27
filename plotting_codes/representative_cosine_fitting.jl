@@ -15,7 +15,7 @@ using LaTeXStrings
 # Give the name of the file to save the figure as
 script_dir = @__DIR__
 project_root = dirname(script_dir)  # Go up one level
-figure_dir = joinpath(project_root, "images", "FEM")
+figure_dir = joinpath(project_root, "images", "concept")
 if !isdir(figure_dir)
     mkpath(figure_dir)
 end
@@ -57,7 +57,7 @@ ax0.plot(x, B_fitted[:, 20], color=colour_map(colour_vec[2]), linestyle=line_spl
 ax0.set_xlim(-25, 25)
 ax0.set_xlabel(L"$x$ (mm)")
 ax0.set_ylabel(L"$B$")
-ax0.set_ylim(-0.01, 0.435)
+ax0.set_ylim(-0.01, 0.55)
 ax0.legend(loc="upper right", fontsize=10)
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10, color="black")
 ax0.minorticks_on()
@@ -68,8 +68,8 @@ ax1.plot(x, γ_p[:, 20], color=colour_map(colour_vec[1]), linestyle=line_split[1
 ax1.plot(x, γ_p_fitted[:, 20], color=colour_map(colour_vec[2]), linestyle=line_split[2], label=L"$\gamma_{21, \textrm{fitted}}^{p}$")
 ax1.set_xlim(-25, 25)
 ax1.set_xlabel(L"$x$ (mm)")
-ax1.set_ylabel(L"$\dot{\gamma}_{21}$ (s)$^{-1}$")
-ax1.set_ylim(-0.005, 0.19)
+ax1.set_ylabel(L"$\dot{\gamma}_{21}^{p}$")
+ax1.set_ylim(-0.005, 0.16)
 ax1.legend(loc="upper right", fontsize=10)
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10, color="black")
 ax1.minorticks_on()

@@ -7,7 +7,7 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>."""
 
 '''
-This code conducts a one dimensional finite element analysis of shearing in the x_2 direction under constant volume, with ζ = 1, χ_0 = 0.5 and p_0 = 200 MPa.
+This code conducts a one dimensional finite element analysis of shearing in the x_2 direction under constant volume, with ζ = 1, χ_0 = 1.0 and p_0 = 100 MPa.
 '''
 from dolfin import *
 import numpy as np
@@ -40,7 +40,7 @@ class Cosserat1DFEformulation(FEformulation):
         # Set the scaling factor for the deformation vector
         self.scale = 1
         # Set the target initial confining pressure
-        self.p_target = 200.0  # MPa
+        self.p_target = 100.0  # MPa
         # Set the target average strain value
         self.shear_strain_target = 0.20  # 20% shear strain
         # Set the value of ζ that we are using
@@ -223,7 +223,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Set the value of the ζ material parameter that we vary
         ζ = Cosserat1DFEformulation().ζ
 
-        # Set the the grain size distribution parameters
+        # Set the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
         α = 2.6       # Power law term (between 2 and 3) for the ultimate grain size distribution
         dmax = 0.5    # Maximum grain size
@@ -255,8 +255,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         h2 = 3/10.                     # Second 3D Cosserat kinematic model parameter
         h3 = 6/5.                      # Third 3D Cosserat kinematic model parameter
         h4 = 3/10.                     # Fourth 3D Cosserat kinematic model parameter
-        Ec = 3.32                      # Grain crushing strength (MPa)
-        varφ = 0.583                   # Critical state line slope in the p-q plane
+        Ec = 3.21                      # Grain crushing strength (MPa)
+        varφ = 0.612                   # Critical state line slope in the p-q plane
         c = 21.5                       # Cohesion (MPa)
 
         # Set the numerical tolerance of the Newton-Raphson method
@@ -296,7 +296,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         # Set the value of the ζ material parameter
         ζ = Cosserat1DFEformulation().ζ
 
-        # Set the the grain size distribution parameters
+        # Set the grain size distribution parameters
         dmin = 0.001  # Minimum grain size
         α = 2.6       # Power law term (between 2 and 3) for the ultimate grain size distribution
         dmax = 0.5    # Maximum grain size
@@ -328,8 +328,8 @@ class Cosserat1DFEproblem(UserFEproblem):
         h2 = 3/10.                     # Second 3D Cosserat kinematic model parameter
         h3 = 6/5.                      # Third 3D Cosserat kinematic model parameter
         h4 = 3/10.                     # Fourth 3D Cosserat kinematic model parameter
-        Ec = 3.32*0.95                 # Grain crushing strength (MPa), with a 5% reduction to account for the imperfection
-        varφ = 0.583                   # Critical state line slope in the p-q plane
+        Ec = 3.21*0.95                 # Grain crushing strength (MPa), with a 5% reduction to account for the imperfection
+        varφ = 0.612                   # Critical state line slope in the p-q plane
         c = 21.5                       # Cohesion (MPa)
 
         # Set the numerical tolerance of the Newton-Raphson method
@@ -371,7 +371,7 @@ class Cosserat1DFEproblem(UserFEproblem):
         self.slv.removezerolines = False
             
     def run_analysis_procedure(self, save_data_path):
-        saveto = os.path.join(save_data_path, "constant_volume_zeta_0_5_chi_0_5_p_200.xdmf")
+        saveto = os.path.join(save_data_path, "constant_volume_zeta_1_0_chi_0_5_p_100.xdmf")
         self.problem_step = 0
         self.bcs = self.set_bcs()
         scale_t = self.scale_t
@@ -386,7 +386,7 @@ class Cosserat1DFEproblem(UserFEproblem):
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.dirname(os.path.dirname(script_dir))  # Go up two levels from model_codes/FEM
-save_data_path = os.path.join(project_root, "data", "FEM", "constant_volume", "constant_volume_zeta_0_5_chi_0_5_p_200")
+save_data_path = os.path.join(project_root, "data", "FEM", "constant_volume", "constant_volume_zeta_1_0_chi_0_5_p_100")
 os.makedirs(save_data_path, exist_ok=True)
 my_FEformulation = Cosserat1DFEformulation()
 imperfection_size = 1.0  # Imperfection size in mm

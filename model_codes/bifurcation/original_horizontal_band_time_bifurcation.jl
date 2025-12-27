@@ -169,7 +169,7 @@ end
 
 # Now find the value of Λ that maximises s_bar (we need to phrase as a minimisation problem because that's how NLopt works)
 function smaxfunc(t, Λmax, Λguess)
-    # Optimise and get the result (returning just the first entry in the minimiser, which is returned as a vector)
+    # Optimise and get the result
     opt = Opt(:LN_NELDERMEAD, 1)
     opt.min_objective = (Λ_n_res, grad) -> srootmax(t, Λ_n_res)
     opt.ftol_abs = 1e-11

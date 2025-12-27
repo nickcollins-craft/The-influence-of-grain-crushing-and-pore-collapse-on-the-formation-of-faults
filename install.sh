@@ -38,7 +38,7 @@ echo "export PYTHONPATH=\"$PARENT_DIR/numerical_geolab/geolab_materials:\$PYTHON
 source ~/.bashrc
 
 # Instantiate the Julia environment
-JULIA_EXEC="julia"
+JULIA_EXEC="julia +1.11.6"
 $JULIA_EXEC -e '
     using Pkg
     Pkg.activate("CBMProject")

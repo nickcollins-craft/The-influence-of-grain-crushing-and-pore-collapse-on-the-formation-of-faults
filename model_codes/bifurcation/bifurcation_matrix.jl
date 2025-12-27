@@ -56,7 +56,7 @@ However, this code retains a more general form of the equations, which can be us
      return ω_c_sol
  end
  
- # Write some supplementary tensors to declare symbolic variables (the SymEngine.diff is called to avoid any conflicts the the diff function in base, which does something else)
+ # Write some supplementary tensors to declare symbolic variables (the SymEngine.diff is called to avoid any conflicts the diff function in base, which does something else)
  LevCiv = [LeviCivita(i, j, k) for i in 1:3, j in 1:3, k in 1:3]
  u_first_derivative = [SymEngine.diff(u(x, t)[i], x[j]) for i in 1:3, j in 1:3]
  u_second_derivative = [SymEngine.diff(u(x, t)[i], x[j], x[k]) for i in 1:3, j in 1:3, k in 1:3]

@@ -24,7 +24,7 @@ if !isdir(save_directory)
     mkpath(save_directory)
 end
 # Set the vectors we want to investigate
-ρ_nought = 2.01*(10^(-3))
+ρ_s_star = 2.01*(10^(-3))/0.76
 χ_vec = [0.0; 0.25; 0.5; 0.75; 1.0]
 B_nought_vec = [0.0; 0.1; 0.2; 0.3; 0.4; 0.5; 0.6; 0.7; 0.8; 0.9]
 ζ_vec = [0.0; 0.2; 0.4; 0.6; 0.8; 1.0]
@@ -36,7 +36,6 @@ n_points = 1200
 α_lower = 0.25
 u_index = 0.12
 l_index = 0.16
-ρ_s_star = 2.01*(10^(-3))/0.76
 n_index = 3.0
 dmin = 0.001
 α = 2.6
@@ -53,9 +52,9 @@ H_bar = 3*G_bar/(2*(h3 + h4))
 Hc_bar = 3*G_bar/(2*(h3 - h4))
 θ_γ = 1 - ((3 - α)/(5 - α))*((1 - (dmin/dmax)^(5 - α))/(1 - (dmin/dmax)^(3 - α)))
 θ_κ = 1 - ((3 - α)/(7 - α))*((1 - (dmin/dmax)^(7 - α))/(1 - (dmin/dmax)^(3 - α)))
-Ec = 3.32
-varφ = 0.583
-c = 21.5
+Ec = 4.38#3.32
+varφ = 0.597#0.583
+c = 18.8#21.5
 
 # Create the transposition vector
 transpose_9x1 = [1; 4; 7; 2; 5; 8; 3; 6; 9]
@@ -314,7 +313,7 @@ end
 
 # Now we get the stress ratio that depends on the Lode angle
 function M_0!(kinetic_variables)
-    kinetic_variables[58] = 3*sin(varφ)/(sqrt(3)*cos(varφ) - sin(kinetic_variables[57]*sin(varφ)))
+    kinetic_variables[58] = 3*sin(varφ)/(sqrt(3)*cos(kinetic_variables[57]) - sin(kinetic_variables[57])*sin(varφ))
 end
 
 
@@ -414,10 +413,8 @@ function p_crushing_strain_finder(ρ_nought, φ_nought, B_nought, ζ, dΨ_val, k
     opt.lower_bounds = [0.001]
     opt.upper_bounds = [0.2]
     # Make an initial guess
-    if B_nought < 0.5
+    if B_nought < 0.6
         γ_e = 0.01*ones(Float64, 1)
-    elseif B_nought == 0.5
-        γ_e = 0.035*ones(Float64, 1)
     elseif B_nought == 0.6
         γ_e = 0.04*ones(Float64, 1)
     elseif B_nought == 0.7
@@ -552,6 +549,8 @@ for (i, ζ) in enumerate(ζ_vec)
     φmin_nought = 1 - α_lower*((1 - B_nought_local)^l_index)*exp(-l_index*B_nought_local)
     φmax_nought = 1 - α_upper*((1 - B_nought_local)^u_index)*exp(-u_index*B_nought_local)
     φ_nought = χ_nought_local*(φmax_nought - φmin_nought) + φmin_nought
+    # Unlike in the calibration yield surface, the solid fraction varies and we have to adjust the initial density accordingly
+    ρ_nought = ρ_s_star*φ_nought
     # Get the maximal value of the volumetric strain
     state_variables_crushing = p_crushing_strain_finder(ρ_nought, φ_nought, B_nought_local, ζ, dΨ_val, kinetic_variables)
     ε_v_e_max = ε_v_e(state_variables_crushing)
@@ -591,6 +590,8 @@ for (i, χ_nought_local) in enumerate(χ_vec)
     φmin_nought = 1 - α_lower*((1 - B_nought_local)^l_index)*exp(-l_index*B_nought_local)
     φmax_nought = 1 - α_upper*((1 - B_nought_local)^u_index)*exp(-u_index*B_nought_local)
     φ_nought = χ_nought_local*(φmax_nought - φmin_nought) + φmin_nought
+    # Unlike in the calibration yield surface, the solid fraction varies and we have to adjust the initial density accordingly
+    ρ_nought = ρ_s_star*φ_nought
     # Get the maximal value of the volumetric strain
     state_variables_crushing = p_crushing_strain_finder(ρ_nought, φ_nought, B_nought_local, ζ, dΨ_val, kinetic_variables)
     ε_v_e_max = ε_v_e(state_variables_crushing)
@@ -629,6 +630,8 @@ for (i, B_nought_local) in enumerate(B_nought_vec)
     φmin_nought = 1 - α_lower*((1 - B_nought_local)^l_index)*exp(-l_index*B_nought_local)
     φmax_nought = 1 - α_upper*((1 - B_nought_local)^u_index)*exp(-u_index*B_nought_local)
     φ_nought = χ_nought_local*(φmax_nought - φmin_nought) + φmin_nought
+    # Unlike in the calibration yield surface, the solid fraction varies and we have to adjust the initial density accordingly
+    ρ_nought = ρ_s_star*φ_nought
     # Get the maximal value of the volumetric strain
     state_variables_crushing = p_crushing_strain_finder(ρ_nought, φ_nought, B_nought_local, ζ, dΨ_val, kinetic_variables)
     ε_v_e_max = ε_v_e(state_variables_crushing)

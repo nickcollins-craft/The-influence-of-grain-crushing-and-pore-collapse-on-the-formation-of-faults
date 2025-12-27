@@ -120,7 +120,7 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
     M_vals[1] = kinetic_variables[59]
     y_vals[1] = kinetic_variables[60]
     ω_vals[1] = kinetic_variables[61]
-    I_vals[:, :, 1] = (π/60)*current_state_variables[19]*(1 - θ_I*current_state_variables[1])*(dmax^5)*I(3)
+    I_vals[:, :, 1] = (π/60)*current_state_variables[19]*(1 - θ_I*current_state_variables[21])*(dmax^5)*I(3)
     ε_v_e_vals[1] = ε_v(current_state_variables)
     ε_v_t_vals[1] = ε_v(current_state_variables)
     γ_t_acc_vals[:, 1] = current_state_variables[1:9]
@@ -198,67 +198,40 @@ function loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot,
         φ_dot_vals[time_step + 1] = φ_dot
         B_dot_vals[time_step + 1] = B_dot
         p_vals[time_step + 1] = kinetic_variables[20] + kinetic_variables[31]
-        I_vals[:, :, time_step + 1] = (π/60)*current_state_variables[19]*(1 - θ_I*current_state_variables[1])*(dmax^5)*I(3)
+        I_vals[:, :, time_step + 1] = (π/60)*current_state_variables[19]*(1 - θ_I*current_state_variables[21])*(dmax^5)*I(3)
         ε_v_e_vals[time_step + 1] = ε_v(current_state_variables)
-        ε_v_p_vals[time_step + 1] = ε_v(γ_p_acc_vals)
-        ε_v_t_vals[time_step + 1] = ε_v(γ_t_acc_vals)
+        ε_v_p_vals[time_step + 1] = ε_v(γ_p_acc_vals[:, time_step + 1])
+        ε_v_t_vals[time_step + 1] = ε_v(γ_t_acc_vals[:, time_step + 1])
         permeability_ratio_vec[time_step  + 1] = permeability_ratio(current_state_variables)
 
         # Update the progress bar
         next!(progress)
     end
-    return γ_e_vals, κ_e_vals, ρ_vals, φ_vals, B_vals, λ_vals, τ_e_vals, μ_vals, η_vals, p_t_vals, EB_vals, τ_vals, p_e_vals, q_e_vals, χ_vals, F_vals, β_Lode_vals, M0_vals, M_vals, y_vals, ω_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, ε_v_p_dot_vals, γ_s_p_dot_vals, ρ_dot_vals, φ_dot_vals, B_dot_vals, p_vals, I_vals, ε_v_e_vals, ε_v_p_vals, ε_v_t_vals, permeability_ratio_vec
+    # Do some reshaping and return the results
+    γ_e_vals = reshape(γ_e_vals, (3, 3, n_timesteps + 1))
+    κ_e_vals = reshape(κ_e_vals, (3, 3, n_timesteps + 1))
+    τ_e_vals = reshape(τ_e_vals, (3, 3, n_timesteps + 1))
+    μ_vals = reshape(μ_vals, (3, 3, n_timesteps + 1))
+    τ_vals = reshape(τ_vals, (3, 3, n_timesteps + 1))
+    μ_vals = reshape(μ_vals, (3, 3, n_timesteps + 1))
+    γ_e_dot_vals = reshape(γ_e_dot_vals, (3, 3, n_timesteps + 1))
+    γ_p_dot_vals = reshape(γ_p_dot_vals, (3, 3, n_timesteps + 1))
+    γ_t_dot_vals = reshape(γ_t_dot_vals, (3, 3, n_timesteps + 1))
+    γ_p_acc_vals = reshape(γ_p_acc_vals, (3, 3, n_timesteps + 1))
+    γ_t_acc_vals = reshape(γ_t_acc_vals, (3, 3, n_timesteps + 1))
+    κ_e_dot_vals = reshape(κ_e_dot_vals, (3, 3, n_timesteps + 1))
+    κ_p_dot_vals = reshape(κ_p_dot_vals, (3, 3, n_timesteps + 1))
+    κ_t_dot_vals = reshape(κ_t_dot_vals, (3, 3, n_timesteps + 1))
+    κ_p_acc_vals = reshape(κ_p_acc_vals, (3, 3, n_timesteps + 1))
+    κ_t_acc_vals = reshape(κ_t_acc_vals, (3, 3, n_timesteps + 1))
+    # Create a dictionary to hold them all
+    results = Dict("γ_e_res"=>γ_e_vals, "κ_e_res"=>κ_e_vals, "ρres"=>ρ_vals, "φres"=>φ_vals, "Bres"=>B_vals, "λres"=>λ_vals, "τ_e_res"=>τ_e_vals, "μres"=>μ_vals, "ηres"=>η_vals, "p_t_res"=>p_t_vals, "EBres"=>EB_vals, "τres"=>τ_vals, "p_e_res"=>p_e_vals, "μres"=>μ_vals, "q_e_res"=>q_e_vals, "χres"=>χ_vals, "Fres"=>F_vals, "β_Lode_res"=>β_Lode_vals, "M0res"=>M0_vals, "Mres"=>M_vals, "yres"=>y_vals, "ωres"=>ω_vals, "γ_e_dot_res"=>γ_e_dot_vals, "γ_p_dot_res"=>γ_p_dot_vals, "γ_t_dot_res"=>γ_t_dot_vals, "γ_p_accumulated_res"=>γ_p_acc_vals, "γ_t_accumulated_res"=>γ_t_acc_vals, "κ_e_dot_res"=>κ_e_dot_vals, "κ_p_dot_res"=>κ_p_dot_vals, "κ_t_dot_res"=>κ_t_dot_vals, "κ_p_accumulated_res"=>κ_p_acc_vals, "κ_t_accumulated_res"=>κ_t_acc_vals, "ε_v_p_dot_res"=>ε_v_p_dot_vals, "γ_s_p_dot_res"=>γ_s_p_dot_vals, "ρ_dot_res"=>ρ_dot_vals, "φ_dot_res"=>φ_dot_vals, "B_dot_res"=>B_dot_vals, "pres"=>p_vals, "I_res"=>I_vals, "ε_v_e_res"=>ε_v_e_vals,  "ε_v_p_res"=>ε_v_p_vals, "ε_v_t_res"=>ε_v_t_vals, "permeability_ratio_res"=>permeability_ratio_vec, "time_vec"=>1:n_timesteps + 1)
+    return results
 end
 
 
 # Get the results of the simulation
 results = loading_protocol(γ_e, κ_e, ρ, φ, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector)
-# Unpack the results and reshape them to the tensor form. N.B. the reshape does things in column major order, but so long as everything is consistent this is fine
-γeres = reshape(results[1], (3, 3, n_timesteps + 1))
-κeres = reshape(results[2], (3, 3, n_timesteps + 1))
-ρres = results[3]
-φres = results[4]
-Bres = results[5]
-λres = results[6]
-τ_e_res = reshape(results[7], (3, 3, n_timesteps + 1))
-μres = reshape(results[8], (3, 3, n_timesteps + 1))
-η_res = results[9]
-p_t_res = results[10]
-EBres = results[11]
-τres = reshape(results[12], (3, 3, n_timesteps + 1))
-p_e_res = results[13]
-q_e_res = results[14]
-χres = results[15]
-Fres = results[16]
-βLoderes = results[17]
-M0res = results[18]
-Mres = results[19]
-yres = results[20]
-ωres = results[21]
-γedotres = reshape(results[22], (3, 3, n_timesteps + 1))
-γpdotres = reshape(results[23], (3, 3, n_timesteps + 1))
-γtdotres = reshape(results[24], (3, 3, n_timesteps + 1))
-γpres = reshape(results[25], (3, 3, n_timesteps + 1))
-γtotres = reshape(results[26], (3, 3, n_timesteps + 1))
-κedotres = reshape(results[27], (3, 3, n_timesteps + 1))
-κpdotres = reshape(results[28], (3, 3, n_timesteps + 1))
-κtdotres = reshape(results[29], (3, 3, n_timesteps + 1))
-κpres = reshape(results[30], (3, 3, n_timesteps + 1))
-κtotres = reshape(results[31], (3, 3, n_timesteps + 1))
-εvpdotres = results[32]
-γspdotres = results[33]
-ρdotres = results[34]
-φdotres = results[35]
-Bdotres = results[36]
-pres = results[37]
-Ires = results[38]
-εveres = results[39]
-εvpres = results[40]
-εvtres = results[41]
-permeability_ratio_res = results[42]
-time_vec = 1:n_timesteps + 1
 
 # Now save them
-save(integration_save_filename, Dict(
-    "γ_e_res"=>γeres, "κ_e_res"=>κeres, "ρres"=>ρres, "φres"=>φres, "Bres"=>Bres, "λres"=>λres, "τ_e_res"=>τ_e_res, "μres"=>μres, "ηres"=>η_res, "p_t_res"=>p_t_res, "EBres"=>EBres, "τres"=>τres, "p_e_res"=>p_e_res, "q_e_res"=>q_e_res, "χres"=>χres, "Fres"=>Fres, "βLoderes"=>βLoderes, "M0res"=>M0res, "Mres"=>Mres, "yres"=>yres, "ωres"=>ωres, "γ_e_dot_res"=>γedotres, "γ_p_dot_res"=>γpdotres, "γ_t_dot_res"=>γtdotres, "γ_p_accumulated_res"=>γpres, "γ_t_accumulated_res"=>γtotres, "κ_e_dot_res"=>κedotres, "κ_p_dot_res"=>κpdotres, "κ_t_dot_res"=>κtdotres, "κ_p_accumulated_res"=>κpres, "κ_t_accumulated_res"=>κtotres, "ε_v_p_dot_res"=>εvpdotres, "γ_s_p_dot_res"=>γspdotres, "ρ_dot_res"=>ρdotres, "φ_dot_res"=>φdotres, "B_dot_res"=>Bdotres, "pres"=>pres, "I_res"=>Ires, "ε_v_e_res"=>εveres, "ε_v_p_res"=>εvpres, "ε_v_t_res"=>εvtres, "permeability_ratio_res"=>permeability_ratio_res, "time_vec"=>time_vec)
-    )
+save(integration_save_filename, results)

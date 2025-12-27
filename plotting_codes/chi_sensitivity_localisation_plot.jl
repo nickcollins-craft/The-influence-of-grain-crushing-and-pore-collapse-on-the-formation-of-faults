@@ -15,7 +15,7 @@ using LaTeXStrings
 # Give the name of the file to save the figure as
 script_dir = @__DIR__
 project_root = dirname(script_dir)  # Go up one level
-figure_dir = joinpath(project_root, "images", "sensitivity_analysis")
+figure_dir = joinpath(project_root, "images", "results")
 if !isdir(figure_dir)
     mkpath(figure_dir)
 end
@@ -103,7 +103,7 @@ eigenvector_product_original_ccs_90 = loc_result_original_ccs_90["eigenvector_or
 
 # Plot the results
 width_in_inches = (8.27 - 2*1.5/2.54)
-fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(width_in_inches, 0.65*width_in_inches))
+fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(width_in_inches, 0.7*width_in_inches))
 colour_map = get_cmap("viridis")
 colour_vec = LinRange(0, 1, 6)
 line_split = ["-", "--", "-.", ":"]
@@ -113,7 +113,7 @@ plt.rc("font", family="serif")
 
 # Set the text position
 text_x_pos = 0.0075
-text_y_pos = 0.915
+text_y_pos = 0.905
 
 # Plot Λ vs γ12 for constant volume
 ax0 = plt.subplot(221)
@@ -123,12 +123,13 @@ ax0.plot(mech_result_nonlinear_cv_1_0["γ_t_accumulated_res"][1, 2, loc_truths_n
 ax0.plot(mech_result_original_cv_90["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_90], Λ_original_cv_90[loc_truths_original_cv_90]./2, color=colour_map(colour_vec[4]), linestyle=line_split[2], label=L"$\bar{\omega}=90^{\circ}$")
 ax0.plot(mech_result_original_cv_45["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_45], Λ_original_cv_45[loc_truths_original_cv_45]./2, color=colour_map(colour_vec[5]), linestyle=line_split[2], label=L"$\bar{\omega}=45^{\circ}$")
 ax0.plot(mech_result_original_cv_0["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_0], Λ_original_cv_0[loc_truths_original_cv_0]./2, color=colour_map(colour_vec[6]), linestyle=line_split[2], label=L"$\bar{\omega}=0^{\circ}$")
-ax0.set_xlim(0.0, 0.05)
+ax0.set_xlim(0.0, 0.065)
 ax0.set_xlabel(L"$\Delta\gamma_{12}$")
-ax0.set_ylim(0, 26)
+ax0.set_ylim(0, 40)
 ax0.set_ylabel(L"\textrm{Band thickness (mm)}")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
+ax0.set_title(L"$\textrm{Constant volume shear}$", fontsize=10)
 
 # Plot the eigenvector orientation product vs γ12 for constant volume
 ax1 = plt.subplot(222)
@@ -138,12 +139,13 @@ ax1.plot(mech_result_nonlinear_cv_1_0["γ_t_accumulated_res"][1, 2, loc_truths_n
 ax1.plot(mech_result_original_cv_90["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_90], eigenvector_product_original_cv_90[loc_truths_original_cv_90], color=colour_map(colour_vec[4]), linestyle=line_split[2])
 ax1.plot(mech_result_original_cv_45["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_45], eigenvector_product_original_cv_45[loc_truths_original_cv_45], color=colour_map(colour_vec[5]), linestyle=line_split[2])
 ax1.plot(mech_result_original_cv_0["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_0], eigenvector_product_original_cv_0[loc_truths_original_cv_0], color=colour_map(colour_vec[6]), linestyle=line_split[2])
-ax1.set_xlim(0.0, 0.05)
+ax1.set_xlim(0.0, 0.065)
 ax1.set_xlabel(L"$\Delta\gamma_{12}$")
-ax1.set_ylim(0, 0.9)
+ax1.set_ylim(0, 0.775)
 ax1.set_ylabel(L"$n_{i}g_{i}$")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)
+ax1.set_title(L"$\textrm{Constant volume shear}$", fontsize=10)
 
 # Plot Λ vs γ12 for constant confining stress
 ax2 = plt.subplot(223)
@@ -153,12 +155,13 @@ ax2.plot(mech_result_nonlinear_ccs_1_0["γ_t_accumulated_res"][1, 2, loc_truths_
 ax2.plot(mech_result_original_ccs_90["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_90], Λ_original_ccs_90[loc_truths_original_ccs_90]./2, color=colour_map(colour_vec[4]), linestyle=line_split[2])
 ax2.plot(mech_result_original_ccs_45["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_45], Λ_original_ccs_45[loc_truths_original_ccs_45]./2, color=colour_map(colour_vec[5]), linestyle=line_split[2])
 ax2.plot(mech_result_original_ccs_0["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_0], Λ_original_ccs_0[loc_truths_original_ccs_0]./2, color=colour_map(colour_vec[6]), linestyle=line_split[2])
-ax2.set_xlim(0.0, 0.1)
+ax2.set_xlim(0.0, 0.065)
 ax2.set_xlabel(L"$\Delta\gamma_{12}$")
 ax2.set_ylim(0, 100)
 ax2.set_ylabel(L"\textrm{Band thickness (mm)}")
 ax2.minorticks_on()
 ax2.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax2.transAxes, fontsize=10)
+ax2.set_title(L"$\textrm{Constant confining stress shear}$", fontsize=10)
 
 # Plot the eigenvector orientation product vs γ12
 ax3 = plt.subplot(224)
@@ -168,18 +171,19 @@ ax3.plot(mech_result_nonlinear_ccs_1_0["γ_t_accumulated_res"][1, 2, loc_truths_
 ax3.plot(mech_result_original_ccs_90["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_90], eigenvector_product_original_ccs_90[loc_truths_original_ccs_90], color=colour_map(colour_vec[4]), linestyle=line_split[2])
 ax3.plot(mech_result_original_ccs_45["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_45], eigenvector_product_original_ccs_45[loc_truths_original_ccs_45], color=colour_map(colour_vec[5]), linestyle=line_split[2])
 ax3.plot(mech_result_original_ccs_0["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_0], eigenvector_product_original_ccs_0[loc_truths_original_ccs_0], color=colour_map(colour_vec[6]), linestyle=line_split[2])
-ax3.set_xlim(0.0, 0.1)
+ax3.set_xlim(0.0, 0.065)
 ax3.set_xlabel(L"$\Delta\gamma_{12}$")
-ax3.set_ylim(0, 1.0)
+ax3.set_ylim(0, 0.85)
 ax3.set_ylabel(L"$n_{i}g_{i}$")
 ax3.minorticks_on()
 ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10)
+ax3.set_title(L"$\textrm{Constant confining stress shear}$", fontsize=10)
 
 # Tighten the layout
 plt.tight_layout()
 
 # Add a legend
-fig.subplots_adjust(top=0.825)
+fig.subplots_adjust(top=0.775)
 fig.legend(loc=9, ncol=2, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=1.5, borderpad=0.5, frameon=false, title=L"\textrm{New model}\qquad\textrm{Original model}", title_fontsize=10, alignment="left")
 
 # Save the figure

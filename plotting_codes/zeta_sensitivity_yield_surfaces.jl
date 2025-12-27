@@ -15,7 +15,7 @@ using LaTeXStrings
 # Give the name of the file to save the figure as
 script_dir = @__DIR__
 project_root = dirname(script_dir)  # Go up one level
-figure_dir = joinpath(project_root, "images", "sensitivity_analysis")
+figure_dir = joinpath(project_root, "images", "results")
 if !isdir(figure_dir)
     mkpath(figure_dir)
 end
@@ -49,12 +49,12 @@ ax0.plot(yield_surface_points[3, 1, 1, :, 1], yield_surface_points[3, 1, 1, :, 2
 ax0.plot(yield_surface_points[4, 1, 1, :, 1], yield_surface_points[4, 1, 1, :, 2], color=colour_map(colour_vec[4]), linestyle=line_split[1], label=L"$\zeta=0.6$")
 ax0.plot(yield_surface_points[5, 1, 1, :, 1], yield_surface_points[5, 1, 1, :, 2], color=colour_map(colour_vec[5]), linestyle=line_split[1], label=L"$\zeta=0.8$")
 ax0.plot(yield_surface_points[6, 1, 1, :, 1], yield_surface_points[6, 1, 1, :, 2], color=colour_map(colour_vec[6]), linestyle=line_split[1], label=L"$\zeta=1.0$")
-ax0.set_xlim(0.0, 510.0)
+ax0.set_xlim(0.0, 620.0)
 ax0.set_xlabel(L"$p$ (MPa)")
-ax0.set_ylim(0.0, 375.0)
+ax0.set_ylim(0.0, 420.0)
 ax0.set_ylabel(L"$q$ (MPa)")
 ax0.minorticks_on()
-ax0.legend(loc="upper left", fontsize=10, ncols=2, frameon=false, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.0)
+ax0.legend(loc="upper left", fontsize=10, ncols=1, frameon=false, handlelength=1.5, handletextpad=0.2, columnspacing=0.5, borderpad=0.0)
 
 # Tighten the layout
 plt.tight_layout()

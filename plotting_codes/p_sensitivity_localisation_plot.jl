@@ -15,7 +15,7 @@ using LaTeXStrings
 # Give the name of the file to save the figure as
 script_dir = @__DIR__
 project_root = dirname(script_dir)  # Go up one level
-figure_dir = joinpath(project_root, "images", "sensitivity_analysis")
+figure_dir = joinpath(project_root, "images", "results")
 if !isdir(figure_dir)
     mkpath(figure_dir)
 end
@@ -49,16 +49,16 @@ loc_result_original_cv_200 = load(load_folder_original_cv * "200.0" * shared_pos
 loc_truths_original_cv_200 = loc_result_original_cv_200["loc_truth_res"]
 Λ_original_cv_200 = loc_result_original_cv_200["Λ_n_res"][1, :]
 eigenvector_product_original_cv_200 = loc_result_original_cv_200["eigenvector_orientation_product"]
-mech_result_original_cv_0 = load(load_folder_original_cv * "100.0" * shared_posttag_integration)
-loc_result_original_cv_0 = load(load_folder_original_cv * "100.0" * shared_posttag_localisation)
-loc_truths_original_cv_0 = loc_result_original_cv_0["loc_truth_res"]
-Λ_original_cv_0 = loc_result_original_cv_0["Λ_n_res"][1, :]
-eigenvector_product_original_cv_0 = loc_result_original_cv_0["eigenvector_orientation_product"]
-mech_result_original_cv_90 = load(load_folder_original_cv * "300.0" * shared_posttag_integration)
-loc_result_original_cv_90 = load(load_folder_original_cv * "300.0" * shared_posttag_localisation)
-loc_truths_original_cv_90 = loc_result_original_cv_90["loc_truth_res"]
-Λ_original_cv_90 = loc_result_original_cv_90["Λ_n_res"][1, :]
-eigenvector_product_original_cv_90 = loc_result_original_cv_90["eigenvector_orientation_product"]
+mech_result_original_cv_100 = load(load_folder_original_cv * "100.0" * shared_posttag_integration)
+loc_result_original_cv_100 = load(load_folder_original_cv * "100.0" * shared_posttag_localisation)
+loc_truths_original_cv_100 = loc_result_original_cv_100["loc_truth_res"]
+Λ_original_cv_100 = loc_result_original_cv_100["Λ_n_res"][1, :]
+eigenvector_product_original_cv_100 = loc_result_original_cv_100["eigenvector_orientation_product"]
+mech_result_original_cv_300 = load(load_folder_original_cv * "300.0" * shared_posttag_integration)
+loc_result_original_cv_300 = load(load_folder_original_cv * "300.0" * shared_posttag_localisation)
+loc_truths_original_cv_300 = loc_result_original_cv_300["loc_truth_res"]
+Λ_original_cv_300 = loc_result_original_cv_300["Λ_n_res"][1, :]
+eigenvector_product_original_cv_300 = loc_result_original_cv_300["eigenvector_orientation_product"]
 
 
 # Specify where the constant confining stress data is loaded from
@@ -89,16 +89,16 @@ loc_result_original_ccs_200 = load(load_folder_original_ccs * "200.0" * shared_p
 loc_truths_original_ccs_200 = loc_result_original_ccs_200["loc_truth_res"]
 Λ_original_ccs_200 = loc_result_original_ccs_200["Λ_n_res"][1, :]
 eigenvector_product_original_ccs_200 = loc_result_original_ccs_200["eigenvector_orientation_product"]
-mech_result_original_ccs_0 = load(load_folder_original_ccs * "100.0" * shared_posttag_integration)
-loc_result_original_ccs_0 = load(load_folder_original_ccs * "100.0" * shared_posttag_localisation)
-loc_truths_original_ccs_0 = loc_result_original_ccs_0["loc_truth_res"]
-Λ_original_ccs_0 = loc_result_original_ccs_0["Λ_n_res"][1, :]
-eigenvector_product_original_ccs_0 = loc_result_original_ccs_0["eigenvector_orientation_product"]
-mech_result_original_ccs_90 = load(load_folder_original_ccs * "300.0" * shared_posttag_integration)
-loc_result_original_ccs_90 = load(load_folder_original_ccs * "300.0" * shared_posttag_localisation)
-loc_truths_original_ccs_90 = loc_result_original_ccs_90["loc_truth_res"]
-Λ_original_ccs_90 = loc_result_original_ccs_90["Λ_n_res"][1, :]
-eigenvector_product_original_ccs_90 = loc_result_original_ccs_90["eigenvector_orientation_product"]
+mech_result_original_ccs_100 = load(load_folder_original_ccs * "100.0" * shared_posttag_integration)
+loc_result_original_ccs_100 = load(load_folder_original_ccs * "100.0" * shared_posttag_localisation)
+loc_truths_original_ccs_100 = loc_result_original_ccs_100["loc_truth_res"]
+Λ_original_ccs_100 = loc_result_original_ccs_100["Λ_n_res"][1, :]
+eigenvector_product_original_ccs_100 = loc_result_original_ccs_100["eigenvector_orientation_product"]
+mech_result_original_ccs_300 = load(load_folder_original_ccs * "300.0" * shared_posttag_integration)
+loc_result_original_ccs_300 = load(load_folder_original_ccs * "300.0" * shared_posttag_localisation)
+loc_truths_original_ccs_300 = loc_result_original_ccs_300["loc_truth_res"]
+Λ_original_ccs_300 = loc_result_original_ccs_300["Λ_n_res"][1, :]
+eigenvector_product_original_ccs_300 = loc_result_original_ccs_300["eigenvector_orientation_product"]
 
 
 # Plot the results
@@ -113,74 +113,78 @@ plt.rc("font", family="serif")
 
 # Set the text position
 text_x_pos = 0.0075
-text_y_pos = 0.915
+text_y_pos = 0.905
 
 # Plot Λ vs γ12 for constant volume
 ax0 = plt.subplot(221)
 ax0.plot(mech_result_nonlinear_cv_100["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_cv_100], Λ_nonlinear_cv_100[loc_truths_nonlinear_cv_100]./2, color=colour_map(colour_vec[1]), linestyle=line_split[1], label=L"$p_{0}=100$ MPa")
 ax0.plot(mech_result_nonlinear_cv_200["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_cv_200], Λ_nonlinear_cv_200[loc_truths_nonlinear_cv_200]./2, color=colour_map(colour_vec[2]), linestyle=line_split[1], label=L"$p_{0}=200$ MPa")
 ax0.plot(mech_result_nonlinear_cv_300["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_cv_300], Λ_nonlinear_cv_300[loc_truths_nonlinear_cv_300]./2, color=colour_map(colour_vec[3]), linestyle=line_split[1], label=L"$p_{0}=300$ MPa")
-ax0.plot(mech_result_original_cv_90["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_90], Λ_original_cv_90[loc_truths_original_cv_90]./2, color=colour_map(colour_vec[4]), linestyle=line_split[2], label=L"$p_{0}=100$ MPa")
+ax0.plot(mech_result_original_cv_100["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_100], Λ_original_cv_100[loc_truths_original_cv_100]./2, color=colour_map(colour_vec[4]), linestyle=line_split[2], label=L"$p_{0}=100$ MPa")
 ax0.plot(mech_result_original_cv_200["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_200], Λ_original_cv_200[loc_truths_original_cv_200]./2, color=colour_map(colour_vec[5]), linestyle=line_split[2], label=L"$p_{0}=200$ MPa")
-ax0.plot(mech_result_original_cv_0["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_0], Λ_original_cv_0[loc_truths_original_cv_0]./2, color=colour_map(colour_vec[6]), linestyle=line_split[2], label=L"$p_{0}=300$ MPa")
-ax0.set_xlim(0.0, 0.05)
+ax0.plot(mech_result_original_cv_300["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_300], Λ_original_cv_300[loc_truths_original_cv_300]./2, color=colour_map(colour_vec[6]), linestyle=line_split[2], label=L"$p_{0}=300$ MPa")
+ax0.set_xlim(0.0, 0.065)
 ax0.set_xlabel(L"$\Delta\gamma_{12}$")
 ax0.set_ylim(0, 32)
 ax0.set_ylabel(L"\textrm{Band thickness (mm)}")
 ax0.minorticks_on()
 ax0.text(text_x_pos, text_y_pos, L"$(a)$", transform=ax0.transAxes, fontsize=10)
+ax0.set_title(L"$\textrm{Constant volume shear}$", fontsize=10)
 
 # Plot the eigenvector orientation product vs γ12 for constant volume
 ax1 = plt.subplot(222)
 ax1.plot(mech_result_nonlinear_cv_100["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_cv_100], eigenvector_product_nonlinear_cv_100[loc_truths_nonlinear_cv_100], color=colour_map(colour_vec[1]), linestyle=line_split[1])
 ax1.plot(mech_result_nonlinear_cv_200["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_cv_200], eigenvector_product_nonlinear_cv_200[loc_truths_nonlinear_cv_200], color=colour_map(colour_vec[2]), linestyle=line_split[1])
 ax1.plot(mech_result_nonlinear_cv_300["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_cv_300], eigenvector_product_nonlinear_cv_300[loc_truths_nonlinear_cv_300], color=colour_map(colour_vec[3]), linestyle=line_split[1])
-ax1.plot(mech_result_original_cv_90["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_90], eigenvector_product_original_cv_90[loc_truths_original_cv_90], color=colour_map(colour_vec[4]), linestyle=line_split[2])
+ax1.plot(mech_result_original_cv_100["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_100], eigenvector_product_original_cv_100[loc_truths_original_cv_100], color=colour_map(colour_vec[4]), linestyle=line_split[2])
 ax1.plot(mech_result_original_cv_200["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_200], eigenvector_product_original_cv_200[loc_truths_original_cv_200], color=colour_map(colour_vec[5]), linestyle=line_split[2])
-ax1.plot(mech_result_original_cv_0["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_0], eigenvector_product_original_cv_0[loc_truths_original_cv_0], color=colour_map(colour_vec[6]), linestyle=line_split[2])
-ax1.set_xlim(0.0, 0.05)
+ax1.plot(mech_result_original_cv_300["γ_t_accumulated_res"][1, 2, loc_truths_original_cv_300], eigenvector_product_original_cv_300[loc_truths_original_cv_300], color=colour_map(colour_vec[6]), linestyle=line_split[2])
+ax1.set_xlim(0.0, 0.065)
 ax1.set_xlabel(L"$\Delta\gamma_{12}$")
-ax1.set_ylim(0, 0.70)
+ax1.set_ylim(0, 0.75)
 ax1.set_ylabel(L"$n_{i}g_{i}$")
 ax1.minorticks_on()
 ax1.text(text_x_pos, text_y_pos, L"$(b)$", transform=ax1.transAxes, fontsize=10)
+ax1.set_title(L"$\textrm{Constant volume shear}$", fontsize=10)
 
 # Plot Λ vs γ12 for constant confining stress
 ax2 = plt.subplot(223)
 ax2.plot(mech_result_nonlinear_ccs_100["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_ccs_100], Λ_nonlinear_ccs_100[loc_truths_nonlinear_ccs_100]./2, color=colour_map(colour_vec[1]), linestyle=line_split[1])
 ax2.plot(mech_result_nonlinear_ccs_200["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_ccs_200], Λ_nonlinear_ccs_200[loc_truths_nonlinear_ccs_200]./2, color=colour_map(colour_vec[2]), linestyle=line_split[1])
 ax2.plot(mech_result_nonlinear_ccs_300["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_ccs_300], Λ_nonlinear_ccs_300[loc_truths_nonlinear_ccs_300]./2, color=colour_map(colour_vec[3]), linestyle=line_split[1])
-ax2.plot(mech_result_original_ccs_90["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_90], Λ_original_ccs_90[loc_truths_original_ccs_90]./2, color=colour_map(colour_vec[4]), linestyle=line_split[2])
+ax2.plot(mech_result_original_ccs_100["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_100], Λ_original_ccs_100[loc_truths_original_ccs_100]./2, color=colour_map(colour_vec[4]), linestyle=line_split[2])
 ax2.plot(mech_result_original_ccs_200["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_200], Λ_original_ccs_200[loc_truths_original_ccs_200]./2, color=colour_map(colour_vec[5]), linestyle=line_split[2])
-ax2.plot(mech_result_original_ccs_0["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_0], Λ_original_ccs_0[loc_truths_original_ccs_0]./2, color=colour_map(colour_vec[6]), linestyle=line_split[2])
-ax2.set_xlim(0.0, 0.1)
+ax2.plot(mech_result_original_ccs_300["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_300], Λ_original_ccs_300[loc_truths_original_ccs_300]./2, color=colour_map(colour_vec[6]), linestyle=line_split[2])
+ax2.set_xlim(0.0, 0.065)
 ax2.set_xlabel(L"$\Delta\gamma_{12}$")
 ax2.set_ylim(0, 100)
 ax2.set_ylabel(L"\textrm{Band thickness (mm)}")
 ax2.minorticks_on()
 ax2.text(text_x_pos, text_y_pos, L"$(c)$", transform=ax2.transAxes, fontsize=10)
+ax2.set_title(L"$\textrm{Constant confining stress shear}$", fontsize=10)
 
 # Plot the eigenvector orientation product vs γ12
 ax3 = plt.subplot(224)
 ax3.plot(mech_result_nonlinear_ccs_100["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_ccs_100], eigenvector_product_nonlinear_ccs_100[loc_truths_nonlinear_ccs_100], color=colour_map(colour_vec[1]), linestyle=line_split[1])
 ax3.plot(mech_result_nonlinear_ccs_200["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_ccs_200], eigenvector_product_nonlinear_ccs_200[loc_truths_nonlinear_ccs_200], color=colour_map(colour_vec[2]), linestyle=line_split[1])
 ax3.plot(mech_result_nonlinear_ccs_300["γ_t_accumulated_res"][1, 2, loc_truths_nonlinear_ccs_300], eigenvector_product_nonlinear_ccs_300[loc_truths_nonlinear_ccs_300], color=colour_map(colour_vec[3]), linestyle=line_split[1])
-ax3.plot(mech_result_original_ccs_90["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_90], eigenvector_product_original_ccs_90[loc_truths_original_ccs_90], color=colour_map(colour_vec[4]), linestyle=line_split[2])
+ax3.plot(mech_result_original_ccs_100["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_100], eigenvector_product_original_ccs_100[loc_truths_original_ccs_100], color=colour_map(colour_vec[4]), linestyle=line_split[2])
 ax3.plot(mech_result_original_ccs_200["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_200], eigenvector_product_original_ccs_200[loc_truths_original_ccs_200], color=colour_map(colour_vec[5]), linestyle=line_split[2])
-ax3.plot(mech_result_original_ccs_0["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_0], eigenvector_product_original_ccs_0[loc_truths_original_ccs_0], color=colour_map(colour_vec[6]), linestyle=line_split[2])
-ax3.set_xlim(0.0, 0.1)
+ax3.plot(mech_result_original_ccs_300["γ_t_accumulated_res"][1, 2, loc_truths_original_ccs_300], eigenvector_product_original_ccs_300[loc_truths_original_ccs_300], color=colour_map(colour_vec[6]), linestyle=line_split[2])
+ax3.set_xlim(0.0, 0.065)
 ax3.set_xlabel(L"$\Delta\gamma_{12}$")
 ax3.set_ylim(0, 0.85)
 ax3.set_ylabel(L"$n_{i}g_{i}$")
 ax3.minorticks_on()
 ax3.text(text_x_pos, text_y_pos, L"$(d)$", transform=ax3.transAxes, fontsize=10)
+ax3.set_title(L"$\textrm{Constant confining stress shear}$", fontsize=10)
 
 # Tighten the layout
 plt.tight_layout()
 
 # Add a legend
-fig.subplots_adjust(top=0.825)
-fig.legend(loc=9, ncol=2, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=1.5, borderpad=0.5, frameon=false, title=L"$\textrm{New model}\qquad\,\,\,\,\textrm{Original model}$", title_fontsize=10, alignment="left")
+fig.subplots_adjust(top=0.775)
+fig.legend(loc=9, ncol=2, borderaxespad=0., fontsize=10, handlelength=1.5, handletextpad=0.2, columnspacing=1.5, borderpad=0.5, frameon=false, title=L"$\textrm{New model}\qquad\qquad\,\,\,\,\textrm{Original model}$", title_fontsize=10, alignment="left")
 
 # Save the figure
 plt.savefig(figure_filename)

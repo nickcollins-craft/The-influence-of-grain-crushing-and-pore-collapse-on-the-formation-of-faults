@@ -91,7 +91,7 @@ function loading_protocol(γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot,
     q_vals[1] = kinetic_variables[41]
     y_vals[1] = kinetic_variables[42]
     ρ_vals[1] = ρ_s
-    I_vals[:, :, 1] = (π/60)*(1 - θ_I*current_state_variables[1])*ρ_s*(dmax^5)*I(3)
+    I_vals[:, :, 1] = (π/60)*(1 - θ_I*current_state_variables[19])*ρ_s*(dmax^5)*I(3)
     ε_v_e_vals[1] = ε_v(current_state_variables)
     ε_v_t_vals[1] = ε_v(current_state_variables)
     γ_t_acc_vals[:, 1] = current_state_variables[1:9]
@@ -153,52 +153,37 @@ function loading_protocol(γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot,
         γ_s_p_dot_vals[time_step + 1] = γ_s(kinetic_variables, vcat(γ_p_dot, κ_p_dot))
         B_dot_vals[time_step + 1] = B_dot
         ρ_vals[time_step + 1] = ρ_s
-        I_vals[:, :, time_step + 1] = (π/60)*(1 - θ_I*current_state_variables[1])*ρ_s*(dmax^5)*I(3)
+        I_vals[:, :, time_step + 1] = (π/60)*(1 - θ_I*current_state_variables[19])*ρ_s*(dmax^5)*I(3)
         ε_v_e_vals[time_step + 1] = ε_v(current_state_variables)
-        ε_v_p_vals[time_step + 1] = ε_v(γ_p_acc_vals)
-        ε_v_t_vals[time_step + 1] = ε_v(γ_t_acc_vals)
+        ε_v_p_vals[time_step + 1] = ε_v(γ_p_acc_vals[:, time_step + 1])
+        ε_v_t_vals[time_step + 1] = ε_v(γ_t_acc_vals[:, time_step + 1])
 
         # Update the progress bar
         next!(progress)
     end
-    return γ_e_vals, κ_e_vals, B_vals, λ_vals, τ_vals, μ_vals, EB_vals, p_vals, q_vals, y_vals, γ_e_dot_vals, γ_p_dot_vals, γ_t_dot_vals, γ_p_acc_vals, γ_t_acc_vals, κ_e_dot_vals, κ_p_dot_vals, κ_t_dot_vals, κ_p_acc_vals, κ_t_acc_vals, ε_v_p_dot_vals, γ_s_p_dot_vals, B_dot_vals, ρ_vals, I_vals, ε_v_e_vals, ε_v_p_vals, ε_v_t_vals
+    # Do some reshaping and return the results
+    γ_e_vals = reshape(γ_e_vals, (3, 3, n_timesteps + 1))
+    κ_e_vals = reshape(κ_e_vals, (3, 3, n_timesteps + 1))
+    τ_vals = reshape(τ_vals, (3, 3, n_timesteps + 1))
+    μ_vals = reshape(μ_vals, (3, 3, n_timesteps + 1))
+    γ_e_dot_vals = reshape(γ_e_dot_vals, (3, 3, n_timesteps + 1))
+    γ_p_dot_vals = reshape(γ_p_dot_vals, (3, 3, n_timesteps + 1))
+    γ_t_dot_vals = reshape(γ_t_dot_vals, (3, 3, n_timesteps + 1))
+    γ_p_acc_vals = reshape(γ_p_acc_vals, (3, 3, n_timesteps + 1))
+    γ_t_acc_vals = reshape(γ_t_acc_vals, (3, 3, n_timesteps + 1))
+    κ_e_dot_vals = reshape(κ_e_dot_vals, (3, 3, n_timesteps + 1))
+    κ_p_dot_vals = reshape(κ_p_dot_vals, (3, 3, n_timesteps + 1))
+    κ_t_dot_vals = reshape(κ_t_dot_vals, (3, 3, n_timesteps + 1))
+    κ_p_acc_vals = reshape(κ_p_acc_vals, (3, 3, n_timesteps + 1))
+    κ_t_acc_vals = reshape(κ_t_acc_vals, (3, 3, n_timesteps + 1))
+    # Create a dictionary to hold the results
+    results = Dict("γ_e_res"=>γ_e_vals, "κ_e_res"=>κ_e_vals, "Bres"=>B_vals, "λres"=>λ_vals, "τres"=>τ_vals, "μres"=>μ_vals, "EBres"=>EB_vals, "pres"=>p_vals, "qres"=>q_vals, "yres"=>y_vals, "γ_e_dot_res"=>γ_e_dot_vals, "γ_p_dot_res"=>γ_p_dot_vals, "γ_t_dot_res"=>γ_t_dot_vals, "γ_p_accumulated_res"=>γ_p_acc_vals, "γ_t_accumulated_res"=>γ_t_acc_vals, "κ_e_dot_res"=>κ_e_dot_vals, "κ_p_dot_res"=>κ_p_dot_vals, "κ_t_dot_res"=>κ_t_dot_vals, "κ_p_accumulated_res"=>κ_p_acc_vals, "κ_t_accumulated_res"=>κ_t_acc_vals, "ε_v_p_dot_res"=>ε_v_p_dot_vals, "γ_s_p_dot_res"=>γ_s_p_dot_vals, "B_dot_res"=>B_dot_vals, "ρres"=>ρ_vals, "I_res"=>I_vals, "ε_v_e_res"=>ε_v_e_vals, "ε_v_p_res"=>ε_v_p_vals, "ε_v_t_res"=>ε_v_t_vals, "time_vec"=>(1:n_timesteps + 1))
+    return results
 end
 
 
 # Get the results of the simulation
 results = loading_protocol(γ_e, κ_e, B, λ, γ_t_dot, κ_t_dot, τ_dot, μ_dot, stress_control_vector)
-# Unpack the results and reshape them to the tensor form. N.B. the reshape does things in column major order, but so long as everything is consistent this is fine
-γeres = reshape(results[1], (3, 3, n_timesteps + 1))
-κeres = reshape(results[2], (3, 3, n_timesteps + 1))
-Bres = results[3]
-λres = results[4]
-τres = reshape(results[5], (3, 3, n_timesteps + 1))
-μres = reshape(results[6], (3, 3, n_timesteps + 1))
-EBres = results[7]
-pres = results[8]
-qres = results[9]
-yres = results[10]
-γedotres = reshape(results[11], (3, 3, n_timesteps + 1))
-γpdotres = reshape(results[12], (3, 3, n_timesteps + 1))
-γtdotres = reshape(results[13], (3, 3, n_timesteps + 1))
-γpres = reshape(results[14], (3, 3, n_timesteps + 1))
-γtotres = reshape(results[15], (3, 3, n_timesteps + 1))
-κedotres = reshape(results[16], (3, 3, n_timesteps + 1))
-κpdotres = reshape(results[17], (3, 3, n_timesteps + 1))
-κtdotres = reshape(results[18], (3, 3, n_timesteps + 1))
-κpres = reshape(results[19], (3, 3, n_timesteps + 1))
-κtotres = reshape(results[20], (3, 3, n_timesteps + 1))
-εvpdotres = results[21]
-γspdotres = results[22]
-Bdotres = results[23]
-ρres = results[24]
-Ires = results[25]
-εveres = results[26]
-εvpres = results[27]
-εvtres = results[28]
-time_vec = 1:n_timesteps + 1
 
 # Now save them
-save(integration_save_filename, Dict(
-    "γ_e_res"=>γeres, "κ_e_res"=>κeres, "Bres"=>Bres, "λres"=>λres, "τres"=>τres, "μres"=>μres, "EBres"=>EBres, "pres"=>pres, "qres"=>qres, "yres"=>yres, "γ_e_dot_res"=>γedotres, "γ_p_dot_res"=>γpdotres, "γ_t_dot_res"=>γtdotres, "γ_p_accumulated_res"=>γpres, "γ_t_accumulated_res"=>γtotres, "κ_e_dot_res"=>κedotres, "κ_p_dot_res"=>κpdotres, "κ_t_dot_res"=>κtdotres, "κ_p_accumulated_res"=>κpres, "κ_t_accumulated_res"=>κtotres, "ε_v_p_dot_res"=>εvpdotres, "γ_s_p_dot_res"=>γspdotres, "B_dot_res"=>Bdotres, "ρres"=>ρres, "I_res"=>Ires, "ε_v_e_res"=>εveres, "ε_v_p_res"=>εvpres, "ε_v_t_res"=>εvtres, "time_vec"=>time_vec)
-    )
+save(integration_save_filename, results)

@@ -15,7 +15,7 @@ using LaTeXStrings
 # Give the name of the file to save the figure as
 script_dir = @__DIR__
 project_root = dirname(script_dir)  # Go up one level
-figure_dir = joinpath(project_root, "images", "FEM")
+figure_dir = joinpath(project_root, "images", "results")
 if !isdir(figure_dir)
     mkpath(figure_dir)
 end
@@ -23,8 +23,8 @@ figure_filename = joinpath(figure_dir, "spatio_temporal_summary.png")
 
 # Specify where the data is loaded from for each simulation
 load_folders = [
-    joinpath(project_root, "data", "FEM", "constant_volume", "constant_volume_zeta_0_5_chi_1_0_p_200"),
-    joinpath(project_root, "data", "FEM", "constant_confining_stress", "constant_confining_stress_zeta_0_5_chi_0_0_p_200"),
+    joinpath(project_root, "data", "FEM", "constant_volume", "constant_volume_zeta_0_5_chi_0_0_p_200"),
+    joinpath(project_root, "data", "FEM", "constant_confining_stress", "constant_confining_stress_zeta_0_5_chi_0_5_p_200"),
     joinpath(project_root, "data", "FEM", "constant_volume", "constant_volume_zeta_0_5_chi_0_5_p_100")
 ]
 shared_posttag = "processed_file.jld2"
