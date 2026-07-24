@@ -10,7 +10,7 @@
                 "type": "Organization",
                 "name": "Laboratoire Navier, École Nationale des Ponts et Chaussées, Institut Polytechnique de Paris, Université Gustave Eiffel, CNRS, Champs-sur-Marne, France"
             },
-            "email": "nicholas-anton.collins-craft@enpc.fr",
+            "email": "nick.collins-craft@murdoch.edu.au",
             "familyName": "Collins-Craft",
             "givenName": "Nicholas Anton"
         },
@@ -70,7 +70,7 @@
     ],
     "codeRepository": "https://github.com/nickcollins-craft/The-influence-of-grain-crushing-and-pore-collapse-on-the-formation-of-faults",
     "dateCreated": "2025-09-25",
-    "dateModified": "2025-12-27",
+    "dateModified": "2026-07-24",
     "datePublished": "2025-09-25",
     "description": "This software conducts model integration and linear stability analysis, as well as finite element simulations, using a Cosserat Breakage Mechanics model.",
     "funder": {
@@ -91,14 +91,15 @@
         "Python"
     ],
     "relatedLink": [
+        "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2025JB033062",
         "https://hal.science/hal-05282559",
         "https://doi.org/10.5281/zenodo.17199463",
         "https://github.com/AlexSTA1993/numerical_geolab/tree/dev"
     ],
-    "releaseNotes": "Change log: Add new material requested by JGR reviewers\nBug fixes: Correct initialisation of density and calculation of M_0",
+    "releaseNotes": "Change log: Point to published article, update email adress for contact",
     "softwareRequirements": "https://github.com/AlexSTA1993/numerical_geolab/tree/dev",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "developmentStatus": "concept",
     "funding": "101064805 LEMMA, 101087771 INJECT",
-    "referencePublication": "https://hal.science/hal-05282559"
+    "referencePublication": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2025JB033062"
 }
